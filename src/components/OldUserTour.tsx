@@ -13,6 +13,7 @@ import { getEntries, getTrackers } from "@/lib/storage";
 import { buildIslands, buildRoutes, islandName, linkCardCount, mapPic, mapPicFor, type Island, type IslandId, type Route } from "@/lib/islands";
 import { islandEvenings } from "@/lib/globeArt";
 import { countedDays } from "@/lib/pathSteps";
+import { withMemap, type WithMemap } from "@/lib/withMemap";
 import { litTrackers } from "@/lib/lighthouses";
 import { linkCount, linkHead, trackerLookup } from "@/lib/linkText";
 import { AVATARS, DEFAULT_AVATAR, avatarUrl, getAvatar, setAvatar } from "@/lib/avatar";
@@ -32,7 +33,7 @@ const finish = () => { try { localStorage.removeItem(KEY); localStorage.setItem(
 interface TourData {
   trackers: Tracker[]; islands: Island[]; routes: Route[];
   /** every link worth showing: the same count as the World tile */ links: number;
-  days: number; evenings: Map<IslandId, number>;
+  days: number; since: WithMemap; evenings: Map<IslandId, number>;
   rules: number; lit: number; questions: number;
 }
 
@@ -55,7 +56,7 @@ export const OldUserTour = ({ onDone }: { onDone: () => void }) => {
       const active = trackers.filter((x) => !x.archived && x.source !== "play");
       setData({
         trackers, islands, routes: buildRoutes(trackers, entries, islands), links: linkCardCount(trackers, entries),
-        days: countedDays(trackers, entries).length, evenings: islandEvenings(trackers, entries),
+        days: countedDays(trackers, entries).length, since: withMemap(trackers, entries), evenings: islandEvenings(trackers, entries),
         rules: active.filter((x) => x.threshold > 0).length, lit: litTrackers(trackers, entries).size, questions: active.length,
       });
     }).catch(() => { finish(); setOpen(false); });
@@ -106,7 +107,7 @@ export const OldUserTour = ({ onDone }: { onDone: () => void }) => {
               </div>
               <H1>{t("upgrade.hereWorld")}</H1>
               <div className="mt-4 grid grid-cols-3 gap-2">
-                {([[data.days, "upgrade.tileDays"], [data.islands.length, "upgrade.tileIslands"], [data.links, "upgrade.tileLinks"]] as const).map(([n, k]) => (
+                {([[data.since.n, data.since.key], [data.islands.length, "upgrade.tileIslands"], [data.links, "upgrade.tileLinks"]] as const).map(([n, k]) => (
                   <div key={k} className="surface rounded-[18px] px-2 py-3 text-center">
                     <p className="text-[28px] font-bold leading-none tabular-nums">{n}</p>
                     <p className="mt-1.5 text-[14px] font-semibold text-muted-foreground">{t(k, { count: n })}</p>

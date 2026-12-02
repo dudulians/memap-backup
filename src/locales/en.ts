@@ -242,8 +242,14 @@ const en = {
     tryRow: "Try the new MeMap",
     worldTitle: "Your answers built a world",
     hereWorld: "Here is your world",
-    tileDays_one: "day",
-    tileDays_other: "days",
+    // how long with MeMap, from the first answer (Dec 2 2026: a bare "days" read as days with the app);
+    // "with MeMap" is joined by a no-break space, so the tile wraps "months / with MeMap"
+    withDays_one: "day with MeMap",
+    withDays_other: "days with MeMap",
+    withMonths_one: "month with MeMap",
+    withMonths_other: "months with MeMap",
+    withYears_one: "year with MeMap",
+    withYears_other: "years with MeMap",
     tileIslands_one: "island",
     tileIslands_other: "islands",
     tileLinks_one: "link",
@@ -1703,8 +1709,9 @@ const en = {
     tonightLine: "These are for this evening, when the day is over. If you like, you can answer some now.",
     answerNow: "Answer now",
     taskLabel: "Small task",
-    priorDays_one: "{{count}} day so far",
-    priorDays_other: "{{count}} days so far",
+    // days with answers, not days with the app (Dec 2 2026)
+    priorDays_one: "{{count}} day with answers so far",
+    priorDays_other: "{{count}} days with answers so far",
     earlierWeeks_one: "{{count}} earlier week",
     earlierWeeks_other: "{{count}} earlier weeks",
     chest: {

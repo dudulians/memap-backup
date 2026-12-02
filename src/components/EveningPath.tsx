@@ -404,6 +404,9 @@ export const EveningPath = ({
   // the Russian weekday as it reads after «Заполнить» (пятницу, субботу, среду)
   const RU_ACC: Record<string, string> = { "среда": "среду", "пятница": "пятницу", "суббота": "субботу" };
   const dayToFill = (iso: string) => { const w = weekdayName(iso); return lang === "ru-RU" ? RU_ACC[w] ?? w : cap(w); };
+  // above viewOf, which runs while the path is drawn (Dec 2 2026: declared further down since v178, a "tip" light on
+  // the path crashed Today on every open until the day changed; a tester only got out by deleting her data)
+  const tipTitle = (id?: string) => { const x = OBSERVE_TIPS.find((o) => o.id === id); return x ? (i18n.language?.startsWith("ru") ? x.ru.title : x.en.title) : ""; };
   const tipTopic = (id?: string) => { const tr = id ? byIdTr(tipFor(id) ?? "") : undefined; return tr ? tipTopicOf(moodTemplateOf(tr) ?? "") : null; };
   const whyOf = (s: Step) => { const ids = [...new Set(s.trackerIds.map((id) => reasonTemplate(byIdTr(id))).filter(Boolean))]; return ids.length === 1 ? ids[0] as string : null; };
   const stepName = (s: Step) => {
@@ -918,7 +921,6 @@ export const EveningPath = ({
 
   const openActionPoints = () =>
     window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "patterns", open: "all", section: "signals", back: true } }));
-  const tipTitle = (id?: string) => { const x = OBSERVE_TIPS.find((o) => o.id === id); return x ? (i18n.language?.startsWith("ru") ? x.ru.title : x.en.title) : ""; };
   const startStep = (s: Step) => {
     setOpen(null);
     track("path_step_started", { kind: s.kind, week: m.week + 1, ...(s.task ? { task: s.task } : {}) });

@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { getEntries, getTrackers } from "@/lib/storage";
 import { buildIslands, buildRoutes, linkCardCount, mapPic, type Island, type Route } from "@/lib/islands";
 import { countedDays } from "@/lib/pathSteps";
+import { withMemap, type WithMemap } from "@/lib/withMemap";
 import { isoLocal } from "@/lib/doors";
 import { haptics } from "@/lib/haptics";
 import { Tracker } from "@/types/tracker";
@@ -60,7 +61,7 @@ export const switchToOld = (from: SwitchFrom = "settings") => {
 export const UpgradeInvite = () => {
   const { t } = useTranslation();
   const [stage, setStage] = useState<"hidden" | "invite">("hidden");
-  const [data, setData] = useState<{ trackers: Tracker[]; islands: Island[]; routes: Route[]; days: number; links: number } | null>(null);
+  const [data, setData] = useState<{ trackers: Tracker[]; islands: Island[]; routes: Route[]; days: number; since: WithMemap; links: number } | null>(null);
 
   useEffect(() => {
     let seen = true;
@@ -74,7 +75,7 @@ export const UpgradeInvite = () => {
       const islands = buildIslands(trackers, entries);
       // links: the same count as the World tile, not only the routes drawn between islands (old-user walk, Nov 14 2026:
       // the invite said 2, the World a minute later 6)
-      setData({ trackers, islands, routes: buildRoutes(trackers, entries, islands), days: countedDays(trackers, entries).length, links: linkCardCount(trackers, entries) });
+      setData({ trackers, islands, routes: buildRoutes(trackers, entries, islands), days: countedDays(trackers, entries).length, since: withMemap(trackers, entries), links: linkCardCount(trackers, entries) });
       setStage("invite");
       // the invite, and whether it's the second ask (two weeks after a "Not now")
       track("ui_invite_shown", { again });
@@ -98,7 +99,8 @@ export const UpgradeInvite = () => {
         <p className="mt-4 text-[26px] font-bold leading-tight tracking-tight">{t("upgrade.worldTitle")}</p>
         {/* their own numbers (board 45: "ask, not force") */}
         <div className="mt-4 grid grid-cols-3 gap-2">
-          {([[data.days, "upgrade.tileDays"], [data.islands.length, "upgrade.tileIslands"], [data.links, "upgrade.tileLinks"]] as const).map(([n, k]) => (
+          {/* how long with MeMap, not days with answers (Dec 2 2026) */}
+          {([[data.since.n, data.since.key], [data.islands.length, "upgrade.tileIslands"], [data.links, "upgrade.tileLinks"]] as const).map(([n, k]) => (
             <div key={k} className="rounded-[18px] bg-white px-2 py-3 shadow-[0_8px_20px_-14px_rgba(16,42,56,0.3)]">
               <p className="text-[28px] font-bold leading-none tabular-nums">{n}</p>
               <p className="mt-1.5 text-[14px] font-semibold text-[hsl(205_20%_40%)]">{t(k, { count: n })}</p>

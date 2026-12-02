@@ -2,6 +2,7 @@ import { setBaseScreen, track } from "@/lib/analytics";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { TodayTab } from "@/components/TodayTab";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { MapTab } from "@/components/MapTab";
 import { avatarUrl, getAvatar } from "@/lib/avatar";
 import { NotesTab } from "@/components/NotesTab";
@@ -389,6 +390,8 @@ const Index = () => {
           scrollPaddingBottom: activeTab === "cards" ? "calc(5.25rem + env(safe-area-inset-bottom, 0px))" : undefined,
         }}
       >
+        {/* one tab's crash stays in that tab: the tab bar keeps working (Dec 2 2026) */}
+        <ErrorBoundary variant="section" area={activeTab} resetKey={`${activeTab}-${refreshKey}`}>
         {activeTab === "cards" && (
           <div className="relative">
             <TodayTab key={`cards-${refreshKey}`} />
@@ -404,6 +407,7 @@ const Index = () => {
             backLabel={notesSourceTab === "patterns" ? t("notes.backToPatterns") : notesSourceTab === "cards" ? t("notes.backToToday") : undefined}
           />
         )}
+        </ErrorBoundary>
       </main>
 
       {/* Floating back-to-top — appears once the user has scrolled past
