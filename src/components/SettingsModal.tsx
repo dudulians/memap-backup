@@ -49,7 +49,7 @@ import { isSensitiveTrackerTitle } from "@/lib/correlations";
 import { BUBBLE_SOUNDS, SOUNDS_PAUSED } from "@/lib/feedback";
 
 // Shown under Data & privacy and in support emails. Bump with each release.
-const APP_VERSION = "2.0";
+const APP_VERSION = "2.0.1";
 
 interface SettingsModalProps {
   open: boolean;
