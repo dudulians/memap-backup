@@ -42,6 +42,8 @@ import { track, useScreen, onbLabel, setOnbPreview, type OnbVariant } from "@/li
 import { markPlayfulAsked, setPlayful, usePlayful } from "@/lib/playful";
 import { APP_STORE_REVIEW_URL } from "@/lib/appRating";
 import { captureError } from "@/lib/sentry";
+import { pauseSyncForTestData, resetEverywhere } from "@/lib/sync";
+import { useSyncStatus } from "@/lib/sync/useSyncStatus";
 import { getDoorState } from "@/lib/doors";
 import { isSensitiveTrackerTitle } from "@/lib/correlations";
 import { BUBBLE_SOUNDS, SOUNDS_PAUSED } from "@/lib/feedback";
@@ -218,6 +220,12 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
     window.dispatchEvent(new Event("memap-language-changed"));
   };
   const { t } = useTranslation();
+  const sync = useSyncStatus();
+  // one quiet line on the Data screen (Dec 2 2026): in her iCloud, or on this phone only and why
+  const dataLine = ({
+    on: "settings.dataInICloud", off: "settings.dataICloudOff", error: "settings.dataICloudOff",
+    otherAccount: "settings.dataICloudOther", paused: "settings.dataICloudPaused",
+  } as Record<string, string>)[sync] ?? "settings.dataOnPhone";
 
   // No pop-up windows (her note, Nov 10 2026). Feedback stays in place: the row that was tapped
   // says "Saved" for a moment, a plain line under the row says what went wrong (until the next try).
@@ -414,6 +422,8 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
         getEntries(),
       ]);
       const result = generateDevData(trackersData, entriesData);
+      // test data never goes to her iCloud (and never replaces her real days there)
+      if (result.trackerCount > 0) pauseSyncForTestData();
       if (result.trackerCount === 0) {
         setOwnerNote(t("settings.devDataNoTrackersDesc"));
         return;
@@ -456,6 +466,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
     setDemoGenRunning(true);
     try {
       const result = generateDemoData(pendingDemoPack);
+      pauseSyncForTestData();
       // saveTrackers FIRST so the freshly persisted cycleStartDate is
       // in place by the time the entries-changed event listeners
       // re-pull entries.
@@ -725,7 +736,8 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
   };
 
   const handleResetData = () => {
-    localStorage.clear();
+    // with iCloud on, the copy there and on her other devices is cleared too (lib/sync: resetAt)
+    resetEverywhere();
     setResetDialogOpen(false);
     // the app restarts empty right away: that is the feedback. The phone preview page (an artifact) has its own way
     // back to its address and starts as a new user (her note, Nov 15 2026: reset showed "Not found", then the demo again)
@@ -1125,7 +1137,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
               <div className="space-y-4">
                 <div className="flex items-center gap-3 px-1">
                   <Lock className="h-5 w-5 text-primary flex-shrink-0" />
-                  <p className="text-[17px] font-semibold">{t("settings.dataOnPhone")}</p>
+                  <p data-sync-line={sync} className="text-[17px] font-semibold">{t(dataLine)}</p>
                 </div>
                 <div className={card}>
                   <div>
@@ -1320,7 +1332,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
           <AlertDialogHeader>
             <AlertDialogTitle>{t("settings.resetConfirmTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("settings.resetConfirmDesc")}
+              {t(sync === "on" ? "settings.resetConfirmDescICloud" : "settings.resetConfirmDesc")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

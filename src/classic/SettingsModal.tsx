@@ -40,6 +40,7 @@ import { Share } from "@capacitor/share";
 import { Capacitor } from "@capacitor/core";
 import { track } from "@/lib/analytics";
 import { captureError } from "@/lib/sentry";
+import { resetEverywhere } from "@/lib/sync";
 
 interface SettingsModalProps {
   open: boolean;
@@ -688,7 +689,7 @@ export const SettingsModal = ({ open, onClose, onStartTour }: SettingsModalProps
   };
 
   const handleResetData = () => {
-    localStorage.clear();
+    resetEverywhere();
     setResetDialogOpen(false);
     toast({
       title: t("settings.dataCleared"),

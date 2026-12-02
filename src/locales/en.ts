@@ -1467,6 +1467,12 @@ const en = {
     sensitiveShort: "Intimacy & exes",
     limitAlerts: "When a rule is reached",
     dataOnPhone: "Your answers are stored on this phone",
+    // iCloud sync (Dec 2 2026): the Data screen's one line, and the line after a new phone got its days back
+    dataInICloud: "Your answers are kept in your iCloud",
+    dataICloudOff: "On this phone only: iCloud is off",
+    dataICloudOther: "On this phone only: another iCloud account",
+    dataICloudPaused: "Test data: not sent to iCloud",
+    daysBack: "Your days are here, from your iCloud",
     showSensitiveDesc: "Intimacy, libido, exes — adds a few more questions to the library",
 
     helpTitle: "Help",
@@ -1482,8 +1488,8 @@ const en = {
     healthNote: "MeMap helps you notice patterns in everyday life. It doesn't diagnose medical conditions or replace professional medical advice. If you have health concerns, consult a healthcare professional. In an emergency, seek immediate medical help.",
 
     dataPrivacyTitle: "Data & Privacy",
-    dataPrivacyLock: "Your data lives only on this device — nothing is sent to a server or collected by us. Use Backup regularly to keep a safe copy, especially before changing devices.",
-    dataAutoBackupIos: "iCloud Backup saves your data automatically once a day — when your iPhone is charging, on Wi-Fi, and locked (it's on by default). When you switch devices, everything restores — no buttons needed.",
+    dataPrivacyLock: "Your data is kept on this device and in your own iCloud — never on our servers. We never see it.",
+    dataAutoBackupIos: "With iCloud on, your answers are kept in your own iCloud: a new iPhone or iPad with the same Apple ID gets them back by itself — no buttons needed.",
     dataAutoBackupAndroid: "Android Auto Backup saves your data to Google Drive automatically (it's on by default). When you switch phones or reinstall, everything restores — no buttons needed.",
     backupFull: "Backup (full restore file)",
     restoreBackup: "Restore from backup",
@@ -1554,6 +1560,7 @@ const en = {
 
     resetConfirmTitle: "Are you sure?",
     resetConfirmDesc: "This will permanently delete all your questions, entries, streaks, notes, and settings. This action cannot be undone.",
+    resetConfirmDescICloud: "This will permanently delete all your questions, entries, notes and settings, on this phone and in your iCloud, on all your devices. This can't be undone.",
     resetEverything: "Reset Everything",
   },
 
@@ -2896,6 +2903,7 @@ const en = {
     trustMin: "1 min a day",
     trustAccount: "No account",
     trustPhone: "Answers stay on your phone",
+    trustICloud: "Only on your phone and your iCloud",
     getStarted: "Get started",
     startSimple: "Not sure yet? Start simple",
     // consent on the first screen (her yes, Nov 10 2026; Apple 5.1.1: consent to collect usage data)

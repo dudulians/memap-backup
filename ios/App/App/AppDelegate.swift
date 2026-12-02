@@ -3,6 +3,7 @@ import Capacitor
 import CoreHaptics
 import Speech
 import AVFoundation
+import CloudKit
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -385,5 +386,160 @@ public class A11yPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             call.resolve(["on": UIAccessibility.shouldDifferentiateWithoutColor])
         }
+    }
+}
+
+// MARK: - iCloud sync plugin
+//
+// Her decision (Dec 2 2026): her days live in her own iCloud too, like other iPhone apps: no account, nothing to type.
+// A new phone signed into the same Apple ID gets everything back; an iPhone and an iPad stay in step.
+//
+// CloudKit PRIVATE database of container iCloud.com.uliana.memap: only her Apple ID can read it, we never see it, and it
+// works without iCloud Drive switched on. One record ("memap-main", type "MeMapData") holds one JSON document in an
+// asset field "data" (assets have no 1 MB limit). All merging happens in JS (src/lib/sync/engine.ts); this side only
+// reads and writes that one document:
+//   status() → { state: "available" | "noAccount" | "restricted" | "unavailable" | "unknown", account?, error? }
+//   load()   → { exists: false } | { exists: true, data } | { exists: true, unreadable: true }
+//   save({ data }) → { ok: true } | { ok: false, conflict: true }
+// save replaces exactly the copy load returned (its change tag, .ifServerRecordUnchanged): if another device saved in
+// between, nothing is written and JS loads, merges and saves again.
+// Same pattern as CoreHapticsPlugin above (class in this file, name injected into packageClassList by codemagic.yaml).
+// Needs App.entitlements (iCloud: CloudKit + the container); codemagic.yaml stops the build if the signed app lacks it.
+
+@objc(ICloudSyncPlugin)
+public class ICloudSyncPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "ICloudSyncPlugin"
+    public let jsName = "ICloudSync"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "load", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise),
+    ]
+
+    private static let containerId = "iCloud.com.uliana.memap"
+    private static let recordType = "MeMapData"
+    private static let recordName = "memap-main"
+    private static let dataField = "data"
+
+    private lazy var container: CKContainer = CKContainer(identifier: ICloudSyncPlugin.containerId)
+    private let recordID = CKRecord.ID(recordName: ICloudSyncPlugin.recordName)
+    // the record as last loaded or saved: saving it back carries its change tag
+    private var known: CKRecord?
+    private let lock = NSLock()
+
+    private func setKnown(_ record: CKRecord?) {
+        lock.lock()
+        known = record
+        lock.unlock()
+    }
+
+    private func getKnown() -> CKRecord? {
+        lock.lock()
+        defer { lock.unlock() }
+        return known
+    }
+
+    private static func code(_ error: Error?) -> String {
+        guard let error = error else { return "" }
+        if let ck = error as? CKError { return "ck\(ck.code.rawValue)" }
+        return "other"
+    }
+
+    @objc func status(_ call: CAPPluginCall) {
+        container.accountStatus { accountStatus, error in
+            var state = "unknown"
+            switch accountStatus {
+            case .available: state = "available"
+            case .noAccount: state = "noAccount"
+            case .restricted: state = "restricted"
+            case .temporarilyUnavailable: state = "unavailable"
+            case .couldNotDetermine: state = "unknown"
+            @unknown default: state = "unknown"
+            }
+            if accountStatus != .available {
+                call.resolve(["state": state, "error": ICloudSyncPlugin.code(error)])
+                return
+            }
+            self.container.fetchUserRecordID { userID, userError in
+                if let userID = userID {
+                    call.resolve(["state": "available", "account": userID.recordName])
+                    return
+                }
+                // iCloud switched off for MeMap in Settings comes back here as "not authenticated" / "permission"
+                if let ck = userError as? CKError, ck.code == .notAuthenticated || ck.code == .permissionFailure {
+                    call.resolve(["state": "noAccount", "error": ICloudSyncPlugin.code(userError)])
+                    return
+                }
+                call.resolve(["state": "available", "account": "", "error": ICloudSyncPlugin.code(userError)])
+            }
+        }
+    }
+
+    @objc func load(_ call: CAPPluginCall) {
+        container.privateCloudDatabase.fetch(withRecordID: recordID) { record, error in
+            if let ck = error as? CKError, ck.code == .unknownItem {
+                self.setKnown(nil)
+                call.resolve(["exists": false])
+                return
+            }
+            if let error = error {
+                call.reject("load failed", ICloudSyncPlugin.code(error), error)
+                return
+            }
+            guard let record = record else {
+                self.setKnown(nil)
+                call.resolve(["exists": false])
+                return
+            }
+            self.setKnown(record)
+            guard let asset = record[ICloudSyncPlugin.dataField] as? CKAsset,
+                  let url = asset.fileURL,
+                  let text = try? String(contentsOf: url, encoding: .utf8) else {
+                // there is a copy but it can't be read: JS never overwrites it
+                call.resolve(["exists": true, "unreadable": true])
+                return
+            }
+            call.resolve(["exists": true, "data": text])
+        }
+    }
+
+    @objc func save(_ call: CAPPluginCall) {
+        guard let text = call.getString("data") else {
+            call.reject("no data")
+            return
+        }
+        let record = getKnown() ?? CKRecord(recordType: ICloudSyncPlugin.recordType, recordID: recordID)
+        let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("memap-sync-\(UUID().uuidString).json")
+        do {
+            try text.write(to: fileURL, atomically: true, encoding: .utf8)
+        } catch {
+            call.reject("write failed", "file", error)
+            return
+        }
+        record[ICloudSyncPlugin.dataField] = CKAsset(fileURL: fileURL)
+
+        let operation = CKModifyRecordsOperation(recordsToSave: [record], recordIDsToDelete: nil)
+        operation.savePolicy = .ifServerRecordUnchanged
+        operation.qualityOfService = .userInitiated
+        operation.modifyRecordsCompletionBlock = { saved, _, error in
+            try? FileManager.default.removeItem(at: fileURL)
+            if let error = error {
+                var inner: Error = error
+                if let ck = error as? CKError, ck.code == .partialFailure,
+                   let one = ck.partialErrorsByItemID?[self.recordID] {
+                    inner = one
+                }
+                if let ck = inner as? CKError, ck.code == .serverRecordChanged {
+                    self.setKnown(nil)
+                    call.resolve(["ok": false, "conflict": true])
+                    return
+                }
+                call.reject("save failed", ICloudSyncPlugin.code(inner), inner)
+                return
+            }
+            self.setKnown(saved?.first)
+            call.resolve(["ok": true])
+        }
+        container.privateCloudDatabase.add(operation)
     }
 }

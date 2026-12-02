@@ -92,8 +92,8 @@ workflows:
           # find the class via NSClassFromString at startup.
           IOS_CFG="$CM_BUILD_DIR/ios/App/App/capacitor.config.json"
           if [ -f "$IOS_CFG" ]; then
-            echo "==> Injecting CoreHapticsPlugin + SpeechDictationPlugin + A11yPlugin into iOS packageClassList"
-            python3 -c "import json,sys; p='$IOS_CFG'; d=json.load(open(p)); l=d.setdefault('packageClassList', []); [l.append(c) for c in ('CoreHapticsPlugin', 'SpeechDictationPlugin', 'A11yPlugin') if c not in l]; json.dump(d, open(p,'w'), indent=2)"
+            echo "==> Injecting CoreHapticsPlugin + SpeechDictationPlugin + A11yPlugin + ICloudSyncPlugin into iOS packageClassList"
+            python3 -c "import json,sys; p='$IOS_CFG'; d=json.load(open(p)); l=d.setdefault('packageClassList', []); [l.append(c) for c in ('CoreHapticsPlugin', 'SpeechDictationPlugin', 'A11yPlugin', 'ICloudSyncPlugin') if c not in l]; json.dump(d, open(p,'w'), indent=2)"
             echo "==> packageClassList after patch:"
             python3 -c "import json; print(json.load(open('$IOS_CFG')).get('packageClassList'))"
           fi
@@ -145,9 +145,45 @@ workflows:
           echo "==> Add downloaded cert to keychain"
           keychain add-certificates
 
+          # iCloud sync (Dec 2 2026): the app signs with ios/App/App/App.entitlements (CloudKit +
+          # container iCloud.com.uliana.memap), so the profile must carry both. A profile is made
+          # fresh on every build (the old certificate was deleted above), from the App ID's
+          # capabilities at that moment. The App ID gets iCloud + the container ONCE, by hand, in
+          # developer.apple.com (Identifiers → com.uliana.memap → iCloud → CloudKit → the
+          # container): Apple's API can't assign a container. Without that, stop here with a
+          # clear message instead of failing deep in xcodebuild (or shipping an app CloudKit
+          # would crash).
+          echo "==> Check the provisioning profile carries iCloud (CloudKit + iCloud.com.uliana.memap)"
+          ICLOUD_OK=0
+          for PROFILE in "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/"*.mobileprovision; do
+            [ -f "$PROFILE" ] || continue
+            security cms -D -i "$PROFILE" > /tmp/profile.plist 2>/dev/null || continue
+            grep -Eq "(<string>|\.)$BUNDLE_ID</string>" /tmp/profile.plist || continue
+            if grep -q "iCloud.com.uliana.memap" /tmp/profile.plist && grep -q "CloudKit" /tmp/profile.plist; then
+              ICLOUD_OK=1
+              echo "    $(basename "$PROFILE"): iCloud OK"
+            else
+              echo "    $(basename "$PROFILE"): no iCloud container"
+            fi
+          done
+          if [ "$ICLOUD_OK" != "1" ]; then
+            echo "!! The App Store profile for $BUNDLE_ID has no iCloud container."
+            echo "!! developer.apple.com → Identifiers → $BUNDLE_ID → tick iCloud (CloudKit) →"
+            echo "!! Configure → tick iCloud.com.uliana.memap → Save, then run the build again."
+            exit 1
+          fi
+
           echo "==> Patch Xcode project to use the fetched profile"
           cd $CM_BUILD_DIR/ios/App
           xcode-project use-profiles --code-signing-setup-verbose-logging
+
+          # TestFlight and the App Store use CloudKit's Production environment.
+          EXPORT_PLIST="$HOME/export_options.plist"
+          if [ -f "$EXPORT_PLIST" ]; then
+            /usr/libexec/PlistBuddy -c "Delete :iCloudContainerEnvironment" "$EXPORT_PLIST" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :iCloudContainerEnvironment string Production" "$EXPORT_PLIST"
+            echo "==> export options:"; cat "$EXPORT_PLIST"
+          fi
 
       - name: Set build number
         script: |
@@ -175,6 +211,19 @@ workflows:
             --project "$XCODE_PROJECT" \
             --scheme "$XCODE_SCHEME" \
             --archive-xcargs "DEVELOPMENT_TEAM=$APPLE_TEAM_ID"
+
+      - name: Check the app carries iCloud
+        script: |
+          # The ICloudSync plugin creates a CKContainer; an app signed without the iCloud
+          # entitlements would crash there. Never upload such a build.
+          cd $CM_BUILD_DIR/ios/App
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          rm -rf /tmp/ipa-check && mkdir -p /tmp/ipa-check && unzip -q "$IPA" -d /tmp/ipa-check
+          APP=$(ls -d /tmp/ipa-check/Payload/*.app | head -1)
+          codesign -d --entitlements - --xml "$APP" > /tmp/app-ent.plist 2>/dev/null || codesign -d --entitlements :- "$APP" > /tmp/app-ent.plist 2>/dev/null || true
+          echo "==> signed entitlements:"; plutil -p /tmp/app-ent.plist 2>/dev/null || cat /tmp/app-ent.plist
+          grep -q "iCloud.com.uliana.memap" /tmp/app-ent.plist && grep -q "CloudKit" /tmp/app-ent.plist || { echo "!! The signed app has no iCloud entitlements: not uploading"; exit 1; }
+          grep -q "Production" /tmp/app-ent.plist || echo "(note: no Production container environment in the signed app)"
 
     artifacts:
       - ios/App/build/ios/ipa/*.ipa

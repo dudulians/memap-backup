@@ -7,6 +7,7 @@
 //   → "Your world has begun" (WorldBegun.tsx) → a reminder, then Today.
 // Setup is apart from the first real answer (GPT's review); the world is the picture
 // and the reward, the promise is practical (my review of the world-first brief).
+import { Capacitor } from "@capacitor/core";
 import { useEffect, useMemo, useState } from "react";
 import { isNight, toggleNight } from "@/lib/theme";
 import { useTranslation } from "react-i18next";
@@ -135,7 +136,7 @@ export const WelcomeV7 = ({ onStart, onSimple }: { onStart: () => void; onSimple
       <H1 className="text-[32px]">{t("onb7.welcomeTitle")}</H1>
       <p className="mt-2 text-[17px] font-semibold leading-snug text-muted-foreground">{t("onb7.welcomeLine")}</p>
       <div className="mt-3 flex flex-wrap gap-1.5">
-        {([[Clock, "onb7.trustMin"], [UserX, "onb7.trustAccount"], [Lock, "onb7.trustPhone"]] as const).map(([Icon, k]) => (
+        {([[Clock, "onb7.trustMin"], [UserX, "onb7.trustAccount"], [Lock, Capacitor.getPlatform() === "android" ? "onb7.trustPhone" : "onb7.trustICloud"]] as const).map(([Icon, k]) => (
           <span key={k} className="trust-chip inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold">
             <Icon className="h-3.5 w-3.5 text-[hsl(var(--coin-teal))]" strokeWidth={2.6} />{t(k)}
           </span>
