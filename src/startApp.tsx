@@ -2,7 +2,6 @@ import { createRoot } from "react-dom/client";
 import { applyTheme, followPhoneOnFirstRun, getTheme } from "@/lib/theme";
 import { applyColorBlind, followSystemColorBlind } from "@/lib/colorBlind";
 import App from "./App.tsx";
-import "./index.css";
 // Init i18next before any component renders so t() works everywhere
 // on first paint. Side-effect import: the module self-initialises.
 import "./lib/i18n";
