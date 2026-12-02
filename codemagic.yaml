@@ -153,13 +153,16 @@ workflows:
           # container): Apple's API can't assign a container. Without that, stop here with a
           # clear message instead of failing deep in xcodebuild (or shipping an app CloudKit
           # would crash).
-          echo "==> Check the provisioning profile carries iCloud (CloudKit + iCloud.com.uliana.memap)"
+          echo "==> Check the provisioning profile carries iCloud (container iCloud.com.uliana.memap)"
           ICLOUD_OK=0
           for PROFILE in "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/"*.mobileprovision; do
             [ -f "$PROFILE" ] || continue
             security cms -D -i "$PROFILE" > /tmp/profile.plist 2>/dev/null || continue
             grep -Eq "(<string>|\.)$BUNDLE_ID</string>" /tmp/profile.plist || continue
-            if grep -q "iCloud.com.uliana.memap" /tmp/profile.plist && grep -q "CloudKit" /tmp/profile.plist; then
+            # Apple writes icloud-services as "*" in the profile (not "CloudKit"; checked on
+            # build #73's profile), so look for the container list and our container only.
+            echo "    $(basename "$PROFILE") iCloud keys:"; grep -A3 "icloud" /tmp/profile.plist | sed 's/^/      /' || true
+            if grep -q "com.apple.developer.icloud-container-identifiers" /tmp/profile.plist && grep -q "iCloud.com.uliana.memap" /tmp/profile.plist; then
               ICLOUD_OK=1
               echo "    $(basename "$PROFILE"): iCloud OK"
             else
