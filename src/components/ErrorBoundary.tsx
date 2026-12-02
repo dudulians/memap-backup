@@ -52,7 +52,8 @@ const COPY = {
   ru: {
     title: "Этот экран не открылся",
     titleScreen: "Что-то пошло не так",
-    body: "Твои ответы на месте, удалять ничего не нужно. Напиши нам, и мы разберёмся.",
+    // no "nothing needs deleting": nobody thinks of deleting until a screen says it (her note, Dec 2 2026)
+    body: "Твои ответы на месте. Напиши нам, и мы разберёмся.",
     retry: "Попробовать ещё раз",
     reopen: "Открыть заново",
     write: "Написать нам",
@@ -63,7 +64,7 @@ const COPY = {
   en: {
     title: "This screen didn't open",
     titleScreen: "Something went wrong",
-    body: "Your answers are safe, nothing needs deleting. Write to us and we'll sort it out.",
+    body: "Your answers are safe. Write to us and we'll sort it out.",
     retry: "Try again",
     reopen: "Open again",
     write: "Write to us",
