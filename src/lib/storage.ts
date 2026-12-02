@@ -1,5 +1,6 @@
 import { Tracker, TrackerEntry } from "@/types/tracker";
 import { safeParse } from "@/lib/safeParse";
+import { captureError } from "@/lib/sentry";
 import { checkThresholdAlerts } from "@/lib/notifications";
 import { LIFE_STREAMS } from "@/lib/lifeStreams";
 import { matchTemplateIdByTitle } from "@/lib/relatedQuestions";
@@ -543,11 +544,25 @@ export const runStartupMigrations = async (): Promise<void> => {
   }
 };
 
+// Her rule (Dec 2 2026): a failure never deletes her days; only Settings → Reset does. If a stored list can't be
+// read, the next save would write a short list over it, so the unreadable text is kept under "<key>_unreadable"
+// first (once: an earlier copy is never replaced) and the error goes to Sentry. Reset (localStorage.clear) removes it.
+const readList = <T,>(key: string): T[] => {
+  const raw = localStorage.getItem(key);
+  if (!raw) return [];
+  try {
+    return JSON.parse(raw) as T[];
+  } catch (e) {
+    try {
+      if (!localStorage.getItem(`${key}_unreadable`)) localStorage.setItem(`${key}_unreadable`, raw);
+    } catch { /* storage full: still never throw here */ }
+    captureError(e, { where: "storage.readList", key, length: raw.length });
+    return [];
+  }
+};
+
 export const getTrackers = (): Promise<Tracker[]> => {
-  return Promise.resolve().then(() => {
-    const data = localStorage.getItem(TRACKERS_KEY);
-    return safeParse<Tracker[]>(data, []);
-  });
+  return Promise.resolve().then(() => readList<Tracker>(TRACKERS_KEY));
 };
 
 export const saveTrackers = (trackers: Tracker[]): Promise<void> => {
@@ -571,10 +586,7 @@ export const saveVisibleTrackers = async (visible: Tracker[]): Promise<void> => 
 };
 
 export const getEntries = (): Promise<TrackerEntry[]> => {
-  return Promise.resolve().then(() => {
-    const data = localStorage.getItem(ENTRIES_KEY);
-    return safeParse<TrackerEntry[]>(data, []);
-  });
+  return Promise.resolve().then(() => readList<TrackerEntry>(ENTRIES_KEY));
 };
 
 export const saveEntries = (entries: TrackerEntry[]): Promise<void> => {
