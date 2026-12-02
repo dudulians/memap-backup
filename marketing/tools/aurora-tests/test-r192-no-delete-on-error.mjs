@@ -40,7 +40,8 @@ for (const lang of ["ru", "en"]) {
   await p.screenshot({ path: `${D}/r192-error-${lang}.png` });
   if (alert) {
     const txt = await p.locator('[role="alert"]').first().innerText();
-    out[lang + "-noDelete"] = !/удал|сброс|reset|delete/i.test(txt.replace(/удалять ничего не нужно|nothing needs deleting/i, ""));
+    // no delete button, and no word about deleting at all (her note: it plants the thought)
+    out[lang + "-noDelete"] = !/удал|сброс|reset|delet/i.test(txt);
     await p.locator('[role="alert"] button', { hasText: lang === "ru" ? "Написать нам" : "Write to us" }).click();
     const opened = await p.evaluate(() => window.__opened);
     out[lang + "-letter"] = opened.map((u) => decodeURIComponent(u)).join(" || ");
