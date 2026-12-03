@@ -1556,6 +1556,8 @@ const en = {
 
     restoreConfirmTitle: "Restore from backup?",
     restoreConfirmDesc: "This backup contains {{trackers}} questions, {{entries}} entries, and {{notes}} notes. This will replace all current data on this device. This action cannot be undone.",
+    // iCloud on (Dec 3 2026): the restored copy goes to iCloud and the other devices too
+    restoreConfirmDescICloud: "This backup contains {{trackers}} questions, {{entries}} entries, and {{notes}} notes. They will replace your current data on this phone and in your iCloud, on all your devices. This can't be undone.",
     restoreBtn: "Restore",
 
     resetConfirmTitle: "Are you sure?",

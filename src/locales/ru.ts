@@ -1743,7 +1743,10 @@ const ru: Translation = {
     notABackup: "Это не бэкап MeMap. Выбери другой файл.",
 
     restoreConfirmTitle: "Восстановить из бэкапа?",
-    restoreConfirmDesc: "В бэкапе {{trackers}} вопросов, {{entries}} записей и {{notes}} заметок. Это заменит все текущие данные на устройстве. Это действие нельзя отменить.",
+    // numbers after a dash: right with any count ("3 вопросов" was wrong)
+    restoreConfirmDesc: "В бэкапе: вопросов — {{trackers}}, записей — {{entries}}, заметок — {{notes}}. Они заменят все текущие данные на этом телефоне. Это нельзя отменить.",
+    // iCloud on (Dec 3 2026): the restored copy goes to iCloud and the other devices too
+    restoreConfirmDescICloud: "В бэкапе: вопросов — {{trackers}}, записей — {{entries}}, заметок — {{notes}}. Они заменят текущие данные на этом телефоне и в твоём iCloud, на всех твоих устройствах. Это нельзя отменить.",
     restoreBtn: "Восстановить",
 
     resetConfirmTitle: "Точно?",

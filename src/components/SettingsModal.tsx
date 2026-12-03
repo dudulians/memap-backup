@@ -1308,7 +1308,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
           <AlertDialogHeader>
             <AlertDialogTitle>{t("settings.restoreConfirmTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {pendingImport && t("settings.restoreConfirmDesc", {
+              {pendingImport && t(sync === "on" ? "settings.restoreConfirmDescICloud" : "settings.restoreConfirmDesc", {
                 trackers: pendingImport.trackers?.length ?? 0,
                 entries: pendingImport.entries?.length ?? 0,
                 notes: pendingImport.notes?.length ?? 0,

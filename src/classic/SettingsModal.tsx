@@ -41,6 +41,7 @@ import { Capacitor } from "@capacitor/core";
 import { track } from "@/lib/analytics";
 import { captureError } from "@/lib/sentry";
 import { resetEverywhere } from "@/lib/sync";
+import { useSyncStatus } from "@/lib/sync/useSyncStatus";
 
 interface SettingsModalProps {
   open: boolean;
@@ -186,6 +187,8 @@ export const SettingsModal = ({ open, onClose, onStartTour }: SettingsModalProps
     window.dispatchEvent(new Event("memap-language-changed"));
   };
   const { t } = useTranslation();
+  // iCloud on: Restore and Reset say they reach iCloud and the other devices too
+  const sync = useSyncStatus();
   const { toast } = useToast();
 
   const handleLanguageChange = (lng: SupportedLanguage) => {
@@ -1567,7 +1570,7 @@ export const SettingsModal = ({ open, onClose, onStartTour }: SettingsModalProps
           <AlertDialogHeader>
             <AlertDialogTitle>{t("settings.restoreConfirmTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {pendingImport && t("settings.restoreConfirmDesc", {
+              {pendingImport && t(sync === "on" ? "settings.restoreConfirmDescICloud" : "settings.restoreConfirmDesc", {
                 trackers: pendingImport.trackers?.length ?? 0,
                 entries: pendingImport.entries?.length ?? 0,
                 notes: pendingImport.notes?.length ?? 0,
@@ -1588,7 +1591,7 @@ export const SettingsModal = ({ open, onClose, onStartTour }: SettingsModalProps
           <AlertDialogHeader>
             <AlertDialogTitle>{t("settings.resetConfirmTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("settings.resetConfirmDesc")}
+              {t(sync === "on" ? "settings.resetConfirmDescICloud" : "settings.resetConfirmDesc")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
