@@ -37,6 +37,9 @@ let observeTimer: ReturnType<typeof setTimeout> | null = null;
 const dirty = new Map<string, number>();
 /** the app's screens are running (a late restore then reloads them, so a half-done onboarding never stays) */
 let started = false;
+/** "Reset all data" was tapped and the page is restarting: a round already on its way stops before it writes here
+ *  (it would put the cloud's days back into the emptied phone and drop the reset mark; seen Dec 3 2026) */
+let halted = false;
 
 export const getSyncStatus = () => ({ status, lastSync });
 
@@ -107,11 +110,13 @@ const announce = (keys: string[]) => {
 
 /** One round: look, load, merge, write here, save there (again on a conflict). */
 const round = async (restore: boolean): Promise<void> => {
-  if (!backend || paused()) return;
+  if (!backend || paused() || halted) return;
   const st = await withTimeout(backend.status(), 15000);
+  if (halted) return;
   if (st.state !== "available") { setStatus(st.state === "unknown" || st.state === "unavailable" ? (lastSync ? "on" : "off") : "off"); return; }
   for (let attempt = 0; attempt < 4; attempt++) {
     const got = await withTimeout(backend.load(), 30000);
+    if (halted) return;
     let remote = null;
     if (got.exists) {
       if (got.unreadable || typeof got.data !== "string") { setStatus("error"); return; }
@@ -122,6 +127,9 @@ const round = async (restore: boolean): Promise<void> => {
     // the same synchronous stretch from here to the local write: no screen can write in between
     flushObserve();
     const ledger: Ledger = loadLedger(store);
+    // a reset made on this phone and not yet in iCloud counts in every round, not only at launch
+    const resetMark = Number(store.getItem(RESET_KEY) || 0);
+    if (resetMark) ledger.resetAt = Math.max(ledger.resetAt ?? 0, resetMark);
     observe(store, ledger);
     if (st.account) {
       if (ledger.account && ledger.account !== st.account && remote) { setStatus("otherAccount"); return; }
@@ -145,6 +153,7 @@ const round = async (restore: boolean): Promise<void> => {
     if (restored && started) setTimeout(() => window.location.reload(), 50);
     if (res.changedDoc) {
       const saved = await withTimeout(backend.save({ data: JSON.stringify(res.doc) }), 30000);
+      if (halted) return;
       if (!saved.ok && saved.conflict) continue; // another device saved first: merge with its copy
       if (!saved.ok) { setStatus("error"); return; }
     }
@@ -168,7 +177,7 @@ const run = (restore = false): Promise<void> => {
 
 /** Syncs soon (after each save), or right away (delay 0). */
 export const requestSync = (delay = 0) => {
-  if (!backend || paused()) return;
+  if (!backend || paused() || halted) return;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { saveTimer = null; void run(); }, delay);
 };
@@ -208,6 +217,8 @@ export const bootSync = async (): Promise<void> => {
 /** "Reset all data": clears this phone and, through resetAt, the iCloud copy and every other device. Test data on
  *  this phone (paused) resets this phone only. */
 export const resetEverywhere = () => {
+  halted = true;
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
   const wasPaused = paused();
   window.localStorage.clear();
   if (!wasPaused) { try { window.localStorage.setItem(RESET_KEY, String(Date.now())); } catch { /* fine */ } }

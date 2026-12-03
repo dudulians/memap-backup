@@ -9,7 +9,7 @@ const URL = `http://localhost:${PORT}/`;
 const b = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" });
 
 // ---------- the fake iCloud: one copy, a tag, an on/off switch ----------
-const cloud = { data: null, tag: null, n: 0, offline: false, inject: null, conflicts: 0, saves: [] };
+const cloud = { data: null, tag: null, n: 0, offline: false, inject: null, conflicts: 0, saves: [], delayGet: 0 };
 const doc = () => (cloud.data ? JSON.parse(cloud.data) : null);
 const docItems = (key) => (doc()?.keys?.[key]?.i ?? []);
 const docDead = (key) => (doc()?.keys?.[key]?.d ?? []);
@@ -23,7 +23,8 @@ const device = async (name, opts = {}) => {
   dev.ctx = await b.newContext({ viewport: { width: 390, height: 800 } });
   await dev.ctx.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
   await dev.ctx.exposeBinding("__cloudStatus", () => ({ state: dev.state, account: dev.account }));
-  await dev.ctx.exposeBinding("__cloudGet", () => {
+  await dev.ctx.exposeBinding("__cloudGet", async () => {
+    if (cloud.delayGet) await new Promise((r) => setTimeout(r, cloud.delayGet)); // a slow network
     if (cloud.offline) throw new Error("network");
     return cloud.data ? { data: cloud.data, tag: cloud.tag } : null;
   });
@@ -267,6 +268,32 @@ await sync(E); await sync(F); await sync(E);
 const sE = await state(E), sF = await state(F);
 check("two phones with days from before: nothing lost, both the same", same(sE.entries, sF.entries) && sE.entries.length === 4, sE.entries.join(" "));
 await E.ctx.close(); await F.ctx.close();
+
+// ---------- 16. Reset all data while a sync is already on its way (Dec 3: her first reset brought days back) ----------
+// The round has loaded nothing yet when Reset is tapped; its answer arrives after the phone was emptied.
+// (a plain phone: E and F re-seed themselves on every load)
+const G = await device("G");
+await open(G);
+await answer(G, "g1", iso(0), true); await answer(G, "g1", iso(1), false);
+await sync(G);
+check("phone G's days are in iCloud before the reset", docItems("memap_entries").length >= 2 && (await state(G)).entries.length >= 2);
+const E16 = G;
+cloud.delayGet = 1500;
+await E16.page.evaluate(async () => {
+  const m = await import("/src/lib/sync/index.ts");
+  void m.syncNow();
+  await new Promise((r) => setTimeout(r, 200));
+  m.resetEverywhere();
+});
+await E16.page.waitForTimeout(3000); // the restart is late: the old round finishes first (it may restart the page itself)
+cloud.delayGet = 0;
+const e16 = await state(E16);
+const mark16 = await E16.page.evaluate(() => !!localStorage.getItem("memap_sync_reset"));
+check("a sync on its way when Reset is tapped puts nothing back", e16.entries.length === 0 && e16.trackers.length === 0 && mark16, `${e16.entries.length} answers, reset mark ${mark16}`);
+await E16.page.reload(); await E16.page.waitForTimeout(2500); await sync(E16);
+const e16b = await state(E16);
+check("…and after the restart: empty here and in iCloud", e16b.entries.length === 0 && docItems("memap_entries").length === 0 && !!doc().resetAt, `${e16b.entries.length} answers here, ${docItems("memap_entries").length} in iCloud`);
+await E16.ctx.close();
 
 console.log(errors.length ? `page errors:\n${errors.join("\n")}` : "no page errors");
 check("no page errors", errors.length === 0);
