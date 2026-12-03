@@ -42,7 +42,12 @@ workflows:
         # didn't write the team into the .pbxproj.
         APPLE_TEAM_ID: "X4QQRGJ6C4"
       node: 22.11.0
-      xcode: latest
+      # Pinned, never "latest" (Dec 3 2026): "latest" moved to Xcode 27.2 and build #74 crashed
+      # at launch on every phone. Apps built with the iOS 27 SDK must use the UIScene life
+      # cycle or iOS won't launch them (Apple TN3187), and this AppDelegate has no scenes yet.
+      # #71 (the approved 2.0) was built with 26.6. Move up only after adopting UIScene and
+      # trying the build in TestFlight; Apple will require the iOS 27 SDK for uploads in spring 2027.
+      xcode: 26.6
       cocoapods: default
 
     scripts:
