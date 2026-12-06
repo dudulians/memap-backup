@@ -19,6 +19,7 @@ import { haptics } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import type { Tracker } from "@/types/tracker";
+import { askedIds } from "@/lib/nearTwins";
 
 /** An island as on the globe, at its stage (day and night pictures). */
 const Pic = ({ id, days, w = 92 }: { id: IslandId; days: number; w?: number }) => {
@@ -271,5 +272,5 @@ export const LinkTry = ({ r, of }: { r: Pick<Route, "first" | "second" | "nextDa
   return <button type="button" data-link-try="ask" onClick={go} className="raised-btn mt-4 w-full justify-center">{t("link.tryAsk")}</button>;
 };
 
-/** The library questions the person already has (not offered again under "Not sure"). */
-export const trackedTemplates = (trackers: Tracker[]) => new Set(trackers.filter((x) => !x.archived).map((x) => templateIdOf(x)).filter((x): x is string => !!x));
+/** The library questions the person already has, in these or other words (not offered again under "Not sure"). */
+export const trackedTemplates = (trackers: Tracker[]) => askedIds(trackers);

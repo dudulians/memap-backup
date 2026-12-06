@@ -16,6 +16,7 @@ import { trackerPolarity } from "@/lib/correlations";
 import { getDoorState } from "@/lib/doors";
 import { RELATED_QUESTIONS } from "@/lib/relatedQuestions";
 import { templateIdOf } from "@/lib/answerPhrases";
+import { askedIds } from "@/lib/nearTwins";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
 
 // --- 1. "Mostly on such days" -------------------------------------------------------------------------------
@@ -104,6 +105,8 @@ export const notItFindings = (trackers: Tracker[], entries: TrackerEntry[], offe
     if (!answers.has(e.trackerId)) answers.set(e.trackerId, new Map());
     answers.get(e.trackerId)!.set(e.date, e.value);
   }
+  // what she asks in any words is not offered to watch (Dec 6 2026)
+  const asked = askedIds(live);
   const out: (NotIt & { days: number })[] = [];
   for (const [tplB, b] of byTpl) {
     const bHard = hardYesOf(b);
@@ -129,7 +132,7 @@ export const notItFindings = (trackers: Tracker[], entries: TrackerEntry[], offe
       if (n1 + n2 < NOT_IT.minDays || n1 < NOT_IT.minSide || n2 < NOT_IT.minSide || k1 + k2 < NOT_IT.minHard) continue;
       if ((isCycle(a) || isCycle(b)) && n1 + n2 < CYCLE_DAYS) continue;
       if (Math.abs(k1 / n1 - k2 / n2) >= NOT_IT.maxDiff) continue;
-      const watch = causes.filter((id) => !byTpl.has(id) && offered(id)).slice(0, 3);
+      const watch = causes.filter((id) => !byTpl.has(id) && !asked.has(id) && offered(id)).slice(0, 3);
       out.push({ outcome: b, cause: a, causeHardYes: aHard, outcomeHardYes: bHard, k1, n1, k2, n2, watch, days: n1 + n2 });
     }
   }

@@ -395,11 +395,13 @@ export const overlapping = (x: Experiment): Experiment[] => {
 };
 /** Start a test: adds "Did you…?" to the island, from today (a weekly goal adds nothing:
  *  it watches the question she has). */
-export const startExperiment = async (island: string, change: string, question: string, from?: string, opts: { same?: boolean; perWeek?: number; night?: boolean; later?: boolean; wake?: string; doneWhen?: boolean; link?: string; scope?: { trackerId: string; yes: boolean }; askAs?: string } = {}): Promise<Experiment> => {
+export const startExperiment = async (island: string, change: string, question: string, from?: string, opts: { same?: boolean; watchId?: string; perWeek?: number; night?: boolean; later?: boolean; wake?: string; doneWhen?: boolean; link?: string; scope?: { trackerId: string; yes: boolean }; askAs?: string } = {}): Promise<Experiment> => {
   track("experiment_started", { from: from ? "action_point" : opts.link ? "link" : "pick", goal: !!opts.same, night: !!opts.night });
   const extra = { ...(opts.night ? { night: true } : {}), ...(opts.later ? { later: true } : {}), ...(opts.wake ? { wake: opts.wake } : {}), ...(opts.doneWhen === false ? { doneWhen: false } : {}), ...(opts.link ? { link: opts.link } : {}), ...(opts.scope ? { scope: opts.scope } : {}) };
-  if (opts.same && from) {
-    const g: Experiment = { id: `${Date.now()}-goal`, island, trackerId: from, change, start: isoLocal(new Date()), from, same: true, ...(opts.perWeek ? { perWeek: opts.perWeek } : {}), ...extra };
+  // no new question: the test watches one she has, the one it came from or another that asks the same (watchId, Dec 6 2026)
+  const watchId = opts.watchId ?? from;
+  if (opts.same && watchId) {
+    const g: Experiment = { id: `${Date.now()}-goal`, island, trackerId: watchId, change, start: isoLocal(new Date()), ...(from ? { from } : {}), same: true, ...(opts.perWeek ? { perWeek: opts.perWeek } : {}), ...extra };
     save([...getExperiments().filter((e) => e.reviewed || !sameChange(e.change, change)), g]);
     window.dispatchEvent(new Event("memap-settings-changed"));
     return g;

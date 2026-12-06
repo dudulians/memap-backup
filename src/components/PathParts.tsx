@@ -94,10 +94,11 @@ export const PathNode = ({ stop, look, children, onClick, label, refEl, dataStop
 /** Over the step to do now (her note, Nov 4 2026: "как у дуолинго"): one big
  *  short word with a tail pointing down at its light, bobbing gently. It
  *  starts the step; the light itself opens its card. */
-export const StartBubble = ({ stop, label, aria, onClick }: { stop: Stop; label: string; aria: string; onClick: () => void }) => (
+// `note`: a second, smaller line under the word (Dec 6 2026: "You can change them tonight" on a morning's questions)
+export const StartBubble = ({ stop, label, note, aria, onClick }: { stop: Stop; label: string; note?: string; aria: string; onClick: () => void }) => (
   <button type="button" aria-label={aria} onClick={() => { haptics.medium(); onClick(); }}
     className="path-start absolute z-[5]" style={{ left: stop.x, top: stop.y - stop.r - 22 }}>
-    <span className="path-start-body">{label}</span>
+    <span data-start-note={note ? "" : undefined} className={cn("path-start-body", note && "has-note")}>{label}{note && <span className="path-start-note">{note}</span>}</span>
   </button>
 );
 

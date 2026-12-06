@@ -14,7 +14,7 @@ import { getSuspectTemplateIds, getTemplatesByIds, matchTemplateIdByTitle } from
 import type { LifeStreamTemplate } from "@/lib/lifeStreams";
 import { track } from "@/lib/analytics";
 import { HOME_HARM_IDS } from "@/lib/supportLines";
-import { coveredIds } from "@/lib/nearTwins";
+import { askedIds } from "@/lib/nearTwins";
 
 const KEY = "memap_hunches";
 const DAY_KEY = "memap_hunch_day";
@@ -103,7 +103,7 @@ export const suspectsFor = (target: Tracker, trackers: Tracker[]): Suspect[] => 
   const tracked = tpls.filter((tpl) => byTemplate.has(tpl.id)).map((tpl) => ({ kind: "tracked" as const, tracker: byTemplate.get(tpl.id)! }));
   // a partner-harm question is never offered as a new one (one she already has stays above)
   // never a near-copy of a question she asks ("Feeling drained" beside "Drained after work", Nov 14 2026)
-  const covered = coveredIds(trackers);
+  const covered = askedIds(trackers);
   const fresh = tpls.filter((tpl) => !byTemplate.has(tpl.id) && !covered.has(tpl.id) && !tpl.askOnly && !CHOSEN_ONLY_IDS.has(tpl.id)).map((template) => ({ kind: "template" as const, template }));
   return [...tracked.slice(0, 3), ...fresh].slice(0, 6);
 };

@@ -451,7 +451,7 @@ export const EveningPath = ({
     if (s.kind === "why") return "228 36% 60%";
     return "var(--coin-teal)";
   };
-  const viewOf = (n: PNode, i: number): { look: NodeLook; icon: ReactNode; title: string; sub?: string; action?: string; hue?: string } => {
+  const viewOf = (n: PNode, i: number): { look: NodeLook; icon: ReactNode; title: string; sub?: string; action?: string; note?: string; hue?: string } => {
     const current = i === currentNode;
     if (n.kind === "past") return { look: "done", icon: <Check className="h-6 w-6" strokeWidth={3} />, title: cap(weekdayName(n.date)) };
     if (n.kind === "missed") return { look: "empty", icon: null, title: cap(weekdayName(n.date)), sub: t("path.notFilled") };
@@ -501,7 +501,7 @@ export const EveningPath = ({
     const overTry = s.kind === "test" ? runningExperiments().find((x) => experimentOver(x)) : undefined;
     const linkSides = s.sides ? `${cap(answerPhrase(t, byIdTr(s.sides.first), s.sides.firstYes))} · ${cap(answerPhrase(t, byIdTr(s.sides.second), s.sides.secondYes))}` : null;
     const addedSub = s.added && !s.done ? (s.trackerIds.length - s.answered === 1 && s.trackerIds.length === 1 ? cardQuestion(byIdTr(s.trackerIds[0])!) : t("path.questions", { count: s.trackerIds.length - s.answered })) : undefined;
-    if (!current) return { look, icon, hue, title: stepName(s), sub: s.skipped ? t("path.skipped") : s.kind === "why" && !s.done ? whySub : s.kind === "game" && hunchReady ? t("hunch.checkedSub") : s.kind === "unload" ? t("unload.sub") : addedSub ?? (s.fresh && !s.done ? t("path.newIsland") : undefined) };
+    if (!current) return { look, icon, hue, title: stepName(s), sub: s.skipped ? t("path.skipped") : s.kind === "why" && !s.done ? whySub : s.kind === "game" && hunchReady ? t("hunch.checkedSub") : s.kind === "unload" ? t("unload.sub") : addedSub ?? (s.fresh && !s.done ? t("path.newIsland") : s.early ? t("path.earlySub") : undefined) };
     const left = s.trackerIds.length - s.answered;
     if (s.kind === "task") return { look, icon, hue, title: stepName(s), sub: t(`path.task.${s.task}.line`), action: t("act.open") };
     if (s.kind === "game") return { look, icon, hue, title: stepName(s), sub: hunchReady ? t("hunch.checkedSub") : cap(hunchThing) || t("hunch.sub"), action: hunchReady ? t("hunch.see") : t("hunch.guess") };
@@ -517,6 +517,8 @@ export const EveningPath = ({
       look, icon, hue, title: stepName(s),
       sub: s.answered > 0 ? t("path.left", { count: left }) : t("path.questions", { count: left }),
       action: s.answered > 0 ? t("path.continue") : t("path.start"),
+      // before the evening (her note, Dec 6 2026): the mark that the answers can still change tonight, under Start
+      note: s.early ? t("path.earlySub") : undefined,
     };
   };
 
@@ -537,13 +539,15 @@ export const EveningPath = ({
   };
   // her step shows a Start bubble only when it has something to start ("Done for today" after the bubbles has none)
   const bubbleOn = currentNode > 0 && !!nodes[currentNode] && !!viewOf(nodes[currentNode], currentNode).action;
+  // a Start bubble with its second line ("You can change them tonight") stands taller
+  const bubbleNote = bubbleOn && !!viewOf(nodes[currentNode], currentNode).note;
   const labelKey = nodes.map((n, i) => (n.kind === "chest" && quietChest ? 1 : linesOf(viewOf(n, i).title))).join(",");
   const stops = useMemo(() => {
     // room above her step for its Start bubble (the first light included)
     const out = weekStops(width, nodes.map((n, i) => (n.kind === "chest" ? R_CHEST : n.kind === "step" || n.kind === "end" ? (i === currentNode ? R_CURRENT : R_STEP) : R_DAY)), 74);
     // room for the Start bubble only over a step that has one: "Done for today" has none, and the room stood empty
     // over it (her phone, Nov 15 2026: a big gap after "Guess the cause", then "Done for today")
-    if (bubbleOn) for (let k = currentNode; k < out.length; k++) out[k] = { ...out[k], y: out[k].y + 70 };
+    if (bubbleOn) for (let k = currentNode; k < out.length; k++) out[k] = { ...out[k], y: out[k].y + 70 + (bubbleNote ? 20 : 0) };
     // a name on two lines (her step's name stands 10px lower) pushes the lights below it down, so the next light never
     // covers it (old-user walk, Nov 15 2026: "Work · My own and more" ran under the next light)
     const lines = labelKey.split(",").map(Number);
@@ -553,7 +557,12 @@ export const EveningPath = ({
       if ((lines[k] ?? 1) > 1) push += ((lines[k] ?? 1) - 1) * 18 + 12 + (k === currentNode ? 10 : 0);
     }
     return out;
-  }, [nodes, width, currentNode, labelKey, bubbleOn]);
+  }, [nodes, width, currentNode, labelKey, bubbleOn, bubbleNote]);
+  // the point brought to the middle: her light, 20px lower when its Start bubble has the second line, so the lights
+  // above keep their place (old-user re-check, Dec 7 2026: yesterday's light went under the "Miss the old look?" card)
+  const aimY = (i: number) => stops[i].y - (i === currentNode && bubbleNote ? 20 : 0);
+  const aimRef = useRef(aimY);
+  aimRef.current = aimY;
   const height = stops[chestIndex].y + R_CHEST + 56;
 
 
@@ -767,7 +776,7 @@ export const EveningPath = ({
       if (!box || !main) return;
       placedRef.current = true;
       measure(main);
-      const d = box.getBoundingClientRect().top + stops[focus].y - (main.getBoundingClientRect().top + mid.current);
+      const d = box.getBoundingClientRect().top + aimY(focus) - (main.getBoundingClientRect().top + mid.current);
       if (firstTime) { main.scrollTop += d; frameRef.current(); }
       else if (Math.abs(d) > 2) { modeRef.current = "auto"; main.scrollBy({ top: d, behavior: reduceQuery().matches ? "auto" : "smooth" }); }
       if (!firstTime) return;
@@ -780,7 +789,7 @@ export const EveningPath = ({
         const b2 = boxRef.current;
         if (!b2) return;
         measure(main);
-        const d2 = b2.getBoundingClientRect().top + stopsRef.current[focusIdxRef.current].y - (main.getBoundingClientRect().top + mid.current);
+        const d2 = b2.getBoundingClientRect().top + aimRef.current(focusIdxRef.current) - (main.getBoundingClientRect().top + mid.current);
         if (Math.abs(d2) > 6) { main.scrollTop += d2; frameRef.current(); }
       };
       const ro = new ResizeObserver(settle);
@@ -790,8 +799,6 @@ export const EveningPath = ({
       window.setTimeout(() => { ro.disconnect(); timers.forEach(clearTimeout); }, 2500);
     });
   }, [hasPath, focus]); // eslint-disable-line react-hooks/exhaustive-deps
-  const stopsRef = useRef(stops);
-  stopsRef.current = stops;
   const focusIdxRef = useRef(focus);
   focusIdxRef.current = focus;
 
@@ -829,7 +836,7 @@ export const EveningPath = ({
   const toMiddle = (i: number) => {
     const box = boxRef.current, main = box?.closest("main");
     if (!box || !main) return null;
-    return { main, d: box.getBoundingClientRect().top + stops[i].y - (main.getBoundingClientRect().top + mid.current) };
+    return { main, d: box.getBoundingClientRect().top + aimY(i) - (main.getBoundingClientRect().top + mid.current) };
   };
   // (a light tapped low on the screen comes up: the opened-card effect above scrolls it whole into view)
   const backToStep = () => {
@@ -1487,7 +1494,7 @@ export const EveningPath = ({
                 {/* no names on the lights (her: "как у дуолинго и попроще"); over her
                     step one short word that starts it, pointing at its light */}
                 {i === currentNode && open !== i && act && (
-                  <StartBubble stop={p} label={v.action ?? t("path.start")} aria={`${v.title}: ${v.action ?? t("path.start")}`} onClick={act} />
+                  <StartBubble stop={p} label={v.action ?? t("path.start")} note={v.note} aria={`${v.title}: ${v.action ?? t("path.start")}${v.note ? `. ${v.note}` : ""}`} onClick={act} />
                 )}
                 <LightLabel stop={p} text={v.title} dim={v.look === "locked" || v.look === "empty" || lockedGame} below={i === currentNode ? 10 : 0} boxW={width} />
                 <PathNode stop={p} look={lockedGame ? "locked" : v.look} hue={v.hue} label={v.title} onClick={() => tap(i)} dataStop={i}

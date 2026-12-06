@@ -32,6 +32,18 @@ export const IDEA_MEASURES: Record<string, string[]> = {
   outAmongPeople: ["isolated-at-home"], pillsWithHabit: ["took-meds"],
 };
 
+/** Her own question that already asks a change (the try "Put the phone away an hour before bed" ← "Screens before
+ *  bed?"): a try of that change watches it instead of adding a second one (her note, Dec 6 2026). */
+export const measuringQuestion = (idea: string | null | undefined, trackers: Tracker[]): Tracker | null => {
+  const ids = idea ? IDEA_MEASURES[idea] : undefined;
+  if (!ids) return null;
+  for (const id of ids) {
+    const tr = trackers.find((x) => !x.archived && x.source !== "play" && !x.id.endsWith("-test") && x.answerType === "boolean" && templateIdOf(x) === id);
+    if (tr) return tr;
+  }
+  return null;
+};
+
 const DAYS = 14;
 const MIN_ANSWERS = 5;
 const SHARE = 0.7;

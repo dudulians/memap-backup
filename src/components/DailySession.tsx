@@ -21,6 +21,7 @@ import confetti from "canvas-confetti";
 import { isPlayful } from "@/lib/playful";
 import { LIFE_STREAMS, LifeStreamTemplate } from "@/lib/lifeStreams";
 import { getRelatedQuestions, matchTemplateIdByTitle } from "@/lib/relatedQuestions";
+import { askedIds } from "@/lib/nearTwins";
 import { getEntries, getTrackers, saveTrackers } from "@/lib/storage";
 import { uuid } from "@/lib/uuid";
 import { playSwipeSound, preloadSounds } from "@/lib/feedback";
@@ -276,6 +277,8 @@ export const DailySession = ({
         const tplId = matchTemplateIdByTitle(tr.title);
         if (tplId) existingIds.add(tplId);
       });
+      // and what she asks in other words: a near-copy, her own words, a try's question (Dec 6 2026)
+      for (const id of askedIds(trackers)) existingIds.add(id);
 
       // Recently-played: persisted in localStorage so repeated rounds
       // don't immediately resurface the same templates the user just

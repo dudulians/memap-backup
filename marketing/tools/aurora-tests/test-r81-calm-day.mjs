@@ -1,5 +1,6 @@
 // v100 (her notes, Nov 8 2026): a calm path (one questions step up to 10, at most 3 other steps),
-// today's questions wait for the evening before 17:00, "Worth watching" tip a day, any-order hint,
+// today's questions wait for the evening before 17:00 (until Dec 6 2026: now they come first, marked "you can change them
+// tonight"; test-r194), "Worth watching" tip a day, any-order hint,
 // You → this calendar week. Model checks at 11:00 / 20:00, then the real screen at 11:00.
 import { chromium } from "playwright-core";
 const SHOTS = "aurora-tests/work/r81";
@@ -32,7 +33,7 @@ const model = async (hour) => p.evaluate(async (hour) => {
   const ps = await import("/src/lib/pathSteps.ts"), st = await import("/src/lib/storage.ts");
   const now = new Date(); now.setHours(hour, 0, 0, 0);
   const m = ps.pathModel(await st.getTrackers(), await st.getEntries(), now);
-  return m.steps.map((s) => `${s.id}${s.tonight ? " (tonight)" : ""}${s.done ? " ✓" : ""}${s.trackerIds?.length ? ` [${s.answered}/${s.trackerIds.length}]` : ""}`);
+  return m.steps.map((s) => `${s.id}${s.tonight ? " (tonight)" : ""}${s.early ? " (early)" : ""}${s.done ? " ✓" : ""}${s.trackerIds?.length ? ` [${s.answered}/${s.trackerIds.length}]` : ""}`);
 }, hour);
 
 const out = {};
@@ -40,7 +41,8 @@ await seed(11); out.at11 = await model(11);
 await seed(20); out.at20 = await model(20);
 const check = {
   oneQuestionsStep: out.at11.filter((s) => s.startsWith("q:")).length === 1,
-  questionsLastAt11: out.at11[out.at11.length - 1].startsWith("q:") && out.at11[out.at11.length - 1].includes("tonight"),
+  // Dec 6 2026: the morning starts with today's questions, marked (her note), not with them at the end
+  questionsFirstAt11: (() => { const s0 = out.at11.find((s) => !s.includes("✓") && !s.startsWith("report")); return !!s0 && s0.startsWith("q:") && s0.includes("(early)") && !s0.includes("tonight"); })(),
   tipStep: out.at11.some((s) => s.startsWith("tip:")),
   extrasAtMost3: out.at11.filter((s) => /^(report|test|act|link|task|game|tip)/.test(s)).length <= 3,
   questionsFirstAt20: out.at20.findIndex((s) => s.startsWith("q:")) < out.at20.findIndex((s) => s.startsWith("tip:")),

@@ -88,6 +88,12 @@ const App = () => {
             setTimeout(() => window.dispatchEvent(new CustomEvent("memap-open-helps", { detail: { id: ex.test ? String(ex.test) : undefined } })), 400);
             return;
           }
+          // answered in the morning (Dec 6 2026): the evening one opens today's answers to change, not the questions again
+          if (getUiMode() === "new" && kind === "evening_check") {
+            window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "cards" } }));
+            setTimeout(() => window.dispatchEvent(new Event("memap-check-today")), 50);
+            return;
+          }
           if (getUiMode() === "new" && kind === "rule") {
             window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "patterns", open: "all", section: "signals", back: true } }));
             return;

@@ -52,6 +52,9 @@ const localISODate = (date: Date): string => {
 // Today is "filled" when every active (non-archived) tracker has an
 // entry for today's date. If there are no active trackers, treat as
 // filled (nothing to remind about).
+/** the day whose questions were all answered before the evening (YYYY-MM-DD) */
+const ANSWERED_EARLY_KEY = "memap_answered_early";
+
 const isTodayFilled = async (): Promise<boolean> => {
   try {
     const [trackers, entries] = await Promise.all([getTrackers(), getEntries()]);
@@ -195,6 +198,18 @@ export const reminderPlan = async (
   const [hour, minute] = settings.time.split(":").map(Number);
   const now = new Date();
   const todayFilled = await isTodayFilled();
+  // Answered before the evening (her note, Dec 6 2026: today's questions come first in the morning, "можно поменять
+  // вечером"): the evening reminder still comes and asks to check them, if it fires in the evening. The day's mark is
+  // kept, because the queue is rebuilt again later in the day (an app start at 18:00).
+  const checkTonight = await (async () => {
+    if (!todayFilled || getUiMode() !== "new") return false;
+    try {
+      const { EVENING_AT } = await import("@/lib/pathSteps");
+      const today = localISODate(now);
+      if (now.getHours() < EVENING_AT) localStorage.setItem(ANSWERED_EARLY_KEY, today);
+      return localStorage.getItem(ANSWERED_EARLY_KEY) === today && hour >= EVENING_AT;
+    } catch { return false; }
+  })();
 
   // Pull active trackers so each day's notification can surface a
   // specific question from the user's own list. Rotating through the
@@ -258,8 +273,18 @@ export const reminderPlan = async (
     // earlier day in the window).
     if (fireAt <= now) continue;
     // Skip today if user already filled everything for today — no
-    // point reminding them to do something they've done.
-    if (offset === 0 && todayFilled) continue;
+    // point reminding them to do something they've done. Unless that was in the morning: then the evening one asks
+    // whether the day changed anything (Dec 6 2026).
+    if (offset === 0 && todayFilled) {
+      if (checkTonight) notifications.push({
+        id: dateToNotificationId(fireAt),
+        title: i18n.t("notifications.checkTitle"),
+        body: i18n.t("notifications.checkBody"),
+        schedule: { at: fireAt, allowWhileIdle: true },
+        extra: { kind: "evening_check", variant: "check" },
+      });
+      continue;
+    }
 
     // Rotate through active trackers so day N picks tracker N % length.
     // Deterministic rotation (not random) so the sequence feels

@@ -2361,6 +2361,10 @@ html[data-ui="new"][data-theme="aurora"] .missed-day { background: hsl(var(--sur
   box-shadow: 0 10px 22px -12px rgba(16, 42, 56, .55); animation: pathStartBob 2.4s ease-in-out infinite; }
 .path-start-body::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 14px; height: 14px; margin-left: -7px; background: inherit; border-radius: 0 0 4px 0; transform: rotate(45deg); }
 html[data-ui="new"][data-theme="aurora"] .path-start-body { background: hsl(var(--surface)); color: #8FE3D2; box-shadow: 0 10px 22px -12px rgba(0, 0, 0, .7); }
+/* a second line under Start (a morning's questions: "You can change them tonight", Dec 6 2026) */
+.path-start-body.has-note { height: auto; padding: 8px 18px 9px; line-height: 1.1; white-space: nowrap; }
+.path-start-note { display: block; margin-top: 3px; font-size: 13px; font-weight: 700; color: hsl(var(--foreground) / .6); }
+html[data-ui="new"][data-theme="aurora"] .path-start-note { color: hsl(0 0% 100% / .7); }
 @keyframes pathStartBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .path-start-body { animation: none; } }
 .path-week-label { margin: 0 auto; width: fit-content; padding: 4px 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--foreground) / .55); }

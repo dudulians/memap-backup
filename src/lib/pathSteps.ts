@@ -83,8 +83,11 @@ export interface Step {
   /** "link": her first link was found today: see it happen on her map (src/components/LinkMoment.tsx) */
   /** "why": add reasons to the last days' fights or headaches, skippable (src/lib/reasons.ts, src/components/ReasonSheet.tsx) */
   kind: "auto" | "fill" | "questions" | "task" | "game" | "act" | "test" | "unload" | "grew" | "discover" | "link" | "report" | "tip" | "why";
-  /** today's questions before the evening: they wait at the end of the path (Nov 8 2026) */
+  /** the day onboarding was done, before the evening: today's questions wait at the end of the path (Nov 8 2026) */
   tonight?: boolean;
+  /** today's questions before the evening on any other day: first, as always, marked "you can change them tonight"
+   *  (her note, Dec 6 2026) */
+  early?: boolean;
   /** "Worth watching": today's tip */
   tipId?: string;
   discover?: DiscoverId;
@@ -876,13 +879,18 @@ export const pathModel = (trackers: Tracker[], entries: TrackerEntry[], now = ne
   for (const s of steps) if (promised(s)) keep.add(s);
   for (let i = steps.length - 1; i >= 0; i--) if (EXTRA_ORDER.includes(steps[i].kind) && !steps[i].done && !keep.has(steps[i])) steps.splice(i, 1);
 
-  // Before the evening (her note, Nov 8 2026: after yesterday's answers "предложить что-то поделать
-  // и потом написать: заполни сегодня"): today's questions not started yet wait for the evening, at the
-  // end of the path, and the boat goes to something to do now. They can still be answered any time.
+  // Before the evening, a new day starts with today's questions (her note, Dec 6 2026: «когда человек приходит в новый
+  // день, ему сразу даются вопросы пройти за день, даже если утро, с пометкой, что можно поменять вечером»; it replaces
+  // the Nov 8 rule that sent them to the end of the path until 17:00). The evening reminder then asks to check them.
+  // The day onboarding was done keeps that rule: yesterday's answers were just given, so today's wait for the evening.
   if (now.getHours() < EVENING_AT) {
     const waits = steps.filter((s) => s.kind === "questions" && !s.done && s.answered === 0);
-    for (const s of waits) s.tonight = true;
-    if (waits.length > 0) steps.splice(0, steps.length, ...steps.filter((s) => !waits.includes(s)), ...waits);
+    if (started === today) {
+      for (const s of waits) s.tonight = true;
+      if (waits.length > 0) steps.splice(0, steps.length, ...steps.filter((s) => !waits.includes(s)), ...waits);
+    } else {
+      for (const s of steps) if (s.kind === "questions" && !s.done) s.early = true;
+    }
   }
 
   // The path only goes forward (her note, Nov 7 2026: "то вперёд, то назад… пусть лучше

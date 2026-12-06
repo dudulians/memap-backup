@@ -32,7 +32,7 @@ import { art, artOf, islandEvenings } from "@/lib/globeArt";
 import { Pressable } from "@/components/ui/pressable";
 import { cardQuestion } from "@/lib/cardText";
 import { busyIdeas, clockTime, goalOf, ideaOf, morningStep, testNameOf, testQuestionOf, quotedTestName } from "@/lib/testWords";
-import { alreadyDoing } from "@/lib/alreadyDoing";
+import { alreadyDoing, measuringQuestion } from "@/lib/alreadyDoing";
 import { EVENING_AT } from "@/lib/pathSteps";
 
 /* Chosen: a teal ring and a teal tick (the Aurora kit, Nov 5 2026: no
@@ -104,11 +104,16 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
   const ideaKey = idea === PLAN ? ideaOf(plan!) : scopedIdea ?? idea;
   const night = !!ideaKey && NIGHT_IDEAS.has(ideaKey);
   // the plan or idea is just the good answer of this very question (from its plan or from its own list of ideas)
-  const watch = !!source && !!ideaKey && (WATCH_IDEAS[ideaKey] ?? []).includes(templateIdOf(source) ?? "");
+  const watchOwn = !!source && !!ideaKey && (WATCH_IDEAS[ideaKey] ?? []).includes(templateIdOf(source) ?? "");
+  // or another of her questions already asks it (her note, Dec 6 2026: the try "Put the phone away an hour before bed"
+  // added «Вчера телефон был убран…» beside her «Был экран за час до сна?»): the try watches that one. Not a change on a
+  // link's days, which is asked only on some days.
+  const watched0 = watchOwn ? source : !goal && !scopedIdea ? measuringQuestion(ideaKey, trackers) : null;
+  const watch = !!watched0;
   const bedHours = ideaKey ? BED_FROM_WAKE[ideaKey] : undefined;
   const [wake, setWake] = useState("07:00");
   const startedAfterAnswers = new Date().getHours() >= EVENING_AT && answeredToday(trackers, entries);
-  const question = (goal || watch) && source ? cardQuestion(source) : idea === PLAN ? testQuestionOf(plan!) : scopedIdea ? scopedQ(scopedIdea) : idea ? t(`experiment.idea.${idea}.q`) : own.trim() ? testQuestionOf(own) : "";
+  const question = goal && source ? cardQuestion(source) : watched0 ? cardQuestion(watched0) : idea === PLAN ? testQuestionOf(plan!) : scopedIdea ? scopedQ(scopedIdea) : idea ? t(`experiment.idea.${idea}.q`) : own.trim() ? testQuestionOf(own) : "";
   const start = async () => {
     if (!island || !change) return;
     haptics.rise();
@@ -118,7 +123,7 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
     const later = !night && !watch && !goal && (startedAfterAnswers || (!!ideaKey && morningStep(ideaKey) && new Date().getHours() >= 12));
     const more = { ...(night ? { night: true } : {}), ...(later ? { later: true } : {}), ...(bedHours ? { wake } : {}) };
     // a hard question watched ("Smoked hookah?"): its "no" is the step done
-    const watched = watch && source ? { same: true, ...(source.problemWhen === "yes" ? { doneWhen: false } : {}) } : null;
+    const watched = watched0 ? { same: true, watchId: watched0.id, ...(watched0.problemWhen === "yes" ? { doneWhen: false } : {}) } : null;
     const opts = goal ? { same: true, perWeek: goal } : watched ? { ...watched, ...more } : more;
     const scoped = scopedIdea && scopeQ ? { scope: { trackerId: scopeQ.id, yes: scopeYes }, askAs: question } : {};
     const x = await startExperiment(island, change, question, from?.trackerId, link ? { ...opts, link, ...scoped } : { ...opts, ...scoped });

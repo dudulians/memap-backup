@@ -311,6 +311,8 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
       setSelectedDate(isoLocal(new Date()));
       setDailySessionOpen(true);
     };
+    // the evening check after morning answers (Dec 6 2026): today's answers, each one changeable
+    const checkToday = () => { setDayOpen({ date: isoLocal(new Date()) }); };
     const scrollToPlay = () => {
       setListOpen(true);
       // Wait a tick so trackers have re-rendered after a play round.
@@ -325,11 +327,13 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
     // questions for today, and TodayTab dispatches it from the session card.
     // Both paths land here so DailySession ownership stays in TodayTab.
     window.addEventListener("memap-open-session", openSession);
+    window.addEventListener("memap-check-today", checkToday);
     window.addEventListener("memap-scroll-to-play", scrollToPlay);
     return () => {
       window.removeEventListener("memap-entries-changed", sync);
       window.removeEventListener("memap-trackers-changed", sync);
       window.removeEventListener("memap-open-session", openSession);
+      window.removeEventListener("memap-check-today", checkToday);
       window.removeEventListener("memap-scroll-to-play", scrollToPlay);
     };
   }, []);

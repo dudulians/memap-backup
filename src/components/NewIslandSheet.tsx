@@ -14,6 +14,7 @@ import { ISLAND_DEFS, islandName, mapPic, WORK_TEMPLATES, type BuiltinIsland, ty
 import { ensureTemplates } from "@/lib/doors";
 import { localizeTrackerQuestion, localizeTrackerTitleRaw } from "@/lib/trackerLocalize";
 import { templateQuestion } from "@/lib/cardText";
+import { askedIds } from "@/lib/nearTwins";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Pressable } from "@/components/ui/pressable";
 
@@ -69,14 +70,16 @@ export const NewIslandSheet = ({
   const present = new Set(islands.map((i) => i.id));
   const topics = TOPICS.filter((x) => !present.has(x.island));
   const [topic, setTopic] = useState<BuiltinIsland | null>(null);
-  const templates = useMemo(() => (topic ? topicTemplates(topic) : []), [topic]);
+  // a question she asks in other words (a near-copy, her own words, a try's question) is not in the list (Dec 6 2026)
+  const asked = useMemo(() => askedIds(trackers), [trackers]);
+  const templates = useMemo(() => (topic ? topicTemplates(topic).filter((tpl) => hasTemplate(trackers, tpl) || !asked.has(tpl.id)) : []), [topic, trackers, asked]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
 
   const openTopic = (id: BuiltinIsland) => {
     haptics.tap();
     const list = topicTemplates(id);
-    const starters = list.filter((tpl) => !hasTemplate(trackers, tpl)).slice(0, 3);
+    const starters = list.filter((tpl) => !hasTemplate(trackers, tpl) && !asked.has(tpl.id)).slice(0, 3);
     setPicked(new Set(starters.map((x) => x.id)));
     setTopic(id);
   };
