@@ -35,9 +35,10 @@ import mixpanel from "mixpanel-browser";
 import { Capacitor } from "@capacitor/core";
 import { useEffect } from "react";
 import { getUiMode } from "@/lib/uiMode";
+import { adProps, resolveAdSource, savedAdSource } from "@/lib/attribution";
 
 /** The version people run (keep with iOS MARKETING_VERSION). */
-export const APP_VERSION = "2.0.1";
+export const APP_VERSION = "2.0.2";
 
 /** Old user (answers from before 2.0) or a new install: decided once, on the first launch of 2.0,
  *  so their numbers never mix (her note, Nov 8 2026). */
@@ -154,8 +155,10 @@ export const initAnalytics = (): void => {
     // on every event (her note, Nov 8 2026: "чтобы не путались со старыми пользователями"): the version,
     // old or new, the phone's language and region setting, where she heard about us when she said
     const source = getSource();
+    // which Apple Ads advert brought this install, once Apple has said (attribution.ts)
+    const ad = savedAdSource();
     // ui: the look this event happened in, new or classic (Nov 11 2026: who stays on the new look, who goes back)
-    mixpanel.register({ app_version: APP_VERSION, cohort: cohort(), onb_variant: onbLabel(), ui: getUiMode(), region: navigator.language || "", ...(source ? { source } : {}) });
+    mixpanel.register({ app_version: APP_VERSION, cohort: cohort(), onb_variant: onbLabel(), ui: getUiMode(), region: navigator.language || "", ...(source ? { source } : {}), ...(ad ? adProps(ad) : {}) });
     // the first launch of this install, once
     try {
       if (!localStorage.getItem("memap_first_open")) {
@@ -163,6 +166,13 @@ export const initAnalytics = (): void => {
         mixpanel.track("first_open", { region: navigator.language || "" });
       }
     } catch { /* counted next time */ }
+    // a new install in its first week asks Apple whether an Apple Ads advert led to it; the answer is sent once and
+    // then rides on every event, so a keyword's people can be followed (do they stay, do they answer in the evening)
+    void resolveAdSource().then((a) => {
+      if (!a) return;
+      track("install_source", adProps(a));
+      registerProps(adProps(a));
+    });
   } catch (err) {
     // Init failure (network blip, blocked by ad blocker, etc.) is
     // not fatal — analytics is best-effort, never a hard dep.
@@ -302,7 +312,10 @@ export type AnalyticsEvent =
   | "notit_watch_added"
   | "link_order_answered"
   | "link_try_opened"
-  | "colorblind_mode";
+  | "colorblind_mode"
+  // Dec 7 2026: Apple's answer, once per install, whether an Apple Ads advert led to it (ad_source apple_ads or
+  // organic, and the campaign, ad group and keyword ids); attribution.ts
+  | "install_source";
 
 /** "Where did you hear about MeMap?" (one tap on Today): kept and put on every later event. */
 export const setSource = (source: string) => {

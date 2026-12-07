@@ -14,6 +14,7 @@
 | **Usage Data → Product Interaction** | события Mixpanel: экраны, «вечер пройден», «открыта связь», «начата проверка», «сделан отчёт» | Analytics | **No** | **No** |
 | **Location → Coarse Location** | Mixpanel определяет страну и город по IP (`ip: true`) | Analytics | **No** | **No** |
 | **Identifiers → Device ID** | случайный id Mixpanel, создаётся на телефоне (не рекламный IDFA) | Analytics | **No** | **No** |
+| **Usage Data → Advertising Data** — *с 2.0.2* | ответ Apple (AdServices), привела ли установку реклама Apple Ads: да/нет и id кампании, группы, ключевого слова (`install_source`, свойства `ad_*`) | Analytics | **No** | **No** |
 | **Diagnostics → Crash Data** | отчёты Sentry о сбоях | App Functionality | **No** | **No** |
 | **Diagnostics → Other Diagnostic Data** | ошибки без падения, модель телефона, версия системы (Sentry) | App Functionality | **No** | **No** |
 
@@ -25,6 +26,8 @@
 
 ## Tracking
 **No.** Данные не соединяются с данными других компаний и не используются для рекламы; IDFA не запрашиваем (поэтому окна App Tracking Transparency нет).
+
+С 2.0.2 (7 дек. 2026, её «Да, добавляй»): новая установка в первую неделю спрашивает Apple через AdServices, была ли это реклама Apple Ads (`src/lib/attribution.ts`, `MeMapAttributionPlugin` в `AppDelegate.swift`). Это ответ самой Apple, без IDFA и без окна ATT, поэтому Tracking остаётся **No** (так же объявлено у Atlas 1.1.2). Добавить в App Privacy строку Advertising Data из таблицы выше **в тот же день, когда 2.0.2 уходит на проверку**, не раньше. Политику на сайте (обновлена 7 дек.) выложить на Netlify в день выхода 2.0.2.
 
 ## Что ещё проверить в Connect
 - Privacy Policy URL: `https://memap-tracker.netlify.app/PRIVACY_POLICY.html`. Новый текст начнёт работать, когда папку `docs` снова перетащат на Netlify Drop.

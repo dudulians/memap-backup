@@ -4,6 +4,7 @@ import CoreHaptics
 import Speech
 import AVFoundation
 import CloudKit
+import AdServices
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -541,5 +542,68 @@ public class ICloudSyncPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve(["ok": true])
         }
         container.privateCloudDatabase.add(operation)
+    }
+}
+
+// MARK: - Apple Ads attribution plugin
+//
+// Whether an Apple Ads advert led to this install, and if so which campaign, ad group and keyword (Dec 7 2026, the
+// same piece as Atlas 1.1.2). AdServices hands the app a token that names nobody; the token is posted to Apple, and
+// Apple answers {"attribution": false} or with the ids of the advert that was tapped. Both halves run here rather than
+// in the WebView: Apple's endpoint sends no CORS headers, so a fetch from the page would be refused.
+// Not the advertising identifier, not App Tracking Transparency (the app never links it and never shows its prompt),
+// not an SDK: one call to Apple, made by the app itself.
+// Only the HTTP status, the yes/no and the three ids leave this class. Apple's answer also carries the advertiser's org
+// id, the ad id, the country and the conversion type; they are dropped here, so nothing downstream can send them on.
+// Whether to ask at all, how often, and what to keep: src/lib/attribution.ts.
+// Same pattern as CoreHapticsPlugin above (class in this file, name injected into packageClassList by codemagic.yaml).
+
+@objc(MeMapAttributionPlugin)
+public class MeMapAttributionPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "MeMapAttributionPlugin"
+    public let jsName = "MeMapAttribution"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "lookup", returnType: CAPPluginReturnPromise)
+    ]
+
+    private static let endpoint = URL(string: "https://api-adservices.apple.com/api/v1/")!
+
+    /// One token, one request, one answer. Never rejects: a failure is status 0.
+    @objc func lookup(_ call: CAPPluginCall) {
+        let token: String
+        do {
+            // fails on the simulator and when the framework has nothing to say
+            token = try AAAttribution.attributionToken()
+        } catch {
+            call.resolve(["status": 0])
+            return
+        }
+
+        var request = URLRequest(url: Self.endpoint)
+        request.httpMethod = "POST"
+        request.setValue("text/plain", forHTTPHeaderField: "Content-Type")
+        request.httpBody = token.data(using: .utf8)
+        request.timeoutInterval = 15
+
+        URLSession.shared.dataTask(with: request) { data, response, _ in
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            var result: [String: Any] = ["status": status]
+
+            if status == 200,
+               let data = data,
+               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                if let attributed = json["attribution"] as? Bool {
+                    result["attribution"] = attributed
+                }
+                for key in ["campaignId", "adGroupId", "keywordId"] {
+                    // Int is 64-bit on every device iOS 15 runs on, and Capacitor passes it to JavaScript as a number
+                    if let number = json[key] as? NSNumber {
+                        result[key] = number.intValue
+                    }
+                }
+            }
+
+            call.resolve(result)
+        }.resume()
     }
 }

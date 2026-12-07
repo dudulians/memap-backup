@@ -95,7 +95,8 @@ export const RESTORE_ONLY_KEYS = [
  *  memap_links_run_day, memap_links_lit, memap_unload_played, memap_unload_days, memap_unload_pace), where the
  *  screens were left (memap_open_tab, memap_patterns_section, memap_links_view, memap_world_next, memap_today_next,
  *  memap_old_tour), the theme (light/dark per device), analytics and crash ids (memap_first_open, memap_cohort,
- *  memap_last_active, memap_source, memap_ab_onb*, memap_sentry_install_verified), reminder bookkeeping
+ *  memap_last_active, memap_source, memap_ab_onb*, memap_sentry_install_verified, memap_ad_source, memap_ad_tries),
+ *  reminder bookkeeping
  *  (memap_notified_cycles, memap_threshold_alerts), owner tools (memap_demo_unlocked) and the sync's own
  *  bookkeeping (memap_sync_*). */
 export const SYNC_OWN_KEYS = ["memap_sync_ledger", "memap_sync_reset", "memap_sync_paused"];
