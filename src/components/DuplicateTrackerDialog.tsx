@@ -77,7 +77,7 @@ export const DuplicateTrackerDialog = ({
               <AlertCircle className="h-5 w-5 text-primary" />
             </div>
             <div className="flex-1">
-              <DialogTitle className="text-lg">
+              <DialogTitle className="text-ms-main">
                 {isArchived ? t("duplicate.archivedTitle") : t("duplicate.title")}
               </DialogTitle>
               <DialogDescription className="mt-1.5">
@@ -104,18 +104,18 @@ export const DuplicateTrackerDialog = ({
                 <Icon className="h-5 w-5 text-foreground" strokeWidth={1.75} />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-medium text-base break-words">{localizeTrackerTitle(existingTracker.title)}</h3>
-                <p className="text-xs uppercase tracking-wider mt-1" style={{ color: `hsl(var(--${categoryColor}))` }}>
+                <h3 className="font-medium text-ms-main break-words">{localizeTrackerTitle(existingTracker.title)}</h3>
+                <p className="text-ms-small uppercase tracking-wider mt-1" style={{ color: `hsl(var(--${categoryColor}))` }}>
                   {localizeTrackerTheme(existingTracker)}
                 </p>
-                <p className="text-sm text-muted-foreground mt-2 break-words">
+                <p className="text-ms-small text-muted-foreground mt-2 break-words">
                   {localizeTrackerQuestion(existingTracker.questionText, existingTracker.title)}
                 </p>
               </div>
             </div>
 
             <div className="pt-3">
-              <p className="text-xs text-muted-foreground">
+              <p className="text-ms-small text-muted-foreground">
                 {trackingDays === 1
                   ? t("duplicate.trackingForOne")
                   : t("duplicate.trackingForMany", { count: trackingDays })}

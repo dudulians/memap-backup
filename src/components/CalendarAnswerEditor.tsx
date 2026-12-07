@@ -150,7 +150,7 @@ export const CalendarAnswerEditor = ({
       ariaTitle={dayTitle}
     >
       <div className="px-6 pt-3 pb-2 flex-shrink-0">
-        <h2 className="text-base font-semibold">
+        <h2 className="text-ms-main font-semibold">
           {dayTitle}
         </h2>
       </div>
@@ -162,7 +162,7 @@ export const CalendarAnswerEditor = ({
               "which tracker is this" hint; the actual question (below)
               is the visual anchor since the user is here to answer it.
               Same hierarchy as TrackerDetails / Today card list. */}
-          <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+          <p className="text-ms-small text-muted-foreground flex items-center gap-1.5">
             {(() => {
               const CIcon = getTrackerIcon(tracker.title, tracker.category);
               return <CIcon className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />;
@@ -204,9 +204,9 @@ export const CalendarAnswerEditor = ({
               {/* Question is the visual anchor here — the user is
                   filling in a past day's answer, so the question
                   itself (with its qualifiers) needs to read like a
-                  headline. Same `text-lg font-medium leading-snug`
+                  headline. Same `text-ms-main font-medium leading-snug`
                   treatment as TrackerDetails. */}
-              <p className="text-lg font-medium leading-snug text-foreground">{cardQuestion(tracker)}</p>
+              <p className="text-ms-main font-medium leading-snug text-foreground">{cardQuestion(tracker)}</p>
             </div>
           </div>
 
@@ -222,7 +222,7 @@ export const CalendarAnswerEditor = ({
                 disabled={saving}
                 aria-pressed={selectedValue === v}
                 className={cn(
-                  "h-14 rounded-2xl text-[17px] transition-all border-[1.5px]",
+                  "h-14 rounded-2xl text-ms-main transition-all border-[1.5px]",
                   selectedValue === v
                     ? "border-foreground bg-foreground/15 font-bold"
                     : "border-foreground/[0.18] bg-foreground/[0.05] font-medium hover:bg-foreground/10"
@@ -244,7 +244,7 @@ export const CalendarAnswerEditor = ({
               type="button"
               onClick={handleClear}
               disabled={saving}
-              className="block mx-auto text-xs text-muted-foreground hover:text-destructive underline underline-offset-2 transition-colors disabled:opacity-50"
+              className="block mx-auto text-ms-small text-muted-foreground hover:text-destructive underline underline-offset-2 transition-colors disabled:opacity-50"
             >
               {t("calendarEditor.clearAnswer")}
             </button>
@@ -253,7 +253,7 @@ export const CalendarAnswerEditor = ({
           {/* "Why?": a fight or a headache on this day, its reasons as chips (saved on tap) */}
           {selectedValue === true && chipIds.length > 0 && (
             <div data-reason-inline>
-              <p className="text-[15px] font-semibold text-muted-foreground">{t("why.step")}</p>
+              <p className="text-ms-main font-semibold text-muted-foreground">{t("why.step")}</p>
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t("why.step")}>
                 {chipsFor(tracker, reasonTags).map((c) => (
                   <button key={c} type="button" aria-pressed={reasonTags.includes(c)} onClick={() => toggleReason(c)} className={cn("chip", reasonTags.includes(c) && "is-on")}>
@@ -270,7 +270,7 @@ export const CalendarAnswerEditor = ({
           {/* Notes section */}
           <div className="space-y-3">
             {notes.length > 0 && (
-              <p className="text-[15px] font-semibold text-muted-foreground flex items-center gap-2">
+              <p className="text-ms-main font-semibold text-muted-foreground flex items-center gap-2">
                 <StickyNote className="h-4 w-4 text-[hsl(var(--coin-gold))]" />
                 {t("calendarEditor.notesForDay")}
               </p>
@@ -286,7 +286,7 @@ export const CalendarAnswerEditor = ({
                     onClick={() => { onClose(); window.dispatchEvent(new CustomEvent("memap-open-notes", { detail: { date } })); }}
                     className="block w-full text-left px-4 py-3 rounded-[18px] bg-foreground/[0.06] border border-foreground/[0.1] active:scale-[0.99] transition-transform"
                   >
-                    <p className="text-[16px] leading-snug text-foreground whitespace-pre-line line-clamp-5">{note.text}</p>
+                    <p className="text-ms-main leading-snug text-foreground whitespace-pre-line line-clamp-5">{note.text}</p>
                   </button>
                 ))}
               </div>
@@ -300,7 +300,7 @@ export const CalendarAnswerEditor = ({
                 size="sm"
                 onClick={() => setShowNoteInput(true)}
                 style={{ touchAction: "manipulation" }}
-                className="w-full rounded-xl h-10 text-sm gap-1.5 border-dashed border-primary/40 text-primary hover:bg-primary/5"
+                className="w-full rounded-xl h-10 text-ms-small gap-1.5 border-dashed border-primary/40 text-primary hover:bg-primary/5"
               >
                 <Plus className="h-4 w-4" />
                 {t("calendarEditor.addNoteForDay")}
@@ -316,14 +316,14 @@ export const CalendarAnswerEditor = ({
                   onChange={e => setNewNoteText(e.target.value)}
                   placeholder={t("calendarEditor.noteInputPh")}
                   rows={3}
-                  className="w-full text-sm rounded-xl border border-border bg-muted/30 p-3 resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground"
+                  className="w-full text-ms-small rounded-xl border border-border bg-muted/30 p-3 resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground"
                 />
                 <div className="flex gap-2">
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => { setShowNoteInput(false); setNewNoteText(""); }}
-                    className="flex-1 rounded-full text-xs h-8"
+                    className="flex-1 rounded-full text-ms-small h-8"
                   >
                     {t("common.cancel")}
                   </Button>
@@ -331,7 +331,7 @@ export const CalendarAnswerEditor = ({
                     size="sm"
                     onClick={handleSaveNote}
                     disabled={savingNote || !newNoteText.trim()}
-                    className="flex-1 rounded-full text-xs h-8"
+                    className="flex-1 rounded-full text-ms-small h-8"
                   >
                     {t("calendarEditor.saveNote")}
                   </Button>

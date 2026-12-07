@@ -843,8 +843,8 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
   // "Deleted: … · Undo" in place of the old pop-up: part of the list, no box around it
   const undoRow = undoLine && (
     <div data-undo-line className="flex items-center gap-3 animate-fade-in">
-      <p className="flex-1 min-w-0 text-[16px] font-medium leading-snug text-muted-foreground">{undoLine.text}</p>
-      <button type="button" onClick={runUndo} className="h-10 shrink-0 px-1 text-[16px] font-bold text-[hsl(var(--coin-teal))]">
+      <p className="flex-1 min-w-0 text-ms-main font-medium leading-snug text-muted-foreground">{undoLine.text}</p>
+      <button type="button" onClick={runUndo} className="h-10 shrink-0 px-1 text-ms-main font-bold text-[hsl(var(--coin-teal))]">
         {t("today.undo")}
       </button>
     </div>
@@ -863,8 +863,8 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
             {emptyAvatar && <img className="who" src={emptyAvatar} alt="" />}
           </span>
         </span>
-        <p className="mt-4 text-[26px] font-bold leading-tight tracking-tight">{t("today.emptyTitle")}</p>
-        <p className="mt-2 max-w-xs text-[16px] font-medium leading-snug text-muted-foreground">{t("today.emptyHint")}</p>
+        <p className="mt-4 text-ms-title font-bold leading-tight tracking-tight">{t("today.emptyTitle")}</p>
+        <p className="mt-2 max-w-xs text-ms-main font-medium leading-snug text-muted-foreground">{t("today.emptyHint")}</p>
         <button type="button" onClick={() => { haptics.tap(); setAddTrackerModalOpen(true); }} className="raised-btn mt-7">
           <Plus className="h-5 w-5" strokeWidth={2.6} />
           {t("today.addFirst")}
@@ -888,7 +888,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
     <div className="space-y-6">
       {/* An answer that didn't save: a plain line, until the next one saves */}
       {saveFailed && (
-        <p role="alert" data-save-failed className="text-[16px] font-semibold leading-snug text-destructive">
+        <p role="alert" data-save-failed className="text-ms-main font-semibold leading-snug text-destructive">
           {t("today.saveFailedLine")}
         </p>
       )}
@@ -1055,7 +1055,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
                 inSelectMode && isSelected && "pick-on",
               )}
             >
-              <span className="flex-1 min-w-0 text-[17px] font-semibold leading-snug">
+              <span className="flex-1 min-w-0 text-ms-main font-semibold leading-snug">
                 {/* the question as its card asks it (her notes, Nov 3 2026) */}
                 {cardQuestion(tracker)}
               </span>
@@ -1103,13 +1103,13 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
                 Today is just the count and tonight's button. Opening it
                 shows the old list (drag, edit, bulk) plus Add question. */}
             {view === "questions" && onBack && (
-              <button type="button" onClick={onBack} className="-mb-3 -ml-1 inline-flex h-10 items-center gap-1 text-[15px] font-semibold text-[hsl(var(--coin-teal))]">
+              <button type="button" onClick={onBack} className="-mb-3 -ml-1 inline-flex h-10 items-center gap-1 text-ms-main font-semibold text-[hsl(var(--coin-teal))]">
                 <ChevronLeft className="h-5 w-5" strokeWidth={2.4} /> {t("common.back")}
               </button>
             )}
             {regularTrackers.length + playTrackers.length > 0 && (
               <div className="flex items-center gap-3 pt-1">
-                <h2 className="flex-1 min-w-0 text-[28px] font-bold leading-tight tracking-tight">
+                <h2 className="flex-1 min-w-0 text-ms-title font-bold leading-tight tracking-tight">
                   {t("today.myQuestions")} <span className="font-semibold text-muted-foreground tabular-nums">{regularTrackers.length + playTrackers.length}</span>
                 </h2>
                 {/* Adding stays visible without opening the list (phone
@@ -1139,12 +1139,12 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
                   {notifJustOn
                     ? <Check className="h-5 w-5 text-[hsl(var(--coin-teal))] flex-shrink-0" strokeWidth={2.6} />
                     : <Bell className="h-5 w-5 text-primary flex-shrink-0" strokeWidth={1.75} />}
-                  <p className="flex-1 min-w-0 text-base font-semibold leading-snug">
+                  <p className="flex-1 min-w-0 text-ms-main font-semibold leading-snug">
                     {notifJustOn ? t("today.reminderOnAt", { time: notifJustOn }) : t("today.notifBannerShort")}
                   </p>
                   {!notifJustOn && (
                     <>
-                      <Button size="sm" onClick={handleEnableNotifs} className="rounded-full h-9 px-4 text-[15px] font-semibold">
+                      <Button size="sm" onClick={handleEnableNotifs} className="rounded-full h-9 px-4 text-ms-main font-semibold">
                         {t("today.notifBannerEnable")}
                       </Button>
                       <button onClick={handleDismissNotifBanner} aria-label={t("today.notifBannerDismiss")}
@@ -1155,7 +1155,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
                   )}
                 </div>
                 {notifErr && !notifJustOn && (
-                  <p data-notif-error className="mt-1.5 pl-8 pr-2 pb-1 text-[15px] font-medium leading-snug text-destructive">{notifErr}</p>
+                  <p data-notif-error className="mt-1.5 pl-8 pr-2 pb-1 text-ms-main font-medium leading-snug text-destructive">{notifErr}</p>
                 )}
               </div>
             )}
@@ -1170,7 +1170,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
                   <div className="flex items-center justify-between -mb-1">
                     {selectionMode ? (
                       <>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-ms-small text-muted-foreground">
                           {selectedTrackerIds.size === 0
                             ? t("today.selectionModeHint")
                             : t("today.selectionCount", { count: selectedTrackerIds.size })}
@@ -1180,7 +1180,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
                             variant="ghost"
                             size="sm"
                             onClick={exitSelectionMode}
-                            className="text-xs rounded-full h-7 px-3"
+                            className="text-ms-small rounded-full h-7 px-3"
                           >
                             {t("common.cancel")}
                           </Button>
@@ -1189,7 +1189,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
                             size="sm"
                             onClick={handleBulkDelete}
                             disabled={selectedTrackerIds.size === 0}
-                            className="text-xs rounded-full h-7 px-3 text-destructive hover:bg-destructive/10 disabled:text-muted-foreground"
+                            className="text-ms-small rounded-full h-7 px-3 text-destructive hover:bg-destructive/10 disabled:text-muted-foreground"
                           >
                             <Trash2 className="h-3 w-3 mr-1" />
                             {selectedTrackerIds.size > 0
@@ -1205,7 +1205,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
                           variant="ghost"
                           size="sm"
                           onClick={() => setSelectionMode(true)}
-                          className="text-[15px] rounded-full h-9 px-3 text-muted-foreground hover:text-foreground"
+                          className="text-ms-main rounded-full h-9 px-3 text-muted-foreground hover:text-foreground"
                         >
                           {t("today.editCards")}
                         </Button>
@@ -1245,10 +1245,10 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
               <div id="play-round-section" className="space-y-3 animate-fade-in scroll-mt-20">
                 <div className="space-y-3">
                   <div>
-                    <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
+                    <p className="text-ms-small uppercase tracking-wider text-muted-foreground font-medium">
                       🎲 {t("today.playRoundSection")}
                     </p>
-                    <p className="text-[11px] text-muted-foreground/70 mt-0.5">
+                    <p className="text-ms-small text-muted-foreground/70 mt-0.5">
                       {t("today.playRoundHint")}
                     </p>
                   </div>
@@ -1261,7 +1261,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
                       variant="ghost"
                       size="sm"
                       onClick={() => keepAllPlayCards()}
-                      className="flex-1 text-xs rounded-full h-8 bg-balanced/10 text-balanced hover:bg-balanced/20 hover:text-balanced"
+                      className="flex-1 text-ms-small rounded-full h-8 bg-balanced/10 text-balanced hover:bg-balanced/20 hover:text-balanced"
                     >
                       <Check className="h-3.5 w-3.5 mr-1" />
                       {t("today.keepAllPlay")}
@@ -1270,7 +1270,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
                       variant="ghost"
                       size="sm"
                       onClick={() => deleteAllPlayCards()}
-                      className="flex-1 text-xs rounded-full h-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                      className="flex-1 text-ms-small rounded-full h-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                     >
                       <Trash2 className="h-3.5 w-3.5 mr-1" />
                       {t("today.deleteAllPlay")}
@@ -1289,7 +1289,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
                   markTrackerAdded();
                   setAddTrackerModalOpen(true);
                 }}
-                className="w-full h-[52px] rounded-full text-[16px] font-semibold bg-transparent border-foreground/20"
+                className="w-full h-[52px] rounded-full text-ms-main font-semibold bg-transparent border-foreground/20"
               >
                 <Plus className="h-5 w-5 mr-1.5" />
                 {t("today.addNew")}

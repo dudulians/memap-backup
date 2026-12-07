@@ -58,11 +58,11 @@ export const ShareWorld = () => {
   return (
     <BottomSheet open={open} onOpenChange={(o) => !o && setOpen(false)} ariaTitle={t("share.button")}>
       <div className="flex flex-col items-center px-5 pb-6">
-        <h2 className="self-start pr-10 text-[24px] font-bold tracking-tight">{t("share.button")}</h2>
+        <h2 className="self-start pr-10 text-ms-title font-bold tracking-tight">{t("share.button")}</h2>
         <div className="mt-3 aspect-[9/16] w-[62%] overflow-hidden rounded-[22px] bg-foreground/[0.05] shadow-[0_18px_40px_-20px_rgba(30,40,90,.5)]">
           {img ? <img src={img} alt={t("share.title")} className="h-full w-full object-cover" /> : <div className="h-full w-full animate-pulse" />}
         </div>
-        <p className="mt-3 text-center text-[15px] font-semibold text-muted-foreground">{t("share.private")}</p>
+        <p className="mt-3 text-center text-ms-main font-semibold text-muted-foreground">{t("share.private")}</p>
         <button type="button" disabled={!img} onClick={send} className="raised-btn mt-4 w-full justify-center gap-2">
           <Share2 className="h-5 w-5" strokeWidth={2.4} /> {t("share.send")}
         </button>

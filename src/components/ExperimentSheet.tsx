@@ -196,32 +196,32 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
       </div>
       <div className="flex flex-1 flex-col overflow-y-auto px-6 pb-10">
         {mode === "pick" ? (
-          <p data-pick-head className="flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-[0.08em] text-[hsl(var(--coin-teal))]">
+          <p data-pick-head className="flex items-center gap-1.5 text-ms-small font-extrabold uppercase tracking-[0.08em] text-[hsl(var(--coin-teal))]">
             <Sprout className="h-4 w-4" strokeWidth={2.6} />{t("world4.whatHelps")}
           </p>
         ) : (
-          <p className="flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-ms-small font-extrabold uppercase tracking-[0.08em] text-muted-foreground">
             <FlaskConical className="h-4 w-4 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />{t("experiment.eyebrow")}
           </p>
         )}
-        {mode === "pick" && !started && fromLine && <p data-pick-from className="mt-1 text-[15px] font-semibold leading-snug text-muted-foreground">{fromLine}</p>}
-        {mode === "pick" && !started && !fromLine && forQ && <p data-pick-for className="mt-1 text-[15px] font-semibold leading-snug text-muted-foreground">{t("experiment.forWhat", { what: cap(answerPhrase(t, forQ, forQ.problemWhen === "yes")) })}</p>}
+        {mode === "pick" && !started && fromLine && <p data-pick-from className="mt-1 text-ms-main font-semibold leading-snug text-muted-foreground">{fromLine}</p>}
+        {mode === "pick" && !started && !fromLine && forQ && <p data-pick-for className="mt-1 text-ms-main font-semibold leading-snug text-muted-foreground">{t("experiment.forWhat", { what: cap(answerPhrase(t, forQ, forQ.problemWhen === "yes")) })}</p>}
 
         {mode === "pick" && !started && (
           <>
             {/* what she is already trying here, on top and plain (her note, Nov 15 2026: it was a grey note at the bottom) */}
             {runningHere.length > 0 && (
               <div data-now-trying className="mt-3">
-                <p className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">{t("experiment.nowTrying")}</p>
+                <p className="text-ms-small font-extrabold uppercase tracking-[0.08em] text-muted-foreground">{t("experiment.nowTrying")}</p>
                 <div className="mt-2 space-y-2">
                   {runningHere.map((x) => (
                     <button key={x.id} type="button" onClick={() => { haptics.tap(); onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-open-helps", { detail: { id: x.id } })), 250); }}
                       className="flex w-full items-center gap-3 rounded-[20px] bg-[hsl(var(--coin-teal)/0.1)] px-4 py-3 text-left">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--coin-teal))] text-white"><FlaskConical className="h-5 w-5" strokeWidth={2.4} /></span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[16px] font-bold leading-snug">{testNameOf(x.change)}</span>
-                        {nowFor.get(x.id) && <span className="block text-[14px] font-semibold text-muted-foreground">{nowFor.get(x.id)}</span>}
-                        <span className="block text-[14px] font-semibold text-muted-foreground">{t("world4.testDay", { k: Math.min(experimentDay(x), EXPERIMENT_DAYS), count: EXPERIMENT_DAYS })}</span>
+                        <span className="block text-ms-main font-bold leading-snug">{testNameOf(x.change)}</span>
+                        {nowFor.get(x.id) && <span className="block text-ms-small font-semibold text-muted-foreground">{nowFor.get(x.id)}</span>}
+                        <span className="block text-ms-small font-semibold text-muted-foreground">{t("world4.testDay", { k: Math.min(experimentDay(x), EXPERIMENT_DAYS), count: EXPERIMENT_DAYS })}</span>
                       </span>
                       <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.4} />
                     </button>
@@ -229,7 +229,7 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
                 </div>
               </div>
             )}
-            <p className={cn("text-[26px] font-bold leading-tight tracking-tight", runningHere.length > 0 ? "mt-5" : "mt-2")}>{runningHere.length > 0 ? t("experiment.somethingElse") : t("experiment.ask", { count: EXPERIMENT_DAYS })}</p>
+            <p className={cn("text-ms-title font-bold leading-tight tracking-tight", runningHere.length > 0 ? "mt-5" : "mt-2")}>{runningHere.length > 0 ? t("experiment.somethingElse") : t("experiment.ask", { count: EXPERIMENT_DAYS })}</p>
             {/* Which island (from an action point: that question's island only) */}
             <div className="-mx-6 mt-5 flex gap-2 overflow-x-auto px-6 scrollbar-hide">
               {islands.filter((isl) => (!plan && !forQ) || isl.id === island).map((isl) => (
@@ -250,10 +250,10 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
                   const head = forLine(k), newHead = !!head && (i === 0 || forLine(list[i - 1]) !== head);
                   return (
                     <div key={k} className="contents">
-                    {newHead && <p data-idea-for className={cn("px-1 text-[15px] font-bold text-[hsl(var(--coin-teal))]", i > 0 && "pt-2")}>{head}</p>}
+                    {newHead && <p data-idea-for className={cn("px-1 text-ms-main font-bold text-[hsl(var(--coin-teal))]", i > 0 && "pt-2")}>{head}</p>}
                     <button type="button" onClick={() => { haptics.tap(); setIdea(k); setOwn(""); }} aria-pressed={on}
-                      className={cn("surface flex min-h-14 w-full items-center gap-3 rounded-2xl px-5 py-3 text-left text-[17px] outline-none transition-shadow duration-150 active:scale-[0.99]", on ? "pick-on font-bold" : "font-semibold")}>
-                      <span className="min-w-0 flex-1">{label(k)}{k === PLAN && planDoing && <span data-already className="mt-0.5 block text-[14px] font-semibold text-muted-foreground">{t("rules.alreadyDoing", { k: planDoing.k, count: planDoing.n })}</span>}</span>
+                      className={cn("surface flex min-h-14 w-full items-center gap-3 rounded-2xl px-5 py-3 text-left text-ms-main outline-none transition-shadow duration-150 active:scale-[0.99]", on ? "pick-on font-bold" : "font-semibold")}>
+                      <span className="min-w-0 flex-1">{label(k)}{k === PLAN && planDoing && <span data-already className="mt-0.5 block text-ms-small font-semibold text-muted-foreground">{t("rules.alreadyDoing", { k: planDoing.k, count: planDoing.n })}</span>}</span>
                       <span aria-hidden="true" className={cn("tick", on && "is-on")}>
                         {on && <Check className="h-4 w-4" strokeWidth={3} />}
                       </span>
@@ -261,9 +261,9 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
                     </div>
                   );
                 })}
-                {choices.length === 0 && <p data-no-more className="px-1 text-[16px] font-semibold leading-snug text-muted-foreground">{t(forQ ? "experiment.noIdeasFor" : "experiment.noMoreIdeas")}</p>}
+                {choices.length === 0 && <p data-no-more className="px-1 text-ms-main font-semibold leading-snug text-muted-foreground">{t(forQ ? "experiment.noIdeasFor" : "experiment.noMoreIdeas")}</p>}
                 <input value={own} onChange={(e) => { setOwn(e.target.value); setIdea(null); }} placeholder={t("experiment.own")} maxLength={60}
-                  className={cn("h-14 w-full rounded-2xl border border-foreground/[0.14] bg-foreground/[0.04] px-5 text-[17px] outline-none", own.trim() && "pick-on")} />
+                  className={cn("h-14 w-full rounded-2xl border border-foreground/[0.14] bg-foreground/[0.04] px-5 text-ms-main outline-none", own.trim() && "pick-on")} />
               </div>
             )}
             <div className="mt-auto pt-8">
@@ -271,21 +271,21 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
                 // what MeMap will ask every evening, before it starts
                 <div className="mb-4 text-center">
                   <KindTag kind="question" extra={t(night && !watch ? "kind.nextEvening" : !watch && !goal && startedAfterAnswers ? "kind.fromTomorrow" : "kind.everyEvening")} className="justify-center" />
-                  <p className="mt-0.5 text-[18px] font-bold leading-snug">{question}</p>
-                  {goal && <p className="mt-1 text-[15px] font-bold text-[hsl(var(--coin-teal))]">{t("experiment.goal", { count: goal })}</p>}
+                  <p className="mt-0.5 text-ms-main font-bold leading-snug">{question}</p>
+                  {goal && <p className="mt-1 text-ms-main font-bold text-[hsl(var(--coin-teal))]">{t("experiment.goal", { count: goal })}</p>}
                   {bedHours && (
                     <div data-wake className="surface mx-auto mt-4 flex w-full max-w-sm items-center gap-3 rounded-[18px] px-4 py-3 text-left">
-                      <span className="min-w-0 flex-1 text-[16px] font-bold">{t("experiment.wakeAsk")}</span>
+                      <span className="min-w-0 flex-1 text-ms-main font-bold">{t("experiment.wakeAsk")}</span>
                       <input type="time" value={wake} onChange={(e) => setWake(e.target.value || "07:00")} aria-label={t("experiment.wakeAsk")}
-                        className="h-10 w-[124px] rounded-[12px] bg-foreground/[0.05] px-2 text-center text-[15px] font-bold tabular-nums outline-none" />
+                        className="h-10 w-[124px] rounded-[12px] bg-foreground/[0.05] px-2 text-center text-ms-main font-bold tabular-nums outline-none" />
                     </div>
                   )}
-                  {bedHours && <p data-bed-at className="mt-2 text-[16px] font-bold text-[hsl(var(--coin-teal))]">{t("experiment.bedAt", { time: clockTime(bedtimeFrom(wake, bedHours)), hours: bedHours })}</p>}
+                  {bedHours && <p data-bed-at className="mt-2 text-ms-main font-bold text-[hsl(var(--coin-teal))]">{t("experiment.bedAt", { time: clockTime(bedtimeFrom(wake, bedHours)), hours: bedHours })}</p>}
                 </div>
               ) : (
-                <p className="mb-3 text-center text-[15px] font-medium text-muted-foreground">{t("experiment.how")}</p>
+                <p className="mb-3 text-center text-ms-main font-medium text-muted-foreground">{t("experiment.how")}</p>
               )}
-              <Pressable tone="teal" haptic="none" onClick={start} disabled={!island || !change} className="h-[58px] w-full rounded-2xl" faceClassName="text-[16px] font-extrabold uppercase tracking-[0.06em]">
+              <Pressable tone="teal" haptic="none" onClick={start} disabled={!island || !change} className="h-[58px] w-full rounded-2xl" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
                 {t("experiment.start")}
               </Pressable>
             </div>
@@ -299,20 +299,20 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
               <img className="art-day block w-full" src={art(artOf(started.island as IslandId, islandEvenings(trackers, entries).get(started.island as IslandId) ?? 0), false)} alt="" />
               <img className="art-night block w-full" src={art(artOf(started.island as IslandId, islandEvenings(trackers, entries).get(started.island as IslandId) ?? 0), true)} alt="" />
             </span>
-            <p className="mt-4 text-[26px] font-bold leading-tight tracking-tight">{t("experiment.started")}</p>
-            <p className="mt-2 text-[17px] font-medium text-muted-foreground">{t("experiment.startedLine", { island: islandName(t, started.island as IslandId), count: EXPERIMENT_DAYS })}</p>
+            <p className="mt-4 text-ms-title font-bold leading-tight tracking-tight">{t("experiment.started")}</p>
+            <p className="mt-2 text-ms-main font-medium text-muted-foreground">{t("experiment.startedLine", { island: islandName(t, started.island as IslandId), count: EXPERIMENT_DAYS })}</p>
             {/* Remind me? (board 65): a time that fits the change; one kind line a day */}
             <div className="surface mt-6 flex w-full max-w-sm items-center gap-3 rounded-[18px] px-4 py-3 text-left">
               <Bell className="h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />
-              <span className="min-w-0 flex-1 text-[16px] font-bold">{t("experiment.remindMe")}</span>
+              <span className="min-w-0 flex-1 text-ms-main font-bold">{t("experiment.remindMe")}</span>
               <input type="time" value={remindAt} disabled={!remindOn} onChange={(e) => setRemindAt(e.target.value || "09:00")} aria-label={t("experiment.remindMe")}
-                className="h-10 w-[124px] rounded-[12px] bg-foreground/[0.05] px-2 text-center text-[15px] font-bold tabular-nums outline-none disabled:opacity-40" />
+                className="h-10 w-[124px] rounded-[12px] bg-foreground/[0.05] px-2 text-center text-ms-main font-bold tabular-nums outline-none disabled:opacity-40" />
               <button type="button" role="switch" aria-checked={remindOn} aria-label={t("experiment.remindMe")} onClick={() => { haptics.tap(); setRemindOn((v) => !v); }}
                 className={`relative h-[30px] w-[50px] shrink-0 rounded-full transition-colors ${remindOn ? "bg-[hsl(var(--coin-teal))]" : "bg-foreground/20"}`}>
                 <span className={`absolute top-[3px] h-6 w-6 rounded-full bg-white transition-all ${remindOn ? "left-[23px]" : "left-[3px]"}`} />
               </button>
             </div>
-            <Pressable tone="teal" haptic="none" onClick={() => void finishStart()} className="mt-6 h-[58px] w-full max-w-sm rounded-2xl" faceClassName="text-[16px] font-extrabold uppercase tracking-[0.06em]">
+            <Pressable tone="teal" haptic="none" onClick={() => void finishStart()} className="mt-6 h-[58px] w-full max-w-sm rounded-2xl" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
               {t("path.continue")}
             </Pressable>
           </div>
@@ -321,17 +321,17 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
         {mode === "result" && experiment && result && (
           <>
             <KindTag kind="task" className="mt-3" />
-            <p className="mt-0.5 text-[26px] font-bold leading-tight tracking-tight">{testNameOf(experiment.change)}</p>
+            <p className="mt-0.5 text-ms-title font-bold leading-tight tracking-tight">{testNameOf(experiment.change)}</p>
             {/* a weekly goal: each week, and praise when it was met (Nov 8 2026); else the days, all 14 praised */}
             {experiment.perWeek && result.weeks ? (
               <>
-                <p className="mt-1 text-[17px] font-medium text-muted-foreground">{t("experiment.weeksLine", { a: result.weeks[0], b: result.weeks[1], n: experiment.perWeek })}</p>
+                <p className="mt-1 text-ms-main font-medium text-muted-foreground">{t("experiment.weeksLine", { a: result.weeks[0], b: result.weeks[1], n: experiment.perWeek })}</p>
                 {result.weeks.filter((k) => k >= experiment.perWeek!).length > 0 && (
-                  <p className="mt-1 text-[17px] font-bold" style={{ color: "hsl(var(--balanced))" }}>{t(result.weeks.every((k) => k >= experiment.perWeek!) ? "experiment.goalBoth" : "experiment.goalOne")}</p>
+                  <p className="mt-1 text-ms-main font-bold" style={{ color: "hsl(var(--balanced))" }}>{t(result.weeks.every((k) => k >= experiment.perWeek!) ? "experiment.goalBoth" : "experiment.goalOne")}</p>
                 )}
               </>
             ) : (
-              <p className="mt-1 text-[17px] font-medium text-muted-foreground">
+              <p className="mt-1 text-ms-main font-medium text-muted-foreground">
                 {result.did === EXPERIMENT_DAYS ? t("experiment.didAll", { count: EXPERIMENT_DAYS }) : t("experiment.didDays", { k: result.did, count: EXPERIMENT_DAYS })}
                 {/* praise for the effort, never for the result (her pick A, Nov 11 2026) */}
                 {result.did < EXPERIMENT_DAYS && praiseFor(t, result.did) && <>. <span data-praise className="praise-text font-bold">{praiseFor(t, result.did)}</span></>}
@@ -345,48 +345,48 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
                 const w = resultWords(t, experiment, result, trackers);
                 return (
                   <>
-                    {!fromHome && <p data-result-head className={w.human ? "mt-1.5 text-[20px] font-bold leading-snug" : "mt-1.5 text-[17px] font-bold leading-snug text-[hsl(var(--coin-teal))]"}>{w.head}</p>}
-                    {!fromHome && w.count && <p data-result-count className="mt-1 text-[14px] font-semibold leading-snug text-muted-foreground">{w.count}</p>}
-                    {(fromHome || !w.human) && w.most && <p data-result-most className="mt-2 text-[16px] font-semibold leading-snug">{w.most}</p>}
+                    {!fromHome && <p data-result-head className={w.human ? "mt-1.5 text-ms-lead font-bold leading-snug" : "mt-1.5 text-ms-lead font-bold leading-snug text-[hsl(var(--coin-teal))]"}>{w.head}</p>}
+                    {!fromHome && w.count && <p data-result-count className="mt-1 text-ms-small font-semibold leading-snug text-muted-foreground">{w.count}</p>}
+                    {(fromHome || !w.human) && w.most && <p data-result-most className="mt-2 text-ms-main font-semibold leading-snug">{w.most}</p>}
                   </>
                 );
               })()}
               <div className="mt-3 border-t border-foreground/[0.07] pt-3">
-                <p className="text-[14px] font-semibold text-muted-foreground">{t("experiment.hardOn", { island: islandName(t, experiment.island as IslandId) })}</p>
+                <p className="text-ms-small font-semibold text-muted-foreground">{t("experiment.hardOn", { island: islandName(t, experiment.island as IslandId) })}</p>
                 {comparedBy(result) === "before" ? (
                   <>
-                    <p className="mt-1 text-[17px] font-bold leading-snug">{t("experiment.duringIt", { k: result.during[0], count: result.during[1] })}</p>
-                    <p className="mt-0.5 text-[15px] font-semibold leading-snug text-muted-foreground">{t("experiment.beforeIt", { k: result.before[0], count: result.before[1] })}</p>
+                    <p className="mt-1 text-ms-main font-bold leading-snug">{t("experiment.duringIt", { k: result.during[0], count: result.during[1] })}</p>
+                    <p className="mt-0.5 text-ms-main font-semibold leading-snug text-muted-foreground">{t("experiment.beforeIt", { k: result.before[0], count: result.before[1] })}</p>
                   </>
                 ) : (
                   <>
-                    <p className="mt-1 text-[17px] font-bold leading-snug">{t("experiment.withIt", { k: result.withChange[0], count: result.withChange[1] })}</p>
-                    <p className="mt-0.5 text-[15px] font-semibold leading-snug text-muted-foreground">{t("experiment.withoutIt", { k: result.without[0], count: result.without[1] })}</p>
+                    <p className="mt-1 text-ms-main font-bold leading-snug">{t("experiment.withIt", { k: result.withChange[0], count: result.withChange[1] })}</p>
+                    <p className="mt-0.5 text-ms-main font-semibold leading-snug text-muted-foreground">{t("experiment.withoutIt", { k: result.without[0], count: result.without[1] })}</p>
                   </>
                 )}
               </div>
               {/* other changes at the same time: their effects mix into this one (Nov 8 2026) */}
               {experiment && overlapping(experiment).length > 0 && (
-                <p className="mt-1.5 text-[14px] font-semibold leading-snug text-muted-foreground">{t("experiment.overlap", { list: overlapping(experiment).map((x) => quotedTestName(x.change)).join(", ") })}</p>
+                <p className="mt-1.5 text-ms-small font-semibold leading-snug text-muted-foreground">{t("experiment.overlap", { list: overlapping(experiment).map((x) => quotedTestName(x.change)).join(", ") })}</p>
               )}
             </div>
             <div className="mt-5 flex items-center gap-4">
               <img src={mapPic("orange_tree")} alt="" width={64} height={56} className="object-contain" />
-              <p className="text-[17px] font-semibold leading-snug">{t("experiment.garden", { island: islandName(t, experiment.island as IslandId) })}</p>
+              <p className="text-ms-main font-semibold leading-snug">{t("experiment.garden", { island: islandName(t, experiment.island as IslandId) })}</p>
             </div>
             {/* "Keep going like this?" (her note, Nov 8 2026): yes keeps the question and the reminder;
                 a test looked at again later only shows its result */}
             {!experiment.reviewed && <div className="mt-auto pt-8">
-              <p className="text-[22px] font-bold leading-tight">{t("experiment.keepAsk")}</p>
-              <p className="mt-1 text-[16px] font-semibold leading-snug text-muted-foreground">
+              <p className="text-ms-lead font-bold leading-tight">{t("experiment.keepAsk")}</p>
+              <p className="mt-1 text-ms-main font-semibold leading-snug text-muted-foreground">
                 {experiment.perWeek
                   ? t(experiment.remind ? "experiment.keepGoalLine" : "experiment.keepGoalLineNoRemind", { n: experiment.perWeek, time: experiment.remind })
                   : t(experiment.remind ? "experiment.keepLine" : "experiment.keepLineNoRemind", { time: experiment.remind })}
               </p>
-              <Pressable tone="teal" haptic="none" onClick={() => finish(true)} className="mt-4 h-[58px] w-full rounded-2xl" faceClassName="text-[16px] font-extrabold uppercase tracking-[0.06em]">
+              <Pressable tone="teal" haptic="none" onClick={() => finish(true)} className="mt-4 h-[58px] w-full rounded-2xl" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
                 {t("experiment.keepYes")}
               </Pressable>
-              <button type="button" onClick={() => finish(false)} className="mt-1 h-12 w-full text-[16px] font-semibold text-muted-foreground">{t("experiment.keepNo")}</button>
+              <button type="button" onClick={() => finish(false)} className="mt-1 h-12 w-full text-ms-main font-semibold text-muted-foreground">{t("experiment.keepNo")}</button>
             </div>}
           </>
         )}

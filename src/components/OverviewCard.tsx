@@ -329,12 +329,12 @@ export const OverviewCard = ({
         <button type="button" onClick={() => { haptics.tap(); setListOpen((o) => !o); }} aria-expanded={listOpen} className="min-w-0 flex-1 px-1 py-1 text-center">
           {/* every question in one place, the others invisible: the box keeps the longest one's height, so paging
               changes only the words and the marks (her note, Nov 12 2026) */}
-          <span className="grid items-center text-[17px] font-bold leading-snug">
+          <span className="grid items-center text-ms-main font-bold leading-snug">
             {trackers.map((tr, i) => (
               <span key={tr.id} aria-hidden={i !== activeTrackerIndex} style={{ gridArea: "1 / 1" }} className={cn("block", i !== activeTrackerIndex && "invisible")}>{cardQuestion(tr)}</span>
             ))}
           </span>
-          <span className="mt-0.5 flex items-center justify-center gap-1 text-[13px] font-semibold text-muted-foreground">
+          <span className="mt-0.5 flex items-center justify-center gap-1 text-ms-small font-semibold text-muted-foreground">
             {t("overview.qOf", { k: activeTrackerIndex + 1, n: trackers.length })}
             <ChevronDown className={cn("h-4 w-4 transition-transform", listOpen && "rotate-180")} strokeWidth={2.4} />
           </span>
@@ -352,7 +352,7 @@ export const OverviewCard = ({
             return (
               <button key={tr.id} type="button" aria-pressed={on} onClick={() => { haptics.tap(); setActiveTrackerIndex(i); setListOpen(false); }}
                 className="flex min-h-[48px] w-full items-center gap-3 px-4 py-2 text-left">
-                <span className={cn("min-w-0 flex-1 text-[16px] leading-snug", on ? "font-bold" : "font-semibold")}>{cardQuestion(tr)}</span>
+                <span className={cn("min-w-0 flex-1 text-ms-main leading-snug", on ? "font-bold" : "font-semibold")}>{cardQuestion(tr)}</span>
                 {on && <Check className="h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={3} />}
               </button>
             );
@@ -373,7 +373,7 @@ export const OverviewCard = ({
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <p data-month-title className="min-w-0 flex-1 truncate text-center text-[15px] font-semibold text-muted-foreground">{monthTitle}</p>
+            <p data-month-title className="min-w-0 flex-1 truncate text-center text-ms-main font-semibold text-muted-foreground">{monthTitle}</p>
             <button
               type="button"
               onClick={() => { if (canGoNextMonth) { haptics.tap(); setDisplayMonth((prev) => addMonths(prev, 1)); } }}
@@ -385,7 +385,7 @@ export const OverviewCard = ({
             </button>
           </div>
         ) : (
-          <p className="min-w-0 flex-1 text-center text-[15px] font-semibold text-muted-foreground">
+          <p className="min-w-0 flex-1 text-center text-ms-main font-semibold text-muted-foreground">
             {getYear(yearData[0]?.monthDate ?? today) === getYear(today)
               ? getYear(today)
               : `${getYear(yearData[0].monthDate)}–${getYear(today)}`}
@@ -416,7 +416,7 @@ export const OverviewCard = ({
                 onClick={() => { haptics.tap(); setDisplayMonth(monthDate); setView("month"); }}
                 className="block self-start rounded-2xl p-1.5 text-left active:scale-[0.98] transition-transform"
               >
-                <span className="block text-center text-[15px] font-semibold">{label}</span>
+                <span className="block text-center text-ms-main font-semibold">{label}</span>
                 <span className="mt-1.5 grid grid-cols-7 gap-[2px]">
                   {days.map((d) => (
                     <span
@@ -434,7 +434,7 @@ export const OverviewCard = ({
               </button>
             ))}
           </div>
-          <div className="mt-4 flex items-center justify-center gap-5 text-[15px] text-muted-foreground">
+          <div className="mt-4 flex items-center justify-center gap-5 text-ms-main text-muted-foreground">
             <span className="flex items-center gap-2"><span className={cn("h-3 w-3 rounded-full", neutral ? "bg-[hsl(var(--data-a))]" : "bg-strong")} />{neutral ? t("common.yes") : yesWord}</span>
             <span className="flex items-center gap-2"><span className={cn("h-3 w-3 rounded-full", neutral ? "bg-[hsl(var(--data-a)/0.22)]" : "bg-balanced/60")} />{neutral ? t("common.no") : noWord}</span>
           </div>
@@ -445,14 +445,14 @@ export const OverviewCard = ({
       <div ref={swipeAreaRef} style={{ touchAction: "pan-y" }}>
         {/* the one number that matters (the month is on the row above) */}
         <p className="mt-2 flex items-baseline gap-2.5">
-          <span className="text-[44px] leading-none font-bold tracking-tight tabular-nums">{monthCount}</span>
-          <span className="text-xl font-semibold">{countLabel}</span>
+          <span className="text-ms-title leading-none font-bold tracking-tight tabular-nums">{monthCount}</span>
+          <span className="text-ms-main font-semibold">{countLabel}</span>
         </p>
-        <p className="mt-0.5 text-[17px] font-semibold leading-snug text-muted-foreground">{countWhat}</p>
+        <p className="mt-0.5 text-ms-main font-semibold leading-snug text-muted-foreground">{countWhat}</p>
 
         <div className="mt-2.5 grid grid-cols-7">
           {Array.from({ length: 7 }, (_, i) => (
-            <span key={i} className="text-center text-[13px] font-semibold uppercase text-muted-foreground">
+            <span key={i} className="text-center text-ms-small font-semibold uppercase text-muted-foreground">
               {/* RU two letters: «В» and «С» were each two days (QA, Nov 8 2026) */}{format(addDays(MONDAY, i), dateLocale ? "EEEEEE" : "EEEEE", { locale: dateLocale })}
             </span>
           ))}
@@ -467,7 +467,7 @@ export const OverviewCard = ({
                   disabled={day.isFutureDate}
                   aria-pressed={multi ? picked.has(day.dateStr) : undefined}
                   className={cn(
-                    "relative h-[38px] w-[38px] rounded-full flex items-center justify-center text-sm font-semibold tabular-nums box-border transition-all",
+                    "relative h-[38px] w-[38px] rounded-full flex items-center justify-center text-ms-small font-semibold tabular-nums box-border transition-all",
                     day.isFutureDate && "text-muted-foreground/40",
                     !day.isFutureDate && day.status === "significant" && (neutral ? "bg-[hsl(var(--data-a))] text-white" : "bg-strong text-strong-foreground"),
                     !day.isFutureDate && day.status === "balanced" && (neutral ? "bg-[hsl(var(--data-a)/0.22)]" : "bg-balanced/35"),
@@ -496,7 +496,7 @@ export const OverviewCard = ({
         </div>
 
         {calendarDays.some((d) => d.isCurrentMonth && noteDatesSet.has(d.dateStr)) && (
-          <p className="mt-3 flex items-center justify-center gap-2 text-[15px] font-medium text-muted-foreground">
+          <p className="mt-3 flex items-center justify-center gap-2 text-ms-main font-medium text-muted-foreground">
             <span aria-hidden="true" className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-background text-muted-foreground shadow-sm"><FileText className="h-[11px] w-[11px]" strokeWidth={2.6} /></span>
             {t("overview.noteDayKey")}
           </p>
@@ -519,7 +519,7 @@ export const OverviewCard = ({
             ref={panelRef}
             className="mt-4 scroll-mb-28 rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] px-4 py-4 animate-fade-in"
           >
-            <p className="text-center text-[17px] font-semibold">
+            <p className="text-center text-ms-main font-semibold">
               {picked.size === 0
                 ? t("overview.multiHint")
                 : picked.size === 1
@@ -528,22 +528,22 @@ export const OverviewCard = ({
             </p>
             {picked.size > 0 && (
               <div className="mt-3 grid grid-cols-2 gap-2.5">
-                <button type="button" onClick={() => answerPicked(false)} className="quiet-btn h-[50px] text-[17px]">
+                <button type="button" onClick={() => answerPicked(false)} className="quiet-btn h-[50px] text-ms-main">
                   {t("common.no")}
                 </button>
                 {/* both plain: a teal "Yes" read as "good" on a hard question (QA, Nov 8 2026) */}
-                <button type="button" onClick={() => answerPicked(true)} className="quiet-btn h-[50px] text-[17px]">
+                <button type="button" onClick={() => answerPicked(true)} className="quiet-btn h-[50px] text-ms-main">
                   {t("common.yes")}
                 </button>
               </div>
             )}
             <div className="mt-2 flex justify-center gap-2">
               {picked.size > 0 && (
-                <button type="button" onClick={() => answerPicked(null)} className="h-11 px-4 text-[15px] font-semibold text-muted-foreground">
+                <button type="button" onClick={() => answerPicked(null)} className="h-11 px-4 text-ms-main font-semibold text-muted-foreground">
                   {t("common.clear")}
                 </button>
               )}
-              <button type="button" onClick={toggleMulti} className="h-11 px-4 text-[15px] font-bold text-[hsl(var(--coin-teal))]">
+              <button type="button" onClick={toggleMulti} className="h-11 px-4 text-ms-main font-bold text-[hsl(var(--coin-teal))]">
                 {t("common.done")}
               </button>
             </div>
@@ -563,13 +563,13 @@ export const OverviewCard = ({
           {notesForSelectedDate.length > 0 ? (
             <div key={`notes-${activeTracker.id}`} className="space-y-2 animate-fade-in">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                <p className="text-ms-small font-medium text-muted-foreground flex items-center gap-1.5">
                   <FileText className="h-3 w-3" />
                   {notesForSelectedDate.length === 1 ? t("overview.noteOne") : t("overview.noteMany", { count: notesForSelectedDate.length })} · {format(new Date(selectedDate + "T00:00:00"), "d MMM", { locale: dateLocale })}
                 </p>
                 <button
                   onClick={() => window.dispatchEvent(new CustomEvent("memap-open-notes", { detail: { date: selectedDate } }))}
-                  className="text-xs text-primary hover:underline font-medium"
+                  className="text-ms-small text-primary hover:underline font-medium"
                 >
                   {t("overview.openInNotes")}
                 </button>
@@ -579,7 +579,7 @@ export const OverviewCard = ({
                 className="p-3 rounded-2xl bg-muted/40 border border-border/60 cursor-pointer hover:bg-muted/60 transition-colors"
                 onClick={() => window.dispatchEvent(new CustomEvent("memap-open-notes", { detail: { date: selectedDate } }))}
               >
-                <p className="text-xs text-foreground/80 line-clamp-2">{notesForSelectedDate[0].text}</p>
+                <p className="text-ms-small text-foreground/80 line-clamp-2">{notesForSelectedDate[0].text}</p>
               </div>
             </div>
           ) : (
@@ -589,7 +589,7 @@ export const OverviewCard = ({
               className="w-full h-full p-3 rounded-2xl bg-muted/15 border border-dashed border-border/40 text-left transition-colors hover:bg-muted/30 animate-fade-in flex items-center gap-2"
             >
               <FileText className="h-3 w-3 text-muted-foreground/70 shrink-0" />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-ms-small text-muted-foreground">
                 {anyNotesForSelectedDate.length === 1
                   ? t("overview.noteOnOtherTrackerOne")
                   : t("overview.noteOnOtherTrackerMany", { count: anyNotesForSelectedDate.length })}

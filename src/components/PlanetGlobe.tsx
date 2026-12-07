@@ -876,7 +876,7 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
       {onNewIsland && !decor && (
         <div className="absolute left-4 z-[5] flex items-center gap-2" style={{ bottom: "calc(7.5rem + env(safe-area-inset-bottom, 0px))" }}>
           <button type="button" data-new-island onClick={() => { haptics.tap(); onNewIsland(); }}
-            className="flex h-11 items-center gap-1.5 rounded-full globe-btn pl-3 pr-4 text-[15px] font-bold text-foreground/85">
+            className="flex h-11 items-center gap-1.5 rounded-full globe-btn pl-3 pr-4 text-ms-main font-bold text-foreground/85">
             <Plus className="h-5 w-5 text-[hsl(var(--coin-teal))]" strokeWidth={2.6} />{t("islands.new")}
           </button>
         </div>
@@ -885,8 +885,8 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
         <div className="absolute left-4 right-4 z-[5] flex items-center gap-3 rounded-[22px] bg-white/95 p-3.5 shadow-lg dark:bg-[hsl(var(--surface))]" style={{ bottom: "calc(7.5rem + env(safe-area-inset-bottom, 0px))" }}>
           <img src={art("cloud_island_03", night)} alt="" className="h-11 w-16 shrink-0 object-contain" />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-primary">{t("map.unexploredLabel")}</p>
-            <p className="text-[15px] font-semibold leading-snug text-muted-foreground">{t("map.unexplored")}</p>
+            <p className="text-ms-small font-extrabold uppercase tracking-wider text-primary">{t("map.unexploredLabel")}</p>
+            <p className="text-ms-main font-semibold leading-snug text-muted-foreground">{t("map.unexplored")}</p>
             {onNewIsland && (
               <button type="button" onClick={() => { haptics.tap(); setNote(false); onNewIsland(); }}
                 className="raised-btn is-small mt-2 px-5">

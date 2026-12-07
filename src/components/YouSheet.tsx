@@ -28,7 +28,7 @@ const Row = ({ icon: Icon, label, onClick }: { icon: ComponentType<LucideProps>;
     <span className="icon-dot h-9 w-9">
       <Icon className="h-5 w-5" strokeWidth={2.2} />
     </span>
-    <span className="min-w-0 flex-1 truncate text-[17px] font-semibold">{label}</span>
+    <span className="min-w-0 flex-1 truncate text-ms-main font-semibold">{label}</span>
     <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground/70" strokeWidth={2.4} />
   </button>
 );
@@ -96,7 +96,7 @@ export const YouSheet = ({ open, onClose, onQuestions, onSettings, onAddQuestion
                 : <CircleUser className="h-12 w-12 text-muted-foreground" strokeWidth={1.6} />}
             </span>
             <button type="button" onClick={() => { haptics.tap(); setPicking(true); }} aria-label={t("you.changeAria")}
-              className="mt-3 h-11 rounded-full bg-foreground/[0.06] px-5 text-[16px] font-bold text-foreground">
+              className="mt-3 h-11 rounded-full bg-foreground/[0.06] px-5 text-ms-main font-bold text-foreground">
               {t("you.change")}
             </button>
           </div>

@@ -111,13 +111,13 @@ export const ReasonSheet = ({ items, mode, trackers, entries, onClose }: {
     // nothing marked just closes (no "skipped")
     <BottomSheet open={open} onOpenChange={(o) => { if (o || busy) return; if (touched.current && anything) void save(); else onClose(null); }} ariaTitle={t("why.step")}>
       <div data-reason-sheet className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-6">
-        <h2 className="pr-10 pt-1 text-[26px] font-bold tracking-tight">{t("why.step")}</h2>
+        <h2 className="pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("why.step")}</h2>
         {items.map((it) => {
           const key = reasonKey(it), tr = byId.get(it.trackerId);
           const on = picked[key] ?? [];
           return (
             <div key={key} data-reason-item={key} className="mt-4 shrink-0">
-              <p className="text-[17px] font-bold leading-snug">{dayOf(it.date)} · {reasonName(t, tr)}</p>
+              <p className="text-ms-main font-bold leading-snug">{dayOf(it.date)} · {reasonName(t, tr)}</p>
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`${dayOf(it.date)} · ${reasonName(t, tr)}`}>
                 {chipsFor(tr, on).map((c) => (
                   <button key={c} type="button" aria-pressed={on.includes(c)} onClick={() => toggle(key, c)} className={cn("chip", on.includes(c) && "is-on")}>
@@ -127,7 +127,7 @@ export const ReasonSheet = ({ items, mode, trackers, entries, onClose }: {
               </div>
               <input type="text" value={words[key] ?? ""} maxLength={200} onChange={(e) => { touched.current = true; setWords((w) => ({ ...w, [key]: e.target.value })); }}
                 placeholder={t("why.words")} aria-label={t("why.words")}
-                className="mt-2.5 h-12 w-full rounded-2xl border border-foreground/[0.12] bg-foreground/[0.04] px-4 text-[16px] font-medium outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-[hsl(var(--coin-teal))]" />
+                className="mt-2.5 h-12 w-full rounded-2xl border border-foreground/[0.12] bg-foreground/[0.04] px-4 text-ms-main font-medium outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-[hsl(var(--coin-teal))]" />
             </div>
           );
         })}
@@ -135,7 +135,7 @@ export const ReasonSheet = ({ items, mode, trackers, entries, onClose }: {
         {/* always in sight while the list scrolls (her note, Nov 12 2026: it sat at the very bottom) */}
         <button type="button" data-reason-save onClick={save} disabled={busy} className="raised-btn is-floating sticky bottom-3 z-10 mt-6 w-full shrink-0 justify-center">{t("common.save")}</button>
         {mode === "ask" && (
-          <button type="button" onClick={skip} disabled={busy} className="mt-1 h-11 w-full shrink-0 text-[16px] font-semibold text-muted-foreground">{t("common.skip")}</button>
+          <button type="button" onClick={skip} disabled={busy} className="mt-1 h-11 w-full shrink-0 text-ms-main font-semibold text-muted-foreground">{t("common.skip")}</button>
         )}
       </div>
     </BottomSheet>

@@ -363,7 +363,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
           the room under them with everything the map had — her topic's island lit, the
           links inside one island, a new island at hand, zoom by hand. */}
       <div className="map-head relative z-[6] flex items-center gap-3 px-4 pb-2.5 pt-3" style={{ background: "transparent" }}>
-        <h2 className="min-w-0 flex-1 truncate text-[26px] font-bold leading-tight tracking-tight">{t("map.title")}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-ms-title font-bold leading-tight tracking-tight">{t("map.title")}</h2>
             </div>
       {loaded && islands.length > 0 && (
         <div className="relative z-[6] mt-1">
@@ -387,8 +387,8 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
         <div className="absolute inset-x-0 top-0 bottom-28 z-[2] flex flex-col items-center justify-center px-6 text-center">
           <img aria-hidden="true" className="art-day w-[170px]" src={art("cloud_island_03", false)} alt="" />
           <img aria-hidden="true" className="art-night w-[170px]" src={art("cloud_island_03", true)} alt="" />
-          <p className="mt-3 text-[26px] font-bold leading-tight tracking-tight">{t("map.emptyTitle")}</p>
-          <p className="mt-2 max-w-xs text-[16px] font-medium leading-snug text-muted-foreground">{t("map.emptyBody")}</p>
+          <p className="mt-3 text-ms-title font-bold leading-tight tracking-tight">{t("map.emptyTitle")}</p>
+          <p className="mt-2 max-w-xs text-ms-main font-medium leading-snug text-muted-foreground">{t("map.emptyBody")}</p>
           <button type="button" onClick={() => { haptics.tap(); setNewOpen(true); }} className="raised-btn mt-7">
             <Plus className="h-5 w-5" strokeWidth={2.6} /> {t("islands.new")}
           </button>
@@ -396,7 +396,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
       )}
       <BottomSheet open={helpsOpen} onOpenChange={(o) => { if (!o) { setHelpsOpen(false); setHelpsLit(null); } }} className="h-auto max-h-[88vh]" ariaTitle={t("world4.whatHelps")}>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
-          <div data-sheet-head className="sticky top-0 z-[5] -mx-4 bg-background px-4"><h2 className="pb-3 pr-10 pt-1 text-[24px] font-bold tracking-tight">{t("world4.whatHelps")}</h2></div>
+          <div data-sheet-head className="sticky top-0 z-[5] -mx-4 bg-background px-4"><h2 className="pb-3 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("world4.whatHelps")}</h2></div>
           {!tourCompleted() && <TipCard id="block:helps" className="mb-3" title={t("world4.whatHelps")} line={t("tour.helps.line")} />}
           <WhatHelps trackers={trackers} entries={entries} focusId={helpsFocus} onFocused={() => setHelpsFocus(null)} litId={helpsLit}
             onResult={(x) => { setHelpsOpen(false); window.setTimeout(() => setHelpsResult(x), 250); }}
@@ -414,9 +414,9 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
                 treasures={treasures.get(island.id)} garden={garden.get(island.id)} lit={lit.has(island.id)} />
             ) : <img src={mapPic("icon_growth")} alt="" className="h-12 w-12" />}
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-[20px] font-bold leading-tight tracking-tight">{island ? islandName(t, island.id) : t("map.summary")}</h2>
+              <h2 className="truncate text-ms-title font-bold leading-tight tracking-tight">{island ? islandName(t, island.id) : t("map.summary")}</h2>
               {island && (() => { const n = dayCount[island.id] ?? 0, left = toNextStage(n); return (
-                <p className="text-[13.5px] font-semibold leading-snug text-muted-foreground">{left === null ? t("islandQ.stageFull", { stage: t(`path.stage${stageOf(n)}`) }) : t("islandQ.stageNext", { stage: t(`path.stage${stageOf(n)}`), count: left })}</p>
+                <p className="text-ms-small font-semibold leading-snug text-muted-foreground">{left === null ? t("islandQ.stageFull", { stage: t(`path.stage${stageOf(n)}`) }) : t("islandQ.stageNext", { stage: t(`path.stage${stageOf(n)}`), count: left })}</p>
               ); })()}
             </div>
             {island && isOwnIsland(island.id) && (
@@ -450,12 +450,12 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
           <div data-sheet-head className="sticky top-0 z-[5] -mx-4 shrink-0 bg-background px-4">
           {backTo.current && (only === "overview" || only === "trends" || only === "linkchart") && (
             <button type="button" data-back-to-link onClick={() => { haptics.tap(); backToLink(); }}
-              className="-ml-1 mb-1 flex h-10 items-center gap-1 self-start pr-3 text-[16px] font-bold text-[hsl(var(--coin-teal))]">
+              className="-ml-1 mb-1 flex h-10 items-center gap-1 self-start pr-3 text-ms-main font-bold text-[hsl(var(--coin-teal))]">
               <ChevronLeft className="h-5 w-5" strokeWidth={2.6} />{t("map.backToLink")}
             </button>
           )}
           {/* tighter top (her note, Nov 10 2026: the calendar didn't fit in My days) */}
-          <h2 className="pb-1.5 pr-10 text-[24px] font-bold tracking-tight">{only && onlyTitle(only)}</h2>
+          <h2 className="pb-1.5 pr-10 text-ms-title font-bold tracking-tight">{only && onlyTitle(only)}</h2>
           {/* My days holds both the calendar and the chart (her note, Nov 6 2026) */}
           {(only === "overview" || only === "trends") && (
             <div className="seg mb-2 w-full" role="tablist" aria-label={t("world4.myDays")}>
@@ -496,14 +496,14 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
       </BottomSheet>
       <BottomSheet open={shareOpen} onOpenChange={(o) => { if (!o) setShareOpen(false); }} className="h-auto" ariaTitle={t("map.share")}>
         <div data-share-sheet className="flex flex-col gap-2.5 px-4 pb-10">
-          <h2 className="pb-1 pr-10 pt-1 text-[24px] font-bold tracking-tight">{t("map.share")}</h2>
+          <h2 className="pb-1 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("map.share")}</h2>
           <button type="button" data-share="report" onClick={() => shareGo("memap-doctor-report")} className="surface flex min-h-[64px] w-full flex-col justify-center rounded-[20px] px-4 py-3 text-left active:scale-[0.99]">
-            <span className="text-[17px] font-bold leading-snug">{t("map.shareReport")}</span>
-            <span className="text-[14px] font-semibold text-muted-foreground">{t("map.shareReportLine")}</span>
+            <span className="text-ms-main font-bold leading-snug">{t("map.shareReport")}</span>
+            <span className="text-ms-small font-semibold text-muted-foreground">{t("map.shareReportLine")}</span>
           </button>
           <button type="button" data-share="picture" onClick={() => shareGo("memap-share-world", { from: "you" })} className="surface flex min-h-[64px] w-full flex-col justify-center rounded-[20px] px-4 py-3 text-left active:scale-[0.99]">
-            <span className="text-[17px] font-bold leading-snug">{t("map.sharePicture")}</span>
-            <span className="text-[14px] font-semibold text-muted-foreground">{t("map.sharePictureLine")}</span>
+            <span className="text-ms-main font-bold leading-snug">{t("map.sharePicture")}</span>
+            <span className="text-ms-small font-semibold text-muted-foreground">{t("map.sharePictureLine")}</span>
           </button>
         </div>
       </BottomSheet>

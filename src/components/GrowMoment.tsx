@@ -110,12 +110,12 @@ export const GrowMoment = () => {
       )}
       <div className="fixed left-4 right-4 mx-auto max-w-[380px]" style={place}>
         <div ref={cardRef} className={cn("tour-card surface rounded-[24px] px-5 pb-4 pt-4", !cardOn && "is-moving")}>
-          <p className="text-[24px] font-bold leading-tight tracking-tight">{t("growMoment.title", { island: name })}</p>
-          <p className="mt-1 text-[16px] font-semibold text-muted-foreground">{left === null ? t("path.stageFull", { stage: t(`path.stage${shown.stage}`) }) : t("path.stageLine", { stage: t(`path.stage${shown.stage}`), count: left })}</p>
+          <p className="text-ms-lead font-bold leading-tight tracking-tight">{t("growMoment.title", { island: name })}</p>
+          <p className="mt-1 text-ms-main font-semibold text-muted-foreground">{left === null ? t("path.stageFull", { stage: t(`path.stage${shown.stage}`) }) : t("path.stageLine", { stage: t(`path.stage${shown.stage}`), count: left })}</p>
           {/* the four stages, the one now ringed: the same ladder as the island's card (Nov 11 2026) */}
           <div className="mt-3 rounded-[16px] bg-foreground/[0.035] px-1 py-2"><GrowthLadder island={shown.island} days={STAGE_AT[shown.stage - 1]} bare /></div>
           <div className="mt-4 flex items-center justify-between gap-3">
-            <button type="button" onClick={() => close(false)} className="h-11 px-1 text-[15px] font-semibold text-muted-foreground">{t("firstLink.close")}</button>
+            <button type="button" onClick={() => close(false)} className="h-11 px-1 text-ms-main font-semibold text-muted-foreground">{t("firstLink.close")}</button>
             <button type="button" onClick={() => close(true)} className="raised-btn is-small shrink-0 px-6">{t("growMoment.see")}</button>
           </div>
         </div>

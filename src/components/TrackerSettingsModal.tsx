@@ -193,7 +193,7 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
       ariaTitle={name}
     >
       <div className="px-6 pt-3 pb-3 flex-shrink-0">
-        <h2 className="text-[21px] font-bold tracking-tight pr-10 truncate">{name}</h2>
+        <h2 className="text-ms-title font-bold tracking-tight pr-10 truncate">{name}</h2>
       </div>
 
       {/* `overscroll-y-contain` stops the iOS rubber-band inside the
@@ -207,10 +207,10 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
             value={formData.questionText}
             onChange={(e) => setFormData({ ...formData, questionText: e.target.value })}
             rows={2}
-            className={cn("rounded-2xl text-[17px] leading-snug", errors.questionText && "border-destructive")}
+            className={cn("rounded-2xl text-ms-main leading-snug", errors.questionText && "border-destructive")}
           />
           {errors.questionText && (
-            <p className="text-sm text-destructive">{errors.questionText}</p>
+            <p className="text-ms-small text-destructive">{errors.questionText}</p>
           )}
         </div>
 
@@ -219,7 +219,7 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
 
         {/* "Yes" is… Good / Bad. Good → the signal is a No day. */}
         <div>
-          <p className="text-[19px] font-semibold">{t("addTracker.yesIs")}</p>
+          <p className="text-ms-main font-semibold">{t("addTracker.yesIs")}</p>
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             {([["good", "no"], ["bad", "yes"]] as const).map(([key, problemWhen]) => {
               const on = formData.problemWhen === problemWhen;
@@ -230,7 +230,7 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
                   onClick={() => setFormData({ ...formData, problemWhen })}
                   aria-pressed={on}
                   className={cn(
-                    "h-[52px] rounded-2xl border-[1.5px] text-[17px] transition-colors",
+                    "h-[52px] rounded-2xl border-[1.5px] text-ms-main transition-colors",
                     on ? "border-foreground bg-foreground/15 font-bold" : "border-foreground/[0.18] bg-foreground/[0.05] font-medium",
                   )}
                 >
@@ -243,8 +243,8 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
 
         {/* The limit as one sentence: "[8] days with Yes in [30] days" */}
         {!plain && <div>
-          <p className="text-[19px] font-semibold">{t("addTracker.limit")}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-base">
+          <p className="text-ms-main font-semibold">{t("addTracker.limit")}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-ms-main">
             <Input
               id="threshold"
               type="number"
@@ -257,7 +257,7 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
                 const n = parseInt(e.target.value);
                 if (!isNaN(n) && n >= 1) setFormData({ ...formData, threshold: n });
               }}
-              className={cn("w-[68px] h-11 rounded-xl text-center text-base", errors.threshold && "border-destructive")}
+              className={cn("w-[68px] h-11 rounded-xl text-center text-ms-main", errors.threshold && "border-destructive")}
             />
             <span>
               {t("addTracker.limitDaysWith", {
@@ -277,11 +277,11 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
                 const n = parseInt(e.target.value);
                 if (!isNaN(n) && n >= 1) setFormData({ ...formData, periodDays: n });
               }}
-              className={cn("w-[68px] h-11 rounded-xl text-center text-base", errors.periodDays && "border-destructive")}
+              className={cn("w-[68px] h-11 rounded-xl text-center text-ms-main", errors.periodDays && "border-destructive")}
             />
             <span>{t("addTracker.limitDays", { count: formData.periodDays })}</span>
           </div>
-          {errors.threshold && <p className="mt-2 text-sm text-destructive">{errors.threshold}</p>}
+          {errors.threshold && <p className="mt-2 text-ms-small text-destructive">{errors.threshold}</p>}
         </div>}
 
         <div>
@@ -289,7 +289,7 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
             type="button"
             onClick={() => setMoreOpen((v) => !v)}
             aria-expanded={moreOpen}
-            className="flex items-center gap-1.5 text-base font-semibold text-muted-foreground"
+            className="flex items-center gap-1.5 text-ms-main font-semibold text-muted-foreground"
           >
             {t("addTracker.moreSettings")}
             <ChevronDown className={cn("h-5 w-5 transition-transform", moreOpen && "rotate-180")} />
@@ -306,7 +306,7 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
                     setFormData({ ...formData, cluster: value, category: derivedCategory });
                   }}
                 >
-                  <SelectTrigger id="cluster" className="h-12 rounded-xl text-base bg-background">
+                  <SelectTrigger id="cluster" className="h-12 rounded-xl text-ms-main bg-background">
                     <SelectValue placeholder={t("addTracker.themePlaceholder")} />
                   </SelectTrigger>
                   <SelectContent className="bg-background z-50">
@@ -327,10 +327,10 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
                   value={formData.adviceAboveThreshold}
                   onChange={(e) => setFormData({ ...formData, adviceAboveThreshold: e.target.value })}
                   rows={3}
-                  className={cn("rounded-xl text-base", errors.adviceAboveThreshold && "border-destructive")}
+                  className={cn("rounded-xl text-ms-main", errors.adviceAboveThreshold && "border-destructive")}
                 />
                 {errors.adviceAboveThreshold && (
-                  <p className="text-sm text-destructive">{errors.adviceAboveThreshold}</p>
+                  <p className="text-ms-small text-destructive">{errors.adviceAboveThreshold}</p>
                 )}
               </div>}
             </div>
@@ -344,12 +344,12 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.75rem)" }}
       >
         {saveFailed && (
-          <p role="alert" className="pb-2.5 text-center text-[15px] font-medium leading-snug text-destructive">{t("trackerSettings.saveFailed")}</p>
+          <p role="alert" className="pb-2.5 text-center text-ms-main font-medium leading-snug text-destructive">{t("trackerSettings.saveFailed")}</p>
         )}
         <Button
           onClick={handleSave}
           disabled={saving || !periodDaysRaw || !thresholdRaw}
-          className="w-full h-[54px] rounded-full text-[17px] font-semibold"
+          className="w-full h-[54px] rounded-full text-ms-main font-semibold"
         >
           {saving ? t("common.saving") : t("common.save")}
         </Button>

@@ -33,17 +33,17 @@ const CycleCard = ({ cycle }: { cycle: ReflectionCycle }) => {
   return (
     <div className="p-3 rounded-2xl bg-muted/30 border border-border/40 space-y-2">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-medium">
+        <p className="text-ms-small font-medium">
           {fmtLocal(start)} – {fmtLocal(end)} {format(end, "yyyy")}
         </p>
         <span className={cn(
-          "text-[10px] font-medium px-2 py-0.5 rounded-full",
+          "text-ms-small font-medium px-2 py-0.5 rounded-full",
           pct >= 100 ? "bg-strong/20 text-strong" : "bg-muted text-muted-foreground"
         )}>
           {pct >= 100 ? t("reflection.reached") : t("reflection.closedEarly")}
         </span>
       </div>
-      <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+      <div className="flex items-center gap-2 text-ms-small text-muted-foreground flex-wrap">
         <span><strong className="text-foreground">{cycle.significantDays}</strong> / {cycle.threshold} {t("reflection.significant")}</span>
         <span>·</span>
         <span>{cycle.totalTrackedDays} {t("reflection.loggedShort")}</span>
@@ -169,7 +169,7 @@ export const ReflectionSheet = ({
       ariaTitle={title}
     >
       <div className="px-6 pt-3 pb-2 flex-shrink-0">
-        <h2 className="text-[21px] font-bold tracking-tight pr-10">{title}</h2>
+        <h2 className="text-ms-title font-bold tracking-tight pr-10">{title}</h2>
       </div>
 
       {/* Body opts out of vaul drag so internal scroll is unimpeded.
@@ -177,8 +177,8 @@ export const ReflectionSheet = ({
       <div className="flex-1 overflow-y-auto px-6 space-y-5 pb-8">
         <div>
           <p className="tabular-nums">
-            <span className={cn("text-[44px] leading-none font-bold tracking-tight", crossed && "text-strong")}>{stats.significantDays}</span>
-            <span className="text-[22px] text-muted-foreground"> / {tracker.threshold}</span>
+            <span className={cn("text-ms-title leading-none font-bold tracking-tight", crossed && "text-strong")}>{stats.significantDays}</span>
+            <span className="text-ms-lead text-muted-foreground"> / {tracker.threshold}</span>
           </p>
           <div className="mt-3 h-2.5 rounded-full bg-foreground/10 overflow-hidden">
             <div
@@ -190,7 +190,7 @@ export const ReflectionSheet = ({
 
         {/* The advice is the answer to "What now?" */}
         {crossed && tracker.adviceAboveThreshold && (
-          <p className="rounded-2xl bg-strong/[0.1] border border-strong/25 p-4 text-[17px] leading-snug">
+          <p className="rounded-2xl bg-strong/[0.1] border border-strong/25 p-4 text-ms-main leading-snug">
             {localizeTrackerAdvice(tracker.adviceAboveThreshold)}
           </p>
         )}
@@ -198,8 +198,8 @@ export const ReflectionSheet = ({
         {/* Start new cycle */}
         {confirming ? (
           <div className="space-y-2 p-4 rounded-2xl border border-border/60 bg-muted/20 animate-fade-in">
-            <p className="text-base font-semibold">{t("reflection.confirmTitle")}</p>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-ms-main font-semibold">{t("reflection.confirmTitle")}</p>
+            <p className="text-ms-small text-muted-foreground leading-relaxed">
               {t("reflection.confirmDesc", { count: stats.significantDays })}
             </p>
             <div className="flex gap-2 pt-1">
@@ -212,7 +212,7 @@ export const ReflectionSheet = ({
             </div>
           </div>
         ) : (
-          <Button variant="outline" className="w-full h-12 rounded-full gap-2 text-base bg-transparent border-foreground/20" onClick={handleStartNewCycle}>
+          <Button variant="outline" className="w-full h-12 rounded-full gap-2 text-ms-main bg-transparent border-foreground/20" onClick={handleStartNewCycle}>
             <RefreshCw className="h-4 w-4" />
             {t("reflection.startNewCycle")}
           </Button>
@@ -224,7 +224,7 @@ export const ReflectionSheet = ({
             type="button"
             onClick={() => setDetailsOpen((v) => !v)}
             aria-expanded={detailsOpen}
-            className="w-full flex items-center justify-between py-2 text-base font-semibold text-muted-foreground"
+            className="w-full flex items-center justify-between py-2 text-ms-main font-semibold text-muted-foreground"
           >
             {t("reflection.details")}
             <ChevronDown className={cn("h-5 w-5 transition-transform", detailsOpen && "rotate-180")} />
@@ -232,7 +232,7 @@ export const ReflectionSheet = ({
           {detailsOpen && (
             <div className="mt-2 space-y-4 animate-fade-in">
               <div className="space-y-3 p-4 rounded-2xl bg-muted/30 border border-border/30">
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <div className="flex items-center justify-between text-ms-small text-muted-foreground">
                   <span>{t("reflection.observationWindow")}</span>
                   {isCustom && (
                     <button
@@ -246,14 +246,14 @@ export const ReflectionSheet = ({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground w-10">{t("reflection.from")}</span>
+                  <span className="text-ms-small text-muted-foreground w-10">{t("reflection.from")}</span>
                   <button onClick={() => shiftStart(-1)} className="p-1 rounded-full hover:bg-muted/60" aria-label={t("reflection.earlier")}>
                     <ChevronLeft className="h-4 w-4 text-muted-foreground" />
                   </button>
                   <button
                     onClick={() => setOpenCalendar(openCalendar === "start" ? null : "start")}
                     className={cn(
-                      "text-sm font-semibold px-2 py-0.5 rounded-full transition-colors hover:bg-muted/60",
+                      "text-ms-small font-semibold px-2 py-0.5 rounded-full transition-colors hover:bg-muted/60",
                       customStartStr && customStartStr !== fmtInput(defaultStart)
                         ? "bg-primary/10 text-primary"
                         : openCalendar === "start" ? "bg-muted/60" : "text-foreground"
@@ -272,7 +272,7 @@ export const ReflectionSheet = ({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground w-10">{t("reflection.to")}</span>
+                  <span className="text-ms-small text-muted-foreground w-10">{t("reflection.to")}</span>
                   <button
                     onClick={() => shiftEnd(-1)}
                     disabled={subDays(windowEnd, 1) <= windowStart}
@@ -284,7 +284,7 @@ export const ReflectionSheet = ({
                   <button
                     onClick={() => setOpenCalendar(openCalendar === "end" ? null : "end")}
                     className={cn(
-                      "text-sm font-semibold px-2 py-0.5 rounded-full transition-colors hover:bg-muted/60",
+                      "text-ms-small font-semibold px-2 py-0.5 rounded-full transition-colors hover:bg-muted/60",
                       customEndStr && customEndStr !== fmtInput(today)
                         ? "bg-primary/10 text-primary"
                         : openCalendar === "end" ? "bg-muted/60" : "text-foreground"
@@ -329,12 +329,12 @@ export const ReflectionSheet = ({
                   />
                 )}
 
-                <p className="text-sm text-muted-foreground">{t("reflection.logged", { count: stats.answerDays })}</p>
+                <p className="text-ms-small text-muted-foreground">{t("reflection.logged", { count: stats.answerDays })}</p>
               </div>
 
               {cycles.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold">{t("reflection.pastCycles", { count: cycles.length })}</p>
+                  <p className="text-ms-small font-semibold">{t("reflection.pastCycles", { count: cycles.length })}</p>
                   {[...cycles].reverse().map(c => <CycleCard key={c.id} cycle={c} />)}
                 </div>
               )}

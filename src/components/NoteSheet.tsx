@@ -109,7 +109,7 @@ export const NoteSheet = ({
         ariaTitle={draft?.id ? t("notesTab.editNote") : t("notesTab.newNote")}>
         {draft && (
           <div className="flex-1 overflow-y-auto px-5 pb-6 flex flex-col">
-            <h2 className="text-[22px] font-bold tracking-tight pr-10">{draft.id ? t("notesTab.editNote") : t("notesTab.newNote")}</h2>
+            <h2 className="text-ms-title font-bold tracking-tight pr-10">{draft.id ? t("notesTab.editNote") : t("notesTab.newNote")}</h2>
             <Textarea
               ref={noteRef}
               autoFocus={!draft.id}
@@ -117,7 +117,7 @@ export const NoteSheet = ({
               onChange={(e) => setDraft({ ...draft, text: e.target.value })}
               placeholder={t("notesTab.placeholder")}
               aria-label={t("notesTab.newNote")}
-              className="mt-4 min-h-[150px] rounded-2xl text-[17px] leading-snug bg-foreground/[0.04] border-foreground/[0.12] focus-visible:ring-2 focus-visible:ring-[hsl(var(--coin-teal))] focus-visible:ring-offset-0"
+              className="mt-4 min-h-[150px] rounded-2xl text-ms-main leading-snug bg-foreground/[0.04] border-foreground/[0.12] focus-visible:ring-2 focus-visible:ring-[hsl(var(--coin-teal))] focus-visible:ring-offset-0"
             />
             <div className="mt-3">
               <DictateButton text={draft.text} onText={(next) => setDraft({ ...draft, text: next })} />
@@ -153,7 +153,7 @@ export const NoteSheet = ({
             {/* Optional: which question this note is about. It also shows
                 on that question's calendar day. */}
             {/* labelled, and wrapping instead of running off the edge (QA, Nov 8 2026) */}
-            {trackers.length > 0 && <p className="mt-4 text-[14px] font-semibold text-muted-foreground">{t("notes.about")}</p>}
+            {trackers.length > 0 && <p className="mt-4 text-ms-small font-semibold text-muted-foreground">{t("notes.about")}</p>}
             {trackers.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-2">
                 {trackers.map((tr) => {
@@ -176,7 +176,7 @@ export const NoteSheet = ({
               {t("common.save")}
             </button>
             {draft.id && (
-              <button type="button" onClick={() => setDeleteOpen(true)} className="mt-2 h-11 w-full text-[16px] font-semibold text-muted-foreground">
+              <button type="button" onClick={() => setDeleteOpen(true)} className="mt-2 h-11 w-full text-ms-main font-semibold text-muted-foreground">
                 {t("common.delete")}
               </button>
             )}

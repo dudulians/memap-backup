@@ -18,44 +18,44 @@ export const SupportSheet = ({ open, onClose, about, layer }: { open: boolean; o
   return (
     <BottomSheet open={open} onOpenChange={(o) => { if (!o) onClose(); }} className="h-[80vh]" layer={layer} ariaTitle={t("support.title")}>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-10">
-        <h2 className="pt-1 text-[24px] font-bold leading-tight">{t("support.title")}</h2>
-        <p className="mt-1 text-[16px] font-semibold text-muted-foreground">{t(home ? "support.homeLine" : "support.line")}</p>
+        <h2 className="pt-1 text-ms-title font-bold leading-tight">{t("support.title")}</h2>
+        <p className="mt-1 text-ms-main font-semibold text-muted-foreground">{t(home ? "support.homeLine" : "support.line")}</p>
 
         {home ? (
           <div className="surface mt-4 shrink-0 rounded-[20px] px-4 py-3.5">
-            <p className="text-[17px] font-bold">{t("support.homeTitle")}</p>
-            <p className="mt-1 text-[15px] font-semibold leading-snug">{t("support.homeFind")}</p>
+            <p className="text-ms-main font-bold">{t("support.homeTitle")}</p>
+            <p className="mt-1 text-ms-main font-semibold leading-snug">{t("support.homeFind")}</p>
             {/* how to find one, in words: no link (her note, Nov 10 2026: "ссылок не будет, только инструкция") */}
-            <p data-home-how className="mt-2.5 flex items-start gap-2 text-[16px] font-bold leading-snug">
+            <p data-home-how className="mt-2.5 flex items-start gap-2 text-ms-main font-bold leading-snug">
               <Search className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={2.6} />{t("support.homeHow")}
             </p>
             {/* a partner may look at the phone (NNEDV Safety Net; the Hotline: call when your partner isn't around) */}
-            <p className="mt-2.5 text-[14px] font-semibold leading-snug text-muted-foreground">{t("support.homePrivate")}</p>
+            <p className="mt-2.5 text-ms-small font-semibold leading-snug text-muted-foreground">{t("support.homePrivate")}</p>
           </div>
         ) : null}
         {/* someone to talk to, in words, on both versions: no directory link (Nov 9 2026) */}
         <div className={(home ? "mt-3" : "mt-4") + " surface shrink-0 rounded-[20px] px-4 py-3.5"}>
           {/* the afraid-at-home card above already says a helpline can help: here only the people close by */}
-          {!home && <p className="mb-1.5 text-[15px] font-semibold leading-snug">{t("support.findTalk")}</p>}
-          <p className={home ? "text-[15px] font-semibold leading-snug" : "text-[14px] font-semibold leading-snug text-muted-foreground"}>{t("support.talkLine")}</p>
+          {!home && <p className="mb-1.5 text-ms-main font-semibold leading-snug">{t("support.findTalk")}</p>}
+          <p className={home ? "text-ms-main font-semibold leading-snug" : "text-ms-small font-semibold leading-snug text-muted-foreground"}>{t("support.talkLine")}</p>
         </div>
 
         <div className="surface mt-4 shrink-0 rounded-[20px] px-4 py-3.5">
-          <p className="text-[17px] font-bold text-[hsl(var(--strong))]">{t("support.dangerTitle")}</p>
-          <p className="mt-1 text-[15px] font-semibold leading-snug">{t("support.dangerLine")}</p>
+          <p className="text-ms-main font-bold text-[hsl(var(--strong))]">{t("support.dangerTitle")}</p>
+          <p className="mt-1 text-ms-main font-semibold leading-snug">{t("support.dangerLine")}</p>
         </div>
 
         {!home && (
           <div className="surface mt-3 shrink-0 rounded-[20px] px-4 py-3.5">
-            <p className="text-[17px] font-bold">{t("support.doctorTitle")}</p>
-            <p className="mt-1 text-[15px] font-semibold leading-snug">{t("support.doctorLine")}</p>
-            <button type="button" onClick={report} className="surface mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full text-[16px] font-bold">
+            <p className="text-ms-main font-bold">{t("support.doctorTitle")}</p>
+            <p className="mt-1 text-ms-main font-semibold leading-snug">{t("support.doctorLine")}</p>
+            <button type="button" onClick={report} className="surface mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full text-ms-main font-bold">
               <FileText className="h-4 w-4" strokeWidth={2.6} />{t("support.report")}
             </button>
           </div>
         )}
 
-        <p className="mt-4 text-[13px] font-semibold text-muted-foreground">{t("support.source")}</p>
+        <p className="mt-4 text-ms-small font-semibold text-muted-foreground">{t("support.source")}</p>
       </div>
     </BottomSheet>
   );

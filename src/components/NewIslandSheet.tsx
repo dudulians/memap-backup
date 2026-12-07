@@ -105,34 +105,34 @@ export const NewIslandSheet = ({
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-6">
         {!topic ? (
           <>
-            <h2 className="pb-1 pr-10 pt-1 text-[24px] font-bold tracking-tight">{t("islands.new")}</h2>
-            <p className="pb-3 text-[15px] font-medium text-muted-foreground">{t("islands.pickTopic")}</p>
+            <h2 className="pb-1 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("islands.new")}</h2>
+            <p className="pb-3 text-ms-main font-medium text-muted-foreground">{t("islands.pickTopic")}</p>
             <div className="surface divide-y divide-foreground/[0.06] overflow-hidden rounded-[20px]">
               {topics.map((x) => (
                 <button key={x.island} type="button" onClick={() => openTopic(x.island)} className="flex min-h-[64px] w-full items-center gap-3 px-4 text-left active:bg-foreground/[0.04]">
                   <img src={mapPic("icon_" + ISLAND_DEFS[x.island].icon)} alt="" width={40} height={40} />
-                  <span className="flex-1 text-[17px] font-semibold">{islandName(t, x.island)}</span>
-                  <span className="text-[14px] font-medium text-muted-foreground">{t("islands.nQuestions", { count: topicTemplates(x.island).length })}</span>
+                  <span className="flex-1 text-ms-main font-semibold">{islandName(t, x.island)}</span>
+                  <span className="text-ms-small font-medium text-muted-foreground">{t("islands.nQuestions", { count: topicTemplates(x.island).length })}</span>
                   <ChevronRight className="h-5 w-5 text-muted-foreground/60" />
                 </button>
               ))}
               {canOwn && <button type="button" onClick={() => { haptics.tap(); onMakeOwn(); }} className="flex min-h-[64px] w-full items-center gap-3 px-4 text-left active:bg-foreground/[0.04]">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-dashed border-foreground/20 text-muted-foreground"><Plus className="h-5 w-5" /></span>
-                <span className="flex-1 text-[17px] font-semibold">{t("islands.ownTopic")}</span>
+                <span className="flex-1 text-ms-main font-semibold">{t("islands.ownTopic")}</span>
                 <ChevronRight className="h-5 w-5 text-muted-foreground/60" />
               </button>}
             </div>
           </>
         ) : (
           <>
-            <button type="button" onClick={() => setTopic(null)} className="-ml-1 inline-flex h-10 w-fit items-center gap-1 text-[15px] font-semibold text-[hsl(var(--coin-teal))]">
+            <button type="button" onClick={() => setTopic(null)} className="-ml-1 inline-flex h-10 w-fit items-center gap-1 text-ms-main font-semibold text-[hsl(var(--coin-teal))]">
               <ChevronLeft className="h-5 w-5" /> {t("common.back")}
             </button>
             <div className="flex items-center gap-3 pb-3 pr-10">
               <img src={mapPic("icon_" + ISLAND_DEFS[topic].icon)} alt="" width={48} height={48} />
-              <h2 className="text-[24px] font-bold tracking-tight">{islandName(t, topic)}</h2>
+              <h2 className="text-ms-title font-bold tracking-tight">{islandName(t, topic)}</h2>
             </div>
-            <p className="pb-3 text-[15px] font-medium text-muted-foreground">{t("islands.pickQuestions")}</p>
+            <p className="pb-3 text-ms-main font-medium text-muted-foreground">{t("islands.pickQuestions")}</p>
             <div className="space-y-2">
               {templates.map((tpl) => {
                 const already = hasTemplate(trackers, tpl);
@@ -140,7 +140,7 @@ export const NewIslandSheet = ({
                 return (
                   <button key={tpl.id} type="button" disabled={already} onClick={() => toggle(tpl.id)} aria-pressed={on}
                     className={cn("surface flex w-full items-center gap-3 rounded-[18px] px-4 py-3 text-left", on && !already && "ring-2 ring-[hsl(var(--coin-teal))]", already && "opacity-60")}>
-                    <span className="min-w-0 flex-1 text-[16px] font-semibold leading-snug">{templateQuestion(tpl)}</span>
+                    <span className="min-w-0 flex-1 text-ms-main font-semibold leading-snug">{templateQuestion(tpl)}</span>
                     <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2", on ? "border-[hsl(var(--coin-teal))] bg-[hsl(var(--coin-teal))] text-white" : "border-foreground/20")}>
                       {on && <Check className="h-4 w-4" strokeWidth={3.2} />}
                     </span>
@@ -149,7 +149,7 @@ export const NewIslandSheet = ({
               })}
             </div>
             <div className="sticky bottom-0 mt-4 bg-gradient-to-t from-[hsl(var(--background))] pt-3">
-              <Pressable tone="teal" haptic="none" disabled={picked.size === 0 || busy} onClick={add} className="h-[58px] w-full rounded-2xl disabled:opacity-50" faceClassName="text-[16px] font-extrabold uppercase tracking-[0.06em]">
+              <Pressable tone="teal" haptic="none" disabled={picked.size === 0 || busy} onClick={add} className="h-[58px] w-full rounded-2xl disabled:opacity-50" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
                 {t("islands.addN", { count: picked.size })}
               </Pressable>
             </div>

@@ -67,7 +67,7 @@ const cap1 = (x: string) => x.charAt(0).toLocaleUpperCase() + x.slice(1);
 
 const Example = () => {
   const { t } = useTranslation();
-  return <span className="absolute left-2.5 top-2.5 rounded-full bg-foreground/[0.07] px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("tour.example")}</span>;
+  return <span className="absolute left-2.5 top-2.5 rounded-full bg-foreground/[0.07] px-2 py-0.5 text-ms-small font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("tour.example")}</span>;
 };
 const Box = ({ children, example }: { children: ReactNode; example?: boolean }) => (
   <div className={cn("relative mt-3 overflow-hidden rounded-[18px] bg-foreground/[0.035] px-3 pb-3", example ? "pt-10" : "pt-3")}>
@@ -103,7 +103,7 @@ const Dots = ({ k, n, from = 0.5 }: { k: number; n: number; from?: number }) => 
       </div>
       {/* someone with enough evenings already (an old user, Nov 14 2026: "You have 10 evenings so far" to 68 evenings)
           hears that it is enough, not "links usually come in 1–2 weeks" */}
-      <p className="mt-1 text-[14px] font-semibold text-muted-foreground">{k >= n ? t("tour.yoursEnough", { k }) : t("tour.yours", { k, n, count: k })}</p>
+      <p className="mt-1 text-ms-small font-semibold text-muted-foreground">{k >= n ? t("tour.yoursEnough", { k }) : t("tour.yours", { k, n, count: k })}</p>
     </div>
   );
 };
@@ -132,7 +132,7 @@ const Links = ({ days, mine }: { days: number; mine?: { a: string; b: string; ia
         <img className="art-day block w-full" src={art(name, false)} alt="" />
         <img className="art-night block w-full" src={art(name, true)} alt="" />
       </span>
-      <span className="mt-0.5 line-clamp-2 max-w-full text-center text-[13px] font-bold leading-tight">{label}</span>
+      <span className="mt-0.5 line-clamp-2 max-w-full text-center text-ms-small font-bold leading-tight">{label}</span>
     </span>
   );
   return (
@@ -144,7 +144,7 @@ const Links = ({ days, mine }: { days: number; mine?: { a: string; b: string; ia
           </svg>
           {isle(mine ? artOf(mine.ia, 21) : "19_grassy_terraces", mine ? cap1(mine.a) : t("tour.links.a"), true)}
           {isle(mine ? artOf(mine.ib, 21) : "09_waterfall", mine ? cap1(mine.b) : t("tour.links.b"), false)}
-          <span className="tour-pop absolute left-1/2 top-[2px] flex -translate-x-1/2 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[13px] font-extrabold text-[hsl(var(--data-a))] shadow-sm dark:bg-[hsl(var(--surface))]" style={delay(1)}>
+          <span className="tour-pop absolute left-1/2 top-[2px] flex -translate-x-1/2 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-ms-small font-extrabold text-[hsl(var(--data-a))] shadow-sm dark:bg-[hsl(var(--surface))]" style={delay(1)}>
             <Link2 className="h-3.5 w-3.5" strokeWidth={2.8} /><span className="tabular-nums">{t("tour.links.sample", { k: Math.max(1, k), n: 5 })}</span>
           </span>
         </div>
@@ -169,8 +169,8 @@ const WeekParts = ({ part }: { part: number }) => {
         {pics.map((pic, i) => (
           <div key={i} className={cn("tour-pop flex flex-col items-center rounded-[14px] px-1 pb-1.5 pt-2 text-center", i === part ? "bg-white shadow-sm ring-2 ring-[hsl(var(--coin-teal))] dark:bg-[hsl(var(--surface))]" : "opacity-70")} style={delay(0.25 + i * 0.22)}>
             <span className="flex h-7 items-center">{pic}</span>
-            <span className="mt-1 text-[11px] font-extrabold uppercase tracking-[0.04em] text-muted-foreground">{t("how.week", { n: i + 1 })}</span>
-            <span className="text-[12.5px] font-bold leading-tight">{t(`path.title${i}`)}</span>
+            <span className="mt-1 text-ms-small font-extrabold uppercase tracking-[0.04em] text-muted-foreground">{t("how.week", { n: i + 1 })}</span>
+            <span className="text-ms-small font-bold leading-tight">{t(`path.title${i}`)}</span>
           </div>
         ))}
       </div>
@@ -182,7 +182,7 @@ const WeekParts = ({ part }: { part: number }) => {
 const StepsLegend = () => {
   const { t } = useTranslation();
   const one = (look: ReactNode, label: string, i: number) => (
-    <span className="tour-pop flex items-center gap-2" style={delay(0.25 + i * 0.2)}>{look}<span className="text-[14px] font-bold">{label}</span></span>
+    <span className="tour-pop flex items-center gap-2" style={delay(0.25 + i * 0.2)}>{look}<span className="text-ms-small font-bold">{label}</span></span>
   );
   return (
     <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-1" aria-hidden="true">
@@ -196,7 +196,7 @@ const StepsLegend = () => {
 const StripLegend = () => {
   const { t } = useTranslation();
   const one = (look: ReactNode, label: string, i: number) => (
-    <span className="tour-pop flex items-center gap-2" style={delay(0.25 + i * 0.2)}>{look}<span className="text-[14px] font-bold">{label}</span></span>
+    <span className="tour-pop flex items-center gap-2" style={delay(0.25 + i * 0.2)}>{look}<span className="text-ms-small font-bold">{label}</span></span>
   );
   return (
     <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-1" aria-hidden="true">
@@ -222,10 +222,10 @@ const Month = () => {
   return (
     <Box example>
       <div className="mx-auto grid w-fit grid-cols-7 gap-x-1.5 gap-y-1" aria-hidden="true">
-        {days.map((d, i) => <span key={`d${i}`} className="text-center text-[11px] font-bold text-muted-foreground">{d}</span>)}
+        {days.map((d, i) => <span key={`d${i}`} className="text-center text-ms-small font-bold text-muted-foreground">{d}</span>)}
         {Array.from({ length: 28 }, (_, i) => i > 23
-          ? <span key={i} className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-muted-foreground" style={{ background: "hsl(var(--foreground) / 0.06)" }}>{i + 1}</span>
-          : <span key={i} className="tour-pop flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-white" style={{ background: HARD.has(i) ? "hsl(var(--strong))" : "hsl(var(--balanced) / 0.85)", ...delay(0.3 + i * 0.045) }}>{i + 1}</span>)}
+          ? <span key={i} className="flex h-6 w-6 items-center justify-center rounded-full text-ms-small font-bold text-muted-foreground" style={{ background: "hsl(var(--foreground) / 0.06)" }}>{i + 1}</span>
+          : <span key={i} className="tour-pop flex h-6 w-6 items-center justify-center rounded-full text-ms-small font-bold text-white" style={{ background: HARD.has(i) ? "hsl(var(--strong))" : "hsl(var(--balanced) / 0.85)", ...delay(0.3 + i * 0.045) }}>{i + 1}</span>)}
       </div>
     </Box>
   );
@@ -242,7 +242,7 @@ const Weeks = ({ days }: { days: number }) => {
           <polyline className="tour-draw" pathLength={1} points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke="hsl(var(--strong))" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
           {pts.map(([x, y], i) => <circle key={i} className="tour-pop" style={delay(0.35 + i * 0.22)} cx={x} cy={y} r="5.5" fill="hsl(var(--strong))" />)}
         </svg>
-        <p className="text-center text-[14px] font-bold text-muted-foreground">{t("tour.chart.sample")}</p>
+        <p className="text-center text-ms-small font-bold text-muted-foreground">{t("tour.chart.sample")}</p>
       </Box>
       <Dots k={days} n={14} from={1.6} />
     </>
@@ -260,7 +260,7 @@ const Rule = ({ mine }: { mine?: string | null }) => {
           <img aria-hidden="true" className="relative h-14 w-14 object-contain" src={mapPicFor("lighthouse", false)} alt="" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-bold leading-snug">{mine ?? t("tour.actions.sample")}</p>
+          <p className="text-ms-main font-bold leading-snug">{mine ?? t("tour.actions.sample")}</p>
           <div className="mt-1.5 flex gap-1" aria-hidden="true">
             {Array.from({ length: 7 }, (_, i) => i < 3
               ? <span key={i} className="tour-pop h-3 w-3 rounded-full" style={{ background: "hsl(var(--strong))", ...delay(0.4 + i * 0.22) }} />
@@ -282,13 +282,13 @@ const Try = ({ mine }: { mine?: string | null }) => {
           <Sprout className="h-7 w-7 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-bold leading-snug">{mine ?? t("tour.helps.sample")}</p>
+          <p className="text-ms-main font-bold leading-snug">{mine ?? t("tour.helps.sample")}</p>
           <div className="mt-1.5 flex items-center gap-[3px]" aria-hidden="true">
             {Array.from({ length: 14 }, (_, i) => i < 5
               ? <span key={i} className="tour-pop h-2.5 w-2.5 rounded-full" style={{ background: "hsl(var(--coin-teal))", ...delay(0.4 + i * 0.18) }} />
               : <span key={i} className="h-2.5 w-2.5 rounded-full" style={{ background: "hsl(var(--foreground) / 0.12)" }} />)}
           </div>
-          <p className="mt-1 text-[13px] font-bold text-muted-foreground">{t("tour.helps.day")}</p>
+          <p className="mt-1 text-ms-small font-bold text-muted-foreground">{t("tour.helps.day")}</p>
         </div>
       </div>
     </Box>
@@ -302,8 +302,8 @@ const NoteExample = () => {
   return (
     <Box example>
       <div className="surface rounded-[14px] px-3 py-2.5">
-        <p className="text-[13px] font-bold text-muted-foreground">{t("tour.notes.sampleDay")}</p>
-        <p className="mt-0.5 min-h-[22px] text-[15px] font-semibold leading-snug">{text}<span className="tour-caret" aria-hidden="true" /></p>
+        <p className="text-ms-small font-bold text-muted-foreground">{t("tour.notes.sampleDay")}</p>
+        <p className="mt-0.5 min-h-[22px] text-ms-main font-semibold leading-snug">{text}<span className="tour-caret" aria-hidden="true" /></p>
       </div>
     </Box>
   );
@@ -568,16 +568,16 @@ export const AppTour = () => {
       )}
       <div className="fixed left-4 right-4 mx-auto max-w-[380px]" style={place}>
       <div ref={cardRef} data-tour-card className={cn("tour-card surface rounded-[24px] px-5 pb-4 pt-4", moving && "is-moving")}>
-        <p data-tour-part className="mb-0.5 text-[12px] font-extrabold uppercase tracking-[0.08em] text-[hsl(var(--coin-teal))]">{t(part === "world" ? "common.world" : "common.today")}</p>
-        <p className="text-[22px] font-bold leading-tight tracking-tight">{title}</p>
-        <p className="mt-1 text-[16px] font-semibold leading-snug text-muted-foreground">{t(stop.id === "end" && !data.today ? "tour.end.lineTonight" : stop.id === "you" && !isPlayful() ? "tour.you.linePlain" : stop.id === "week" ? "tour.strip.line" : stop.id === "world" ? "tour.isle.line" : stop.id === "parts" ? (data.days < LINKS_AT ? "tour.parts.line" : "tour.parts.lineOpen") : `tour.${stop.id}.line`, { count: Math.max(1, LINKS_AT - data.days) })}</p>
+        <p data-tour-part className="mb-0.5 text-ms-small font-extrabold uppercase tracking-[0.08em] text-[hsl(var(--coin-teal))]">{t(part === "world" ? "common.world" : "common.today")}</p>
+        <p className="text-ms-lead font-bold leading-tight tracking-tight">{title}</p>
+        <p className="mt-1 text-ms-main font-semibold leading-snug text-muted-foreground">{t(stop.id === "end" && !data.today ? "tour.end.lineTonight" : stop.id === "you" && !isPlayful() ? "tour.you.linePlain" : stop.id === "week" ? "tour.strip.line" : stop.id === "world" ? "tour.isle.line" : stop.id === "parts" ? (data.days < LINKS_AT ? "tour.parts.line" : "tour.parts.lineOpen") : `tour.${stop.id}.line`, { count: Math.max(1, LINKS_AT - data.days) })}</p>
         {visual}
         {/* where she is in the tour, then Skip and Next on their own line (Russian words are long) */}
         <div className="mt-3.5 flex justify-center gap-1.5" aria-hidden="true">
           {STOPS.map((_, i) => <span key={i} className="h-2 w-2 rounded-full" style={{ background: i === view.at ? "hsl(var(--coin-teal))" : "hsl(var(--foreground) / 0.15)" }} />)}
         </div>
         <div className="mt-2.5 flex items-center justify-between gap-3">
-          {!last ? <button type="button" onClick={() => { if (moving) return; haptics.tap(); finish(); }} className="h-11 px-1 text-[15px] font-semibold text-muted-foreground">{t("tour.skip")}</button> : <span />}
+          {!last ? <button type="button" onClick={() => { if (moving) return; haptics.tap(); finish(); }} className="h-11 px-1 text-ms-main font-semibold text-muted-foreground">{t("tour.skip")}</button> : <span />}
           <div className="flex shrink-0 items-center gap-2">
             {/* back a stop, if something was missed (her note, Nov 7 2026) */}
             {view.at > 0 && (

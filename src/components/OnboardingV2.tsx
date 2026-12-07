@@ -45,7 +45,7 @@ export const WelcomeScreen = ({ onStart }: { onStart: () => void }) => {
           (her note, Nov 6 2026: "не показывать, что есть ещё русский — только по кнопке") */}
       <div className="relative flex justify-end pt-4">
         <button type="button" onClick={() => { haptics.tap(); setLangOpen((v) => !v); }} aria-haspopup="listbox" aria-expanded={langOpen} aria-label={t("settings.language")}
-          className="lang-btn surface flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-bold">
+          className="lang-btn surface flex h-10 items-center gap-1.5 rounded-full px-3.5 text-ms-main font-bold">
           <Globe className="h-[18px] w-[18px] text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />
           {lang.toUpperCase()}
           <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", langOpen && "rotate-180")} strokeWidth={2.6} />
@@ -54,7 +54,7 @@ export const WelcomeScreen = ({ onStart }: { onStart: () => void }) => {
           <div role="listbox" aria-label={t("settings.language")} className="absolute right-0 top-[60px] z-20 w-[200px] bg-white dark:bg-[hsl(var(--surface))] overflow-hidden rounded-[18px] py-1 shadow-[0_14px_34px_-14px_rgba(20,40,90,.5)] animate-fade-in">
             {SUPPORTED_LANGUAGES.map((l) => (
               <button key={l.code} type="button" role="option" aria-selected={lang === l.code} onClick={() => pick(l.code)}
-                className="flex h-12 w-full items-center justify-between px-4 text-left text-[16px] font-bold">
+                className="flex h-12 w-full items-center justify-between px-4 text-left text-ms-main font-bold">
                 {l.native}
                 {lang === l.code && <Check className="h-4 w-4 text-[hsl(var(--coin-teal))]" strokeWidth={3} />}
               </button>
@@ -72,8 +72,8 @@ export const WelcomeScreen = ({ onStart }: { onStart: () => void }) => {
         </span>
       </div>
       <div className="flex-1 min-h-4" />
-      <h1 className="text-center text-[32px] font-bold leading-[1.12] tracking-tight">{t("doors.v2.welcome")}</h1>
-      <p className="mt-2 text-center text-[17px] font-semibold text-muted-foreground">{t("doors.v2.welcomeSub")}</p>
+      <h1 className="text-center text-ms-title font-bold leading-[1.12] tracking-tight">{t("doors.v2.welcome")}</h1>
+      <p className="mt-2 text-center text-ms-main font-semibold text-muted-foreground">{t("doors.v2.welcomeSub")}</p>
       <div className="h-7" />
       <Main onClick={() => { setLanguage(lang as "en" | "ru"); onStart(); }}>{t("common.start")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
     </Page>
@@ -86,7 +86,7 @@ export const ForkScreen = ({ onPick, onBack }: { onPick: (b: "pain" | "good" | "
   const [on, setOn] = useState<"pain" | "good" | null>(null);
   const card = (b: "pain" | "good", Icon: typeof Repeat, color: string, label: string) => (
     <button type="button" onClick={() => { haptics.tap(); setOn(b); }} aria-pressed={on === b} data-onb-interactive
-      className={cn("surface flex h-[112px] w-full items-center gap-4 rounded-[22px] px-5 text-left text-[22px] font-bold leading-tight", on === b && "pick-on")}>
+      className={cn("surface flex h-[112px] w-full items-center gap-4 rounded-[22px] px-5 text-left text-ms-lead font-bold leading-tight", on === b && "pick-on")}>
       <span className="icon-dot h-14 w-14" style={{ color }}><Icon className="h-7 w-7" strokeWidth={2.2} /></span>
       <span className="min-w-0 flex-1">{label}</span>
       <span aria-hidden="true" className={cn("tick", on === b && "is-on")}>{on === b && <Check className="h-4 w-4" strokeWidth={3} />}</span>
@@ -97,13 +97,13 @@ export const ForkScreen = ({ onPick, onBack }: { onPick: (b: "pain" | "good" | "
       <div className="flex items-center pt-4">
         <button type="button" onClick={onBack} aria-label={t("common.back")} className="icon-dot h-11 w-11 text-foreground"><ArrowLeft className="h-5 w-5" strokeWidth={2.2} /></button>
       </div>
-      <h1 className="mt-5 text-[30px] font-bold leading-[1.12] tracking-tight">{t("doors.v2.forkTitle")}</h1>
+      <h1 className="mt-5 text-ms-title font-bold leading-[1.12] tracking-tight">{t("doors.v2.forkTitle")}</h1>
       <div className="mt-6 space-y-3.5">
         {card("pain", Repeat, "hsl(16 72% 58%)", t("doors.v2.forkPain"))}
         {card("good", Sun, "hsl(36 86% 52%)", t("doors.v2.forkGood"))}
       </div>
       <div className="flex-1 min-h-6" />
-      <button type="button" onClick={() => { haptics.tap(); onPick("look"); }} className="mb-2 h-12 w-full text-[16px] font-semibold text-muted-foreground">{t("doors.v2.forkLook")}</button>
+      <button type="button" onClick={() => { haptics.tap(); onPick("look"); }} className="mb-2 h-12 w-full text-ms-main font-semibold text-muted-foreground">{t("doors.v2.forkLook")}</button>
       <Main disabled={!on} onClick={() => on && onPick(on)}>{t("doors.continue")}</Main>
     </Page>
   );
@@ -132,8 +132,8 @@ export const PromiseScreen = ({ door, onNext, onBack }: { door: Door; onNext: ()
         <span className="planet-label is-static"><span>{islandName(t, island)}</span></span>
       </div>
       <div className="flex-1 min-h-6" />
-      <h1 className="text-center text-[30px] font-bold leading-[1.15] tracking-tight">{t(`doors.${door.id}.promise`)}</h1>
-      <p className="mt-2 text-center text-[16px] font-semibold text-muted-foreground">{t("doors.v2.promiseSub")}</p>
+      <h1 className="text-center text-ms-title font-bold leading-[1.15] tracking-tight">{t(`doors.${door.id}.promise`)}</h1>
+      <p className="mt-2 text-center text-ms-main font-semibold text-muted-foreground">{t("doors.v2.promiseSub")}</p>
       <div className="h-7" />
       <Main onClick={onNext}>{t("doors.v2.letsStart")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
     </Page>
@@ -165,7 +165,7 @@ export const CompanionScreen = ({ onDone }: { onDone: () => void }) => {
   const url = avatarUrl(chosen);
   return (
     <Page>
-      <h1 className="mt-8 text-center text-[30px] font-bold leading-[1.12] tracking-tight">{t("doors.v2.sailTitle")}</h1>
+      <h1 className="mt-8 text-center text-ms-title font-bold leading-[1.12] tracking-tight">{t("doors.v2.sailTitle")}</h1>
       <span className="onb-bob relative mx-auto mt-4 block w-[150px]" aria-hidden="true">
         <Pic src={mapPics("sailboat")} />
         {url && <img src={url} alt="" className="absolute left-[46%] top-[38%] w-[42%]" />}
@@ -178,7 +178,7 @@ export const CompanionScreen = ({ onDone }: { onDone: () => void }) => {
           </button>
         ))}
       </div>
-      <div className="mt-3 flex items-center justify-center gap-5 text-[16px] font-semibold text-muted-foreground">
+      <div className="mt-3 flex items-center justify-center gap-5 text-ms-main font-semibold text-muted-foreground">
         {!all && <button type="button" onClick={() => setAll(true)} className="h-11">{t("doors.v2.moreAnimals")}</button>}
         <button type="button" onClick={() => pick(null)} aria-pressed={chosen === null} className={cn("inline-flex h-11 items-center gap-1.5", chosen === null && "text-foreground")}>
           <UserRound className="h-4 w-4" strokeWidth={2.2} /> {t("doors.v2.noOne")}

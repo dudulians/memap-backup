@@ -861,12 +861,12 @@ export const DailySession = ({
     // <body> too — on a phone every tap went through it to the cards (her note, Nov 10 2026: "Talk to someone не работает")
     <div className="pointer-events-auto fixed inset-0 z-[75] flex items-end justify-center bg-black/40 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] animate-fade-in sm:items-center" role="presentation">
       <div data-care-window role="dialog" aria-modal="true" aria-label={t("support.chip")} className="surface w-full max-w-sm rounded-[24px] px-5 pb-5 pt-6 text-left shadow-[0_22px_40px_-18px_rgba(16,42,56,0.45)]">
-        <p className="text-[19px] font-bold leading-snug tracking-tight">{t("support.careLine")}</p>
+        <p className="text-ms-main font-bold leading-snug tracking-tight">{t("support.careLine")}</p>
         <div className="mt-5 flex flex-col gap-2">
-          <Pressable tone="teal" haptic="tap" onClick={() => { setSupportAbout(care); setCare(null); setSupport(true); }} className="h-[52px] w-full rounded-2xl" faceClassName="text-[16px] font-extrabold">
+          <Pressable tone="teal" haptic="tap" onClick={() => { setSupportAbout(care); setCare(null); setSupport(true); }} className="h-[52px] w-full rounded-2xl" faceClassName="text-ms-main font-extrabold">
             {t("support.chip")}
           </Pressable>
-          <button type="button" onClick={() => setCare(null)} className="h-11 w-full text-[16px] font-semibold text-muted-foreground">{t("common.close")}</button>
+          <button type="button" onClick={() => setCare(null)} className="h-11 w-full text-ms-main font-semibold text-muted-foreground">{t("common.close")}</button>
         </div>
       </div>
     </div>,
@@ -888,24 +888,24 @@ export const DailySession = ({
         <span className="flex h-24 w-24 items-center justify-center rounded-full bg-[hsl(var(--coin-teal))] text-white shadow-[0_6px_0_hsl(var(--lip-teal))]">
           <Check className="h-12 w-12" strokeWidth={3.2} />
         </span>
-        <p className="mt-6 text-[28px] font-bold tracking-tight">{t("path.stepDone")}</p>
-        <p className="mt-1 text-[17px] font-medium text-muted-foreground">
+        <p className="mt-6 text-ms-title font-bold tracking-tight">{t("path.stepDone")}</p>
+        <p className="mt-1 text-ms-main font-medium text-muted-foreground">
           {weekDone !== null ? t(weekDone.first ? "path.weekSaved" : "path.weekSavedN", { n: weekDone.week + 1 }) : t("path.stepSaved", { count: answeredCount })}
         </p>
         {/* a fight or a headache this sitting: the reasons can come later, on the path ("Why?") */}
-        {whyAsked.current && !hurtTonight.current && <p data-why-later className="mt-3 text-[16px] font-semibold text-muted-foreground">{t("why.later")}</p>}
+        {whyAsked.current && !hurtTonight.current && <p data-why-later className="mt-3 text-ms-main font-semibold text-muted-foreground">{t("why.later")}</p>}
         {/* tonight's step of a night test (her note, Nov 10 2026: "не забудь сегодня лечь так, чтоб было 8 часов"): its
             question comes tomorrow evening, about last night */}
         {tonightSteps.length > 0 && (
           <div data-tonight className="mt-5 w-full max-w-sm space-y-2">
             {tonightSteps.map((s) => (
-              <p key={s} className="flex items-start justify-center gap-2 text-[17px] font-bold leading-snug">
+              <p key={s} className="flex items-start justify-center gap-2 text-ms-main font-bold leading-snug">
                 <Moon className="mt-0.5 h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />{s}
               </p>
             ))}
           </div>
         )}
-        <Pressable tone="teal" haptic="medium" onClick={onComplete} className="mt-8 h-[58px] w-full max-w-sm rounded-2xl" faceClassName="text-[16px] font-extrabold uppercase tracking-[0.06em]">
+        <Pressable tone="teal" haptic="medium" onClick={onComplete} className="mt-8 h-[58px] w-full max-w-sm rounded-2xl" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
           {t("path.continue")}
         </Pressable>
         <SupportSheet open={support} onClose={() => setSupport(false)} about={supportAbout} layer="z-[80]" />
@@ -1116,9 +1116,9 @@ export const DailySession = ({
               <div className="flex flex-col items-center">
                 {/* "Hard day." would judge a drink, so that door gets only the thanks. */}
                 {echoDoor.id !== "drinking" && (
-                  <p className="text-[22px] font-bold tracking-tight">{t("doors.hardDayTitle")}</p>
+                  <p className="text-ms-lead font-bold tracking-tight">{t("doors.hardDayTitle")}</p>
                 )}
-                <p className="mt-1 text-base text-muted-foreground">{t("doors.hardDayBody")}</p>
+                <p className="mt-1 text-ms-main text-muted-foreground">{t("doors.hardDayBody")}</p>
               </div>
             ) : streak.currentStreak > 0 && (
               <div className="flex flex-col items-center">
@@ -1127,7 +1127,7 @@ export const DailySession = ({
                 </div>
                 <div className="flex items-center gap-1.5 mt-2">
                   <Flame className="h-4 w-4 text-orange-500" strokeWidth={2} fill="currentColor" />
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-ms-small text-muted-foreground">
                     {streak.currentStreak === 1
                       ? t("today.streakDaysOne")
                       : t("today.streakDaysMany", { count: streak.currentStreak })}
@@ -1136,7 +1136,7 @@ export const DailySession = ({
               </div>
             )}
             {!hardDay && (
-            <p className="text-sm text-muted-foreground max-w-xs pt-1">
+            <p className="text-ms-small text-muted-foreground max-w-xs pt-1">
               {playMode
                 ? (answeredCount === 1
                     ? t("dailySession.playRoundOne")
@@ -1158,7 +1158,7 @@ export const DailySession = ({
             </p>
             )}
             {newPatternsAdded > 0 && (
-              <p className="text-xs text-primary">
+              <p className="text-ms-small text-primary">
                 {newPatternsAdded === 1
                   ? t("dailySession.newPatternsOne")
                   : t("dailySession.newPatternsMany", { count: newPatternsAdded })}
@@ -1206,7 +1206,7 @@ export const DailySession = ({
                           <Icon className="h-5 w-5" strokeWidth={1.75} />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className={cn("text-base font-semibold", primary && "text-primary")}>{row.title}</p>
+                          <p className={cn("text-ms-main font-semibold", primary && "text-primary")}>{row.title}</p>
                         </div>
                         <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                       </button>
@@ -1245,7 +1245,7 @@ export const DailySession = ({
                         }}
                       />
                       {/* Tiny legend so the dots are self-explanatory. */}
-                      <div className="flex items-center gap-3 px-3 pt-1 pb-2 text-[10px] text-muted-foreground border-t">
+                      <div className="flex items-center gap-3 px-3 pt-1 pb-2 text-ms-small text-muted-foreground border-t">
                         <span className="flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-[hsl(var(--coin-gold))]" />
                           {t("dailySession.legendFilled")}
@@ -1277,7 +1277,7 @@ export const DailySession = ({
                     <Icon className="h-5 w-5" strokeWidth={1.75} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className={cn("text-base font-semibold", primary && "text-primary")}>
+                    <p className={cn("text-ms-main font-semibold", primary && "text-primary")}>
                       {row.title}
                     </p>
                   </div>
@@ -1293,7 +1293,7 @@ export const DailySession = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-[12px] text-muted-foreground hover:text-foreground underline underline-offset-2 transition-colors mt-1"
+            className="text-ms-small text-muted-foreground hover:text-foreground underline underline-offset-2 transition-colors mt-1"
           >
             {t("common.close")}
           </button>
@@ -1392,7 +1392,7 @@ export const DailySession = ({
                 instead of a tiny "filling in for" line under it. Tapping it
                 shows the date strip (hidden by default since Aurora step 3). */}
             <button type="button" disabled={!onDateChange} onClick={() => { haptics.tap(); setShowDates((v) => !v); }}
-              aria-expanded={showDates} className="inline-flex items-center gap-1 whitespace-nowrap text-[17px] font-bold">
+              aria-expanded={showDates} className="inline-flex items-center gap-1 whitespace-nowrap text-ms-main font-bold">
               {stepTitle && selectedDate === todayLocal()
                 ? stepTitle
                 : selectedDate === todayLocal()
@@ -1405,16 +1405,16 @@ export const DailySession = ({
               {onDateChange && <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", showDates && "rotate-180")} strokeWidth={2.4} />}
             </button>
             {/* which question of how many, on its own line (her note, Nov 8 2026: "Health 1/2 · 3 of 8") */}
-            <p className="text-[13px] font-semibold text-muted-foreground">{t("dailySession.questionOf", { current: currentIndex + 1, total: totalQuestions })}</p>
+            <p className="text-ms-small font-semibold text-muted-foreground">{t("dailySession.questionOf", { current: currentIndex + 1, total: totalQuestions })}</p>
             {/* Which day the questions are about (her note, Nov 3 2026: a
                 card says "Felt anxious", and it wasn't clear: today? ever?).
                 A past day is already named in the title. */}
             {selectedDate !== todayLocal() && (
               // answering for another day: say which, so "Did you…?" is about that day (QA, Nov 8 2026)
-              <p className="text-[14px] font-bold text-[hsl(var(--coin-teal))]">{t("dailySession.aboutDay", { day: format(new Date(selectedDate + "T00:00:00"), "EEEE, d MMMM", { locale: dateLocale }) })}</p>
+              <p className="text-ms-small font-bold text-[hsl(var(--coin-teal))]">{t("dailySession.aboutDay", { day: format(new Date(selectedDate + "T00:00:00"), "EEEE, d MMMM", { locale: dateLocale }) })}</p>
             )}
             {selectedDate === todayLocal() && (
-              <p className="text-[14px] font-bold text-[hsl(var(--coin-teal))]">{t("dailySession.aboutToday")}</p>
+              <p className="text-ms-small font-bold text-[hsl(var(--coin-teal))]">{t("dailySession.aboutToday")}</p>
             )}
           </div>
           <div className="w-9 h-9" />
@@ -1453,9 +1453,9 @@ export const DailySession = ({
                         : "text-muted-foreground"
                     )}
                   >
-                    <span className="text-[11px] font-semibold uppercase tracking-wide opacity-80">{weekday}</span>
+                    <span className="text-ms-small font-semibold uppercase tracking-wide opacity-80">{weekday}</span>
                     <span className={cn(
-                      "text-base font-semibold tabular-nums",
+                      "text-ms-main font-semibold tabular-nums",
                       isToday && !isSelected && "text-foreground"
                     )}>{dayNum}</span>
                     <span aria-hidden="true" className={cn("mt-0.5 h-1.5 w-1.5 rounded-full", answered.has(iso) ? "bg-[#F6B92B]" : "ring-[1.5px] ring-inset ring-foreground/25")} />
@@ -1582,7 +1582,7 @@ export const DailySession = ({
             type="button"
             onClick={() => handleAnswer(false)}
             disabled={isAnimating}
-            className={cn("h-11 rounded-2xl flex items-center justify-center gap-1.5 text-[16px] font-semibold transition-colors disabled:opacity-60",
+            className={cn("h-11 rounded-2xl flex items-center justify-center gap-1.5 text-ms-main font-semibold transition-colors disabled:opacity-60",
               dragX < -20 ? "bg-foreground/[0.12] text-foreground" : "bg-foreground/[0.05] text-muted-foreground")}
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={2.4} />
@@ -1592,7 +1592,7 @@ export const DailySession = ({
             type="button"
             onClick={() => handleAnswer(true)}
             disabled={isAnimating}
-            className={cn("h-11 rounded-2xl flex items-center justify-center gap-1.5 text-[16px] font-semibold transition-colors disabled:opacity-60",
+            className={cn("h-11 rounded-2xl flex items-center justify-center gap-1.5 text-ms-main font-semibold transition-colors disabled:opacity-60",
               dragX > 20 ? "bg-foreground/[0.12] text-foreground" : "bg-foreground/[0.05] text-muted-foreground")}
           >
             {t("common.yes")}
@@ -1600,7 +1600,7 @@ export const DailySession = ({
           </button>
         </div>
         {whyLater && !care && !HOME_HARM_IDS.has(templateIdOf(currentQuestion.tracker) ?? "") && (
-          <p key={whyLater.at} data-why-later role="status" className="mt-2.5 text-center text-[15px] font-semibold leading-snug text-muted-foreground animate-fade-in">{t("why.laterOne", { name: t(`why.one.${whyLater.id}`) })}</p>
+          <p key={whyLater.at} data-why-later role="status" className="mt-2.5 text-center text-ms-main font-semibold leading-snug text-muted-foreground animate-fade-in">{t("why.laterOne", { name: t(`why.one.${whyLater.id}`) })}</p>
         )}
         {carePopup}
         <div className="mt-1 flex justify-center">
@@ -1608,7 +1608,7 @@ export const DailySession = ({
             type="button"
             onClick={handleSkip}
             disabled={isAnimating}
-            className="h-10 px-4 text-[15px] font-medium text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
+            className="h-10 px-4 text-ms-main font-medium text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
           >
             {t("dailySession.notSure")}
           </button>
@@ -1617,7 +1617,7 @@ export const DailySession = ({
           {/* mood questions: a free line to talk to someone (safety round, Nov 7 2026) */}
           {/* not twice: the calm line above already has it */}
           {!care && MOOD_SUPPORT_IDS.has(templateIdOf(currentQuestion.tracker) ?? "") && (
-            <button type="button" onClick={() => { setSupportAbout(templateIdOf(currentQuestion.tracker)); setSupport(true); }} className="h-10 px-4 text-[15px] font-medium text-muted-foreground hover:text-foreground">
+            <button type="button" onClick={() => { setSupportAbout(templateIdOf(currentQuestion.tracker)); setSupport(true); }} className="h-10 px-4 text-ms-main font-medium text-muted-foreground hover:text-foreground">
               {t("support.chip")}
             </button>
           )}
@@ -1651,14 +1651,14 @@ const DeckCard = ({ question, stamp, evenings }: { question: SessionQuestion; st
     >
       <div className="flex items-center gap-2 px-5 pt-5">
         <img src={mapPic("icon_" + islandDef(island).icon)} alt="" width={30} height={30} decoding="async" draggable={false} className="pointer-events-none" />
-        <span className="text-[15px] font-bold text-foreground/80">{islandName(t, island)}</span>
+        <span className="text-ms-main font-bold text-foreground/80">{islandName(t, island)}</span>
         {question.existingAnswer !== undefined && (
-          <span className="ml-auto rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[13px] font-semibold text-muted-foreground">
+          <span className="ml-auto rounded-full bg-foreground/[0.06] px-2.5 py-1 text-ms-small font-semibold text-muted-foreground">
             {t("path.nowAnswer", { answer: question.existingAnswer ? t("common.yes") : t("common.no") })}
           </span>
         )}
         {question.isNew && (
-          <Badge className="ml-auto bg-primary/20 text-primary border-primary/30 text-[13px] px-3 py-1">
+          <Badge className="ml-auto bg-primary/20 text-primary border-primary/30 text-ms-small px-3 py-1">
             <Sparkles className="h-3.5 w-3.5 mr-1" />
             {t("dailySession.newSuggestion")}
           </Badge>
@@ -1671,15 +1671,15 @@ const DeckCard = ({ question, stamp, evenings }: { question: SessionQuestion; st
         </span>
       </div>
       <div className="flex flex-1 items-center px-6 pb-6">
-        <p className={cn("font-bold leading-[1.14] tracking-tight text-foreground [text-wrap:balance]",
-          text.length <= 50 ? "text-[30px]" : text.length <= 80 ? "text-[26px]" : "text-[23px]")}>
+        {/* one size for every question (Dec 7 2026): a long one wraps onto more lines, it is never set smaller */}
+        <p className="text-ms-title font-bold leading-[1.14] tracking-tight text-foreground [text-wrap:balance]">
           {text}
         </p>
       </div>
       {stamp && (
         <span
           aria-hidden="true"
-          className={cn("pointer-events-none absolute top-6 rounded-xl border-4 border-[hsl(var(--muted-foreground))] bg-[hsl(var(--surface)/0.85)] px-3 py-0.5 text-[26px] font-black uppercase tracking-[0.08em] text-[hsl(var(--muted-foreground))]",
+          className={cn("pointer-events-none absolute top-6 rounded-xl border-4 border-[hsl(var(--muted-foreground))] bg-[hsl(var(--surface)/0.85)] px-3 py-0.5 text-ms-title font-black uppercase tracking-[0.08em] text-[hsl(var(--muted-foreground))]",
             stamp.yes ? "left-5 -rotate-12" : "right-5 rotate-12")}
           style={{ opacity: stamp.opacity }}
         >
@@ -1709,12 +1709,12 @@ const EchoCard = ({
   }, []);
   return (
     <div className="w-full max-w-sm rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] px-[18px] py-5">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">{t("doors.echo.soFar")}</p>
-      <p className="mt-2.5 text-[22px] leading-tight font-bold tracking-tight">{line}</p>
+      <p className="text-ms-small font-bold uppercase tracking-[0.14em] text-muted-foreground">{t("doors.echo.soFar")}</p>
+      <p className="mt-2.5 text-ms-lead leading-tight font-bold tracking-tight">{line}</p>
       {fact && (
         <>
-          <p className="mt-2.5 text-lg leading-snug">{fact}</p>
-          <span className="mt-3.5 inline-flex items-center gap-2 h-[30px] px-3 rounded-full border border-emerging/70 text-emerging text-[13px] font-semibold">
+          <p className="mt-2.5 text-ms-main leading-snug">{fact}</p>
+          <span className="mt-3.5 inline-flex items-center gap-2 h-[30px] px-3 rounded-full border border-emerging/70 text-emerging text-ms-small font-semibold">
             <Clock className="h-3.5 w-3.5" strokeWidth={2.4} />
             {t("doors.echo.early")}
           </span>

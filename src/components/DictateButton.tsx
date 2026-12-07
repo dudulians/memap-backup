@@ -53,7 +53,7 @@ export const DictateButton = ({ text, onText }: { text: string; onText: (next: s
         {on && <span aria-hidden="true" className="dictate-pulse absolute inset-0 rounded-full" />}
         <Mic className="relative h-6 w-6" strokeWidth={2.2} />
       </button>
-      <span className="text-[16px] font-semibold text-foreground/80">
+      <span className="text-ms-main font-semibold text-foreground/80">
         {state === "listening" ? t("notesTab.listening")
           : state === "starting" ? t("notesTab.dictate")
           : state === "denied" ? t("notesTab.micDenied")

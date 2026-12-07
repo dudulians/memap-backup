@@ -352,7 +352,7 @@ const Index = () => {
             the title gives way (index.css). */}
         <div id="memap-header-center" className="pointer-events-none absolute inset-x-24 bottom-2.5 flex justify-center" />
         {/* World has its own big title "Your world" (board 76 A): no second one above it */}
-        <h1 className={`text-[17px] font-bold text-center tracking-tight text-foreground${activeTab === "patterns" ? " invisible" : ""}`}>MeMap</h1>
+        <h1 className={`text-ms-main font-bold text-center tracking-tight text-foreground${activeTab === "patterns" ? " invisible" : ""}`}>MeMap</h1>
         <button
           type="button"
           onClick={() => { haptics.soft(); toggleNight(); }}
@@ -447,14 +447,14 @@ const Index = () => {
           the tour's dim while a tour runs; gone once the World is opened */}
       {todayNext && activeTab !== "cards" && (
         <button type="button" data-today-next onClick={() => { haptics.tap(); setTrip(null); setActiveTab("cards"); }}
-          className="fixed left-5 z-[11] w-fit animate-fade-in rounded-full bg-background px-3.5 py-1.5 text-[13px] font-bold text-[hsl(var(--coin-teal))] shadow-[0_8px_20px_-10px_rgba(16,42,56,0.45)]"
+          className="fixed left-5 z-[11] w-fit animate-fade-in rounded-full bg-background px-3.5 py-1.5 text-ms-small font-bold text-[hsl(var(--coin-teal))] shadow-[0_8px_20px_-10px_rgba(16,42,56,0.45)]"
           style={{ bottom: "calc(5.25rem + 6px + env(safe-area-inset-bottom, 0px))" }}>
           {t("tour.todayNext")}
         </button>
       )}
       {worldGlow && activeTab !== "patterns" && (
         <button type="button" data-world-ready onClick={() => { haptics.tap(); setTrip(null); setActiveTab("patterns"); }}
-          className="fixed inset-x-0 z-[11] mx-auto w-fit animate-fade-in rounded-full bg-background px-3.5 py-1.5 text-[13px] font-bold text-[hsl(var(--coin-teal))] shadow-[0_8px_20px_-10px_rgba(16,42,56,0.45)]"
+          className="fixed inset-x-0 z-[11] mx-auto w-fit animate-fade-in rounded-full bg-background px-3.5 py-1.5 text-ms-small font-bold text-[hsl(var(--coin-teal))] shadow-[0_8px_20px_-10px_rgba(16,42,56,0.45)]"
           style={{ bottom: "calc(5.25rem + 6px + env(safe-area-inset-bottom, 0px))" }}>
           {t("tour.worldReady")}
         </button>
@@ -489,7 +489,7 @@ const Index = () => {
                 data-glow={(tab === "patterns" && worldGlow && activeTab !== "patterns") || (tab === "cards" && todayNext && activeTab !== "cards") ? "" : undefined}
               >
                 <Icon className="h-5 w-5 mb-0.5" />
-                <span className="text-[11px] font-medium">{label}</span>
+                <span className="text-ms-small font-medium">{label}</span>
               </button>
             ))}
           </div>

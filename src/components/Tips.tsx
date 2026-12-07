@@ -38,12 +38,12 @@ export const TipCard = ({ id, title, line, action, onAction, secondary, onSecond
     <div className={cn("surface relative flex shrink-0 gap-3 rounded-[20px] py-3 pl-3 animate-fade-in", secondary ? "pr-3" : "pr-10", className)} role="note">
       {pic && <img src={pic} alt="" width={44} height={44} className="h-11 w-11 shrink-0 object-contain" />}
       <div className="min-w-0 flex-1">
-        {title && <p className="text-[16px] font-bold leading-snug">{title}</p>}
-        <p className={cn("text-[15px] font-semibold leading-snug", title ? "mt-0.5 text-muted-foreground" : "")}>{line}</p>
+        {title && <p className="text-ms-main font-bold leading-snug">{title}</p>}
+        <p className={cn("text-ms-main font-semibold leading-snug", title ? "mt-0.5 text-muted-foreground" : "")}>{line}</p>
         {(action && onAction) || secondary ? (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {action && onAction && <button type="button" onClick={() => { close(); onAction(); }} className="raised-btn is-small px-5">{action}</button>}
-            {secondary && <button type="button" data-tip-secondary onClick={() => { close(); onSecondary?.(); }} className="h-10 rounded-full bg-foreground/[0.06] px-4 text-[15px] font-bold">{secondary}</button>}
+            {secondary && <button type="button" data-tip-secondary onClick={() => { close(); onSecondary?.(); }} className="h-10 rounded-full bg-foreground/[0.06] px-4 text-ms-main font-bold">{secondary}</button>}
           </div>
         ) : null}
       </div>

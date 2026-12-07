@@ -974,7 +974,7 @@ export const EveningPath = ({
       className={cn("mt-3 w-full justify-center gap-1",
         look === "teal" && "raised-btn is-small",
         look === "gold" && "raised-btn is-small is-gold",
-        look === "plain" && "quiet-btn h-12 text-[16px]")}>
+        look === "plain" && "quiet-btn h-12 text-ms-main")}>
       {children}
     </button>
   );
@@ -996,8 +996,8 @@ export const EveningPath = ({
   };
   const head = (text: ReactNode, sub?: ReactNode) => (
     <>
-      <p className="text-[17px] font-bold leading-tight">{text}</p>
-      {sub && <p className="mt-0.5 text-[15px] font-medium text-muted-foreground">{sub}</p>}
+      <p className="text-ms-main font-bold leading-tight">{text}</p>
+      {sub && <p className="mt-0.5 text-ms-main font-medium text-muted-foreground">{sub}</p>}
     </>
   );
 
@@ -1027,14 +1027,14 @@ export const EveningPath = ({
   // several islands grew the same evening: one card, a row each
   const grewManyBody = (list: { island: IslandId }[]) => (
     <>
-      <p className="text-[20px] font-bold leading-snug">{t("path.grewMany")}</p>
+      <p className="text-ms-lead font-bold leading-snug">{t("path.grewMany")}</p>
       {list.map(({ island }) => (
         <button key={island} type="button" onClick={() => { setOpen(null); window.dispatchEvent(new CustomEvent("memap-grow-moment", { detail: { island, stage: stageOf(evenings.get(island) ?? 0) } })); }}
           className="mt-2 flex w-full items-center gap-3 text-left">
           {islandPic(island, 56)}
           <span className="min-w-0">
-            <span className="block text-[17px] font-bold leading-tight">{islandName(t, island)}</span>
-            <span className="block text-[14px] font-semibold text-muted-foreground">{stageLine(island)}</span>
+            <span className="block text-ms-main font-bold leading-tight">{islandName(t, island)}</span>
+            <span className="block text-ms-small font-semibold text-muted-foreground">{stageLine(island)}</span>
           </span>
         </button>
       ))}
@@ -1052,8 +1052,8 @@ export const EveningPath = ({
           <img className="art-night h-12 w-12 object-contain" src={mapPicFor(x.pic, true)} alt="" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-bold leading-tight">{t(`items.${x.id}.name`)}</span>
-          <span className="block text-[14px] font-semibold leading-snug text-muted-foreground">{t("items.toGet", { how: t(`items.${x.id}.how`), k: x.k, count: x.n })}</span>
+          <span className="block text-ms-main font-bold leading-tight">{t(`items.${x.id}.name`)}</span>
+          <span className="block text-ms-small font-semibold leading-snug text-muted-foreground">{t("items.toGet", { how: t(`items.${x.id}.how`), k: x.k, count: x.n })}</span>
           {x.n <= 14 && (
             <span className="mt-1.5 flex flex-wrap gap-1" aria-hidden="true">
               {Array.from({ length: x.n }, (_, i) => (
@@ -1062,7 +1062,7 @@ export const EveningPath = ({
               ))}
             </span>
           )}
-          {daily && <span className="mt-1 block text-[14px] font-bold text-[hsl(var(--coin-teal))]">{x.k + 1 >= x.n ? t("path.nextYours") : t("path.nextTomorrow", { k: x.k + 1, n: x.n })}</span>}
+          {daily && <span className="mt-1 block text-ms-small font-bold text-[hsl(var(--coin-teal))]">{x.k + 1 >= x.n ? t("path.nextYours") : t("path.nextTomorrow", { k: x.k + 1, n: x.n })}</span>}
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={2.4} />
       </button>
@@ -1131,8 +1131,8 @@ export const EveningPath = ({
               <div data-come-back className="mb-3 mt-1 flex items-center gap-3 rounded-[16px] bg-[hsl(var(--coin-teal)/0.1)] px-3.5 py-2.5">
                 <MoonStar className="h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />
                 <span className="min-w-0">
-                  <span className="block text-[15px] font-bold leading-snug">{t("path.comeBack")}</span>
-                  <span className="block text-[13.5px] font-semibold text-muted-foreground">{why}</span>
+                  <span className="block text-ms-main font-bold leading-snug">{t("path.comeBack")}</span>
+                  <span className="block text-ms-small font-semibold text-muted-foreground">{why}</span>
                 </span>
               </div>
             );
@@ -1229,7 +1229,7 @@ export const EveningPath = ({
             markAsked(whyPending.map(reasonKey), "skipped", isoDay(new Date()), true);
             track("reasons_skipped", { answers: whyPending.length, from: "path" });
             setTick((k) => k + 1);
-          }} className="mt-1 h-10 w-full text-[15px] font-semibold text-muted-foreground">
+          }} className="mt-1 h-10 w-full text-ms-main font-semibold text-muted-foreground">
             {t("common.skip")}
           </button>
         </>
@@ -1257,7 +1257,7 @@ export const EveningPath = ({
           {head(t("path.task.note.title"), t("path.done"))}
           {button(t("path.noteAnother"), () => { setOpen(null); setNoteDraft(newDraft()); }, "plain")}
           <button type="button" onClick={() => { setOpen(null); window.dispatchEvent(new CustomEvent("memap-open-notes", { detail: {} })); }}
-            className="mt-1 h-10 w-full text-[15px] font-semibold text-muted-foreground">{t("path.allNotes")}</button>
+            className="mt-1 h-10 w-full text-ms-main font-semibold text-muted-foreground">{t("path.allNotes")}</button>
         </>
       );
     }
@@ -1269,7 +1269,7 @@ export const EveningPath = ({
           {/* skipped today: it can still be done (her note, Nov 12 2026) */}
           {s.done && s.skipped && button(t("act.open"), () => { unskipTask(s.task!); setTick((k) => k + 1); track("path_step_unskipped", { task: s.task }); startStep(s); }, "plain")}
           {!s.done && (
-            <button type="button" onClick={() => { setOpen(null); skipTask(s.task!); setTick((k) => k + 1); }} className="mt-1 h-10 w-full text-[15px] font-semibold text-muted-foreground">
+            <button type="button" onClick={() => { setOpen(null); skipTask(s.task!); setTick((k) => k + 1); }} className="mt-1 h-10 w-full text-ms-main font-semibold text-muted-foreground">
               {t("path.skip")}
             </button>
           )}
@@ -1288,7 +1288,7 @@ export const EveningPath = ({
         {s.answered > 0 && dots(s.trackerIds, isoDay(new Date()))}
         {/* Early in the day: answer what already happened, the rest tonight. */}
         {!s.done && s.kind === "questions" && new Date().getHours() < 17 && (
-          <p className="mt-2 text-[15px] font-medium leading-snug text-muted-foreground">{t(s.tonight ? "path.tonightLine" : "path.earlyHint")}</p>
+          <p className="mt-2 text-ms-main font-medium leading-snug text-muted-foreground">{t(s.tonight ? "path.tonightLine" : "path.earlyHint")}</p>
         )}
         {!s.done && button(<>{s.tonight ? t("path.answerNow") : s.answered > 0 ? t("path.continue") : t("path.start")} <ArrowRight className="h-4 w-4" /></>, () => startStep(s), s.tonight ? "plain" : undefined)}
         {s.done && s.kind === "questions" && button(t("path.changeAnswers"), () => { setOpen(null); onStartStep(s, stepName(s), true); }, "plain")}
@@ -1337,7 +1337,7 @@ export const EveningPath = ({
       {m.prior > 0 && (
         <div>
           <div data-wheel>
-            <p className="surface mx-auto -mt-1 mb-2 w-fit rounded-full px-3.5 py-1.5 text-[14px] font-semibold text-muted-foreground">
+            <p className="surface mx-auto -mt-1 mb-2 w-fit rounded-full px-3.5 py-1.5 text-ms-small font-semibold text-muted-foreground">
               {t("path.priorDays", { count: m.prior })}
             </p>
           </div>
@@ -1346,7 +1346,7 @@ export const EveningPath = ({
       {pastFrom > 0 && (
         <div>
           <div data-wheel>
-            <button type="button" onClick={() => setPastShown((n) => n + 4)} className="surface mx-auto block h-10 rounded-full px-4 text-[14px] font-semibold text-foreground">
+            <button type="button" onClick={() => setPastShown((n) => n + 4)} className="surface mx-auto block h-10 rounded-full px-4 text-ms-small font-semibold text-foreground">
               {t("path.earlierWeeks", { count: pastFrom })}
             </button>
           </div>
@@ -1363,7 +1363,7 @@ export const EveningPath = ({
       {/* a run of one only says "you missed yesterday" (persona walk, Nov 9 2026): from two evenings in a row */}
       {/* the flame is a game: not with "Games and rewards" off (Nov 9 2026) */}
       {headerSlot && playful && m.streak > 1 && createPortal(
-        <span aria-label={t("path.streakAria", { count: m.streak })} className="surface inline-flex h-9 items-center gap-1 rounded-full pl-2 pr-3 text-[16px] font-bold tabular-nums text-foreground">
+        <span aria-label={t("path.streakAria", { count: m.streak })} className="surface inline-flex h-9 items-center gap-1 rounded-full pl-2 pr-3 text-ms-main font-bold tabular-nums text-foreground">
           <Flame className="h-[18px] w-[18px] fill-amber-400 text-amber-500" strokeWidth={2} />
           {m.streak}
         </span>,
@@ -1371,7 +1371,7 @@ export const EveningPath = ({
       )}
       {/* the header's title is the day in view (the week strip under it, Nov 15 2026) */}
       {headerTitle && createPortal(
-        <span data-strip-day-line aria-live="polite" className={cn("whitespace-nowrap text-[16px] font-bold leading-[1.5] tracking-tight", stripLine.today ? "text-[hsl(var(--coin-teal))]" : "text-foreground")}>
+        <span data-strip-day-line aria-live="polite" className={cn("whitespace-nowrap text-ms-main font-bold leading-[1.5] tracking-tight", stripLine.today ? "text-[hsl(var(--coin-teal))]" : "text-foreground")}>
           {stripLine.day}
           {stripLine.missed && <span data-strip-sub className="font-semibold text-muted-foreground"> · {t("path.notFilled")}</span>}
         </span>,
@@ -1386,7 +1386,7 @@ export const EveningPath = ({
         <div data-wheel className="mx-auto w-fit max-w-[92%]">
           <p className="path-week-label">{t("path.weekTitle", { n: m.week + 1, title })}</p>
           <button type="button" disabled={!weekNext.open} onClick={() => { haptics.tap(); window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: weekNext.open === "world" ? { tab: "patterns" } : { tab: "patterns", open: "all", section: weekNext.open, back: true } })); }}
-            className="surface mx-auto mt-2 flex h-9 max-w-full items-center gap-1.5 rounded-full px-3.5 text-[14px] font-bold">
+            className="surface mx-auto mt-2 flex h-9 max-w-full items-center gap-1.5 rounded-full px-3.5 text-ms-small font-bold">
             <span className="truncate">{weekNext.text}</span>
           </button>
         </div>
@@ -1416,12 +1416,12 @@ export const EveningPath = ({
             <div data-playful-ask role="group" aria-label={t("playful.ask")} className="surface relative flex shrink-0 gap-3 rounded-[20px] !bg-background p-3 shadow-[0_14px_30px_-12px_rgba(16,42,56,0.35)] animate-fade-in">
               {maluPic() && <img src={maluPic()!} alt="" width={44} height={44} className="h-11 w-11 shrink-0 object-contain" />}
               <div className="min-w-0 flex-1">
-                <p className="text-[16px] font-bold leading-snug">{t("playful.ask")}</p>
+                <p className="text-ms-main font-bold leading-snug">{t("playful.ask")}</p>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <button type="button" onClick={() => answerPlayful(true)} className="raised-btn is-small justify-center px-3">{t("playful.keep")}</button>
-                  <button type="button" onClick={() => answerPlayful(false)} className="quiet-btn h-[50px] px-3 text-[16px]">{t("playful.off")}</button>
+                  <button type="button" onClick={() => answerPlayful(false)} className="quiet-btn h-[50px] px-3 text-ms-main">{t("playful.off")}</button>
                 </div>
-                <p className="mt-2 text-[14px] font-semibold leading-snug text-muted-foreground">{t("playful.line")}</p>
+                <p className="mt-2 text-ms-small font-semibold leading-snug text-muted-foreground">{t("playful.line")}</p>
               </div>
             </div>
           </div>
@@ -1475,19 +1475,19 @@ export const EveningPath = ({
                 {i === focus && avatar && !tipNow && orderTip && m.totalDays < 5 && (openLeft >= 2 || shortOnb) && (
                   <div className="malu-tip surface absolute z-[8] w-[270px] rounded-[18px] px-3.5 py-3 animate-fade-in" role="note"
                     style={{ left: Math.max(8, Math.min(f.x - 135, width - 278)), top: f.y - f.r - 86, transform: "translateY(-100%)" }}>{/* clear of the Start bubble (68px above the light, bobbing 4px): it covered "Start" (r65, Nov 9 2026) */}
-                    <p className="text-[16px] font-bold leading-snug">{t(shortOnb ? "tips.stepsTitle" : "tips.anyOrderTitle")}</p>
-                    <p className="mt-0.5 text-[15px] font-semibold leading-snug text-muted-foreground">{t(shortOnb ? "tips.stepsLine" : "tips.anyOrderLine")}</p>
+                    <p className="text-ms-main font-bold leading-snug">{t(shortOnb ? "tips.stepsTitle" : "tips.anyOrderTitle")}</p>
+                    <p className="mt-0.5 text-ms-main font-semibold leading-snug text-muted-foreground">{t(shortOnb ? "tips.stepsLine" : "tips.anyOrderLine")}</p>
                     <button type="button" onClick={closeOrderTip} className="raised-btn is-small mt-2 px-5">{t("tips.anyOrderOk")}</button>
                   </div>
                 )}
                 {i === focus && avatar && tipNow && (
                   <div className="malu-tip surface absolute z-[8] w-[248px] rounded-[18px] px-3.5 py-3 animate-fade-in" role="dialog"
                     style={{ left: Math.max(8, Math.min(avatar.x + avatar.w / 2 - 124, width - 256)), top: avatar.y - 12, transform: "translateY(-100%)" }}>
-                    <p className="text-[15px] font-semibold leading-snug">{tipNow.line}</p>
+                    <p className="text-ms-main font-semibold leading-snug">{tipNow.line}</p>
                     <div className="mt-2 flex items-center gap-2">
                       <button type="button" onClick={() => { haptics.tap(); setMaluTip(null); tipNow.act(); }} className="raised-btn is-small px-4">{tipNow.go}</button>
-                      <button type="button" onClick={() => { haptics.tap(); setMaluTip(null); window.dispatchEvent(new CustomEvent("memap-open-you")); }} className="h-10 px-2 text-[15px] font-bold text-muted-foreground">{t("map.you")}</button>
-                      <button type="button" onClick={() => { haptics.tap(); setMaluTip(null); }} aria-label={t("common.close")} className="ml-auto h-10 px-2 text-[15px] font-bold text-muted-foreground">×</button>
+                      <button type="button" onClick={() => { haptics.tap(); setMaluTip(null); window.dispatchEvent(new CustomEvent("memap-open-you")); }} className="h-10 px-2 text-ms-main font-bold text-muted-foreground">{t("map.you")}</button>
+                      <button type="button" onClick={() => { haptics.tap(); setMaluTip(null); }} aria-label={t("common.close")} className="ml-auto h-10 px-2 text-ms-main font-bold text-muted-foreground">×</button>
                     </div>
                   </div>
                 )}
@@ -1517,10 +1517,10 @@ export const EveningPath = ({
         footer={
           <div className="mt-2 flex items-center justify-between">
             <button type="button" onClick={() => { setNote(null); window.dispatchEvent(new CustomEvent("memap-open-notes", { detail: {} })); }}
-              className="h-11 px-2 text-[15px] font-semibold text-[hsl(var(--coin-teal))]">{t("path.allNotes")}</button>
+              className="h-11 px-2 text-ms-main font-semibold text-[hsl(var(--coin-teal))]">{t("path.allNotes")}</button>
             {m.steps.some((st) => st.kind === "task" && st.task === "note" && !st.done) && (
               <button type="button" onClick={() => setNote(null)}
-                className="h-11 px-2 text-[15px] font-semibold text-muted-foreground">{t("path.skip")}</button>
+                className="h-11 px-2 text-ms-main font-semibold text-muted-foreground">{t("path.skip")}</button>
             )}
           </div>
         } />
@@ -1533,7 +1533,7 @@ export const EveningPath = ({
         <div ref={fillCardRef} data-top-card className="fixed inset-x-0 z-30 mx-auto w-[92%] max-w-[420px]" style={{ top: `calc(env(safe-area-inset-top) + ${64 + stripH + (fromOld && oldLookShown && !touring && oldH ? oldH + 8 : 0)}px)` }}>
           <div data-fill-card role="group" aria-label={t("path.fillCard", { count: missedToFill.length })}
             className="surface relative rounded-[20px] !bg-background p-3.5 shadow-[0_14px_30px_-12px_rgba(16,42,56,0.35)] animate-fade-in">
-            <p className="text-[16px] font-bold leading-snug">{t("path.fillCard", { count: missedToFill.length })}</p>
+            <p className="text-ms-main font-bold leading-snug">{t("path.fillCard", { count: missedToFill.length })}</p>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
               {missedToFill.map((d) => (
                 <button key={d} type="button" data-fill-day={d} onClick={() => { haptics.tap(); track("fill_day_opened", { ago: Math.round((Date.parse(isoDay(new Date())) - Date.parse(d)) / 864e5), from: "card" }); fillMissed(d); }}
@@ -1545,7 +1545,7 @@ export const EveningPath = ({
                 try { localStorage.setItem(FILL_HIDDEN_KEY, JSON.stringify(all)); } catch { /* it shows again, harmless */ }
                 setFillHidden(all);
                 track("fill_card_hidden", { days: missedToFill.length });
-              }} className="ml-auto h-10 px-2 text-[15px] font-semibold text-muted-foreground">{t("path.fillNotNow")}</button>
+              }} className="ml-auto h-10 px-2 text-ms-main font-semibold text-muted-foreground">{t("path.fillNotNow")}</button>
             </div>
           </div>
         </div>
@@ -1566,7 +1566,7 @@ export const EveningPath = ({
             return (
               <button key={d} type="button" data-strip-cell={d} aria-label={dayTitle(d)} aria-current={on ? "date" : undefined} onClick={() => goToDay(d)}
                 className="grid h-10 w-10 place-items-center rounded-full">
-                <span className={cn("grid h-7 w-7 place-items-center rounded-full text-[12px] font-extrabold transition-[transform,box-shadow] duration-300",
+                <span className={cn("grid h-7 w-7 place-items-center rounded-full text-ms-small font-extrabold transition-[transform,box-shadow] duration-300",
                   done ? "bg-[linear-gradient(180deg,#FFD866_0%,#F6B92B_100%)] text-white"
                     : isToday ? "bg-[hsl(var(--coin-teal)/0.16)] text-[hsl(var(--coin-teal))]"
                     : ahead ? "bg-white/40 text-foreground/55 dark:bg-white/10"
@@ -1582,7 +1582,7 @@ export const EveningPath = ({
       {/* Away from her step: back to it, her avatar on the button. */}
       {away && typeof open !== "number" && createPortal(
         <button type="button" onClick={backToStep}
-          className="fixed right-4 z-[30] flex h-12 items-center gap-2 rounded-full bg-white pl-1.5 pr-3.5 text-[15px] font-extrabold text-foreground shadow-lg animate-fade-in active:scale-95 transition-transform dark:bg-[hsl(var(--surface))]"
+          className="fixed right-4 z-[30] flex h-12 items-center gap-2 rounded-full bg-white pl-1.5 pr-3.5 text-ms-main font-extrabold text-foreground shadow-lg animate-fade-in active:scale-95 transition-transform dark:bg-[hsl(var(--surface))]"
           style={{ bottom: "calc(7.5rem + env(safe-area-inset-bottom, 0px))" }}>
           {avatarPic
             ? <img src={avatarPic} alt="" className="h-9 w-9 rounded-full bg-sky-50 object-contain p-0.5 ring-2 ring-[hsl(var(--coin-teal))] dark:bg-[hsl(var(--surface))]" />
@@ -1599,8 +1599,8 @@ export const EveningPath = ({
           style={{ bottom: "calc(7.5rem + env(safe-area-inset-bottom, 0px))" }}>
           {islandPic(grewNow, 78)}
           <span className="min-w-0">
-            <span className="block text-[18px] font-bold leading-tight">{t("path.grew", { name: islandName(t, grewNow) })}</span>
-            <span className="mt-0.5 block text-[15px] font-medium text-muted-foreground">{stageLine(grewNow)}</span>
+            <span className="block text-ms-main font-bold leading-tight">{t("path.grew", { name: islandName(t, grewNow) })}</span>
+            <span className="mt-0.5 block text-ms-main font-medium text-muted-foreground">{stageLine(grewNow)}</span>
           </span>
         </button>,
         document.body,

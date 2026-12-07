@@ -53,15 +53,15 @@ const DayDots = ({ days, hardWhen, dates, delay }: { days: (boolean | null)[]; h
   const { i18n } = useTranslation();
   const lang = i18n.language?.startsWith("ru") ? "ru-RU" : "en-US";
   return (
-    <span className="mt-1.5 flex gap-2" aria-hidden="true">
+    <span className="mt-1.5 flex gap-1.5" aria-hidden="true">
       {days.map((v, i) => {
         const hard = v !== null && hardWhen !== null && v === (hardWhen === "yes");
         const bg = v === null ? "transparent" : hard ? "hsl(var(--strong))" : hardWhen === null ? (v ? "hsl(var(--data-a))" : "hsl(var(--foreground) / 0.18)") : "hsl(var(--balanced) / 0.85)";
         const wd = new Date(dates[i] + "T12:00:00").toLocaleDateString(lang, { weekday: "short" }).replace(".", "").slice(0, 2);
         return (
-          <span key={i} className="flex w-[18px] flex-col items-center gap-1">
+          <span key={i} className="flex w-7 flex-col items-center gap-1">
             <span className="tour-pop h-3.5 w-3.5 rounded-full" style={{ animationDelay: `${delay + i * 0.07}s`, background: bg, boxShadow: v === null ? "inset 0 0 0 1.5px hsl(var(--foreground) / 0.25)" : undefined }} />
-            <span className="text-[10px] font-bold uppercase text-muted-foreground">{wd}</span>
+            <span className="text-ms-small font-bold uppercase leading-none text-muted-foreground">{wd}</span>
           </span>
         );
       })}
@@ -209,13 +209,13 @@ export const WeekChest = ({
   const hasTreasure = playful && !!rec?.fresh?.items.length;
 
   const early = (
-    <span className="mt-2 inline-flex h-7 items-center gap-1.5 rounded-full border border-foreground/15 px-2.5 text-[13px] font-semibold text-muted-foreground">
+    <span className="mt-2 inline-flex h-7 items-center gap-1.5 rounded-full border border-foreground/15 px-2.5 text-ms-small font-semibold text-muted-foreground">
       <Clock className="h-3.5 w-3.5" strokeWidth={2.4} />
       {t("path.chest.early")}
     </span>
   );
   const kicker = (icon: ReactNode, text: string) => (
-    <p className="flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">{icon}{text}</p>
+    <p className="flex items-center gap-1.5 text-ms-small font-extrabold uppercase tracking-[0.08em] text-muted-foreground">{icon}{text}</p>
   );
 
   /** One line of "what grew": its picture, what it is, where or why. */
@@ -227,8 +227,8 @@ export const WeekChest = ({
           : <img src={src ?? mapPic(pic)} alt="" className={`max-h-11 max-w-11 object-contain ${muted ? "opacity-40 grayscale" : ""}`} draggable={false} />}
       </span>
       <span className="min-w-0">
-        <span className="block text-[17px] font-bold leading-snug">{what}</span>
-        <span className="block text-[14px] font-medium leading-snug text-muted-foreground">{sub}</span>
+        <span className="block text-ms-main font-bold leading-snug">{what}</span>
+        <span className="block text-ms-small font-medium leading-snug text-muted-foreground">{sub}</span>
       </span>
     </div>
   );
@@ -242,10 +242,10 @@ export const WeekChest = ({
     out.push(
       <div className="surface rounded-[22px] px-5 py-4 text-left">
         {kicker(<Lightbulb className="h-4 w-4 text-[hsl(var(--coin-gold))]" strokeWidth={2.4} />, t("path.chest.insight"))}
-        <p className="mt-2 text-[20px] font-bold leading-snug">
+        <p className="mt-2 text-ms-lead font-bold leading-snug">
           {r.insight ?? r.fact ?? (main ? `${main.label}: ${t("path.chest.kOfN", { k: main.k, count: main.n })}` : t("path.chest.calm"))}
         </p>
-        {r.insight && r.insightOther && <p className="mt-1 text-[16px] font-medium leading-snug text-muted-foreground">{r.insightOther}</p>}
+        {r.insight && r.insightOther && <p className="mt-1 text-ms-main font-medium leading-snug text-muted-foreground">{r.insightOther}</p>}
         {(r.insight ? r.insightEarly : !!r.fact) && early}
       </div>,
     );
@@ -255,11 +255,11 @@ export const WeekChest = ({
     out.push(
       <div className="surface rounded-[22px] px-5 py-4 text-left">
         {kicker(null, dates.length ? `${t("path.chest.inNumbers")} · ${dateRange(i18n.language ?? "en", new Date(dates[0] + "T12:00:00"), new Date(dates[dates.length - 1] + "T12:00:00"))}` : t("path.chest.inNumbers"))}
-        {r.lines.length === 0 && <p className="mt-2 text-[17px] font-semibold">{t("path.chest.calm")}</p>}
+        {r.lines.length === 0 && <p className="mt-2 text-ms-main font-semibold">{t("path.chest.calm")}</p>}
         {r.lines.map((l, i) => (
           <div key={i} className={i > 0 ? "mt-3 border-t border-foreground/[0.06] pt-3" : "mt-2"}>
-            {l.calm && <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[hsl(var(--coin-teal))]">{t("path.chest.calm")}</p>}
-            <p className={l.main ? "text-[19px] font-bold leading-tight" : "text-[17px] font-semibold leading-tight"}>
+            {l.calm && <p className="text-ms-small font-semibold uppercase tracking-[0.06em] text-[hsl(var(--coin-teal))]">{t("path.chest.calm")}</p>}
+            <p className={l.main ? "text-ms-main font-bold leading-tight" : "text-ms-main font-semibold leading-tight"}>
               {l.label}: <KofN k={l.k} n={l.n} delay={0.3 + i * 0.35} />
             </p>
             {l.days && l.days.length === dates.length ? <DayDots days={l.days} hardWhen={l.hardWhen ?? null} dates={dates} delay={0.3 + i * 0.35} />
@@ -268,7 +268,7 @@ export const WeekChest = ({
         ))}
         {/* her own reasons, one line a question: "Fights — most often: money (4 of 7)" */}
         {(r.reasons ?? []).map((line) => (
-          <p key={line} data-reason-line className="mt-3 border-t border-foreground/[0.06] pt-3 text-[17px] font-semibold leading-snug">{line}</p>
+          <p key={line} data-reason-line className="mt-3 border-t border-foreground/[0.06] pt-3 text-ms-main font-semibold leading-snug">{line}</p>
         ))}
       </div>,
     );
@@ -298,7 +298,7 @@ export const WeekChest = ({
       }
       if (rows.length > 5) {
         const more = rows.length - 4;
-        rows.splice(4, rows.length, <p key="more" className="mt-3 text-[15px] font-semibold text-muted-foreground">{t("path.chest.moreOnMap", { count: more })}</p>);
+        rows.splice(4, rows.length, <p key="more" className="mt-3 text-ms-main font-semibold text-muted-foreground">{t("path.chest.moreOnMap", { count: more })}</p>);
       }
       // with "Games and rewards" off, "Coming next" (the treasures closest) isn't shown
       if (playful || rows.length > 0) out.push(
@@ -319,8 +319,8 @@ export const WeekChest = ({
       out.push(
         <div className="surface rounded-[22px] px-5 py-4 text-left">
           {kicker(<Target className="h-4 w-4 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />, t("mission.title"))}
-          <p className="mt-2 text-[20px] font-bold leading-snug">{t(`mission.${id}`, { count: r.mission.n, goal: r.mission.n })}</p>
-          <p className="mt-1 text-[15px] font-medium text-muted-foreground">{t(`mission.${id}Line`, { day: r.mission.n })}</p>
+          <p className="mt-2 text-ms-lead font-bold leading-snug">{t(`mission.${id}`, { count: r.mission.n, goal: r.mission.n })}</p>
+          <p className="mt-1 text-ms-main font-medium text-muted-foreground">{t(`mission.${id}Line`, { day: r.mission.n })}</p>
           {id === "test" && (
             <button type="button" onClick={() => { haptics.tap(); setTestOpen(true); }}
               className="raised-btn is-small mt-3 px-5">
@@ -337,7 +337,7 @@ export const WeekChest = ({
         {!r.fresh && (
           <div className="mt-3 flex items-center gap-3">
             <img src={mapPic(r.reward)} alt="" width={56} height={56} className="h-14 w-14 object-contain" draggable={false} />
-            <p className="text-[17px] font-semibold leading-snug">{t("path.chest.earned", { item: t(`path.reward.${r.reward}`) })}</p>
+            <p className="text-ms-main font-semibold leading-snug">{t("path.chest.earned", { item: t(`path.reward.${r.reward}`) })}</p>
           </div>
         )}
         {r.title && (
@@ -351,7 +351,7 @@ export const WeekChest = ({
                 </>
               ) : <Crown className="h-7 w-7" strokeWidth={2.2} />}
             </span>
-            <p className="text-[17px] font-semibold leading-snug">{t("path.chest.newTitle", { title: t(`path.titles.${r.title}`) })}</p>
+            <p className="text-ms-main font-semibold leading-snug">{t("path.chest.newTitle", { title: t(`path.titles.${r.title}`) })}</p>
           </div>
         )}
       </div>,
@@ -371,18 +371,18 @@ export const WeekChest = ({
           <>
             <div className="flex flex-1 flex-col items-center justify-center">
               <span aria-hidden="true" className="report-badge"><FileBarChart2 className="h-14 w-14" strokeWidth={2} /></span>
-              <p className="mt-6 text-[30px] font-bold tracking-tight">{t("path.chest.ready")}</p>
-              <p className="mt-1 text-[17px] font-medium text-muted-foreground">{t("path.weekN", { n: week + 1 })}</p>
+              <p className="mt-6 text-ms-title font-bold tracking-tight">{t("path.chest.ready")}</p>
+              <p className="mt-1 text-ms-main font-medium text-muted-foreground">{t("path.weekN", { n: week + 1 })}</p>
             </div>
             {/* teal, not gold: gold is for what is done (her note, Nov 10 2026) */}
-            <Pressable tone="teal" haptic="none" onClick={open} className="h-[58px] w-full max-w-sm rounded-2xl" faceClassName="text-[16px] font-extrabold uppercase tracking-[0.06em]">
+            <Pressable tone="teal" haptic="none" onClick={open} className="h-[58px] w-full max-w-sm rounded-2xl" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
               {t("path.chest.open")}
             </Pressable>
           </>
         ) : (
           <>
             <span aria-hidden="true" className="report-badge is-small mt-1"><FileBarChart2 className="h-9 w-9" strokeWidth={2} /></span>
-            <p className="mt-2 text-[28px] font-bold tracking-tight">{t("path.chest.mapOfWeek")}</p>
+            <p className="mt-2 text-ms-title font-bold tracking-tight">{t("path.chest.mapOfWeek")}</p>
             {cards(rec).slice(0, shown).map((card, i) => (
               <div key={i} className="chest-card mt-4 w-full max-w-sm" style={{ animationDelay: `${i * 140}ms` }}>{card}</div>
             ))}
@@ -393,24 +393,24 @@ export const WeekChest = ({
                   const nextIsWorld = playful && !!rec.fresh && shown === cards(rec).length - (rec.mission ? 3 : 2);
                   if (nextIsWorld) { haptics.sparkle(); playSparkle(); } else { haptics.land(); playThump(); }
                   setShown((n) => n + 1);
-                }} className="h-[58px] w-full rounded-2xl" faceClassName="text-[16px] font-extrabold uppercase tracking-[0.06em]">
+                }} className="h-[58px] w-full rounded-2xl" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
                   {t("path.chest.next")}
                 </Pressable>
               ) : (
                 // Nothing is promised a place on the map that isn't drawn: a
                 // new treasure goes to her shelf, the rest to the map.
                 <>
-                <Pressable tone="teal" haptic="none" onClick={hasTreasure ? toTreasures : place} className="h-[58px] w-full rounded-2xl" faceClassName="text-[16px] font-extrabold uppercase tracking-[0.06em]">
+                <Pressable tone="teal" haptic="none" onClick={hasTreasure ? toTreasures : place} className="h-[58px] w-full rounded-2xl" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
                   {hasTreasure ? t("path.chest.seeTreasures") : t("path.chest.seeMap")}
                 </Pressable>
                 {/* her week as a picture to share (Nov 6 2026) */}
                 <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("memap-share-world", { detail: { from: "report" } }))}
-                  className="quiet-btn mt-3 h-12 w-full justify-center gap-2 text-[16px]">
+                  className="quiet-btn mt-3 h-12 w-full justify-center gap-2 text-ms-main">
                   <Share2 className="h-5 w-5" strokeWidth={2.4} /> {t("share.button")}
                 </button>
                 {/* the PDF report of her days, to print or send (her note, Nov 14 2026: from the report on the steps) */}
                 <button type="button" data-chest-pdf onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-doctor-report")), 320); }}
-                  className="quiet-btn mt-2 h-12 w-full justify-center gap-2 text-[16px]">
+                  className="quiet-btn mt-2 h-12 w-full justify-center gap-2 text-ms-main">
                   <FileBarChart2 className="h-5 w-5" strokeWidth={2.4} /> {t("path.chest.pdf")}
                 </button>
                 </>

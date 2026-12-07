@@ -48,14 +48,14 @@ export const DaySheet = ({ date, ids, trackers, entries, onSet, onClose }: {
   return (
     <BottomSheet open={!!date} onOpenChange={(o) => { if (!o) onClose(); }} className="h-[88vh]" ariaTitle={title}>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
-        <h2 className="pr-10 pt-1 text-[24px] font-bold tracking-tight">{title}</h2>
-        <p className="pb-3 text-[15px] font-semibold text-muted-foreground">{t("day.tapToChange")}</p>
+        <h2 className="pr-10 pt-1 text-ms-title font-bold tracking-tight">{title}</h2>
+        <p className="pb-3 text-ms-main font-semibold text-muted-foreground">{t("day.tapToChange")}</p>
         <div className="space-y-2.5">
           {list.map((tr) => {
             const v = answer(tr.id);
             return (
               <div key={tr.id} className="surface rounded-[20px] px-4 py-3">
-                <p className="text-[16px] font-semibold leading-snug">{cardQuestion(tr)}</p>
+                <p className="text-ms-main font-semibold leading-snug">{cardQuestion(tr)}</p>
                 <div className="seg mt-2.5 w-full" role="group" aria-label={cardQuestion(tr)}>
                   {[true, false].map((val) => (
                     <button key={String(val)} type="button" aria-pressed={v === val} onClick={() => set(tr.id, val)}
@@ -70,10 +70,10 @@ export const DaySheet = ({ date, ids, trackers, entries, onSet, onClose }: {
         </div>
         {notes.length > 0 && (
           <div className="mt-6">
-            <p className="pb-2 text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">{t("common.notes")}</p>
+            <p className="pb-2 text-ms-small font-extrabold uppercase tracking-[0.08em] text-muted-foreground">{t("common.notes")}</p>
             <div className="space-y-2">
               {notes.map((n) => (
-                <div key={n.id} className="surface whitespace-pre-wrap rounded-[18px] px-4 py-3 text-[15px] leading-snug">{n.text}</div>
+                <div key={n.id} className="surface whitespace-pre-wrap rounded-[18px] px-4 py-3 text-ms-main leading-snug">{n.text}</div>
               ))}
             </div>
           </div>

@@ -22,12 +22,12 @@ export const AvatarPicker = ({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <BottomSheet open={open} onOpenChange={(o) => { if (!o) onClose(); }} className="h-[88vh]" ariaTitle={t("avatar.title")}>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-8">
-        <h2 className="pb-3 pr-10 pt-1 text-[24px] font-bold tracking-tight">{t("avatar.title")}</h2>
+        <h2 className="pb-3 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("avatar.title")}</h2>
         <div className="flex flex-col items-center rounded-[24px] py-4" style={{ background: "linear-gradient(180deg, #DDF2FA, #BCDDED)" }}>
           <span className="surface flex h-28 w-28 items-center justify-center overflow-hidden rounded-full">
             {url ? <img src={url} alt="" className="h-24 w-24 object-contain" /> : <UserRound className="h-12 w-12 text-muted-foreground" strokeWidth={1.75} />}
           </span>
-          <p className="mt-2 text-[17px] font-bold">{chosen ? (chosen.endsWith("malu") ? "Malu" : t(`avatar.name.${chosen.replace(/^\d+_/, "")}`, { defaultValue: "" })) : t("avatar.none")}</p>
+          <p className="mt-2 text-ms-main font-bold">{chosen ? (chosen.endsWith("malu") ? "Malu" : t(`avatar.name.${chosen.replace(/^\d+_/, "")}`, { defaultValue: "" })) : t("avatar.none")}</p>
         </div>
         <div className="mt-4 grid grid-cols-5 gap-2.5">
           <button type="button" onClick={() => pick(null)} aria-pressed={chosen === null} aria-label={t("avatar.none")}

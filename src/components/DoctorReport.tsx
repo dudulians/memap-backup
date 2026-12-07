@@ -102,14 +102,14 @@ export const DoctorReport = () => {
     setOffSaved(n);
   };
   const toggleOpen = (i: IslandId) => setOpenIsles((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; });
-  const chip = (on: boolean) => cn("surface flex h-12 items-center justify-center gap-1.5 rounded-[16px] px-3 text-[16px] font-bold", on && "pick-on");
-  const head = "mt-6 text-[15px] font-bold uppercase tracking-[0.06em] text-muted-foreground";
+  const chip = (on: boolean) => cn("surface flex h-12 items-center justify-center gap-1.5 rounded-[16px] px-3 text-ms-main font-bold", on && "pick-on");
+  const head = "mt-6 text-ms-main font-bold uppercase tracking-[0.06em] text-muted-foreground";
 
   return (
     <BottomSheet open={open} onOpenChange={(o) => !o && setOpen(false)} ariaTitle={t("report.title")} className="h-[90vh]">
       <div className="flex-1 overflow-y-auto px-5 pb-8">
-        <h2 className="pr-10 text-[26px] font-bold leading-tight tracking-tight">{t("report.title")}</h2>
-        <p className="mt-1 text-[16px] font-semibold text-muted-foreground">{t(audience === "me" ? "report.lineMe" : "report.line")}</p>
+        <h2 className="pr-10 text-ms-title font-bold leading-tight tracking-tight">{t("report.title")}</h2>
+        <p className="mt-1 text-ms-main font-semibold text-muted-foreground">{t(audience === "me" ? "report.lineMe" : "report.line")}</p>
 
         {/* who it's for: the title, the islands first, the look */}
         <p className={head}>{t("report.who")}</p>
@@ -120,7 +120,7 @@ export const DoctorReport = () => {
         </div>
         {audience !== "me" && (
           <input value={name} onChange={(e) => setName(e.target.value.slice(0, 60))} placeholder={t("report.namePlaceholder")} aria-label={t("report.namePlaceholder")}
-            className="surface mt-2 h-12 w-full rounded-[16px] px-4 text-[16px] font-semibold outline-none placeholder:font-medium placeholder:text-muted-foreground" />
+            className="surface mt-2 h-12 w-full rounded-[16px] px-4 text-ms-main font-semibold outline-none placeholder:font-medium placeholder:text-muted-foreground" />
         )}
 
         {/* a one-page summary, or everything */}
@@ -140,7 +140,7 @@ export const DoctorReport = () => {
 
         {/* every question goes in; unticked ones stay out, with their links */}
         <p className={head}>{t("report.qs", { k: ids.length, count: allIds.length })}</p>
-        <p className="mt-1 text-[15px] font-semibold text-muted-foreground">{t("report.qsLine")}</p>
+        <p className="mt-1 text-ms-main font-semibold text-muted-foreground">{t("report.qsLine")}</p>
         {groups.map(({ island, qs }) => {
           const qIds = qs.map((x) => x.q.id), on = qIds.filter((id) => !off.has(id)).length;
           const isOpen = openIsles.has(island), iname = islandName(t, island);
@@ -148,8 +148,8 @@ export const DoctorReport = () => {
             <div key={island} className="surface mt-2 rounded-[18px]">
               <div className="flex items-center gap-3 py-1 pl-4 pr-3">
                 <button type="button" aria-expanded={isOpen} onClick={() => { haptics.tap(); toggleOpen(island); }} className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2 text-left">
-                  <span className="truncate text-[17px] font-extrabold">{iname}</span>
-                  <span className="shrink-0 text-[15px] font-bold text-muted-foreground">{on}/{qIds.length}</span>
+                  <span className="truncate text-ms-main font-extrabold">{iname}</span>
+                  <span className="shrink-0 text-ms-main font-bold text-muted-foreground">{on}/{qIds.length}</span>
                   <ChevronDown className={cn("h-5 w-5 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180")} strokeWidth={2.4} />
                 </button>
                 <button type="button" role="checkbox" aria-checked={on === qIds.length ? true : on ? "mixed" : false} aria-label={iname}
@@ -164,7 +164,7 @@ export const DoctorReport = () => {
                     return (
                       <button key={q.id} type="button" role="checkbox" aria-checked={yes} onClick={() => { haptics.tap(); toggleQ(q.id); }}
                         className="flex min-h-[48px] w-full items-center gap-3 py-1.5 pl-4 pr-[22px] text-left">
-                        <span className={cn("min-w-0 flex-1 text-[16px] font-bold leading-snug", !yes && "text-muted-foreground")}>{localizeTrackerTitle(q.title)}</span>
+                        <span className={cn("min-w-0 flex-1 text-ms-main font-bold leading-snug", !yes && "text-muted-foreground")}>{localizeTrackerTitle(q.title)}</span>
                         <span className={cn("tick", yes && "is-on")} aria-hidden="true">{yes && <Check className="h-4 w-4" strokeWidth={3} />}</span>
                       </button>
                     );
@@ -178,8 +178,8 @@ export const DoctorReport = () => {
         <button type="button" role="switch" aria-checked={withNotes} onClick={() => { haptics.tap(); setWithNotes((v) => !v); }}
           className="surface mt-5 flex w-full items-center gap-3 rounded-[18px] px-4 py-3 text-left">
           <span className="min-w-0 flex-1">
-            <span className="block text-[17px] font-bold">{t("report.addNotes")}</span>
-            <span className="block text-[14px] font-medium text-muted-foreground">{t("report.addNotesLine")}</span>
+            <span className="block text-ms-main font-bold">{t("report.addNotes")}</span>
+            <span className="block text-ms-small font-medium text-muted-foreground">{t("report.addNotesLine")}</span>
           </span>
           <span className={cn("tick", withNotes && "is-on")} aria-hidden="true">{withNotes && <Check className="h-4 w-4" strokeWidth={3} />}</span>
         </button>
@@ -189,7 +189,7 @@ export const DoctorReport = () => {
             {preview && ids.length ? <img src={preview} alt={t("report.preview")} className="h-full w-full object-contain" /> : <div className={cn("h-full w-full bg-foreground/[0.05]", ids.length && "animate-pulse")} />}
           </div>
         </div>
-        <p className="mt-2 text-center text-[14px] font-medium text-muted-foreground">{t(ids.length ? "report.private" : "report.noQs")}</p>
+        <p className="mt-2 text-center text-ms-small font-medium text-muted-foreground">{t(ids.length ? "report.private" : "report.noQs")}</p>
 
         <button type="button" disabled={busy || ids.length === 0} onClick={make} className="raised-btn mt-4 w-full justify-center gap-2">
           <FileText className="h-5 w-5" strokeWidth={2.4} /> {t("report.make")}{pageCount > 0 && ids.length > 0 ? ` · ${t("report.pages", { count: pageCount })}` : ""}

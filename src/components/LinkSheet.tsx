@@ -48,14 +48,14 @@ export const LinkSheet = ({ route, trackers, entries, days, onClose, onChart }: 
         <div data-link-sheet className="px-5 pb-8 pt-1">
           {!tourCompleted() && <TipCard id="block:findings" className="mb-4" title={t("tour.links.title")} line={t("tour.links.line")} />}
           {all.length > 0 ? (<>
-            {all.length > 1 && <p data-link-between className="mb-3 text-[13px] font-extrabold uppercase tracking-[0.1em] text-muted-foreground">{t("link.between", { a: islandName(t, r.a), b: islandName(t, r.b), count: all.length })}</p>}
+            {all.length > 1 && <p data-link-between className="mb-3 text-ms-small font-extrabold uppercase tracking-[0.1em] text-muted-foreground">{t("link.between", { a: islandName(t, r.a), b: islandName(t, r.b), count: all.length })}</p>}
             <div className="space-y-3">
               {all.map((x, i) => <LinkCard key={`${x.trackerA.id}|${x.trackerB.id}|${x.lag}`} c={x} hero={i === 0} of={of} entries={entries} tracked={trackedTemplates(trackers)} startOpen={i === 0} kicker={all.length > 1 ? undefined : t("link.title")} />)}
             </div>
           </>) : (<>
           {/* the two islands and the dotted route between them */}
           <LinkIsles r={r} days={days} />
-          <p data-link-sentence className="mt-5 text-[21px] font-bold leading-snug tracking-tight">{linkHead(t, r, of)}</p>
+          <p data-link-sentence className="mt-5 text-ms-lead font-bold leading-snug tracking-tight">{linkHead(t, r, of)}</p>
           {/* her own questions without words read clumsily: she can name them short (Nov 11–12 2026) */}
           <OwnWordsPrompt trackers={[of(r.first), of(r.second)]} />
           <div className="mt-4"><LinkNumbers r={r} onChart={() => onChart([r.first, r.second])} bars={[

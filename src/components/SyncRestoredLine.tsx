@@ -19,7 +19,7 @@ export const SyncRestoredLine = () => {
         data-sync-restored
         role="status"
         onClick={() => setOn(false)}
-        className="pointer-events-auto rounded-full bg-background px-5 py-2.5 text-[16px] font-semibold text-foreground shadow-[0_6px_24px_rgba(20,40,70,0.14)] animate-fade-in"
+        className="pointer-events-auto rounded-full bg-background px-5 py-2.5 text-ms-main font-semibold text-foreground shadow-[0_6px_24px_rgba(20,40,70,0.14)] animate-fade-in"
       >
         {t("settings.daysBack")}
       </p>

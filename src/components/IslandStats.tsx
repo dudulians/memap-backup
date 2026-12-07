@@ -36,8 +36,8 @@ const WEATHER_PIC = { storm: "thunder_cloud", clouds: "partly_cloudy", sun: "sun
 
 const Tile = ({ n, label }: { n: number | string; label: string }) => (
   <div className="surface flex-1 rounded-[20px] px-4 py-3">
-    <p className="text-[28px] font-bold leading-none tabular-nums">{n}</p>
-    <p className="mt-1.5 text-[14px] font-semibold leading-tight text-muted-foreground">{label}</p>
+    <p className="text-ms-title font-bold leading-none tabular-nums">{n}</p>
+    <p className="mt-1.5 text-ms-small font-semibold leading-tight text-muted-foreground">{label}</p>
   </div>
 );
 
@@ -53,8 +53,8 @@ const LinkLine = ({ r, of }: { r: Route; of: TrackerOf }) => {
     <button type="button" onClick={() => { haptics.tap(); window.dispatchEvent(new CustomEvent("memap-open-link", { detail: { a: r.a, b: r.b } })); }}
       className="surface flex w-full items-center gap-2 rounded-[20px] px-4 py-3 text-left active:scale-[0.99] transition-transform">
       <span className="min-w-0 flex-1">
-        <span className="block text-[16px] font-bold leading-snug">{linkHead(t, r, of)}</span>
-        <span className="mt-0.5 block text-[14px] font-medium text-muted-foreground">{linkCount(t, r)}</span>
+        <span className="block text-ms-main font-bold leading-snug">{linkHead(t, r, of)}</span>
+        <span className="mt-0.5 block text-ms-small font-medium text-muted-foreground">{linkCount(t, r)}</span>
       </span>
       <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.4} />
     </button>
@@ -71,8 +71,8 @@ export const AnswerNow = ({ island, trackers, entries }: { island: Island; track
   const name = islandName(t, island.id);
   return (
     <div className="surface rounded-[20px] px-4 py-3.5">
-      <p className="text-[17px] font-bold leading-snug">{t("islands.answerTitle", { count: ids.length })}</p>
-      <p className="mt-0.5 text-[14px] font-medium leading-snug text-muted-foreground">{t("islands.answerWhere", { name })}</p>
+      <p className="text-ms-main font-bold leading-snug">{t("islands.answerTitle", { count: ids.length })}</p>
+      <p className="mt-0.5 text-ms-small font-medium leading-snug text-muted-foreground">{t("islands.answerWhere", { name })}</p>
       <button type="button" onClick={() => { haptics.medium(); window.dispatchEvent(new CustomEvent("memap-answer-now", { detail: { ids, title: name, island: island.id } })); }}
         className="raised-btn is-small mt-3 w-full justify-center">
         {t("islands.answerNow")}
@@ -116,8 +116,8 @@ export const GrowthLadder = ({ island, days, real, bare = false, current = true,
                 <IslandAsOnGlobe island={island} days={at} style={{ width }} {...(here ? real : {})} />
               </span>
             </span>
-            <span className={cn("mt-1 text-[12px] font-bold leading-tight", ahead && "text-muted-foreground")}>{t(`path.stage${s}`)}</span>
-            <span className="text-[11px] font-semibold leading-tight text-muted-foreground">{s === 1 ? t("path.ladderStart") : t("path.ladderAt", { count: STAGE_AT[s - 1] })}</span>
+            <span className={cn("mt-1 text-ms-small font-bold leading-tight", ahead && "text-muted-foreground")}>{t(`path.stage${s}`)}</span>
+            <span className="text-ms-small font-semibold leading-tight text-muted-foreground">{s === 1 ? t("path.ladderStart") : t("path.ladderAt", { count: STAGE_AT[s - 1] })}</span>
           </div>
         );
       })}
@@ -142,20 +142,20 @@ export const IslandWeek = ({ island, trackers }: { island: Island; trackers: Tra
         {island.weather && !early && (
           <img src={mapPic(WEATHER_PIC[island.weather])} alt="" width={40} height={40} className="h-10 w-10 shrink-0 object-contain" />
         )}
-        <p className="text-[17px] font-semibold leading-snug">{line}</p>
+        <p className="text-ms-main font-semibold leading-snug">{line}</p>
       </div>
       {island.weather && !early && (
         <div className="surface mt-2.5 rounded-[18px] px-4 py-3">
-          <p className="text-[15px] font-bold leading-snug">{t(`isle.why.${island.weather}`)}</p>
+          <p className="text-ms-main font-bold leading-snug">{t(`isle.why.${island.weather}`)}</p>
           {/* the hard answer in words, "No compliment from partner · 5 days" (her note, Nov 11 2026: the question's
               name and "No" in quotes read like a form); her own question keeps its name and the answer */}
           {island.hardBy.slice(0, 3).map((h) => {
             const tr = trackers.find((x) => x.id === h.trackerId);
             const words = !!tr && (!!templateIdOf(tr) || !!(tr.problemWhen === "yes" ? tr.words?.yes : tr.words?.no));
             return (
-              <p key={h.trackerId} data-hard-row className="mt-1.5 flex items-center gap-2 text-[15px] font-medium leading-snug">
+              <p key={h.trackerId} data-hard-row className="mt-1.5 flex items-center gap-2 text-ms-main font-medium leading-snug">
                 <span className="min-w-0 flex-1 leading-snug">{words ? cap(answerPhrase(t, tr, tr!.problemWhen === "yes")) : title(h.trackerId)}</span>
-                <span className="shrink-0 rounded-full bg-[hsl(var(--data-a)/0.14)] px-2 py-0.5 text-[13px] font-bold text-[hsl(var(--strong))]">
+                <span className="shrink-0 rounded-full bg-[hsl(var(--data-a)/0.14)] px-2 py-0.5 text-ms-small font-bold text-[hsl(var(--strong))]">
                   {words ? t("isle.days", { count: h.days }) : t("isle.ansDays", { ans: tr?.problemWhen === "yes" ? t("common.yes") : t("common.no"), count: h.days })}
                 </span>
               </p>
@@ -163,7 +163,7 @@ export const IslandWeek = ({ island, trackers }: { island: Island; trackers: Tra
           })}
           {/* "a yes to a hard question…" only where a row still says yes / no */}
           {island.hardBy.slice(0, 3).some((h) => { const tr = trackers.find((x) => x.id === h.trackerId); return !tr || !(templateIdOf(tr) || (tr.problemWhen === "yes" ? tr.words?.yes : tr.words?.no)); }) && (
-            <p className="mt-2 text-[13px] font-medium leading-snug text-muted-foreground">{t("isle.hardDay")}</p>
+            <p className="mt-2 text-ms-small font-medium leading-snug text-muted-foreground">{t("isle.hardDay")}</p>
           )}
         </div>
       )}
@@ -199,7 +199,7 @@ export const IslandMore = ({ island, routes, trackers, growth = [], days = 0, on
   const tests = runningExperiments().filter((x) => x.island === island.id);
   const view = (v: IslandView, icon: React.ReactNode, label: string) => (
     <button type="button" onClick={() => { haptics.tap(); onView(v); }}
-      className="surface flex h-[68px] flex-col items-center justify-center gap-1 rounded-[18px] text-[14px] font-semibold active:scale-[0.98] transition-transform">
+      className="surface flex h-[68px] flex-col items-center justify-center gap-1 rounded-[18px] text-ms-small font-semibold active:scale-[0.98] transition-transform">
       {icon}{label}
     </button>
   );
@@ -212,12 +212,12 @@ export const IslandMore = ({ island, routes, trackers, growth = [], days = 0, on
       </div>
       {(mine.length > 0 || maybe.length > 0) && (
         <>
-          <p className="pt-1 text-[13px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{t("map.links")}</p>
+          <p className="pt-1 text-ms-small font-semibold uppercase tracking-[0.06em] text-muted-foreground">{t("map.links")}</p>
           {mine.map((r, i) => <LinkLine key={i} r={r} of={trackerLookup(trackers)} />)}
           {maybe.map(({ o, both }) => (
             <div key={o.id} className="flex items-center gap-3 rounded-[20px] border-2 border-dashed border-foreground/15 px-4 py-3">
               <img src={mapPic("icon_" + o.def.icon)} alt="" width={28} height={28} />
-              <p className="min-w-0 text-[15px] font-semibold leading-snug">
+              <p className="min-w-0 text-ms-main font-semibold leading-snug">
                 {t(both >= 21 ? "map.noLinkBetween" : "map.checkingBetween", { a: islandName(t, island.id), b: islandName(t, o.id) })}
               </p>
             </div>
@@ -228,8 +228,8 @@ export const IslandMore = ({ island, routes, trackers, growth = [], days = 0, on
         <div key={x.id} className="surface flex items-center gap-3 rounded-[20px] px-4 py-3">
           <FlaskConical className="h-6 w-6 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.2} />
           <div className="min-w-0">
-            <p className="text-[16px] font-bold leading-snug">{testNameOf(x.change)}</p>
-            <p className="text-[14px] font-medium text-muted-foreground">{experimentDay(x) > EXPERIMENT_DAYS ? t("experiment.stepSub") : t("experiment.dayOf", { k: experimentDay(x), count: EXPERIMENT_DAYS })}</p>
+            <p className="text-ms-main font-bold leading-snug">{testNameOf(x.change)}</p>
+            <p className="text-ms-small font-medium text-muted-foreground">{experimentDay(x) > EXPERIMENT_DAYS ? t("experiment.stepSub") : t("experiment.dayOf", { k: experimentDay(x), count: EXPERIMENT_DAYS })}</p>
           </div>
         </div>
       ))}
@@ -238,8 +238,8 @@ export const IslandMore = ({ island, routes, trackers, growth = [], days = 0, on
           className="surface flex w-full items-center gap-3 rounded-[20px] px-4 py-3 text-left active:scale-[0.99] transition-transform">
           <FlaskConical className="h-6 w-6 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.2} />
           <span className="min-w-0">
-            <span className="block text-[16px] font-bold leading-snug">{t("experiment.here")}</span>
-            <span className="block text-[14px] font-medium text-muted-foreground">{t("experiment.hereLine")}</span>
+            <span className="block text-ms-main font-bold leading-snug">{t("experiment.here")}</span>
+            <span className="block text-ms-small font-medium text-muted-foreground">{t("experiment.hereLine")}</span>
           </span>
         </button>
       ) : null}
@@ -256,25 +256,25 @@ export const IslandTreasures = ({ placed, facts, onAll }: { placed?: PlacedTreas
   const when = (iso?: string) => (iso ? new Date(iso + "T12:00:00").toLocaleDateString(i18n.language, { day: "numeric", month: "long" }) : "");
   return (
     <div className="surface rounded-[20px] px-4 py-3.5">
-      <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{t("items.here")}</p>
+      <p className="text-ms-small font-semibold uppercase tracking-[0.06em] text-muted-foreground">{t("items.here")}</p>
       {placed.map((p) => {
         const [k, n] = itemProgress(p.id, facts);
         return (
           <div key={p.id} className="mt-2.5 flex items-center gap-3">
             <img src={mapPic(p.pic)} alt="" width={48} height={48} className={cn("h-12 w-12 shrink-0 object-contain", p.ghost && "opacity-40 grayscale")} />
             <span className="min-w-0">
-              <span className="flex items-center gap-2 text-[17px] font-bold leading-snug">
+              <span className="flex items-center gap-2 text-ms-main font-bold leading-snug">
                 {t(`items.${p.id}.name`)}
-                {p.ghost && <span className="rounded-full bg-foreground/[0.07] px-2 py-0.5 text-[12px] font-bold text-muted-foreground">{t("items.next")}</span>}
+                {p.ghost && <span className="rounded-full bg-foreground/[0.07] px-2 py-0.5 text-ms-small font-bold text-muted-foreground">{t("items.next")}</span>}
               </span>
-              <span className="block text-[14px] font-medium leading-snug text-muted-foreground">
+              <span className="block text-ms-small font-medium leading-snug text-muted-foreground">
                 {p.ghost ? t("items.toGet", { how: t(`items.${p.id}.how`), k, count: n }) : kept[p.id] && kept[p.id] !== "-" ? t("items.got", { how: t(`items.${p.id}.how`), date: when(kept[p.id]) }) : t(`items.${p.id}.how`)}
               </span>
             </span>
           </div>
         );
       })}
-      <p className="mt-3 text-[14px] font-semibold leading-snug text-muted-foreground">{t("items.restInYou", { you: t("map.you") })}</p>
+      <p className="mt-3 text-ms-small font-semibold leading-snug text-muted-foreground">{t("items.restInYou", { you: t("map.you") })}</p>
       <button type="button" onClick={() => { haptics.tap(); onAll(); }} className="quiet-btn mt-2 h-11 w-full">{t("items.all")}</button>
     </div>
   );
@@ -309,7 +309,7 @@ export const WorldStats = ({ islands, routes, trackers, entries, facts }: { isla
       {/* Her special items: earned ones in colour, the rest with how far along. */}
       {facts && playful && (
         <>
-          <p className="pt-1 text-[13px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{t("items.shelf")}</p>
+          <p className="pt-1 text-ms-small font-semibold uppercase tracking-[0.06em] text-muted-foreground">{t("items.shelf")}</p>
           <div className="surface grid grid-cols-3 gap-y-3 rounded-[20px] px-2 py-3">
             {ITEMS.map((it) => {
               const got = owned(it.id, facts);
@@ -317,10 +317,10 @@ export const WorldStats = ({ islands, routes, trackers, entries, facts }: { isla
               const isNew = fresh.includes(it.id);
               return (
                 <div key={it.id} className={cn("relative flex flex-col items-center px-1 text-center", isNew && "treasure-new")}>
-                  {isNew && <span className="absolute -top-1 right-1 rounded-full bg-foreground px-2 py-0.5 text-[12px] font-bold text-background">{t("items.new")}</span>}
+                  {isNew && <span className="absolute -top-1 right-1 rounded-full bg-foreground px-2 py-0.5 text-ms-small font-bold text-background">{t("items.new")}</span>}
                   <img src={mapPic(it.pic)} alt="" width={52} height={52} className={`h-[52px] w-[52px] object-contain ${got ? "" : "opacity-30 grayscale"}`} />
-                  <p className={`mt-1 text-[13px] font-bold leading-tight ${got ? "" : "text-muted-foreground"}`}>{t(`items.${it.id}.name`)}</p>
-                  <p className="text-[12px] font-medium leading-tight text-muted-foreground">{got ? t(`items.${it.id}.how`) : t("items.toGet", { how: t(`items.${it.id}.how`), k, count: n })}</p>
+                  <p className={`mt-1 text-ms-small font-bold leading-tight ${got ? "" : "text-muted-foreground"}`}>{t(`items.${it.id}.name`)}</p>
+                  <p className="text-ms-small font-medium leading-tight text-muted-foreground">{got ? t(`items.${it.id}.how`) : t("items.toGet", { how: t(`items.${it.id}.how`), k, count: n })}</p>
                 </div>
               );
             })}
@@ -329,7 +329,7 @@ export const WorldStats = ({ islands, routes, trackers, entries, facts }: { isla
       )}
       {/* how long with MeMap; the week by island and the links are not repeated here (her note, Nov 14 2026: «тут и вот
           эти кружочки опять появляются понедельные. У нас линки опять. Тут же зачем-то»): they live in My days and Links */}
-      {withUs > 0 && <p className="pt-1 text-[15px] font-bold leading-snug">{t("map.withUs", { count: withUs, date: new Date(first + "T12:00:00").toLocaleDateString(i18n.language?.startsWith("ru") ? "ru-RU" : "en-US", { month: "long", day: "numeric" }) })}</p>}
+      {withUs > 0 && <p className="pt-1 text-ms-main font-bold leading-snug">{t("map.withUs", { count: withUs, date: new Date(first + "T12:00:00").toLocaleDateString(i18n.language?.startsWith("ru") ? "ru-RU" : "en-US", { month: "long", day: "numeric" }) })}</p>}
     </div>
   );
 };

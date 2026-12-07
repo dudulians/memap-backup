@@ -299,8 +299,8 @@ export const SwipeableTrackerCard = ({
               />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className={cn("font-medium mb-1 leading-snug", compact ? "text-sm" : "text-base")}>{localizeTrackerTitle(tracker.title)}</h3>
-              <p className={cn("text-muted-foreground/80 leading-relaxed line-clamp-2", compact ? "text-xs" : "text-sm")}>
+              <h3 className={cn("font-medium mb-1 leading-snug", compact ? "text-ms-small" : "text-ms-main")}>{localizeTrackerTitle(tracker.title)}</h3>
+              <p className={cn("text-muted-foreground/80 leading-relaxed line-clamp-2", compact ? "text-ms-small" : "text-ms-small")}>
                 {localizeTrackerQuestion(tracker.questionText, tracker.title)}
               </p>
             </div>
@@ -369,7 +369,7 @@ export const SwipeableTrackerCard = ({
             <div className="mt-3 flex items-center gap-2">
               <div
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium",
+                  "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-ms-small font-medium",
                   currentAnswer === true
                     ? yesIsSignificant ? "bg-strong/10 text-strong" : "bg-balanced/10 text-balanced"
                     : yesIsSignificant ? "bg-balanced/10 text-balanced" : "bg-strong/10 text-strong"
@@ -387,13 +387,13 @@ export const SwipeableTrackerCard = ({
                   </>
                 )}
               </div>
-              <span className="text-xs text-muted-foreground">{t("swipeCard.swipeToChange")}</span>
+              <span className="text-ms-small text-muted-foreground">{t("swipeCard.swipeToChange")}</span>
             </div>
           )}
 
           {/* Swipe hint for unanswered (when no buttons) */}
           {!showButtons && !isAnswered && (
-            <div className="mt-3 text-xs text-muted-foreground text-center">
+            <div className="mt-3 text-ms-small text-muted-foreground text-center">
               {t("swipeCard.swipeHint")}
             </div>
           )}

@@ -75,7 +75,7 @@ export const DoorHero = ({
     <div className={cn("grid grid-cols-7 gap-1", size === "lg" ? "mt-[18px]" : "mt-3")} aria-hidden="true">
       {size === "lg" &&
         counts.week.map((d) => (
-          <span key={`l${d.date}`} className="text-center text-[11px] font-semibold uppercase text-muted-foreground">
+          <span key={`l${d.date}`} className="text-center text-ms-small font-semibold uppercase text-muted-foreground">
             {format(new Date(d.date + "T12:00:00"), dateLocale ? "EEEEEE" : "EEEEE", { locale: dateLocale })}
           </span>
         ))}
@@ -102,7 +102,7 @@ export const DoorHero = ({
       aria-label={t(`doors.${row.door.id}.logTitle`)}
       className={cn(
         "shrink-0 inline-flex items-center justify-center rounded-full border border-foreground/[0.22] bg-foreground/[0.06] font-semibold active:scale-95 transition-transform",
-        label ? "h-10 gap-1.5 px-4 text-[15px]" : "h-10 w-10",
+        label ? "h-10 gap-1.5 px-4 text-ms-main" : "h-10 w-10",
       )}
     >
       <Plus className={label ? "h-4 w-4" : "h-[18px] w-[18px]"} strokeWidth={2.8} />
@@ -118,7 +118,7 @@ export const DoorHero = ({
       {rest.length === 0 ? (
         <div className="px-[18px] pt-5 pb-[18px]">
           <div className="flex items-center justify-between gap-3">
-            <p className="min-w-0 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="min-w-0 text-ms-small font-bold uppercase tracking-[0.14em] text-muted-foreground">
               {t(`doors.${main.door.id}.heroLabel`)}
             </p>
             {/* Mood is answered in the evening, so it has no "+" (phone
@@ -127,8 +127,8 @@ export const DoorHero = ({
             {main.door.kind === "event" && plus(main, true)}
           </div>
           <p className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-[56px] leading-none font-bold tracking-tight tabular-nums">{main.counts.last7}</span>
-            <span className="min-w-0 truncate text-[17px] text-muted-foreground">
+            <span className="text-ms-title leading-none font-bold tracking-tight tabular-nums">{main.counts.last7}</span>
+            <span className="min-w-0 truncate text-ms-main text-muted-foreground">
               {t(`doors.${main.door.id}.noun`, { count: main.counts.last7 })}
             </span>
           </p>
@@ -136,16 +136,16 @@ export const DoorHero = ({
         </div>
       ) : (
         <>
-          <p className="px-[18px] pt-4 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="px-[18px] pt-4 text-ms-small font-bold uppercase tracking-[0.14em] text-muted-foreground">
             {t("doors.last7")}
           </p>
           <div className="px-[18px] pt-2 pb-4">
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-base font-semibold">{t(`doors.${main.door.id}.name`)}</p>
+                <p className="truncate text-ms-main font-semibold">{t(`doors.${main.door.id}.name`)}</p>
                 <p className="mt-0.5 flex items-baseline gap-1.5">
-                  <span className="text-[34px] leading-none font-bold tabular-nums">{main.counts.last7}</span>
-                  <span className="text-[15px] text-muted-foreground">{t("doors.thisWeek")}</span>
+                  <span className="text-ms-title leading-none font-bold tabular-nums">{main.counts.last7}</span>
+                  <span className="text-ms-main text-muted-foreground">{t("doors.thisWeek")}</span>
                 </p>
               </div>
               {main.door.kind === "event" && plus(main, false)}
@@ -154,10 +154,10 @@ export const DoorHero = ({
           </div>
           {rest.map((row) => (
             <div key={row.door.id} className="flex items-center gap-3 border-t border-foreground/[0.08] px-[18px] py-3">
-              <p className="min-w-0 flex-1 truncate text-base font-semibold">{t(`doors.${row.door.id}.name`)}</p>
+              <p className="min-w-0 flex-1 truncate text-ms-main font-semibold">{t(`doors.${row.door.id}.name`)}</p>
               {row.door.kind === "event" ? (
                 <>
-                  <span className="text-xl font-bold tabular-nums">{row.counts.last7}</span>
+                  <span className="text-ms-lead font-bold tabular-nums">{row.counts.last7}</span>
                   {plus(row, false)}
                 </>
               ) : (
@@ -224,14 +224,14 @@ export const DoorQuickLog = ({ trackers }: { trackers: Tracker[] }) => {
   if (rows.length === 0) return null;
   return (
     <section aria-label={t("path.logNow")} className="animate-fade-in">
-      <p className="mb-2 text-[15px] font-semibold text-muted-foreground">{t("path.logNow")}</p>
+      <p className="mb-2 text-ms-main font-semibold text-muted-foreground">{t("path.logNow")}</p>
       <div className="flex flex-wrap gap-2">
         {rows.map((row) => (
           <button
             key={row.door.id}
             type="button"
             onClick={() => setLogging(row)}
-            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-foreground/[0.14] bg-card/80 px-4 text-[15px] font-semibold shadow-sm active:scale-95 transition-transform"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-foreground/[0.14] bg-card/80 px-4 text-ms-main font-semibold shadow-sm active:scale-95 transition-transform"
           >
             <Plus className="h-4 w-4" strokeWidth={2.8} />
             {t(`doors.${row.door.id}.chip`)}
@@ -285,13 +285,13 @@ export const TrialWeek = ({ entries }: { entries: TrackerEntry[] }) => {
   return (
     <section className="rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] px-[18px] py-4 animate-fade-in">
       <div className="flex items-center justify-between gap-3">
-        <p className={cn("min-w-0", ready ? "text-[19px] font-bold" : "text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground")}>
+        <p className={cn("min-w-0", ready ? "text-ms-main font-bold" : "text-ms-small font-bold uppercase tracking-[0.14em] text-muted-foreground")}>
           {ready ? t("doors.trial.ready") : t("doors.trial.label", { n: day })}
         </p>
         {ready && (
           <Button
             onClick={() => window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "patterns" } }))}
-            className="h-10 shrink-0 rounded-full px-4 text-[15px] font-semibold"
+            className="h-10 shrink-0 rounded-full px-4 text-ms-main font-semibold"
           >
             {t("doors.trial.see")}
           </Button>
@@ -302,7 +302,7 @@ export const TrialWeek = ({ entries }: { entries: TrackerEntry[] }) => {
           <span
             key={b.date}
             className={cn(
-              "h-9 rounded-xl flex items-center justify-center text-[13px] font-semibold box-border",
+              "h-9 rounded-xl flex items-center justify-center text-ms-small font-semibold box-border",
               b.done && "bg-primary text-primary-foreground",
               !b.done && b.isToday && "border-2 border-dashed border-primary/70 text-primary",
               !b.done && !b.isToday && "border border-dashed border-foreground/25 text-muted-foreground",
@@ -348,7 +348,7 @@ const LogSheet = ({
 
   const pill = (on: boolean) =>
     cn(
-      "inline-flex items-center justify-center h-[38px] px-4 rounded-full border text-[15px] transition-colors",
+      "inline-flex items-center justify-center h-[38px] px-4 rounded-full border text-ms-main transition-colors",
       on
         ? "border-primary bg-primary/15 text-primary font-semibold"
         : "border-foreground/[0.18] bg-foreground/[0.05] font-medium",
@@ -357,8 +357,8 @@ const LogSheet = ({
   return (
     <BottomSheet open={open} onOpenChange={onOpenChange} ariaTitle={title}>
       <div className="px-5 pb-safe">
-        <h2 className="text-[21px] font-bold tracking-tight pr-10">{title}</h2>
-        <p className="mt-5 text-sm font-semibold text-muted-foreground">{t("doors.whenSheet")}</p>
+        <h2 className="text-ms-title font-bold tracking-tight pr-10">{title}</h2>
+        <p className="mt-5 text-ms-small font-semibold text-muted-foreground">{t("doors.whenSheet")}</p>
         <div className="mt-2 flex gap-2">
           {[0, 1].map((n) => (
             <button key={n} type="button" onClick={() => setOffset(n)} aria-pressed={offset === n} className={pill(offset === n)}>
@@ -366,7 +366,7 @@ const LogSheet = ({
             </button>
           ))}
         </div>
-        <p className="mt-5 text-sm font-semibold text-muted-foreground">{reasonsTitle}</p>
+        <p className="mt-5 text-ms-small font-semibold text-muted-foreground">{reasonsTitle}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {reasons.map((r) => (
             <button key={r} type="button" onClick={() => toggle(r)} aria-pressed={tags.includes(r)} className={pill(tags.includes(r))}>
@@ -384,7 +384,7 @@ const LogSheet = ({
               setSaving(false);
             }
           }}
-          className="mt-6 mb-5 w-full h-[54px] rounded-full text-[17px] font-semibold"
+          className="mt-6 mb-5 w-full h-[54px] rounded-full text-ms-main font-semibold"
         >
           {t("doors.save")}
         </Button>

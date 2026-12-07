@@ -129,7 +129,7 @@ export const HunchGame = ({ trackers, entries, onClose }: { trackers: Tracker[];
   };
   const notNow = () => { haptics.tap(); markHunchDay(); onClose(); };
   const big = (children: ReactNode, onClick: () => void, disabled = false) => (
-    <Pressable tone="teal" haptic="none" onClick={onClick} disabled={disabled} className="h-[58px] w-full rounded-2xl disabled:opacity-50" faceClassName="text-[16px] font-extrabold uppercase tracking-[0.06em]">{children}</Pressable>
+    <Pressable tone="teal" haptic="none" onClick={onClick} disabled={disabled} className="h-[58px] w-full rounded-2xl disabled:opacity-50" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">{children}</Pressable>
   );
   const tick = (on: boolean) => (
     <span aria-hidden="true" className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
@@ -147,7 +147,7 @@ export const HunchGame = ({ trackers, entries, onClose }: { trackers: Tracker[];
         </button>
       </div>
       <div className="flex flex-1 flex-col overflow-y-auto px-6 pb-10">
-        <p className="flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">
+        <p className="flex items-center gap-1.5 text-ms-small font-extrabold uppercase tracking-[0.08em] text-muted-foreground">
           <Lightbulb className="h-4 w-4 text-[hsl(var(--coin-gold))]" strokeWidth={2.4} />
           {stage === "result" ? t("hunch.checkedKicker") : t("hunch.title")}
         </p>
@@ -155,28 +155,28 @@ export const HunchGame = ({ trackers, entries, onClose }: { trackers: Tracker[];
         {/* Hunches she made earlier about one question, now checked. */}
         {stage === "result" && ready.length > 0 && (
           <>
-            <p className="mt-2 text-[26px] font-bold leading-tight tracking-tight">{name(ready[0].hunch.target)}</p>
+            <p className="mt-2 text-ms-title font-bold leading-tight tracking-tight">{name(ready[0].hunch.target)}</p>
             <div className="mt-5 space-y-3">
               {ready.map(({ hunch, result }) => (
                 <div key={hunch.id} className="surface rounded-[22px] px-5 py-4">
                   <div className="flex items-center gap-2">
-                    <p className="min-w-0 flex-1 text-[19px] font-bold leading-snug">
+                    <p className="min-w-0 flex-1 text-ms-main font-bold leading-snug">
                       {/* the side she ticked (persona walk, Nov 9 2026: "7+ hours of sleep — goes with it" for her "short night") */}
                       {(() => { const q = tr(hunch.suspect); const w = cap(answerPhrase(t, q, q?.problemWhen !== "no")); return result.nextDay ? t("hunch.dayBefore", { x: w }) : w; })()}
                     </p>
-                    <span className={cn("shrink-0 rounded-full px-3 py-1 text-[13px] font-bold",
+                    <span className={cn("shrink-0 rounded-full px-3 py-1 text-ms-small font-bold",
                       result.onto ? "bg-foreground/[0.06] text-[hsl(var(--coin-teal))]" : "bg-foreground/[0.06] text-muted-foreground")}>
                       {t(result.onto ? "hunch.ontoShort" : "hunch.notShort")}
                     </span>
                   </div>
-                  <p className="mt-2 text-[16px] font-semibold leading-snug">{t("hunch.withIt", { b: answerPhrase(t, tr(hunch.target), tr(hunch.target)?.problemWhen === "yes"), k: result.k, count: result.n })}</p>
-                  <p className="text-[15px] font-medium leading-snug text-muted-foreground">{t("hunch.withoutIt", { k: result.k0, count: result.n0 })}</p>
+                  <p className="mt-2 text-ms-main font-semibold leading-snug">{t("hunch.withIt", { b: answerPhrase(t, tr(hunch.target), tr(hunch.target)?.problemWhen === "yes"), k: result.k, count: result.n })}</p>
+                  <p className="text-ms-main font-medium leading-snug text-muted-foreground">{t("hunch.withoutIt", { k: result.k0, count: result.n0 })}</p>
                 </div>
               ))}
             </div>
             <div className="mt-6 flex items-center gap-3">
               {avatar && <img src={avatar} alt="" width={56} height={56} className="object-contain" />}
-              <p className="text-[20px] font-bold leading-snug">{anyOnto ? t("hunch.onto") : t("hunch.notYet")}</p>
+              <p className="text-ms-lead font-bold leading-snug">{anyOnto ? t("hunch.onto") : t("hunch.notYet")}</p>
             </div>
             <div className="mt-auto pt-8">
               {big(hunchDoneToday() ? t("path.continue") : t("hunch.next"), () => {
@@ -191,12 +191,12 @@ export const HunchGame = ({ trackers, entries, onClose }: { trackers: Tracker[];
         {/* Today's hunch: tick one or more, then check. */}
         {stage === "ask" && target && (
           <>
-            <p className="mt-2 text-[26px] font-bold leading-tight tracking-tight">
+            <p className="mt-2 text-ms-title font-bold leading-tight tracking-tight">
               {t("hunch.askHard", { x: xc })}
             </p>
-            <p className="mt-1.5 text-[16px] font-semibold text-muted-foreground">{t("hunch.pickMany")}</p>
+            <p className="mt-1.5 text-ms-main font-semibold text-muted-foreground">{t("hunch.pickMany")}</p>
             {open.length > 0 && (
-              <p className="mt-3 rounded-2xl bg-foreground/[0.05] px-4 py-3 text-[15px] font-semibold leading-snug">
+              <p className="mt-3 rounded-2xl bg-foreground/[0.05] px-4 py-3 text-ms-main font-semibold leading-snug">
                 {t("hunch.already", { list: open.map((c) => { const q = tr(c.hunch.suspect); return q ? cap(answerPhrase(t, q, q.problemWhen !== "no")) : ""; }).filter(Boolean).join(", "), k: Math.min(Math.max(...open.map((c) => c.days)), HUNCH_DAYS), count: HUNCH_DAYS })}
               </p>
             )}
@@ -206,8 +206,8 @@ export const HunchGame = ({ trackers, entries, onClose }: { trackers: Tracker[];
                 return (
                   <button key={keyOf(s)} type="button" role="checkbox" aria-checked={on} onClick={() => toggle(s)}
                     className={cn("surface flex min-h-14 w-full items-center gap-3 rounded-2xl px-5 py-3 text-left transition-[transform,box-shadow] active:scale-[0.99]", on && picked)}>
-                    <span className="min-w-0 flex-1 text-[17px] font-semibold leading-snug">{sName(s)}</span>
-                    {s.kind === "template" && <span className="shrink-0 text-[13px] font-semibold text-muted-foreground">{t("hunch.newQ")}</span>}
+                    <span className="min-w-0 flex-1 text-ms-main font-semibold leading-snug">{sName(s)}</span>
+                    {s.kind === "template" && <span className="shrink-0 text-ms-small font-semibold text-muted-foreground">{t("hunch.newQ")}</span>}
                     {tick(on)}
                   </button>
                 );
@@ -215,17 +215,17 @@ export const HunchGame = ({ trackers, entries, onClose }: { trackers: Tracker[];
               {ownOpen ? (
                 <label className={cn("flex min-h-14 w-full items-center gap-3 rounded-2xl px-5", ownText ? cn("surface", picked) : "border border-foreground/[0.14] bg-foreground/[0.04]")}>
                   <input value={own} onChange={(e) => setOwn(e.target.value)} placeholder={t("hunch.ownPlaceholder")} maxLength={70} autoFocus
-                    aria-label={t("hunch.ownIdea")} className="h-12 min-w-0 flex-1 bg-transparent text-[17px] font-semibold outline-none placeholder:font-medium" />
+                    aria-label={t("hunch.ownIdea")} className="h-12 min-w-0 flex-1 bg-transparent text-ms-main font-semibold outline-none placeholder:font-medium" />
                   {tick(!!ownText)}
                 </label>
               ) : null}
               {ownOpen ? (
-                <p data-own-hint className={cn("px-2 text-[13.5px] font-semibold leading-snug", ownText && !/[?？]\s*$/.test(ownText) ? "text-[hsl(var(--coin-teal))]" : "text-muted-foreground")}>
+                <p data-own-hint className={cn("px-2 text-ms-small font-semibold leading-snug", ownText && !/[?？]\s*$/.test(ownText) ? "text-[hsl(var(--coin-teal))]" : "text-muted-foreground")}>
                   {ownText && !/[?？]\s*$/.test(ownText) ? t("hunch.ownAsQuestion") : t("hunch.ownWhere")}
                 </p>
               ) : (
                 <button type="button" onClick={() => { haptics.tap(); setOwnOpen(true); }}
-                  className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-foreground/[0.14] bg-foreground/[0.04] px-5 text-left text-[17px] font-semibold text-muted-foreground">
+                  className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-foreground/[0.14] bg-foreground/[0.04] px-5 text-left text-ms-main font-semibold text-muted-foreground">
                   <Pencil className="h-5 w-5 shrink-0" strokeWidth={2.2} />
                   {t("hunch.ownIdea")}
                 </button>
@@ -233,7 +233,7 @@ export const HunchGame = ({ trackers, entries, onClose }: { trackers: Tracker[];
             </div>
             <div className="mt-auto space-y-1 pt-8">
               {big(<>{t("hunch.check")}{count > 1 ? ` · ${count}` : ""}</>, check, count === 0 || busy)}
-              <button type="button" onClick={notNow} className="h-12 w-full text-[15px] font-semibold text-muted-foreground">{t("path.skip")}</button>
+              <button type="button" onClick={notNow} className="h-12 w-full text-ms-main font-semibold text-muted-foreground">{t("path.skip")}</button>
             </div>
           </>
         )}
@@ -242,16 +242,16 @@ export const HunchGame = ({ trackers, entries, onClose }: { trackers: Tracker[];
         {stage === "checking" && target && (
           <div className="flex flex-1 flex-col items-center justify-center text-center animate-fade-in">
             {avatar && <img src={avatar} alt="" width={84} height={84} className="mb-3 object-contain" />}
-            <p className="text-[26px] font-bold leading-tight tracking-tight">{t("hunch.noted")}</p>
+            <p className="text-ms-title font-bold leading-tight tracking-tight">{t("hunch.noted")}</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {noted.names.map((n) => (
-                <span key={n} className="rounded-full bg-foreground/[0.06] px-3.5 py-1.5 text-[15px] font-bold">{n}</span>
+                <span key={n} className="rounded-full bg-foreground/[0.06] px-3.5 py-1.5 text-ms-main font-bold">{n}</span>
               ))}
             </div>
-            <p className="mt-3 text-[17px] font-semibold leading-snug text-muted-foreground">{t("hunch.notedLine", { x: xc })}</p>
-            <p className="mt-4 text-[17px] font-medium leading-snug text-muted-foreground">{t("hunch.afterDays", { count: HUNCH_DAYS })}</p>
+            <p className="mt-3 text-ms-main font-semibold leading-snug text-muted-foreground">{t("hunch.notedLine", { x: xc })}</p>
+            <p className="mt-4 text-ms-main font-medium leading-snug text-muted-foreground">{t("hunch.afterDays", { count: HUNCH_DAYS })}</p>
             {noted.added.length > 0 && (
-              <p className="mt-2 text-[15px] font-medium leading-snug text-muted-foreground">{t("hunch.addedQs", { list: listOf(noted.added, lang) })}</p>
+              <p className="mt-2 text-ms-main font-medium leading-snug text-muted-foreground">{t("hunch.addedQs", { list: listOf(noted.added, lang) })}</p>
             )}
             <div className="mt-8 w-full max-w-sm">{big(t("path.continue"), onClose)}</div>
           </div>

@@ -36,14 +36,14 @@ export const TrackerDetails = ({ tracker, onEdit, onArchive, onDelete, onAll }: 
       <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full", opts.danger ? "bg-destructive/10" : "bg-[hsl(var(--coin-teal)/0.14)] text-[hsl(var(--coin-teal))]")}>
         <Icon className="h-5 w-5" strokeWidth={2.2} />
       </span>
-      <span className="min-w-0 flex-1 text-[17px] font-semibold">{label}</span>
+      <span className="min-w-0 flex-1 text-ms-main font-semibold">{label}</span>
     </button>
   );
   return (
     // Side padding keeps card borders off the BottomSheet's clipped edges.
     <div data-question-sheet className="px-5 pb-12 animate-fade-in">
-      <p className="pr-10 text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted-foreground">{islandName(t, islandOf(tracker))}</p>
-      <h2 className="mt-0.5 pr-10 text-[24px] font-bold leading-tight tracking-tight">{cardQuestion(tracker)}</h2>
+      <p className="pr-10 text-ms-small font-extrabold uppercase tracking-[0.1em] text-muted-foreground">{islandName(t, islandOf(tracker))}</p>
+      <h2 className="mt-0.5 pr-10 text-ms-title font-bold leading-tight tracking-tight">{cardQuestion(tracker)}</h2>
       <div className="surface mt-5 divide-y divide-foreground/[0.07] overflow-hidden rounded-[20px]">
         {onEdit && row(Pencil, t("trackerDetails.actionEdit"), onEdit, { data: "edit" })}
         {onArchive && row(tracker.archived ? ArchiveRestore : Archive, tracker.archived ? t("trackerDetails.actionUnarchive") : t("trackerDetails.actionArchive"), () => { haptics.warning(); onArchive(); }, { data: "archive" })}
@@ -51,7 +51,7 @@ export const TrackerDetails = ({ tracker, onEdit, onArchive, onDelete, onAll }: 
       </div>
       {onAll && !tracker.archived && (
         <button type="button" data-question-all onClick={() => { haptics.tap(); onAll(); }}
-          className="mt-4 flex min-h-12 w-full items-center justify-between gap-3 px-1 text-left text-[16px] font-bold text-[hsl(var(--coin-teal))]">
+          className="mt-4 flex min-h-12 w-full items-center justify-between gap-3 px-1 text-left text-ms-main font-bold text-[hsl(var(--coin-teal))]">
           <span className="min-w-0 flex-1">{t("link.thingAll", { thing: cardQuestion(tracker) })}</span>
           <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.4} />
         </button>

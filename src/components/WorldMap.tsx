@@ -594,10 +594,10 @@ export const WorldMap = ({ islands, routes, growth = {}, avatar = null, near, pa
     <div ref={wrap} className="relative h-full w-full overflow-hidden select-none">
       <canvas ref={cv} className="globe-in absolute inset-0 h-full w-full touch-none" aria-label={t("map.aria")} />
       {hint && (
-        <div className="pointer-events-none absolute left-1/2 top-[40px] z-[2] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-3.5 py-2 text-sm font-bold text-muted-foreground shadow-sm">{t("map.hint")}</div>
+        <div className="pointer-events-none absolute left-1/2 top-[40px] z-[2] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-3.5 py-2 text-ms-small font-bold text-muted-foreground shadow-sm">{t("map.hint")}</div>
       )}
       <button type="button" onClick={() => api.current?.home()} aria-label={t("map.backToMe")}
-        className={`absolute right-4 z-[3] flex h-12 items-center gap-2 rounded-full bg-white pl-2 pr-4 text-[15px] font-extrabold text-primary shadow-lg transition-all duration-200 ${away ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
+        className={`absolute right-4 z-[3] flex h-12 items-center gap-2 rounded-full bg-white pl-2 pr-4 text-ms-main font-extrabold text-primary shadow-lg transition-all duration-200 ${away ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
         style={{ bottom: "calc(7.5rem + env(safe-area-inset-bottom, 0px))" }}>
         <img src={mapPic("sailboat")} alt="" className="h-8 w-8 rounded-full bg-sky-50 object-contain p-0.5 ring-2 ring-primary" />{t("map.backToMe")}
       </button>
@@ -605,8 +605,8 @@ export const WorldMap = ({ islands, routes, growth = {}, avatar = null, near, pa
         <div className="absolute left-4 right-4 z-[3] flex items-center gap-3 rounded-[22px] border border-foreground/10 bg-white/95 p-3.5 shadow-lg dark:bg-[hsl(var(--surface))]" style={{ bottom: "calc(7.5rem + env(safe-area-inset-bottom, 0px))" }}>
           <img src={mapPic("unexplored")} alt="" className="h-11 w-14 shrink-0 object-contain" />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-primary">{t("map.unexploredLabel")}</p>
-            <p className="text-[15px] font-semibold leading-snug text-muted-foreground">{note}</p>
+            <p className="text-ms-small font-extrabold uppercase tracking-wider text-primary">{t("map.unexploredLabel")}</p>
+            <p className="text-ms-main font-semibold leading-snug text-muted-foreground">{note}</p>
             {onNewIsland && (
               <button type="button" onClick={() => { haptics.tap(); setNote(null); onNewIsland(); }}
                 className="raised-btn is-small mt-2 px-5">

@@ -120,7 +120,7 @@ export const NotesTab = ({ targetDate, onBack, backLabel }: NotesTabProps) => {
         {onBack && (
           <button
             onClick={onBack}
-            className="flex items-center gap-1.5 text-[15px] text-muted-foreground hover:text-foreground transition-colors -mt-2 animate-fade-in"
+            className="flex items-center gap-1.5 text-ms-main text-muted-foreground hover:text-foreground transition-colors -mt-2 animate-fade-in"
           >
             <ArrowLeft className="h-4 w-4" />
             {backLabel ?? t("common.back")}
@@ -128,7 +128,7 @@ export const NotesTab = ({ targetDate, onBack, backLabel }: NotesTabProps) => {
         )}
 
         <div className="flex items-center justify-between gap-3 pb-2 animate-fade-in">
-          <h1 className="text-[28px] font-bold tracking-tight">{t("notesTab.title")}</h1>
+          <h1 className="text-ms-title font-bold tracking-tight">{t("notesTab.title")}</h1>
           {(plainNotes.length > 0 || hasReasons) && (
             <button
               type="button"
@@ -148,7 +148,7 @@ export const NotesTab = ({ targetDate, onBack, backLabel }: NotesTabProps) => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t("addTracker.search")}
-              className="h-12 pl-12 pr-11 rounded-2xl text-base bg-foreground/[0.06] border-foreground/[0.14]"
+              className="h-12 pl-12 pr-11 rounded-2xl text-ms-main bg-foreground/[0.06] border-foreground/[0.14]"
             />
             {searchQuery && (
               <button
@@ -165,17 +165,17 @@ export const NotesTab = ({ targetDate, onBack, backLabel }: NotesTabProps) => {
         {/* "Reasons": why a fight or a headache came, as saved on the path ("Why?"), newest first; tap to change */}
         {!loading && reasons.length > 0 && (
           <div data-reasons className="space-y-2 animate-fade-in">
-            <p className="px-1 text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">{t("why.reasons")}</p>
+            <p className="px-1 text-ms-small font-extrabold uppercase tracking-[0.08em] text-muted-foreground">{t("why.reasons")}</p>
             {shownReasons.map((r) => (
               <button key={r.key} type="button" data-reason-row={r.key} onClick={() => setReasonEdit([{ trackerId: r.e.trackerId, date: r.e.date }])}
                 className="surface block w-full text-left rounded-[22px] px-[18px] py-3.5 active:scale-[0.99] transition-transform">
-                <p className="text-[14px] font-semibold text-muted-foreground">{r.head}</p>
-                {r.labels.length > 0 && <p className="mt-0.5 text-[17px] font-bold leading-snug">{r.labels.join(" · ")}</p>}
-                {r.words && <p className="mt-1 text-[16px] leading-snug whitespace-pre-line line-clamp-3">{r.words}</p>}
+                <p className="text-ms-small font-semibold text-muted-foreground">{r.head}</p>
+                {r.labels.length > 0 && <p className="mt-0.5 text-ms-main font-bold leading-snug">{r.labels.join(" · ")}</p>}
+                {r.words && <p className="mt-1 text-ms-main leading-snug whitespace-pre-line line-clamp-3">{r.words}</p>}
               </button>
             ))}
             {shownReasons.length < reasons.length && (
-              <button type="button" onClick={() => setAllReasons(true)} className="h-11 w-full text-[15px] font-semibold text-[hsl(var(--coin-teal))]">{t("why.showAll", { n: reasons.length })}</button>
+              <button type="button" onClick={() => setAllReasons(true)} className="h-11 w-full text-ms-main font-semibold text-[hsl(var(--coin-teal))]">{t("why.showAll", { n: reasons.length })}</button>
             )}
           </div>
         )}
@@ -183,13 +183,13 @@ export const NotesTab = ({ targetDate, onBack, backLabel }: NotesTabProps) => {
         {loading ? null : plainNotes.length === 0 && hasReasons ? null : plainNotes.length === 0 ? (
           <div className="flex flex-col items-center text-center pt-10 animate-fade-in">
             {SHOW_MASCOT && <img src={maluWave} alt="" className="h-32 w-32" />}
-            <p className="mt-2 text-[22px] font-bold">{t("notesTab.empty")}</p>
+            <p className="mt-2 text-ms-lead font-bold">{t("notesTab.empty")}</p>
             <button type="button" onClick={() => setDraft(newDraft(today))} className="raised-btn mt-6 w-full justify-center">
               {t("notesTab.write")}
             </button>
           </div>
         ) : filteredNotes.length === 0 ? (reasons.length > 0 ? null :
-          <p className="pt-10 text-center text-[17px] text-muted-foreground animate-fade-in">{t("addTracker.nothingFound")}</p>
+          <p className="pt-10 text-center text-ms-main text-muted-foreground animate-fade-in">{t("addTracker.nothingFound")}</p>
         ) : (
           <div className="space-y-5 animate-fade-in">
             {Object.entries(groupedNotes).map(([date, dateNotes]) => (
@@ -198,7 +198,7 @@ export const NotesTab = ({ targetDate, onBack, backLabel }: NotesTabProps) => {
                 id={`notes-date-${date}`}
                 className={cn("space-y-2 rounded-[22px] transition-colors duration-700", highlightedDate === date && "bg-foreground/[0.06] -mx-2 px-2 py-2")}
               >
-                <p className="px-1 text-[17px] font-semibold text-muted-foreground">{dayLabel(date)}</p>
+                <p className="px-1 text-ms-main font-semibold text-muted-foreground">{dayLabel(date)}</p>
                 {dateNotes.map((note) => (
                   <button
                     key={note.id}
@@ -206,11 +206,11 @@ export const NotesTab = ({ targetDate, onBack, backLabel }: NotesTabProps) => {
                     onClick={() => setDraft({ id: note.id, date: note.date, text: note.text, linkedPatternIds: noteQuestionIds(note) })}
                     className="surface block w-full text-left rounded-[22px] px-[18px] py-4 active:scale-[0.99] transition-transform"
                   >
-                    <p className="text-[17px] leading-snug whitespace-pre-line line-clamp-6">{note.text}</p>
+                    <p className="text-ms-main leading-snug whitespace-pre-line line-clamp-6">{note.text}</p>
                     {noteQuestionIds(note).some((id) => trackerName(id)) && (
                       <span className="mt-3 flex flex-wrap gap-1.5">
                         {noteQuestionIds(note).filter((id) => trackerName(id)).map((id) => (
-                          <span key={id} className="inline-flex items-center h-8 px-3 rounded-full bg-foreground/[0.08] text-[14px] font-semibold">{trackerName(id)}</span>
+                          <span key={id} className="inline-flex items-center h-8 px-3 rounded-full bg-foreground/[0.08] text-ms-small font-semibold">{trackerName(id)}</span>
                         ))}
                       </span>
                     )}

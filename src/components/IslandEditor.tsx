@@ -78,7 +78,7 @@ export const IslandEditor = ({
   return (
     <BottomSheet open onOpenChange={(o) => { if (!o) onClose(); }} className="h-[88vh]" ariaTitle={editing ? t("islands.edit") : t("islands.new")}>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-6 [&>*]:shrink-0">
-        <h2 className="pb-3 pr-10 pt-1 text-[24px] font-bold tracking-tight">{editing ? t("islands.edit") : t("islands.new")}</h2>
+        <h2 className="pb-3 pr-10 pt-1 text-ms-title font-bold tracking-tight">{editing ? t("islands.edit") : t("islands.new")}</h2>
 
         {/* The island as it will stand on the globe, from her pack, and how it grows: the same picture and the same
             stages as everywhere else (Nov 11 2026, her note: the old flat-map island with a house floating over its
@@ -87,7 +87,7 @@ export const IslandEditor = ({
           <IslandAsOnGlobe island={isle} days={days} style={{ width: 170 }} />
           <span className="surface mt-2 inline-flex items-center gap-1.5 rounded-full py-1 pl-1 pr-3">
             <img src={mapPic("icon_" + icon)} alt="" width={26} height={26} />
-            <span className="text-[15px] font-bold text-foreground">{name.trim() || t("islands.myIsland")}</span>
+            <span className="text-ms-main font-bold text-foreground">{name.trim() || t("islands.myIsland")}</span>
           </span>
         </div>
         <div className="mt-3"><GrowthLadder island={isle} days={days} /></div>
@@ -100,7 +100,7 @@ export const IslandEditor = ({
           onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
           placeholder={t("islands.namePh")}
           aria-label={t("islands.name")}
-          className="surface mt-4 h-14 w-full rounded-2xl px-4 text-[19px] font-semibold outline-none placeholder:text-muted-foreground/70"
+          className="surface mt-4 h-14 w-full rounded-2xl px-4 text-ms-main font-semibold outline-none placeholder:text-muted-foreground/70"
         />
 
         {/* Ideas, until she types. */}
@@ -108,7 +108,7 @@ export const IslandEditor = ({
           <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
             {IDEAS.filter((i) => !names.has(t(`islands.idea.${i.key}`).toLowerCase())).map((i) => (
               <button key={i.key} type="button" onClick={() => { haptics.tap(); setName(t(`islands.idea.${i.key}`)); setIcon(i.icon); setIconPicked(true); }}
-                className="surface inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full pl-1 pr-3 text-[15px] font-semibold">
+                className="surface inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full pl-1 pr-3 text-ms-main font-semibold">
                 <img src={mapPic("icon_" + i.icon)} alt="" width={28} height={28} />
                 {t(`islands.idea.${i.key}`)}
               </button>
@@ -129,12 +129,12 @@ export const IslandEditor = ({
         </div>
 
         <div className="mt-auto pt-6">
-          <Pressable tone="teal" haptic="none" disabled={!name.trim()} onClick={save} className="h-[58px] w-full rounded-2xl disabled:opacity-50" faceClassName="text-[16px] font-extrabold uppercase tracking-[0.06em]">
+          <Pressable tone="teal" haptic="none" disabled={!name.trim()} onClick={save} className="h-[58px] w-full rounded-2xl disabled:opacity-50" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
             {twin && !sameAsSelf ? t("islands.openTwin", { name: name.trim() }) : editing ? t("islands.save") : t("islands.create")}
           </Pressable>
           {editing && (
             <button type="button" onClick={async () => { await deleteIsland(editing.id); window.dispatchEvent(new Event("memap-settings-changed")); onClose(); }}
-              className="mx-auto mt-3 block h-11 px-4 text-[15px] font-semibold text-muted-foreground">
+              className="mx-auto mt-3 block h-11 px-4 text-ms-main font-semibold text-muted-foreground">
               {t("islands.delete")}
             </button>
           )}

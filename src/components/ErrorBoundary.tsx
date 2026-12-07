@@ -148,7 +148,7 @@ export class ErrorBoundary extends Component<Props, State> {
         }}
       >
         <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>{section ? t.title : t.titleScreen}</h1>
-        <p style={{ fontSize: 16, color: "#555", maxWidth: 420, margin: 0, lineHeight: 1.45 }}>
+        <p style={{ fontSize: 17, color: "#555", maxWidth: 420, margin: 0, lineHeight: 1.45 }}>
           {t.body}
           {section ? <><br />{t.other}</> : null}
         </p>
@@ -163,7 +163,7 @@ export class ErrorBoundary extends Component<Props, State> {
             background: "#2f9e8f",
             color: "#fff",
             cursor: "pointer",
-            fontSize: 16,
+            fontSize: 17,
             fontWeight: 700,
           }}
         >
@@ -179,7 +179,7 @@ export class ErrorBoundary extends Component<Props, State> {
             background: "transparent",
             color: "#2f9e8f",
             cursor: "pointer",
-            fontSize: 16,
+            fontSize: 17,
             fontWeight: 600,
           }}
         >

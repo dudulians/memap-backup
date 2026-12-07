@@ -115,8 +115,10 @@ export const UnloadGame = ({ onClose }: { onClose: () => void }) => {
         c: c ?? Math.floor(Math.random() * COLORS.length), grow: 1, wob: 0,
       });
     };
-    // A thought: a light bubble with her words; it rises to the middle and waits.
-    ctx.font = "600 15px system-ui, -apple-system, sans-serif";
+    // A thought: a light bubble with her words; it rises to the middle and waits. Its words are the app's main size
+    // in the app's font (Dec 7 2026: one small set of text sizes).
+    const BUBBLE_FONT = `600 17px ${getComputedStyle(document.body).fontFamily || "system-ui, sans-serif"}`;
+    ctx.font = BUBBLE_FONT;
     const wrapText = (s: string, max: number) => {
       const words = s.split(/\s+/); const lines: string[] = []; let line = "";
       for (const w of words) {
@@ -130,10 +132,10 @@ export const UnloadGame = ({ onClose }: { onClose: () => void }) => {
     };
     api.current = {
       add: (s: string) => {
-        ctx.font = "600 15px system-ui, -apple-system, sans-serif";
-        const lines = wrapText(s, 108);
+        ctx.font = BUBBLE_FONT;
+        const lines = wrapText(s, 116);
         const wide = Math.max(...lines.map((l) => ctx.measureText(l).width));
-        const r = Math.min(74, Math.max(46, wide / 2 + 18, lines.length * 11 + 22));
+        const r = Math.min(74, Math.max(46, wide / 2 + 18, lines.length * 12 + 22));
         bubbles.push({
           id: nextId++, r, x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H + r, vy: -0.9 * speed, phase: Math.random() * 6.28,
           c: Math.floor(Math.random() * COLORS.length), text: s, lines, target: H * (0.22 + Math.random() * 0.3), grow: 0.6, wob: 0,
@@ -216,10 +218,10 @@ export const UnloadGame = ({ onClose }: { onClose: () => void }) => {
       ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = Math.max(1.5, r * 0.07); ctx.lineCap = "round";
       ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0.35, 1.25); ctx.stroke();
       if (b.text) {
-        ctx.fillStyle = `hsl(${h},${Math.max(20, s - 10)}%,20%)`; ctx.font = "600 15px system-ui, -apple-system, sans-serif";
+        ctx.fillStyle = `hsl(${h},${Math.max(20, s - 10)}%,20%)`; ctx.font = BUBBLE_FONT;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         const lines = b.lines ?? [];
-        lines.forEach((ln, i) => ctx.fillText(ln, 0, (i - (lines.length - 1) / 2) * 18));
+        lines.forEach((ln, i) => ctx.fillText(ln, 0, (i - (lines.length - 1) / 2) * 20));
       }
       ctx.restore();
     };
@@ -418,13 +420,13 @@ export const UnloadGame = ({ onClose }: { onClose: () => void }) => {
         <button type="button" onClick={finish} aria-label={t("common.close")} className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground">
           <X className="h-6 w-6" />
         </button>
-        <p className="min-w-0 flex-1 truncate text-[17px] font-bold">{t("unload.title")}</p>
+        <p className="min-w-0 flex-1 truncate text-ms-main font-bold">{t("unload.title")}</p>
         {(!SOUNDS_PAUSED || BUBBLE_SOUNDS) && <button type="button" onClick={() => { haptics.soft(); gameSound(muted); setMuted((m) => { try { localStorage.setItem("memap_unload_sound", m ? "on" : "off"); } catch { /* ignore */ } return !m; }); }}
           aria-label={muted ? t("unload.soundOn") : t("unload.soundOff")} aria-pressed={!muted}
           className="surface flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground">
           {muted ? <VolumeX className="h-[18px] w-[18px]" strokeWidth={2.2} /> : <Volume2 className="h-[18px] w-[18px]" strokeWidth={2.2} />}
         </button>}
-        <span className="surface inline-flex h-9 items-center rounded-full px-3 text-[14px] font-bold tabular-nums" aria-live="polite">
+        <span className="surface inline-flex h-9 items-center rounded-full px-3 text-ms-small font-bold tabular-nums" aria-live="polite">
           {t("unload.popped", { count: popped + letGo })}
         </span>
       </div>
@@ -432,7 +434,7 @@ export const UnloadGame = ({ onClose }: { onClose: () => void }) => {
       <div ref={wrap} className="relative min-h-0 flex-1">
         <canvas ref={cv} className="absolute inset-0 h-full w-full touch-none" />
         {hint && (
-          <p className="pointer-events-none absolute left-1/2 top-3 w-[86%] -translate-x-1/2 rounded-2xl bg-white/80 px-4 py-2 text-center text-[15px] font-semibold text-foreground/80 shadow-sm dark:bg-[hsl(var(--surface)/0.85)]">
+          <p className="pointer-events-none absolute left-1/2 top-3 w-[86%] -translate-x-1/2 rounded-2xl bg-white/80 px-4 py-2 text-center text-ms-main font-semibold text-foreground/80 shadow-sm dark:bg-[hsl(var(--surface)/0.85)]">
             {t("unload.hint")}
           </p>
         )}
@@ -443,11 +445,11 @@ export const UnloadGame = ({ onClose }: { onClose: () => void }) => {
         {offer && (
           <div className="mb-2 flex items-center gap-2 rounded-2xl bg-foreground/[0.05] py-1.5 pl-3 pr-1.5 animate-fade-in">
             <NotebookPen className="h-4 w-4 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.2} />
-            <span className="min-w-0 flex-1 truncate text-[14px] font-medium">“{offer.text}”</span>
+            <span className="min-w-0 flex-1 truncate text-ms-small font-medium">“{offer.text}”</span>
             {offer.saved ? (
-              <span className="shrink-0 px-2 text-[14px] font-bold text-[hsl(var(--coin-teal))]">{t("unload.savedOne")}</span>
+              <span className="shrink-0 px-2 text-ms-small font-bold text-[hsl(var(--coin-teal))]">{t("unload.savedOne")}</span>
             ) : (
-              <button type="button" onClick={saveOffer} className="quiet-btn h-9 shrink-0 px-3.5 text-[14px] text-[hsl(var(--coin-teal))]">
+              <button type="button" onClick={saveOffer} className="quiet-btn h-9 shrink-0 px-3.5 text-ms-small text-[hsl(var(--coin-teal))]">
                 {t("unload.toNotes")}
               </button>
             )}
@@ -456,7 +458,7 @@ export const UnloadGame = ({ onClose }: { onClose: () => void }) => {
         <div className="flex items-center gap-2">
           <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") add(); }}
             placeholder={t("unload.placeholder")} maxLength={80} enterKeyHint="send"
-            className="h-12 min-w-0 flex-1 rounded-2xl border border-foreground/[0.12] bg-foreground/[0.04] px-4 text-[16px] outline-none focus:ring-2 focus:ring-[hsl(var(--coin-teal))]" />
+            className="h-12 min-w-0 flex-1 rounded-2xl border border-foreground/[0.12] bg-foreground/[0.04] px-4 text-ms-main outline-none focus:ring-2 focus:ring-[hsl(var(--coin-teal))]" />
           <button type="button" onClick={add} disabled={!text.trim()} aria-label={t("unload.add")}
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--coin-teal))] text-white disabled:opacity-40">
             <ArrowUp className="h-5 w-5" strokeWidth={2.6} />
@@ -465,7 +467,7 @@ export const UnloadGame = ({ onClose }: { onClose: () => void }) => {
         <div className="mt-2 flex items-center justify-between gap-2">
           <DictateButton text={text} onText={(next) => { voiced.current = true; setText(next); }} />
           <button type="button" onClick={nextPace} aria-label={t("unload.speed", { n: pace })}
-            className="surface inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[15px] font-bold tabular-nums">
+            className="surface inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-ms-main font-bold tabular-nums">
             <FastForward className="h-4 w-4 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} /> {pace}×
           </button>
         </div>
@@ -475,18 +477,18 @@ export const UnloadGame = ({ onClose }: { onClose: () => void }) => {
       {intro && (
         <div className="absolute inset-0 z-[3] flex items-center justify-center bg-background/75 px-6 backdrop-blur-[2px] animate-fade-in">
           <div className="surface w-full max-w-sm rounded-[24px] px-5 pb-5 pt-5">
-            <p className="text-[22px] font-bold leading-tight tracking-tight">{t("unload.howTitle")}</p>
+            <p className="text-ms-lead font-bold leading-tight tracking-tight">{t("unload.howTitle")}</p>
             <div className="mt-4 space-y-3.5">
               {([[PenLine, "how1"], [Circle, "how2"], [Pointer, "how3"], [NotebookPen, "how4"]] as const).map(([Icon, k]) => (
                 <div key={k} className="flex items-center gap-3">
                   <span className="icon-dot h-10 w-10">
                     <Icon className="h-5 w-5" strokeWidth={2.2} />
                   </span>
-                  <p className="text-[17px] font-semibold leading-snug">{t(`unload.${k}`)}</p>
+                  <p className="text-ms-main font-semibold leading-snug">{t(`unload.${k}`)}</p>
                 </div>
               ))}
             </div>
-            <Pressable tone="teal" haptic="none" onClick={closeIntro} className="mt-5 h-[52px] w-full rounded-2xl" faceClassName="text-[16px] font-extrabold uppercase tracking-[0.06em]">
+            <Pressable tone="teal" haptic="none" onClick={closeIntro} className="mt-5 h-[52px] w-full rounded-2xl" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
               {t("unload.start")}
             </Pressable>
           </div>
@@ -498,27 +500,27 @@ export const UnloadGame = ({ onClose }: { onClose: () => void }) => {
         <div className="absolute inset-0 z-[3] flex flex-col bg-background/95 px-6 pb-[max(env(safe-area-inset-bottom),20px)] pt-[max(env(safe-area-inset-top),28px)] backdrop-blur-sm animate-fade-in">
           <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto text-center">
             {avatar && <img src={avatar} alt="" width={72} height={72} className="mb-2 mt-4 object-contain" />}
-            <p className="text-[28px] font-bold leading-tight tracking-tight">{t("unload.lighter")}</p>
-            {popped + letGo > 0 && <p className="mt-1 text-[16px] font-medium text-muted-foreground">{t("unload.popped", { count: popped + letGo })}</p>}
-            <p className="mt-6 text-[19px] font-bold leading-snug">{t("unload.keepAsk")}</p>
+            <p className="text-ms-title font-bold leading-tight tracking-tight">{t("unload.lighter")}</p>
+            {popped + letGo > 0 && <p className="mt-1 text-ms-main font-medium text-muted-foreground">{t("unload.popped", { count: popped + letGo })}</p>}
+            <p className="mt-6 text-ms-main font-bold leading-snug">{t("unload.keepAsk")}</p>
             <div className="mt-3 w-full max-w-sm space-y-2 text-left">
               {thoughts.map((x, k) => !x.saved && (
                 <button key={k} type="button" role="checkbox" aria-checked={pick.has(k)}
                   onClick={() => { haptics.tap(); setPick((p) => { const n = new Set(p); if (n.has(k)) n.delete(k); else n.add(k); return n; }); }}
                   className="surface flex min-h-14 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left"
                   style={pick.has(k) ? { boxShadow: "0 0 0 2.5px hsl(var(--coin-teal))" } : undefined}>
-                  <span className="min-w-0 flex-1 text-[16px] font-semibold leading-snug">{x.text}</span>
+                  <span className="min-w-0 flex-1 text-ms-main font-semibold leading-snug">{x.text}</span>
                   {tick(pick.has(k))}
                 </button>
               ))}
             </div>
           </div>
           <div className="mx-auto w-full max-w-sm space-y-1 pt-4">
-            <Pressable tone="teal" haptic="none" onClick={saveAndClose} disabled={pick.size === 0} className="h-[58px] w-full rounded-2xl disabled:opacity-50" faceClassName="text-[16px] font-extrabold uppercase tracking-[0.06em]">
+            <Pressable tone="teal" haptic="none" onClick={saveAndClose} disabled={pick.size === 0} className="h-[58px] w-full rounded-2xl disabled:opacity-50" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
               {t("unload.save")}{pick.size > 1 ? ` · ${pick.size}` : ""}
             </Pressable>
-            <button type="button" onClick={onClose} className="h-11 w-full text-[15px] font-semibold text-muted-foreground">{t("unload.noSave")}</button>
-            <button type="button" onClick={() => setDone(false)} className="h-11 w-full text-[15px] font-semibold text-[hsl(var(--coin-teal))]">{t("unload.more")}</button>
+            <button type="button" onClick={onClose} className="h-11 w-full text-ms-main font-semibold text-muted-foreground">{t("unload.noSave")}</button>
+            <button type="button" onClick={() => setDone(false)} className="h-11 w-full text-ms-main font-semibold text-[hsl(var(--coin-teal))]">{t("unload.more")}</button>
           </div>
         </div>
       )}

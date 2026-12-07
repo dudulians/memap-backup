@@ -155,10 +155,10 @@ export const Chart = ({ series, height, big = false, calm = false, at = null, on
         {big && (
           <>
             {[0, MAX / 2, MAX].map((v) => (
-              <text key={v} x={padX - 22} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-[11.5px] font-medium tabular-nums">{v}</text>
+              <text key={v} x={padX - 22} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-ms-small font-medium tabular-nums">{v}</text>
             ))}
             {[0, Math.floor((n - 1) / 2), n - 1].map((i) => (
-              <text key={i} x={x(i)} y={height - 8} textAnchor={i === n - 1 ? "end" : i === 0 ? "start" : "middle"} className="fill-muted-foreground text-[11.5px] font-medium">
+              <text key={i} x={x(i)} y={height - 8} textAnchor={i === n - 1 ? "end" : i === 0 ? "start" : "middle"} className="fill-muted-foreground text-ms-small font-medium">
                 {i === n - 1 ? t("charts.now") : day(weekEnd(i, n))}
               </text>
             ))}
@@ -188,7 +188,7 @@ export const Chart = ({ series, height, big = false, calm = false, at = null, on
       {calm && series.some((s) => s.label) && (
         <div data-chart-legend className="mt-2 space-y-1">
           {series.map((s, k) => s.label && (
-            <p key={k} className="flex items-center gap-2 text-[13.5px] font-semibold text-muted-foreground">
+            <p key={k} className="flex items-center gap-2 text-ms-small font-semibold text-muted-foreground">
               <i data-legend-swatch={k} className="inline-block h-[3px] w-4 shrink-0 rounded-full" style={{ background: `hsl(${s.color})`, "--sw": `hsl(${s.color})` } as React.CSSProperties} />{s.label}
             </p>
           ))}
@@ -196,7 +196,7 @@ export const Chart = ({ series, height, big = false, calm = false, at = null, on
       )}
       {rows.length > 0 && n <= WEEKS && (
         <div data-chart-days className="mt-4">
-          <p className="mb-2.5 text-[12.5px] font-medium text-muted-foreground">{t("charts.everyDay", { count: n })}</p>
+          <p className="mb-2.5 text-ms-small font-medium text-muted-foreground">{t("charts.everyDay", { count: n })}</p>
           <svg width={W} height={stripH + 6} viewBox={`0 -3 ${W} ${stripH + 6}`} className="block overflow-visible" aria-hidden="true">
             {rows[0].days!.map((wk, w) => wk.map((_, i) => {
               const cx = x(w) - WK / 2 + i * (BW + GAP) + BW / 2;
@@ -220,7 +220,7 @@ export const Chart = ({ series, height, big = false, calm = false, at = null, on
 };
 
 const Legend = ({ series }: { series: Series[] }) => (
-  <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[14px] font-semibold">
+  <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-ms-small font-semibold">
     {series.map((s, k) => (
       <span key={k} className="inline-flex min-w-0 items-center gap-1.5">
         <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: `hsl(${s.color})` }} />
@@ -316,16 +316,16 @@ export const ChartViews = ({ trackers, entries, focusIds, pair = false }: { trac
         {/* a link's own chart (its "See the days") goes back to the link from the sheet's top, not to a list (Nov 10 2026) */}
         {!pair && (
           <button type="button" onClick={() => { haptics.tap(); setDetail(null); setAt(null); }}
-            className="mb-2 inline-flex h-10 items-center gap-1.5 text-[15px] font-semibold text-muted-foreground">
+            className="mb-2 inline-flex h-10 items-center gap-1.5 text-ms-main font-semibold text-muted-foreground">
             <ArrowLeft className="h-4 w-4" /> {t("charts.back")}
           </button>
         )}
         <div data-chart-detail className="surface rounded-[26px] px-5 pb-5 pt-5">
-          <p className="text-[20px] font-bold leading-snug tracking-tight">{detail.title}</p>
+          <p className="text-ms-lead font-bold leading-snug tracking-tight">{detail.title}</p>
           {/* the lines named by their islands (no row of legend dots) */}
           <div className="mt-4 flex flex-col gap-1.5">
             {series.map((s, k) => (
-              <p key={k} data-chart-key className="flex min-w-0 items-center gap-2.5 text-[15.5px] font-semibold">
+              <p key={k} data-chart-key className="flex min-w-0 items-center gap-2.5 text-ms-main font-semibold">
                 <img src={s.pic} alt="" aria-hidden="true" className="-my-1.5 h-10 w-10 shrink-0 object-contain" />
                 <span className="h-0 w-[22px] shrink-0 rounded-full border-t-[2.5px]" style={{ borderColor: `hsl(${s.color})` }} />
                 <span className="truncate">{s.label}</span>
@@ -335,9 +335,9 @@ export const ChartViews = ({ trackers, entries, focusIds, pair = false }: { trac
           {/* "Days a week" and the period on one line; a touched week reads here instead */}
           <div className="mt-4 flex min-h-[34px] items-center justify-between gap-3" aria-live="polite">
             {at === null ? (
-              <span className="text-[12.5px] font-medium text-muted-foreground">{t("charts.daysAWeekShort")}</span>
+              <span className="text-ms-small font-medium text-muted-foreground">{t("charts.daysAWeekShort")}</span>
             ) : (
-              <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 text-[13px] font-semibold">
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 text-ms-small font-semibold">
                 <span className="text-muted-foreground">{t("charts.weekTo", { day: weekEnd(at, n).toLocaleDateString(i18n.language?.startsWith("ru") ? "ru-RU" : "en-US", { day: "numeric", month: "short" }) })}</span>
                 {series.map((s, k) => (
                   <span key={k} className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full" style={{ background: `hsl(${s.color})` }} />{t("charts.days", { count: s.values[at] })}</span>
@@ -354,8 +354,8 @@ export const ChartViews = ({ trackers, entries, focusIds, pair = false }: { trac
           </div>
           <Chart series={series} height={190} big at={at} onAt={setAt} />
           {detail.sub && (
-            <p data-chart-count className="mt-5 text-[15.5px] font-semibold leading-snug">
-              <span className="block text-[17px] font-extrabold">{times}</span>
+            <p data-chart-count className="mt-5 text-ms-main font-semibold leading-snug">
+              <span className="block text-ms-main font-extrabold">{times}</span>
               {rest.length > 0 && <span className="mt-0.5 block font-medium text-muted-foreground">{rest.join(" · ")}</span>}
             </p>
           )}
@@ -368,11 +368,11 @@ export const ChartViews = ({ trackers, entries, focusIds, pair = false }: { trac
   return (
     <div className="animate-fade-in">
       {/* no Links / Each switch: a link's chart opens from the link (her note, Nov 12 2026) */}
-      <p className="text-[14px] font-medium text-muted-foreground">{t("charts.daysAWeek")}</p>
+      <p className="text-ms-small font-medium text-muted-foreground">{t("charts.daysAWeek")}</p>
 
       {view === "links" && (
         <div className="mt-3 space-y-3">
-          {links.length === 0 && <p className="surface rounded-[22px] px-4 py-4 text-[16px] font-semibold">{t("charts.noLinks")}</p>}
+          {links.length === 0 && <p className="surface rounded-[22px] px-4 py-4 text-ms-main font-semibold">{t("charts.noLinks")}</p>}
           {/* what a link's chart will look like, marked as an example (her note, Nov 10 2026) */}
           {links.length === 0 && <ExampleLinkChart />}
           {links.map((l, i) => {
@@ -385,8 +385,8 @@ export const ChartViews = ({ trackers, entries, focusIds, pair = false }: { trac
             ];
             return (
               <button key={i} type="button" className={card} onClick={() => { haptics.tap(); setDetail({ ids: [l.a.id, l.b.id], yes: [l.aYes, l.bYes], title, sub }); }}>
-                <p className="text-[17px] font-bold leading-snug">{title}</p>
-                <p className="mt-0.5 text-[14px] font-medium text-muted-foreground">{sub}</p>
+                <p className="text-ms-main font-bold leading-snug">{title}</p>
+                <p className="mt-0.5 text-ms-small font-medium text-muted-foreground">{sub}</p>
                 <Chart series={series} height={96} />
                 <Legend series={series} />
               </button>
@@ -403,9 +403,9 @@ export const ChartViews = ({ trackers, entries, focusIds, pair = false }: { trac
             <button key={tr.id} type="button" className={cn(card, "px-3.5")}
               onClick={() => { haptics.tap(); setDetail({ ids: [tr.id], title: hardWord(tr) }); }}>
               {/* named by what it counts (the audit, Nov 16 2026: "Had a good time together · 5 days" counted the days WITHOUT it) */}
-              <p className="line-clamp-2 min-h-[40px] text-[15px] font-bold leading-tight">{hardWord(tr)}</p>
+              <p className="line-clamp-2 min-h-[40px] text-ms-main font-bold leading-tight">{hardWord(tr)}</p>
               <Chart series={[{ color: islandHsl(islandOf(tr)), values }]} height={64} />
-              <p className="mt-1 text-[13px] font-semibold text-muted-foreground">{t("charts.thisWeek", { count: values[WEEKS - 1] })}</p>
+              <p className="mt-1 text-ms-small font-semibold text-muted-foreground">{t("charts.thisWeek", { count: values[WEEKS - 1] })}</p>
             </button>
           ))}
         </div>

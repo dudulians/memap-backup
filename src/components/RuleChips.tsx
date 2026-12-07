@@ -20,7 +20,7 @@ export const RuleChips = ({ hard, value, onChange, plan, onPlan, customLabel, sh
   const { t } = useTranslation();
   return (
     <div className="space-y-2.5">
-      <p className="text-[16px] font-bold leading-snug">{t(hard ? "rules.whenHard" : "rules.whenGood")}</p>
+      <p className="text-ms-main font-bold leading-snug">{t(hard ? "rules.whenHard" : "rules.whenGood")}</p>
       <div className="flex flex-wrap gap-2">
         {RULE_KEYS.map((k) => (
           <button key={k} type="button" aria-pressed={value === k}
@@ -36,7 +36,7 @@ export const RuleChips = ({ hard, value, onChange, plan, onPlan, customLabel, sh
       {showPlan && value !== "off" && (
         <input value={plan} onChange={(e) => onPlan(e.target.value)} maxLength={90}
           placeholder={t("rules.planPh")} aria-label={t("rules.plan")}
-          className="h-12 w-full rounded-xl border border-foreground/[0.12] bg-foreground/[0.04] px-3.5 text-[16px] outline-none focus:ring-2 focus:ring-[hsl(var(--coin-teal))]" />
+          className="h-12 w-full rounded-xl border border-foreground/[0.12] bg-foreground/[0.04] px-3.5 text-ms-main outline-none focus:ring-2 focus:ring-[hsl(var(--coin-teal))]" />
       )}
     </div>
   );

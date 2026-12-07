@@ -108,16 +108,16 @@ export const LinkMoment = () => {
     <div data-link-moment className="tour fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label={t("firstLink.title")}>
       <div className="fixed left-4 right-4 mx-auto max-w-[380px]" style={place}>
         <div ref={cardRef} className={cn("tour-card surface rounded-[24px] px-5 pb-4 pt-4", !cardOn && "is-moving")}>
-          <p className="text-[24px] font-bold leading-tight tracking-tight">{t("firstLink.title")}</p>
-          <p className="mt-1.5 text-[17px] font-bold leading-snug">{head}</p>
-          <p className="mt-0.5 text-[15px] font-medium leading-snug text-muted-foreground">{count}</p>
+          <p className="text-ms-lead font-bold leading-tight tracking-tight">{t("firstLink.title")}</p>
+          <p className="mt-1.5 text-ms-main font-bold leading-snug">{head}</p>
+          <p className="mt-0.5 text-ms-main font-medium leading-snug text-muted-foreground">{count}</p>
           <div className="mt-3 flex items-center gap-2.5 rounded-[16px] bg-foreground/[0.035] px-3 py-2">
             {/* a link sign: a link is never a gift, and the camera picture here read as one (Nov 10 2026) */}
             <Link2 aria-hidden="true" className="h-6 w-6 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />
-            <span className="text-[15px] font-bold">{t("firstLink.found")}</span>
+            <span className="text-ms-main font-bold">{t("firstLink.found")}</span>
           </div>
           <div className="mt-4 flex items-center justify-between gap-3">
-            <button type="button" onClick={() => close(false)} className="h-11 px-1 text-[15px] font-semibold text-muted-foreground">{t("firstLink.close")}</button>
+            <button type="button" onClick={() => close(false)} className="h-11 px-1 text-ms-main font-semibold text-muted-foreground">{t("firstLink.close")}</button>
             <button type="button" onClick={() => close(true)} className="raised-btn is-small shrink-0 px-6">{t("firstLink.open")}</button>
           </div>
         </div>

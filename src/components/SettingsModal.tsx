@@ -246,13 +246,13 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
     if (!open) { setNotifErr(null); setDataErr(null); setOwnerNote(null); }
   }, [open]);
   const savedMark = (
-    <span className="flex items-center gap-1 text-[15px] font-semibold text-[hsl(var(--coin-teal))] animate-fade-in">
+    <span className="flex items-center gap-1 text-ms-main font-semibold text-[hsl(var(--coin-teal))] animate-fade-in">
       <Check className="h-5 w-5" strokeWidth={2.6} />
       {t("settings.savedShort")}
     </span>
   );
   const errLine = (text: string) => (
-    <p role="alert" data-settings-error className="px-4 pb-3 -mt-1 text-[15px] font-medium leading-snug text-destructive">{text}</p>
+    <p role="alert" data-settings-error className="px-4 pb-3 -mt-1 text-ms-main font-medium leading-snug text-destructive">{text}</p>
   );
 
   const handleLanguageChange = (lng: SupportedLanguage) => {
@@ -771,14 +771,14 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
             <button
               type="button"
               onClick={() => setScreen("main")}
-              className="flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 -ml-1 px-2 py-1 -my-1 rounded-md min-h-[40px] active:bg-primary/10 transition-colors"
+              className="flex items-center gap-1 text-ms-small font-medium text-primary hover:text-primary/80 -ml-1 px-2 py-1 -my-1 rounded-md min-h-[40px] active:bg-primary/10 transition-colors"
             >
               <ChevronLeft className="h-5 w-5" />
               <span>{t("common.back")}</span>
             </button>
           )}
           <h2 className={cn(
-            "text-lg font-semibold",
+            "text-ms-main font-semibold",
             screen !== "main" ? "absolute left-1/2 -translate-x-1/2" : ""
           )}>
             {screen === "main" && t("settings.title")}
@@ -816,8 +816,8 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                   const row = "w-full flex items-center gap-3 px-4 min-h-[60px] text-left";
                   const nav = (key: SettingsScreen, label: string, value?: string) => (
                     <button key={key} type="button" onClick={() => setScreen(key)} className={cn(row, "active:bg-muted/60 transition-colors")}>
-                      <span className="flex-1 text-[17px] font-medium">{label}</span>
-                      {value && <span className="text-[16px] text-muted-foreground truncate max-w-[45%]">{value}</span>}
+                      <span className="flex-1 text-ms-main font-medium">{label}</span>
+                      {value && <span className="text-ms-main text-muted-foreground truncate max-w-[45%]">{value}</span>}
                       <ChevronRight className="h-5 w-5 text-muted-foreground/60 flex-shrink-0" />
                     </button>
                   );
@@ -829,16 +829,16 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                   const oldRow = (
                     askOld ? (
                             <div className="px-4 py-3">
-                              <p className="text-[16px] font-semibold leading-snug">{t("upgrade.oldAsk")}</p>
+                              <p className="text-ms-main font-semibold leading-snug">{t("upgrade.oldAsk")}</p>
                               <div className="mt-3 grid grid-cols-2 gap-2">
-                                <button type="button" onClick={() => setAskOld(false)} className="h-11 rounded-full bg-foreground/[0.06] text-[15px] font-bold">{t("upgrade.oldStay")}</button>
+                                <button type="button" onClick={() => setAskOld(false)} className="h-11 rounded-full bg-foreground/[0.06] text-ms-main font-bold">{t("upgrade.oldStay")}</button>
                                 <button type="button" onClick={() => switchToOld("settings")} className="raised-btn is-small h-11 justify-center">{t("upgrade.oldGo")}</button>
                               </div>
                             </div>
                           ) : (
                             <button type="button" onClick={() => setAskOld(true)} className={cn(row, "active:bg-muted/60 transition-colors")}>
                               <History className="h-5 w-5 text-muted-foreground flex-shrink-0" strokeWidth={1.75} />
-                              <span className="flex-1 text-[17px] font-medium">{t("upgrade.oldLook")}</span>
+                              <span className="flex-1 text-ms-main font-medium">{t("upgrade.oldLook")}</span>
                               <ChevronRight className="h-5 w-5 text-muted-foreground/60 flex-shrink-0" />
                             </button>
                           )
@@ -850,11 +850,11 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                         {cameFromOld && oldRow}
                         <div>
                           <div className={row}>
-                            <button type="button" onClick={() => setScreen("notifications")} className="flex-1 min-w-0 text-left text-[17px] font-medium">
+                            <button type="button" onClick={() => setScreen("notifications")} className="flex-1 min-w-0 text-left text-ms-main font-medium">
                               {t("settings.eveningReminder")}
                             </button>
                             {notificationSettings.enabled && (
-                              <button type="button" onClick={() => setScreen("notifications")} className="text-[16px] text-muted-foreground tabular-nums">
+                              <button type="button" onClick={() => setScreen("notifications")} className="text-ms-main text-muted-foreground tabular-nums">
                                 {notificationSettings.time}
                               </button>
                             )}
@@ -867,7 +867,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                           {notifErr && errLine(notifErr)}
                         </div>
                         <div className={row}>
-                          <span className="flex-1 text-[17px] font-medium">{t("settings.theme")}</span>
+                          <span className="flex-1 text-ms-main font-medium">{t("settings.theme")}</span>
                           <div className="settings-seg flex rounded-full bg-foreground/[0.08] p-1">
                             {(() => {
                               // An older theme someone already uses stays as a third option.
@@ -892,7 +892,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                                 onClick={() => handleThemeChange(id)}
                                 aria-pressed={theme === id}
                                 className={cn(
-                                  "h-9 px-3.5 rounded-full text-[15px] font-semibold transition-colors whitespace-nowrap",
+                                  "h-9 px-3.5 rounded-full text-ms-main font-semibold transition-colors whitespace-nowrap",
                                   theme === id ? "bg-foreground text-background" : "text-muted-foreground",
                                 )}
                               >
@@ -902,11 +902,11 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                           </div>
                         </div>
                         <div className={row}>
-                          <label htmlFor="playful-toggle" className="flex-1 text-[17px] font-medium">{t("settings.games")}</label>
+                          <label htmlFor="playful-toggle" className="flex-1 text-ms-main font-medium">{t("settings.games")}</label>
                           <Switch id="playful-toggle" checked={playful} onCheckedChange={handlePlayful} />
                         </div>
                         <div className={row}>
-                          <label htmlFor="colorblind-toggle" className="flex-1 text-[17px] font-medium">{t("settings.colorBlind")}</label>
+                          <label htmlFor="colorblind-toggle" className="flex-1 text-ms-main font-medium">{t("settings.colorBlind")}</label>
                           <Switch id="colorblind-toggle" data-colorblind checked={colorBlind} onCheckedChange={handleColorBlind} />
                         </div>
                         {nav("trackers", t("today.myQuestions"), String(activeTrackerCount))}
@@ -925,7 +925,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                         ] as const).map(([key, Icon, label]) => (
                           <button key={key} type="button" onClick={() => setScreen(key)} className={cn(row, "active:bg-muted/60 transition-colors")}>
                             <Icon className="h-5 w-5 text-muted-foreground flex-shrink-0" strokeWidth={1.75} />
-                            <span className="flex-1 text-[17px] font-medium">{label}</span>
+                            <span className="flex-1 text-ms-main font-medium">{label}</span>
                             <ChevronRight className="h-5 w-5 text-muted-foreground/60 flex-shrink-0" />
                           </button>
                         ))}
@@ -943,7 +943,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                             className={cn(row, "active:bg-muted/60 transition-colors")}
                           >
                             <Star className="h-5 w-5 text-muted-foreground flex-shrink-0" strokeWidth={1.75} />
-                            <span className="flex-1 text-[17px] font-medium">{t("settings.rateApp")}</span>
+                            <span className="flex-1 text-ms-main font-medium">{t("settings.rateApp")}</span>
                           </button>
                         )}
                         {/* Back to the old screens, right here (her note, Nov 6 2026: ads bring
@@ -966,7 +966,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
               <div className={card}>
                 {SUPPORTED_LANGUAGES.map((lng) => (
                   <button key={lng.code} type="button" onClick={() => handleLanguageChange(lng.code)} className={rowBtn}>
-                    <span className="flex-1 text-[17px] font-medium">{lng.native}</span>
+                    <span className="flex-1 text-ms-main font-medium">{lng.native}</span>
                     {currentLang === lng.code && <Check className="h-5 w-5 text-primary" strokeWidth={2.6} />}
                   </button>
                 ))}
@@ -978,7 +978,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
               <div className={card}>
                 {(["female", "male", "neutral"] as const).map((p) => (
                   <button key={p} type="button" onClick={() => handlePolChange(p)} className={rowBtn}>
-                    <span className="flex-1 text-[17px] font-medium">{t(`gender.${p}`)}</span>
+                    <span className="flex-1 text-ms-main font-medium">{t(`gender.${p}`)}</span>
                     {currentPol === p && <Check className="h-5 w-5 text-primary" strokeWidth={2.6} />}
                   </button>
                 ))}
@@ -991,14 +991,14 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                 <div className={card}>
                   <div>
                     <div className={row}>
-                      <span className="flex-1 text-[17px] font-medium">{t("settings.eveningReminder")}</span>
+                      <span className="flex-1 text-ms-main font-medium">{t("settings.eveningReminder")}</span>
                       <Switch id="notifications-toggle" checked={notificationSettings.enabled} onCheckedChange={handleNotificationToggle} />
                     </div>
                     {notifErr && errLine(notifErr)}
                   </div>
                   {notificationSettings.enabled && (
                     <div className={cn(row, "animate-fade-in")}>
-                      <span className="flex-1 text-[17px] font-medium">{t("settings.reminderTime")}</span>
+                      <span className="flex-1 text-ms-main font-medium">{t("settings.reminderTime")}</span>
                       <div className="w-[150px]">
                         <TimePickerField value={notificationSettings.time} onChange={handleTimeChange} />
                       </div>
@@ -1008,7 +1008,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                 {notificationSettings.enabled && (
                   <div className={card}>
                     <div className={row}>
-                      <span className="flex-1 text-[17px] font-medium">{t("settings.limitAlerts")}</span>
+                      <span className="flex-1 text-ms-main font-medium">{t("settings.limitAlerts")}</span>
                       <Switch
                         id="threshold-toggle"
                         checked={notificationSettings.thresholdAlerts}
@@ -1029,19 +1029,19 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
               <div className={card}>
                 {!SOUNDS_PAUSED && (
                   <div className={row}>
-                    <span className="flex-1 text-[17px] font-medium">{t("settings.sound")}</span>
+                    <span className="flex-1 text-ms-main font-medium">{t("settings.sound")}</span>
                     <Switch id="sound-toggle" checked={sessionSettings.soundEnabled} onCheckedChange={(v) => handleSessionSettingsChange("soundEnabled", v)} />
                   </div>
                 )}
                 {/* her question (Nov 12 2026): does this screen switch the bubbles' sound? Now it does, by name */}
                 {SOUNDS_PAUSED && BUBBLE_SOUNDS && (
                   <div className={row}>
-                    <span className="flex-1 text-[17px] font-medium">{t("settings.bubbleSound")}</span>
+                    <span className="flex-1 text-ms-main font-medium">{t("settings.bubbleSound")}</span>
                     <Switch id="bubble-sound-toggle" checked={bubbleSound} onCheckedChange={(v) => { setBubbleSound(v); try { localStorage.setItem("memap_unload_sound", v ? "on" : "off"); } catch { /* ignore */ } }} />
                   </div>
                 )}
                 <div className={row}>
-                  <span className="flex-1 text-[17px] font-medium">{t("settings.haptics")}</span>
+                  <span className="flex-1 text-ms-main font-medium">{t("settings.haptics")}</span>
                   <Switch id="haptics-toggle" checked={sessionSettings.hapticsEnabled} onCheckedChange={(v) => handleSessionSettingsChange("hapticsEnabled", v)} />
                 </div>
               </div>
@@ -1056,7 +1056,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                   <div className={card}>
                     {trackers.map((tracker) => (
                       <div key={tracker.id} className={row}>
-                        <span className={cn("flex-1 min-w-0 text-[17px] font-medium leading-snug", tracker.archived && "text-muted-foreground")}>
+                        <span className={cn("flex-1 min-w-0 text-ms-main font-medium leading-snug", tracker.archived && "text-muted-foreground")}>
                           {doorName(tracker.id) ?? localizeTrackerTitle(tracker.title)}
                         </span>
                         <Switch
@@ -1068,14 +1068,14 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                     ))}
                   </div>
                 ) : (
-                  <p className="py-6 text-center text-[17px] text-muted-foreground">{t("settings.noTrackersYet")}</p>
+                  <p className="py-6 text-center text-ms-main text-muted-foreground">{t("settings.noTrackersYet")}</p>
                 )}
                 {/* Intimacy questions are no longer offered (Nov 7 2026). The switch stays
                     only for people who already track one: it shows or hides their links. */}
                 {trackers.some((tr) => isSensitiveTrackerTitle(tr.title)) && (
                   <div className={card}>
                     <div className={row}>
-                      <span className="flex-1 text-[17px] font-medium">{t("settings.sensitiveShort")}</span>
+                      <span className="flex-1 text-ms-main font-medium">{t("settings.sensitiveShort")}</span>
                       <Switch id="sensitive-toggle" checked={showSensitive} onCheckedChange={handleToggleSensitive} />
                     </div>
                   </div>
@@ -1101,7 +1101,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                     }}
                     className={rowBtn}
                   >
-                    <span className="flex-1 text-[17px] font-medium">{t("settings.showAppTour")}</span>
+                    <span className="flex-1 text-ms-main font-medium">{t("settings.showAppTour")}</span>
                     <ChevronRight className="h-5 w-5 text-muted-foreground/60" />
                   </button>
                   <button
@@ -1115,7 +1115,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                     }}
                     className={rowBtn}
                   >
-                    <span className="flex-1 text-[17px] font-medium">{t("settings.contactSupport")}</span>
+                    <span className="flex-1 text-ms-main font-medium">{t("settings.contactSupport")}</span>
                     <Mail className="h-5 w-5 text-muted-foreground/60" />
                   </button>
                   <button
@@ -1123,12 +1123,12 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                     onClick={() => window.open("https://memap-tracker.netlify.app/TERMS.html", "_blank", "noopener,noreferrer")}
                     className={rowBtn}
                   >
-                    <span className="flex-1 text-[17px] font-medium">{t("settings.termsOfService")}</span>
+                    <span className="flex-1 text-ms-main font-medium">{t("settings.termsOfService")}</span>
                     <FileText className="h-5 w-5 text-muted-foreground/60" />
                   </button>
                 </div>
                 {/* The one place the "not a medical app" note lives (wording from her content audit, Nov 10 2026). */}
-                <p data-health-note className="px-1 text-[15px] leading-snug text-muted-foreground">{t("settings.healthNote")}</p>
+                <p data-health-note className="px-1 text-ms-main leading-snug text-muted-foreground">{t("settings.healthNote")}</p>
               </div>
             )}
 
@@ -1137,12 +1137,12 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
               <div className="space-y-4">
                 <div className="flex items-center gap-3 px-1">
                   <Lock className="h-5 w-5 text-primary flex-shrink-0" />
-                  <p data-sync-line={sync} className="text-[17px] font-semibold">{t(dataLine)}</p>
+                  <p data-sync-line={sync} className="text-ms-main font-semibold">{t(dataLine)}</p>
                 </div>
                 <div className={card}>
                   <div>
                     <button type="button" data-row="backup" onClick={handleBackupJSON} className={rowBtn}>
-                      <span className="flex-1 text-[17px] font-medium">{t("settings.backupFull")}</span>
+                      <span className="flex-1 text-ms-main font-medium">{t("settings.backupFull")}</span>
                       {flash === "backup" ? savedMark : <Download className="h-5 w-5 text-muted-foreground/60" />}
                     </button>
                     {dataErr?.row === "backup" && errLine(dataErr.text)}
@@ -1156,7 +1156,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                         aria-label={t("settings.importBackupLabel")}
                       />
-                      <span className="flex-1 text-[17px] font-medium">{t("settings.restoreBackup")}</span>
+                      <span className="flex-1 text-ms-main font-medium">{t("settings.restoreBackup")}</span>
                       <Upload className="h-5 w-5 text-muted-foreground/60" />
                     </div>
                     {dataErr?.row === "restore" && errLine(dataErr.text)}
@@ -1165,7 +1165,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                   {CSV_EXPORT && (
                     <div>
                       <button type="button" data-row="csv" onClick={handleExportData} className={rowBtn}>
-                        <span className="flex-1 text-[17px] font-medium">{t("settings.exportCsv")}</span>
+                        <span className="flex-1 text-ms-main font-medium">{t("settings.exportCsv")}</span>
                         {flash === "csv" ? savedMark : <FileSpreadsheet className="h-5 w-5 text-muted-foreground/60" />}
                       </button>
                       {dataErr?.row === "csv" && errLine(dataErr.text)}
@@ -1176,7 +1176,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                     onClick={() => window.open("https://memap-tracker.netlify.app/PRIVACY_POLICY.html", "_blank", "noopener,noreferrer")}
                     className={rowBtn}
                   >
-                    <span className="flex-1 text-[17px] font-medium">{t("settings.privacyPolicy")}</span>
+                    <span className="flex-1 text-ms-main font-medium">{t("settings.privacyPolicy")}</span>
                     <FileText className="h-5 w-5 text-muted-foreground/60" />
                   </button>
                 </div>
@@ -1196,7 +1196,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                 )}
                 {showDemoButtons && (
                   <div className="space-y-2 rounded-2xl border border-primary/30 bg-primary/5 p-3">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-primary">
+                    <div className="flex items-center gap-1.5 text-ms-small font-medium text-primary">
                       <Sparkles className="h-3.5 w-3.5" />
                       {t("settings.demoSectionTitle")}
                     </div>
@@ -1207,7 +1207,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                           variant="outline"
                           size="sm"
                           onClick={() => openDemoConfirm(packId)}
-                          className="justify-start border-primary/40 text-primary hover:bg-primary/10 hover:text-primary text-xs"
+                          className="justify-start border-primary/40 text-primary hover:bg-primary/10 hover:text-primary text-ms-small"
                         >
                           {t(`settings.demoPack_${packId.replace("-", "_")}`)}
                         </Button>
@@ -1217,26 +1217,26 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                 )}
                 {/* owner tools only: what the test / demo data did */}
                 {ownerNote && showDemoButtons && (
-                  <p className="px-1 text-[15px] font-medium leading-snug text-muted-foreground animate-fade-in">{ownerNote}</p>
+                  <p className="px-1 text-ms-main font-medium leading-snug text-muted-foreground animate-fade-in">{ownerNote}</p>
                 )}
 
                 <div className={card}>
                   <button type="button" onClick={() => setResetDialogOpen(true)} className={rowBtn}>
-                    <span className="flex-1 text-[17px] font-medium text-destructive">{t("settings.resetAllTitle")}</span>
+                    <span className="flex-1 text-ms-main font-medium text-destructive">{t("settings.resetAllTitle")}</span>
                     <Trash2 className="h-5 w-5 text-destructive/70" />
                   </button>
                 </div>
 
                 {showDemoButtons && (
                   <div className="space-y-2 rounded-2xl border border-primary/30 bg-primary/5 p-3">
-                    <div className="text-xs font-medium text-primary">{t("settings.onbTest")}</div>
+                    <div className="text-ms-small font-medium text-primary">{t("settings.onbTest")}</div>
                     <div className="grid grid-cols-4 gap-2">
                       {(["A", "B", "C"] as const).map((v) => (
                         <Button key={v} variant="outline" size="sm" onClick={() => previewOnb(v)} className="border-primary/40 text-primary hover:bg-primary/10 hover:text-primary">{v}</Button>
                       ))}
-                      <Button variant="outline" size="sm" onClick={() => previewOnb(null)} className="border-primary/40 text-primary hover:bg-primary/10 hover:text-primary text-xs">{t("settings.onbTestOff")}</Button>
+                      <Button variant="outline" size="sm" onClick={() => previewOnb(null)} className="border-primary/40 text-primary hover:bg-primary/10 hover:text-primary text-ms-small">{t("settings.onbTestOff")}</Button>
                     </div>
-                    <p className="text-[11px] text-muted-foreground">{t("settings.onbTestNow", { group: onbNow })}</p>
+                    <p className="text-ms-small text-muted-foreground">{t("settings.onbTestNow", { group: onbNow })}</p>
                   </div>
                 )}
 
@@ -1245,11 +1245,11 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                 <button
                   type="button"
                   onClick={handleVersionTap}
-                  className="w-full text-center text-[13px] text-muted-foreground/60 pt-2 pb-2 select-none"
+                  className="w-full text-center text-ms-small text-muted-foreground/60 pt-2 pb-2 select-none"
                 >
                   MeMap {APP_VERSION}
                   {demoUnlocked && (
-                    <span className="ml-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-medium">
+                    <span className="ml-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-ms-small font-medium">
                       <Sparkles className="h-2.5 w-2.5" />
                       {t("settings.demoModeOn")}
                     </span>

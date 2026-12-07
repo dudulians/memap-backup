@@ -145,6 +145,13 @@ export default {
         '2xl': '1.5rem',
         '3xl': '2rem'
       },
+      // The text-size scale (Dec 7 2026): four sizes, set in src/index.css (--fs-*). See the note there.
+      fontSize: {
+        "ms-title": "var(--fs-title)",
+        "ms-lead": "var(--fs-lead)",
+        "ms-main": "var(--fs-main)",
+        "ms-small": "var(--fs-small)",
+      },
       fontFamily: {
         sans: ['DM Sans', 'sans-serif'],
         // One typeface (1.8.0): `font-serif` used to be Fraunces; it now maps to

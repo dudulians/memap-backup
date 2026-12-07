@@ -266,8 +266,8 @@ export const PatternsTab = ({ focusIds, only, onTry, pair = false }: { focusIds?
   if (trackers.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-full px-6 text-center space-y-2">
-        <p className="text-2xl font-medium">{t("patterns.title")}</p>
-        <p className="text-sm text-muted-foreground max-w-md">
+        <p className="text-ms-lead font-medium">{t("patterns.title")}</p>
+        <p className="text-ms-small text-muted-foreground max-w-md">
           {t("patterns.emptyHint")}
         </p>
       </div>
@@ -313,30 +313,30 @@ export const PatternsTab = ({ focusIds, only, onTry, pair = false }: { focusIds?
           <TabsList className="w-full grid grid-cols-4 h-auto p-0 bg-transparent rounded-none gap-0">
             <TabsTrigger
               value="findings"
-              className="relative rounded-none border-b-2 border-transparent h-[46px] px-1 text-[15px] font-semibold text-muted-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-foreground"
+              className="relative rounded-none border-b-2 border-transparent h-[46px] px-1 text-ms-main font-semibold text-muted-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-foreground"
             >
               {t("patterns.tabFindings")}
             </TabsTrigger>
             <TabsTrigger
               value="overview"
-              className="relative rounded-none border-b-2 border-transparent h-[46px] px-1 text-[15px] font-semibold text-muted-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-foreground"
+              className="relative rounded-none border-b-2 border-transparent h-[46px] px-1 text-ms-main font-semibold text-muted-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-foreground"
             >
               {t("patterns.tabCalendar")}
             </TabsTrigger>
             <TabsTrigger
               value="trends"
-              className="relative rounded-none border-b-2 border-transparent h-[46px] px-1 text-[15px] font-semibold text-muted-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-foreground"
+              className="relative rounded-none border-b-2 border-transparent h-[46px] px-1 text-ms-main font-semibold text-muted-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-foreground"
             >
               {t("patterns.tabCharts")}
             </TabsTrigger>
             <TabsTrigger
               value="signals"
-              className="relative rounded-none border-b-2 border-transparent h-[46px] px-1 text-[15px] font-semibold text-muted-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-foreground"
+              className="relative rounded-none border-b-2 border-transparent h-[46px] px-1 text-ms-main font-semibold text-muted-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-foreground"
             >
               {t("patterns.tabLimits")}
               {/* No red count badge on Limits (her rule: nothing negative). */}
               {false && strongCount > 0 && (
-                <span className="absolute top-1 right-0 h-4 min-w-4 px-1 rounded-full text-[10px] font-semibold flex items-center justify-center bg-strong text-strong-foreground">
+                <span className="absolute top-1 right-0 h-4 min-w-4 px-1 rounded-full text-ms-small font-semibold flex items-center justify-center bg-strong text-strong-foreground">
                   {strongCount}
                 </span>
               )}

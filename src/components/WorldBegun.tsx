@@ -37,22 +37,22 @@ const Reminder = ({ onDone, inline = false }: { onDone: () => void; inline?: boo
   };
   return (
     <div className={cn(inline ? "surface mt-5 rounded-[22px] px-4 py-4" : "")}>
-      <p className="text-[22px] font-bold leading-tight">{t("onb7.remindTitle")}</p>
-      <p className="mt-1 text-[15px] font-semibold text-muted-foreground">{t("onb7.remindLine")}</p>
+      <p className="text-ms-lead font-bold leading-tight">{t("onb7.remindTitle")}</p>
+      <p className="mt-1 text-ms-main font-semibold text-muted-foreground">{t("onb7.remindLine")}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         {TIMES.map((x) => (
           <button key={x} type="button" aria-pressed={!other && time === x} onClick={() => { haptics.tap(); setOther(false); setTime(x); }}
-            className={cn("surface h-12 rounded-[16px] text-[17px] font-bold tabular-nums", !other && time === x && "pick-on")}>{x}</button>
+            className={cn("surface h-12 rounded-[16px] text-ms-main font-bold tabular-nums", !other && time === x && "pick-on")}>{x}</button>
         ))}
         {other ? (
           <input type="time" value={time} onChange={(e) => setTime(e.target.value || "21:00")} aria-label={t("onb7.remindOther")}
-            className="surface pick-on h-12 rounded-[16px] px-3 text-center text-[17px] font-bold outline-none" />
+            className="surface pick-on h-12 rounded-[16px] px-3 text-center text-ms-main font-bold outline-none" />
         ) : (
-          <button type="button" onClick={() => { haptics.tap(); setOther(true); }} className="surface h-12 rounded-[16px] text-[17px] font-bold">{t("onb7.remindOther")}</button>
+          <button type="button" onClick={() => { haptics.tap(); setOther(true); }} className="surface h-12 rounded-[16px] text-ms-main font-bold">{t("onb7.remindOther")}</button>
         )}
       </div>
       <button type="button" onClick={() => void turnOn()} className="raised-btn mt-4 w-full justify-center">{t("onb7.remindOn")}</button>
-      <button type="button" onClick={() => { haptics.tap(); track("onboarding_reminder", { on: false }); onDone(); }} className="mt-1 h-11 w-full text-[16px] font-bold text-muted-foreground">{t("onb7.notNow")}</button>
+      <button type="button" onClick={() => { haptics.tap(); track("onboarding_reminder", { on: false }); onDone(); }} className="mt-1 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("onb7.notNow")}</button>
     </div>
   );
 };
@@ -142,10 +142,10 @@ export const WorldBegun = () => {
         )}
         {shown.kind === "begun" && (
           <>
-            <h1 className="mt-2 text-center text-[30px] font-bold leading-tight tracking-tight">{t("onb7.begunTitle")}</h1>
-            <p className="mt-2 text-center text-[17px] font-semibold leading-snug text-muted-foreground">{t("onb7.begunLine", { island: islandName(t, shown.island) })}</p>
+            <h1 className="mt-2 text-center text-ms-title font-bold leading-tight tracking-tight">{t("onb7.begunTitle")}</h1>
+            <p className="mt-2 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("onb7.begunLine", { island: islandName(t, shown.island) })}</p>
             <div className="mt-5"><GrowthLadder island={shown.island} days={shown.days} /></div>
-            {left !== null && <p className="text-center text-[15px] font-bold text-[hsl(var(--coin-teal))]">{t("onb7.begunNext", { count: left })}</p>}
+            {left !== null && <p className="text-center text-ms-main font-bold text-[hsl(var(--coin-teal))]">{t("onb7.begunNext", { count: left })}</p>}
             <div className="min-h-6 flex-1" />
             <button type="button" onClick={() => {
               haptics.tap();
@@ -157,8 +157,8 @@ export const WorldBegun = () => {
         )}
         {shown.kind === "waiting" && (
           <>
-            <h1 className="mt-6 text-center text-[29px] font-bold leading-tight tracking-tight">{t("onb7.waitTitle")}</h1>
-            <p className="mt-2 text-center text-[17px] font-semibold leading-snug text-muted-foreground">{t("onb7.waitLine")}</p>
+            <h1 className="mt-6 text-center text-ms-title font-bold leading-tight tracking-tight">{t("onb7.waitTitle")}</h1>
+            <p className="mt-2 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("onb7.waitLine")}</p>
             {getNotificationSettings().enabled
               ? <><div className="min-h-6 flex-1" /><button type="button" onClick={() => { haptics.tap(); closeAndTour(); }} className="raised-btn mb-5 w-full justify-center">{t("onb7.showAround")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></button></>
               : <Reminder inline onDone={closeAndTour} />}
@@ -166,11 +166,11 @@ export const WorldBegun = () => {
         )}
         {shown.kind === "nothing" && (
           <>
-            <h1 className="mt-6 text-center text-[29px] font-bold leading-tight tracking-tight">{t("onb7.nothingTitle")}</h1>
-            <p className="mt-2 text-center text-[17px] font-semibold leading-snug text-muted-foreground">{t("onb7.nothingLine")}</p>
+            <h1 className="mt-6 text-center text-ms-title font-bold leading-tight tracking-tight">{t("onb7.nothingTitle")}</h1>
+            <p className="mt-2 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("onb7.nothingLine")}</p>
             <div className="min-h-6 flex-1" />
             <button type="button" onClick={() => { haptics.tap(); const d = shown; close(); window.dispatchEvent(new CustomEvent("memap-first-checkin", { detail: { date: d.date, ids: d.ids } })); }}
-              className="mb-1 h-11 w-full text-[16px] font-bold text-muted-foreground">{t("onb7.answerAgain")}</button>
+              className="mb-1 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("onb7.answerAgain")}</button>
             <button type="button" onClick={() => { haptics.tap(); closeAndTour(); }} className="raised-btn mb-5 w-full justify-center">{t("onb7.showAround")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></button>
           </>
         )}

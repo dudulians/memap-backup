@@ -62,7 +62,7 @@ const PrimaryButton = ({
     onClick={onClick}
     disabled={disabled}
     data-onb-interactive
-    className="w-full h-[56px] rounded-full text-[17px] font-semibold mb-5"
+    className="w-full h-[56px] rounded-full text-ms-main font-semibold mb-5"
   >
     {children}
   </Button>
@@ -101,7 +101,7 @@ const TopBar = ({ onBack, step, steps = 2 }: { onBack?: () => void; step?: numbe
 };
 
 const Title = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <h1 className={cn("text-[30px] leading-[1.12] font-bold tracking-tight", className)}>{children}</h1>
+  <h1 className={cn("text-ms-title leading-[1.12] font-bold tracking-tight", className)}>{children}</h1>
 );
 
 const Chip = ({
@@ -120,7 +120,7 @@ const Chip = ({
     data-onb-interactive
     style={{ touchAction: "manipulation" }}
     className={cn(
-      "inline-flex items-center h-11 px-[18px] rounded-full border text-[17px] transition-colors",
+      "inline-flex items-center h-11 px-[18px] rounded-full border text-ms-main transition-colors",
       selected
         ? "border-transparent bg-foreground/[0.07] pick-on text-foreground font-bold"
         : "border-foreground/[0.18] bg-foreground/[0.05] text-foreground font-medium",
@@ -149,7 +149,7 @@ const BigChoice = ({
     data-onb-interactive
     style={{ touchAction: "manipulation" }}
     className={cn(
-      "rounded-[18px] border text-lg transition-colors flex flex-col items-center justify-center gap-1.5",
+      "rounded-[18px] border text-ms-main transition-colors flex flex-col items-center justify-center gap-1.5",
       tall ? "h-[88px]" : "h-[58px]",
       selected
         ? "border-transparent bg-foreground/[0.07] pick-on font-bold"
@@ -176,7 +176,7 @@ const ReminderRow = ({ on, setOn, label }: { on: boolean; setOn: (v: boolean) =>
   return (
     <div className="w-full rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] px-4 py-3.5 flex items-center gap-3">
       <Bell className="h-[22px] w-[22px] shrink-0 text-primary" strokeWidth={2} />
-      <span className="flex-1 text-[16px] text-left">{label}</span>
+      <span className="flex-1 text-ms-main text-left">{label}</span>
       <Switch checked={on} onCheckedChange={setOn} aria-label={t("doors.reminderAria")} />
     </div>
   );
@@ -214,7 +214,7 @@ export const AddressPolRow = ({ className }: { className?: string }) => {
   if (getLanguage() !== "ru") return null;
   return (
     <div className={cn("w-full rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] px-4 py-2.5 flex items-center gap-2", className)}>
-      <span className="flex-1 text-[16px] text-left">{t("doors.polTitle")}</span>
+      <span className="flex-1 text-ms-main text-left">{t("doors.polTitle")}</span>
       {(["male", "female"] as const).map((p) => (
         <button
           key={p}
@@ -226,7 +226,7 @@ export const AddressPolRow = ({ className }: { className?: string }) => {
           aria-pressed={pol === p}
           data-onb-interactive
           className={cn(
-            "h-10 px-4 rounded-full border text-[16px] transition-colors",
+            "h-10 px-4 rounded-full border text-ms-main transition-colors",
             pol === p
               ? "border-primary bg-primary/15 text-primary font-semibold"
               : "border-foreground/[0.18] bg-foreground/[0.05] font-medium",
@@ -259,10 +259,10 @@ const DoneScreen = ({
     <Screen className="items-center text-center">
       <div className="flex-1 min-h-6" />
       {SHOW_MASCOT && !light && <img src={maluHappy} alt="" aria-hidden="true" className="h-[200px] w-[200px] -mt-5 -mb-7" />}
-      <h1 className={light ? "text-[32px] leading-[1.12] font-bold tracking-tight" : "text-[40px] leading-[1.1] font-bold tracking-tight"}>{light ? t("doors.v2.firstLight") : title}</h1>
+      <h1 className={light ? "text-ms-title leading-[1.12] font-bold tracking-tight" : "text-ms-title leading-[1.1] font-bold tracking-tight"}>{light ? t("doors.v2.firstLight") : title}</h1>
       {light && <div className="mt-6"><FirstLightPath /></div>}
       {light && (
-        <p className="mt-4 text-[18px] font-bold leading-snug">{t("doors.v2.tenDays")}<span className="mt-1 block text-[16px] font-semibold text-muted-foreground">{t("doors.v2.steer")}</span></p>
+        <p className="mt-4 text-ms-main font-bold leading-snug">{t("doors.v2.tenDays")}<span className="mt-1 block text-ms-main font-semibold text-muted-foreground">{t("doors.v2.steer")}</span></p>
       )}
       {rows && rows.length > 0 && (
         <div className="mt-6 w-full rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] divide-y divide-foreground/[0.08] text-left">
@@ -271,7 +271,7 @@ const DoneScreen = ({
               <span className="h-6 w-6 shrink-0 rounded-full bg-primary flex items-center justify-center">
                 <Check className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3.2} />
               </span>
-              <span className="text-[16px]">{r.label}</span>
+              <span className="text-ms-main">{r.label}</span>
             </div>
           ))}
         </div>
@@ -331,7 +331,7 @@ export const DoorPickerScreen = ({ onPick, branch = "pain", onBack }: { onPick: 
         </div>
       )}
       <Title className="mt-4">{t(branch === "good" ? "doors.goodTitle" : "doors.pickTitle")}</Title>
-      <p className="mt-2 text-[17px] text-muted-foreground">{t("doors.pickSubtitle")}</p>
+      <p className="mt-2 text-ms-main text-muted-foreground">{t("doors.pickSubtitle")}</p>
       <div className="mt-5 flex flex-col gap-2.5">
         {DOORS.filter((d) => d.branch === branch).map((door) => {
           const Icon = door.icon;
@@ -352,7 +352,7 @@ export const DoorPickerScreen = ({ onPick, branch = "pain", onBack }: { onPick: 
               <span className="h-10 w-10 shrink-0 rounded-full bg-foreground/[0.08] flex items-center justify-center">
                 <Icon className={cn("h-5 w-5", door.iconClass)} strokeWidth={2} />
               </span>
-              <span className="flex-1 text-[19px] font-semibold">{t(`doors.${door.id}.name`)}</span>
+              <span className="flex-1 text-ms-main font-semibold">{t(`doors.${door.id}.name`)}</span>
               {on && <Check className="h-5 w-5 shrink-0 text-primary" strokeWidth={2.6} />}
             </button>
           );
@@ -366,7 +366,7 @@ export const DoorPickerScreen = ({ onPick, branch = "pain", onBack }: { onPick: 
               aria-pressed={alt === a}
               data-onb-interactive
               className={cn(
-                "flex-1 py-4 rounded-[20px] text-[17px] font-semibold transition-colors",
+                "flex-1 py-4 rounded-[20px] text-ms-main font-semibold transition-colors",
                 alt === a ? "bg-foreground/[0.07] pick-on" : "bg-foreground/[0.05]",
               )}
             >
@@ -387,7 +387,7 @@ export const DoorPickerScreen = ({ onPick, branch = "pain", onBack }: { onPick: 
           <button type="button" aria-label={t("common.close")} className="absolute inset-0 bg-black/55" onClick={() => setAsking(false)} />
           <div className="relative rounded-t-[30px] bg-background px-5 pt-3 pb-safe animate-in slide-in-from-bottom duration-300">
             <div className="mx-auto h-1.5 w-12 rounded-full bg-foreground/25" />
-            <h2 className="mt-5 text-[30px] font-bold tracking-tight">{t("doors.which.title")}</h2>
+            <h2 className="mt-5 text-ms-title font-bold tracking-tight">{t("doors.which.title")}</h2>
             <div className="mt-4 flex flex-col gap-2.5">
               {picked.map((id) => (
                 <button
@@ -397,7 +397,7 @@ export const DoorPickerScreen = ({ onPick, branch = "pain", onBack }: { onPick: 
                   aria-pressed={main === id}
                   data-onb-interactive
                   className={cn(
-                    "w-full flex items-center gap-3.5 px-4 py-4 rounded-[18px] border text-left text-[18px] font-semibold",
+                    "w-full flex items-center gap-3.5 px-4 py-4 rounded-[18px] border text-left text-ms-main font-semibold",
                     main === id ? "border-primary bg-primary/10" : "border-foreground/[0.14] bg-foreground/[0.05]",
                   )}
                 >
@@ -553,12 +553,12 @@ export const DoorFlow = ({
                       aria-pressed={on}
                       data-onb-interactive
                       className={cn(
-                        "flex flex-col items-center gap-0.5 py-2 rounded-2xl border text-sm transition-colors",
+                        "flex flex-col items-center gap-0.5 py-2 rounded-2xl border text-ms-small transition-colors",
                         on ? "border-primary bg-primary/15 text-primary font-semibold" : "border-foreground/[0.14] bg-foreground/[0.06] text-muted-foreground",
                       )}
                     >
                       <span className="capitalize">{format(d, "EEE", { locale: dateLocale })}</span>
-                      <span className={cn("text-lg font-semibold", !on && "text-foreground")}>{format(d, "d")}</span>
+                      <span className={cn("text-ms-main font-semibold", !on && "text-foreground")}>{format(d, "d")}</span>
                     </button>
                   );
                 })}
@@ -568,7 +568,7 @@ export const DoorFlow = ({
         )}
         {(isMood ? feeling !== null : when !== null && when !== "longAgo") && (
           <>
-            <h2 className="mt-8 text-[22px] font-bold tracking-tight">{t(`doors.${main.id}.reasonsTitle`)}</h2>
+            <h2 className="mt-8 text-ms-title font-bold tracking-tight">{t(`doors.${main.id}.reasonsTitle`)}</h2>
             <div className="mt-3.5 flex flex-wrap gap-2">
               {main.reasons.map((r) => (
                 <Chip key={r} selected={tags.includes(r)} onClick={() => toggleTag(r)}>
@@ -604,7 +604,7 @@ export const DoorFlow = ({
             const set = (v: boolean) => setContext((prev) => ({ ...prev, [tplId]: prev[tplId] === v ? undefined : v }));
             return (
               <div key={tplId} className={cn("py-5", i > 0 && "border-t border-foreground/10")}>
-                <p className="text-[19px] font-semibold leading-snug">{t(`doors.context.${tplId}.ask`)}</p>
+                <p className="text-ms-main font-semibold leading-snug">{t(`doors.context.${tplId}.ask`)}</p>
                 <div className="mt-3 flex gap-2.5">
                   {[false, true].map((v) => (
                     <button
@@ -617,7 +617,7 @@ export const DoorFlow = ({
                       className={cn(
                         // Neutral: the chosen answer is just white. Rose/mint read
                         // as wrong/right answers (same rule as the evening card).
-                        "flex-1 h-[52px] rounded-2xl border-[1.5px] text-[17px] transition-colors",
+                        "flex-1 h-[52px] rounded-2xl border-[1.5px] text-ms-main transition-colors",
                         value === v ? "border-transparent bg-foreground/[0.07] pick-on font-bold" : "border-foreground/[0.18] bg-foreground/[0.05] font-medium",
                       )}
                     >
@@ -698,9 +698,9 @@ export const OwnFlow = ({ onBack, onFinish }: { onBack: () => void; onFinish: Fi
           onChange={(e) => setText(e.target.value)}
           placeholder={t("doors.own.placeholder")}
           aria-label={t("doors.own.title")}
-          className="mt-5 w-full rounded-[18px] border-[1.5px] border-primary bg-foreground/[0.06] px-4 py-4 text-[18px] text-foreground placeholder:text-muted-foreground outline-none"
+          className="mt-5 w-full rounded-[18px] border-[1.5px] border-primary bg-foreground/[0.06] px-4 py-4 text-ms-main text-foreground placeholder:text-muted-foreground outline-none"
         />
-        <p className="mt-7 text-[17px] font-semibold text-muted-foreground">{t("doors.own.orPick")}</p>
+        <p className="mt-7 text-ms-main font-semibold text-muted-foreground">{t("doors.own.orPick")}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {OWN_PICKS.map((p) => (
             <Chip key={p.key} selected={picks.includes(p.template)} onClick={() => togglePick(p.template)}>
@@ -735,7 +735,7 @@ export const OwnFlow = ({ onBack, onFinish }: { onBack: () => void; onFinish: Fi
         className="w-full flex items-center gap-3.5 px-4 py-4 text-left"
       >
         <Tick on={on} />
-        <span className={cn("text-[17px] leading-snug", !on && "text-muted-foreground")}>{label}</span>
+        <span className={cn("text-ms-main leading-snug", !on && "text-muted-foreground")}>{label}</span>
       </button>
     );
     return (
@@ -747,7 +747,7 @@ export const OwnFlow = ({ onBack, onFinish }: { onBack: () => void; onFinish: Fi
             row(
               "own",
               <span className="flex flex-col gap-1">
-                <span className="self-start rounded-full bg-[hsl(258_100%_86%/0.2)] px-2 text-[11px] font-bold uppercase tracking-[0.06em] text-[hsl(258_100%_86%)]">
+                <span className="self-start rounded-full bg-[hsl(258_100%_86%/0.2)] px-2 text-ms-small font-bold uppercase tracking-[0.06em] text-[hsl(258_100%_86%)]">
                   {t("doors.own.yours")}
                 </span>
                 {text.trim()}
@@ -763,7 +763,7 @@ export const OwnFlow = ({ onBack, onFinish }: { onBack: () => void; onFinish: Fi
         </div>
         {maybeIds.length > 0 && (
           <>
-            <p className="mt-6 px-1 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">{t("doors.own.maybeAlso")}</p>
+            <p className="mt-6 px-1 text-ms-small font-bold uppercase tracking-[0.14em] text-muted-foreground">{t("doors.own.maybeAlso")}</p>
             <div className="mt-2.5 rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] divide-y divide-foreground/[0.08]">
               {maybeIds.map((tpl) =>
                 row(tpl, questionOf(tpl), maybe.includes(tpl), () =>
@@ -829,17 +829,17 @@ export const CuriousFlow = ({ onBack, onFinish }: { onBack: () => void; onFinish
         <Title className="mt-6">{t("doors.curious.exampleTitle")}</Title>
         <div className="mt-6 rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] p-[18px]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-[0.14em] text-primary">{t("doors.curious.found")}</span>
-            <span className="inline-flex items-center h-6 px-2.5 rounded-full border border-emerging/70 text-emerging text-[11px] font-bold uppercase tracking-[0.12em]">
+            <span className="text-ms-small font-bold uppercase tracking-[0.14em] text-primary">{t("doors.curious.found")}</span>
+            <span className="inline-flex items-center h-6 px-2.5 rounded-full border border-emerging/70 text-emerging text-ms-small font-bold uppercase tracking-[0.12em]">
               {t("doors.exampleBadge")}
             </span>
           </div>
-          <p className="mt-2.5 text-[22px] font-bold leading-tight">{t("doors.curious.sentence")}</p>
-          <p className="mt-3 mb-1.5 text-xs font-semibold text-muted-foreground">{t("doors.curious.shortNight")}</p>
+          <p className="mt-2.5 text-ms-lead font-bold leading-tight">{t("doors.curious.sentence")}</p>
+          <p className="mt-3 mb-1.5 text-ms-small font-semibold text-muted-foreground">{t("doors.curious.shortNight")}</p>
           {strip(EXAMPLE_A, "bg-primary")}
-          <p className="mt-2.5 mb-1.5 text-xs font-semibold text-muted-foreground">{t("doors.curious.lowMood")}</p>
+          <p className="mt-2.5 mb-1.5 text-ms-small font-semibold text-muted-foreground">{t("doors.curious.lowMood")}</p>
           {strip(EXAMPLE_B, "bg-foreground/75")}
-          <span className="mt-3.5 inline-flex items-center h-7 px-3 rounded-full bg-balanced/25 text-balanced text-[13px] font-semibold">
+          <span className="mt-3.5 inline-flex items-center h-7 px-3 rounded-full bg-balanced/25 text-balanced text-ms-small font-semibold">
             {t("patterns.findHolds", { k: 5, n: 6 })}
           </span>
         </div>
@@ -858,12 +858,12 @@ export const CuriousFlow = ({ onBack, onFinish }: { onBack: () => void; onFinish
         </div>
       )}
       <Title className="mt-2">{t("doors.curious.weekTitle")}</Title>
-      <p className="mt-2.5 text-[18px] text-muted-foreground">{t("doors.curious.weekSub")}</p>
+      <p className="mt-2.5 text-ms-main text-muted-foreground">{t("doors.curious.weekSub")}</p>
       <div className="mt-5 rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] divide-y divide-foreground/[0.08] text-left">
         {TRIAL_TEMPLATES.map((tpl) => (
           <div key={tpl} className="flex items-center gap-3.5 px-4 py-4">
             <Tick on />
-            <span className="text-[17px] leading-snug">{questionOf(tpl)}</span>
+            <span className="text-ms-main leading-snug">{questionOf(tpl)}</span>
           </div>
         ))}
       </div>
@@ -872,7 +872,7 @@ export const CuriousFlow = ({ onBack, onFinish }: { onBack: () => void; onFinish
           <span
             key={i}
             className={cn(
-              "h-9 rounded-xl flex items-center justify-center text-[13px] font-semibold",
+              "h-9 rounded-xl flex items-center justify-center text-ms-small font-semibold",
               i === 6 ? "border-[1.5px] border-primary text-primary" : "border-[1.5px] border-dashed border-foreground/25 text-muted-foreground",
             )}
           >

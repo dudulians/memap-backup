@@ -42,10 +42,10 @@ const Line = ({ pic, title, line, step, sea }: { pic: ReactNode; title: string; 
       : "flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-foreground/[0.05]"}>{pic}</span>
     <span className="min-w-0 flex-1">
       <span className="flex items-baseline gap-2">
-        <span className="text-[17px] font-bold leading-tight">{title}</span>
-        {step && <span className="text-[13px] font-bold text-muted-foreground">{step}</span>}
+        <span className="text-ms-main font-bold leading-tight">{title}</span>
+        {step && <span className="text-ms-small font-bold text-muted-foreground">{step}</span>}
       </span>
-      <span className="mt-0.5 block text-[15px] font-semibold leading-snug text-muted-foreground">{line}</span>
+      <span className="mt-0.5 block text-ms-main font-semibold leading-snug text-muted-foreground">{line}</span>
     </span>
   </div>
 );
@@ -55,9 +55,9 @@ export const HowItWorksSheet = ({ open, onClose, onAddQuestion }: { open: boolea
   return (
     <BottomSheet open={open} onOpenChange={(o) => { if (!o) onClose(); }} className="h-[88vh]" ariaTitle={t("how.title")}>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-10">
-        <h2 className="pt-1 text-[26px] font-bold leading-tight">{t("how.title")}</h2>
+        <h2 className="pt-1 text-ms-title font-bold leading-tight">{t("how.title")}</h2>
 
-        <p className="mt-4 text-[13px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("how.partsKicker")}</p>
+        <p className="mt-4 text-ms-small font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("how.partsKicker")}</p>
         <div className="surface mt-2 shrink-0 rounded-[20px] px-4 py-1">
           <Line pic={<Dots />} title={t("world4.myDays")} line={t("how.myDays")} />
           <Line pic={<Link2 className="h-6 w-6 text-[hsl(var(--data-a))]" strokeWidth={2.6} />} title={t("world4.links")} line={t("how.links")} />
@@ -65,7 +65,7 @@ export const HowItWorksSheet = ({ open, onClose, onAddQuestion }: { open: boolea
           <Line pic={<Sprout className="h-6 w-6 text-[hsl(var(--coin-teal))]" strokeWidth={2.6} />} title={t("world4.whatHelps")} line={t("how.whatHelps")} />
         </div>
 
-        <p className="mt-6 text-[13px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("how.mapKicker")}</p>
+        <p className="mt-6 text-ms-small font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("how.mapKicker")}</p>
         <div className="surface mt-2 shrink-0 rounded-[20px] px-4 py-1">
           <Line sea pic={<IslandAsOnGlobe island="me" days={10} className="w-[40px]" />} title={t("how.island")} line={t("how.islandLine")} />
           <Line sea pic={<Route />} title={t("how.route")} line={t("how.routeLine")} />
@@ -78,14 +78,14 @@ export const HowItWorksSheet = ({ open, onClose, onAddQuestion }: { open: boolea
           <Line sea pic={<NameSign><Sun className="h-4 w-4" strokeWidth={2.4} style={{ color: "#E8A93A" }} /></NameSign>} title={t("how.sun")} line={t("how.sunLine")} />
         </div>
 
-        <p className="mt-6 text-[15px] font-semibold leading-snug text-muted-foreground">{t("link.honest")}</p>
+        <p className="mt-6 text-ms-main font-semibold leading-snug text-muted-foreground">{t("link.honest")}</p>
 
         <button type="button" onClick={() => { haptics.tap(); onAddQuestion(); }}
           className="surface mt-6 flex h-[60px] shrink-0 items-center gap-3.5 rounded-[20px] px-4 text-left active:scale-[0.98] transition-transform">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[hsl(var(--coin-teal))] text-white"><Plus className="h-5 w-5" strokeWidth={2.8} /></span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[17px] font-bold leading-tight">{t("how.add")}</span>
-            <span className="block text-[14px] font-semibold text-muted-foreground">{t("how.addLine")}</span>
+            <span className="block text-ms-main font-bold leading-tight">{t("how.add")}</span>
+            <span className="block text-ms-small font-semibold text-muted-foreground">{t("how.addLine")}</span>
           </span>
         </button>
       </div>

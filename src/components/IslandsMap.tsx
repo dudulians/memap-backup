@@ -224,7 +224,7 @@ export const IslandsMap = ({
               <img src={you.pic} alt="" className="absolute left-[3px] top-[1px] h-[32px] w-[32px] object-contain drop-shadow-[0_3px_4px_rgba(16,42,56,0.25)]" draggable={false} />
             )}
           </span>
-          <span className="surface -mt-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-bold">{t("map.you")}</span>
+          <span className="surface -mt-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-ms-small font-bold">{t("map.you")}</span>
         </button>
       )}
 
@@ -271,9 +271,9 @@ export const IslandsMap = ({
                 <img src={mapPic("icon_" + isl.def.icon)} alt="" width={22} height={22} decoding="async" draggable={false} />
               </span>
               <span className="min-w-0 text-left">
-                <span className="block truncate text-[15px] font-bold leading-tight text-foreground">{islandName(t, isl.id)}</span>
+                <span className="block truncate text-ms-main font-bold leading-tight text-foreground">{islandName(t, isl.id)}</span>
                 {/* What the weather sign means, said under the name (no legend to decode). */}
-                <span className="block truncate text-[12px] font-semibold leading-tight text-muted-foreground">{t(isl.weather ? `map.weather.${isl.weather}` : "map.tooEarly")}</span>
+                <span className="block truncate text-ms-small font-semibold leading-tight text-muted-foreground">{t(isl.weather ? `map.weather.${isl.weather}` : "map.tooEarly")}</span>
               </span>
             </span>
           </button>
@@ -292,7 +292,7 @@ export const IslandsMap = ({
             </span>
           </button>
           {l === firstBridge && tip && link === null && (
-            <p className="surface pointer-events-none absolute z-[2] whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold text-foreground animate-fade-in"
+            <p className="surface pointer-events-none absolute z-[2] whitespace-nowrap rounded-full px-3 py-1 text-ms-small font-semibold text-foreground animate-fade-in"
               style={{ left: l.bridge.left + l.bridge.w / 2, top: l.tipY, transform: "translateX(-50%)" }}>
               {t("map.bridgeTip")}
             </p>
@@ -300,10 +300,10 @@ export const IslandsMap = ({
           {link === i && (
             <div ref={bubbleRef} role="dialog" className="path-bubble surface absolute z-20 rounded-[20px] px-4 py-3"
               style={{ left: Math.max(8, Math.min(l.bridge.left + l.bridge.w / 2 - 140, width - 288)), top: l.bridge.top + l.bridge.h + 8, width: 280 }}>
-              <p className="text-[17px] font-bold leading-snug">
+              <p className="text-ms-main font-bold leading-snug">
                 {linkHead(t, l.r, of)}
               </p>
-              <p className="mt-0.5 text-[15px] font-medium text-muted-foreground">{linkCount(t, l.r)}</p>
+              <p className="mt-0.5 text-ms-main font-medium text-muted-foreground">{linkCount(t, l.r)}</p>
             </div>
           )}
         </div>
@@ -318,7 +318,7 @@ export const WeatherLegend = () => {
   return (
     <div className="flex items-center justify-center gap-3" aria-label={t("map.legendAria")}>
       {(["storm", "clouds", "sun"] as const).map((w) => (
-        <span key={w} className="inline-flex items-center gap-1 text-[14px] font-semibold text-foreground/80">
+        <span key={w} className="inline-flex items-center gap-1 text-ms-small font-semibold text-foreground/80">
           <img src={mapPic(WEATHER_PIC[w])} alt="" width={24} height={24} className="object-contain" />
           {t(`map.legend.${w}`)}
         </span>

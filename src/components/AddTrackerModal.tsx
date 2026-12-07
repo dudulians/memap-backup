@@ -107,7 +107,7 @@ const AutocompleteDropdown = ({
 }) => (
   <div className="absolute left-0 right-0 top-full mt-1 bg-background border rounded-xl shadow-lg z-50 max-h-[280px] overflow-y-auto">
     <div className="px-3 py-2 border-b border-border/40">
-      <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">
+      <p className="text-ms-small uppercase tracking-wider text-muted-foreground font-medium">
         {headerLabel}
       </p>
     </div>
@@ -133,13 +133,13 @@ const AutocompleteDropdown = ({
                   as Today/TrackerDetails (1.7+). User scans the
                   question to recognize the template; title is the
                   short ID. */}
-              <p className="font-medium text-sm leading-snug line-clamp-2 break-words">
+              <p className="font-medium text-ms-small leading-snug line-clamp-2 break-words">
                 {templateQuestion(template)}
               </p>
             </div>
             <Badge
               variant="secondary"
-              className="text-xs flex-shrink-0"
+              className="text-ms-small flex-shrink-0"
               style={{
                 backgroundColor: `hsl(var(--${categoryColor}) / 0.1)`,
                 color: `hsl(var(--${categoryColor}))`,
@@ -741,7 +741,7 @@ export const AddTrackerModal = ({
               <ArrowLeft className="h-5 w-5" />
             </Button>
           )}
-          <h2 className="flex-1 text-[24px] font-bold tracking-tight">
+          <h2 className="flex-1 text-ms-title font-bold tracking-tight">
             {mode === "custom" ? t("addTracker.ownTitle") : t("addTracker.title")}
           </h2>
           <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full h-10 w-10" aria-label={t("common.close")}>
@@ -768,7 +768,7 @@ export const AddTrackerModal = ({
                 placeholder={t("addTracker.search")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-12 pl-12 rounded-2xl text-base bg-foreground/[0.06] border-foreground/[0.14]"
+                className="h-12 pl-12 rounded-2xl text-ms-main bg-foreground/[0.06] border-foreground/[0.14]"
               />
             </div>
 
@@ -805,7 +805,7 @@ export const AddTrackerModal = ({
                     })
                   : filteredGroups.flatMap((g) => filterSensitive(g.templates));
               if (rows.length === 0) {
-                return <p className="py-8 text-center text-base text-muted-foreground">{t("addTracker.nothingFound")}</p>;
+                return <p className="py-8 text-center text-ms-main text-muted-foreground">{t("addTracker.nothingFound")}</p>;
               }
               return (
                 <div className="surface overflow-hidden rounded-[22px]">
@@ -820,10 +820,10 @@ export const AddTrackerModal = ({
                       style={{ touchAction: "manipulation" }}
                       className={cn("flex w-full items-center gap-3 pl-4 pr-3 py-3 text-left active:bg-foreground/[0.04]", i > 0 && "border-t border-foreground/[0.08]")}
                     >
-                      <span className="flex-1 min-w-0 text-base font-medium leading-snug">
+                      <span className="flex-1 min-w-0 text-ms-main font-medium leading-snug">
                         {templateQuestion(template)}
                         {existingIds.has(template.id) && (
-                          <span className="block text-[13px] font-medium text-muted-foreground">{t("addTracker.alreadyHave")}</span>
+                          <span className="block text-ms-small font-medium text-muted-foreground">{t("addTracker.alreadyHave")}</span>
                         )}
                       </span>
                       <AddBadge added={addedIds.has(template.id) || existingIds.has(template.id)} locked={existingIds.has(template.id)} />
@@ -852,7 +852,7 @@ export const AddTrackerModal = ({
                   setMoreOpen(false);
                   setMode("custom");
                 }}
-                className="w-full h-[52px] rounded-full text-[16px] font-semibold bg-transparent border-foreground/20"
+                className="w-full h-[52px] rounded-full text-ms-main font-semibold bg-transparent border-foreground/20"
               >
                 {t("addTracker.writeOwn")}
               </Button>
@@ -882,7 +882,7 @@ export const AddTrackerModal = ({
                 }}
                 autoComplete="off"
                 required
-                className="h-14 rounded-2xl text-[17px] bg-foreground/[0.06] border-foreground/[0.14]"
+                className="h-14 rounded-2xl text-ms-main bg-foreground/[0.06] border-foreground/[0.14]"
               />
               {questionAutocompleteOpen &&
                 customQuestionSuggestions.length > 0 && (
@@ -901,7 +901,7 @@ export const AddTrackerModal = ({
             {/* "Yes" is… Good / Bad. Good → the signal is a No day
                 (problemWhen "no"); Bad → the signal is a Yes day. */}
             <div>
-              <p className="text-[19px] font-semibold">{t("addTracker.yesIs")}</p>
+              <p className="text-ms-main font-semibold">{t("addTracker.yesIs")}</p>
               <div className="seg mt-3 w-full">
                 {([["good", "no"], ["bad", "yes"]] as const).map(([key, problemWhen]) => {
                   const on = formData.problemWhen === problemWhen;
@@ -911,7 +911,7 @@ export const AddTrackerModal = ({
                       type="button"
                       onClick={() => setFormData({ ...formData, problemWhen })}
                       aria-pressed={on}
-                      className={cn("chip h-12 min-w-0 flex-1 text-[17px]", on && "is-on")}
+                      className={cn("chip h-12 min-w-0 flex-1 text-ms-main", on && "is-on")}
                     >
                       {t(`addTracker.${key}`)}
                     </button>
@@ -936,7 +936,7 @@ export const AddTrackerModal = ({
                 type="button"
                 onClick={() => setMoreOpen((v) => !v)}
                 aria-expanded={moreOpen}
-                className="flex items-center gap-1.5 text-base font-semibold text-muted-foreground"
+                className="flex items-center gap-1.5 text-ms-main font-semibold text-muted-foreground"
               >
                 {t("addTracker.moreSettings")}
                 <ChevronDown className={cn("h-5 w-5 transition-transform", moreOpen && "rotate-180")} />
@@ -962,7 +962,7 @@ export const AddTrackerModal = ({
                         setTimeout(() => setTitleAutocompleteOpen(false), 200);
                       }}
                       autoComplete="off"
-                      className="mt-1.5 h-12 rounded-xl text-base"
+                      className="mt-1.5 h-12 rounded-xl text-ms-main"
                     />
                     {titleAutocompleteOpen && customTitleSuggestions.length > 0 && (
                       <AutocompleteDropdown
@@ -985,7 +985,7 @@ export const AddTrackerModal = ({
                         setFormData({ ...formData, cluster: value, category: derivedCategory });
                       }}
                     >
-                      <SelectTrigger id="cluster" className="mt-1.5 h-12 rounded-xl text-base">
+                      <SelectTrigger id="cluster" className="mt-1.5 h-12 rounded-xl text-ms-main">
                         <SelectValue placeholder={t("addTracker.themePlaceholder")} />
                       </SelectTrigger>
                       <SelectContent className="bg-background z-50">
@@ -1004,7 +1004,7 @@ export const AddTrackerModal = ({
 
             <div className="flex-1" />
             <div className="sticky bottom-0 -mx-5 px-5 pt-3 pb-1 bg-background/95 backdrop-blur-sm">
-              <Button type="submit" disabled={!formData.questionText.trim()} className="w-full h-[54px] rounded-full text-[17px] font-semibold">
+              <Button type="submit" disabled={!formData.questionText.trim()} className="w-full h-[54px] rounded-full text-ms-main font-semibold">
                 {t("addTracker.add")}
               </Button>
             </div>

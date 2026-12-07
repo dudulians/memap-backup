@@ -44,10 +44,10 @@ export const ThingsList = ({ open, islands, trackers, entries, onClose, onPick }
   return (
     <BottomSheet open={open} onOpenChange={(o) => { if (!o) onClose(); }} className="h-auto max-h-[88vh]" ariaTitle={t("thing.listTitle")}>
       <div data-things-list className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
-        <h2 className="pb-3 pr-10 pt-1 text-[24px] font-bold tracking-tight">{t("thing.listTitle")}</h2>
+        <h2 className="pb-3 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("thing.listTitle")}</h2>
         {data?.groups.map(({ isl, rows }) => (
           <div key={isl.id} className="mb-3">
-            <p className="flex items-center gap-2 px-1 pb-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">
+            <p className="flex items-center gap-2 px-1 pb-2 text-ms-small font-extrabold uppercase tracking-[0.08em] text-muted-foreground">
               <img src={mapPic("icon_" + isl.def.icon)} alt="" width={22} height={22} className="h-[22px] w-[22px] object-contain" />
               {islandName(t, isl.id)}
             </p>
@@ -63,8 +63,8 @@ export const ThingsList = ({ open, islands, trackers, entries, onClose, onPick }
                   <button key={tr.id} type="button" data-things-row={tr.id} onClick={() => { haptics.tap(); onPick(tr.id); }}
                     className="flex min-h-[56px] w-full items-center gap-3 px-4 py-3 text-left">
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[17px] font-bold leading-snug">{cardQuestion(tr)}</span>
-                      {bits.length > 0 && <span className="mt-0.5 block text-[14px] font-semibold text-[hsl(var(--coin-teal))]">{bits.join(" · ")}</span>}
+                      <span className="block text-ms-main font-bold leading-snug">{cardQuestion(tr)}</span>
+                      {bits.length > 0 && <span className="mt-0.5 block text-ms-small font-semibold text-[hsl(var(--coin-teal))]">{bits.join(" · ")}</span>}
                     </span>
                     <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.4} />
                   </button>

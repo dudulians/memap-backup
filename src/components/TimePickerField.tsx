@@ -53,7 +53,7 @@ export const TimePickerField = ({ value, onChange }: TimePickerFieldProps) => {
         <button
           className={cn(
             "flex items-center gap-2 w-full px-3 py-2 rounded-xl border bg-muted/40",
-            "text-sm font-medium text-foreground hover:bg-muted/70 transition-colors",
+            "text-ms-small font-medium text-foreground hover:bg-muted/70 transition-colors",
             "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           )}
         >
@@ -67,21 +67,21 @@ export const TimePickerField = ({ value, onChange }: TimePickerFieldProps) => {
         align="start"
         sideOffset={6}
       >
-        <p className="text-xs font-medium text-muted-foreground mb-3 text-center tracking-wide uppercase">
+        <p className="text-ms-small font-medium text-muted-foreground mb-3 text-center tracking-wide uppercase">
           Set reminder time
         </p>
 
         <div className="flex gap-3">
           {/* Hour column */}
           <div className="flex-1">
-            <p className="text-[10px] text-muted-foreground text-center mb-1.5">Hour</p>
+            <p className="text-ms-small text-muted-foreground text-center mb-1.5">Hour</p>
             <div className="grid grid-cols-3 gap-1">
               {HOURS.map(h => (
                 <button
                   key={h}
                   onClick={() => setDraft(d => ({ ...d, hour: h }))}
                   className={cn(
-                    "py-1.5 rounded-lg text-sm font-medium transition-colors",
+                    "py-1.5 rounded-lg text-ms-small font-medium transition-colors",
                     draft.hour === h
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted/50 text-foreground hover:bg-muted"
@@ -95,14 +95,14 @@ export const TimePickerField = ({ value, onChange }: TimePickerFieldProps) => {
 
           {/* Minute column */}
           <div className="flex-1">
-            <p className="text-[10px] text-muted-foreground text-center mb-1.5">Min</p>
+            <p className="text-ms-small text-muted-foreground text-center mb-1.5">Min</p>
             <div className="grid grid-cols-3 gap-1">
               {MINUTES.map(m => (
                 <button
                   key={m}
                   onClick={() => setDraft(d => ({ ...d, minute: m }))}
                   className={cn(
-                    "py-1.5 rounded-lg text-sm font-medium transition-colors",
+                    "py-1.5 rounded-lg text-ms-small font-medium transition-colors",
                     draft.minute === m
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted/50 text-foreground hover:bg-muted"
@@ -116,14 +116,14 @@ export const TimePickerField = ({ value, onChange }: TimePickerFieldProps) => {
 
           {/* AM / PM column */}
           <div className="w-14">
-            <p className="text-[10px] text-muted-foreground text-center mb-1.5">Period</p>
+            <p className="text-ms-small text-muted-foreground text-center mb-1.5">Period</p>
             <div className="flex flex-col gap-1">
               {(["AM", "PM"] as const).map(p => (
                 <button
                   key={p}
                   onClick={() => setDraft(d => ({ ...d, period: p }))}
                   className={cn(
-                    "py-1.5 rounded-lg text-sm font-medium transition-colors",
+                    "py-1.5 rounded-lg text-ms-small font-medium transition-colors",
                     draft.period === p
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted/50 text-foreground hover:bg-muted"

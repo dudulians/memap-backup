@@ -58,10 +58,10 @@ export const ThingSheet = ({ tracker, trackers, entries, onClose, onDays, onLink
     </span>
   );
   const part = (k: string, dim = false, arrow = false) => (
-    <span className={cn("flex items-center justify-between text-[13px] font-bold", dim ? "text-muted-foreground" : "text-[hsl(var(--coin-teal))]")}>{t(k)}{arrow && <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={2.4} />}</span>
+    <span className={cn("flex items-center justify-between text-ms-small font-bold", dim ? "text-muted-foreground" : "text-[hsl(var(--coin-teal))]")}>{t(k)}{arrow && <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={2.4} />}</span>
   );
-  const l1 = "mt-0.5 block text-[17px] font-bold leading-snug";
-  const l2 = "mt-0.5 block text-[14px] font-semibold text-muted-foreground";
+  const l1 = "mt-0.5 block text-ms-main font-bold leading-snug";
+  const l2 = "mt-0.5 block text-ms-small font-semibold text-muted-foreground";
   const row = "relative grid w-full grid-cols-[36px_minmax(0,1fr)] gap-x-3 pb-5 text-left";
   const rail = "before:absolute before:left-[17px] before:top-[40px] before:bottom-[2px] before:border-l-[2.5px] before:border-dotted before:border-foreground/15";
   const go = (f: () => void) => () => { haptics.tap(); f(); };
@@ -69,8 +69,8 @@ export const ThingSheet = ({ tracker, trackers, entries, onClose, onDays, onLink
     <BottomSheet open={!!tr} onOpenChange={(o) => { if (!o) onClose(); }} className="h-auto max-h-[92vh]" ariaTitle={tr ? cardQuestion(tr) : ""}>
       {tr && data && (
         <div data-thing={tr.id} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-10">
-          <p className="pr-10 pt-1 text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted-foreground">{islandName(t, islandOf(tr))}</p>
-          <h2 className="pb-4 pr-10 text-[23px] font-bold leading-tight tracking-tight">{cardQuestion(tr)}</h2>
+          <p className="pr-10 pt-1 text-ms-small font-extrabold uppercase tracking-[0.1em] text-muted-foreground">{islandName(t, islandOf(tr))}</p>
+          <h2 className="pb-4 pr-10 text-ms-title font-bold leading-tight tracking-tight">{cardQuestion(tr)}</h2>
 
           <button type="button" data-thing-row="days" onClick={go(() => onDays(tr.id))} className={cn(row, rail)}>
             {icon(CalendarDays)}
@@ -88,14 +88,14 @@ export const ThingSheet = ({ tracker, trackers, entries, onClose, onDays, onLink
               {icon(Link2)}
               <span>
                 {part("world4.links")}
-                {data.route && <span className="mt-1 block text-[13px] font-semibold text-muted-foreground">{t("thing.fromDays")}</span>}
+                {data.route && <span className="mt-1 block text-ms-small font-semibold text-muted-foreground">{t("thing.fromDays")}</span>}
                 {/* every link of this thing, the strongest first, each one way to its card (Nov 14 2026: the link card no
                     longer lists the others; this page holds them) */}
                 {data.routes.slice(0, 4).map((route, i) => (
                   <button key={`${route.first}|${route.second}`} type="button" data-thing-link onClick={go(() => onLinks(tr.id, [route.first, route.second]))}
                     className={cn("flex w-full items-center justify-between gap-2 text-left", i > 0 ? "mt-2.5" : "mt-0.5")}>
                     <span>
-                      <span className={cn("block leading-snug", i === 0 ? "text-[16.5px] font-bold" : "text-[15.5px] font-semibold")}>{linkHeadSegs(t, route, of).map((x) => x.text).join("")}</span>
+                      <span className={cn("block leading-snug", i === 0 ? "text-ms-main font-bold" : "text-ms-main font-semibold")}>{linkHeadSegs(t, route, of).map((x) => x.text).join("")}</span>
                       <span className={l2}>{cap(linkTimes(t, linkNumbers(route).k, linkNumbers(route).n))}</span>
                     </span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={2.4} />
@@ -103,8 +103,8 @@ export const ThingSheet = ({ tracker, trackers, entries, onClose, onDays, onLink
                 ))}
                 {data.word && (
                   <span data-thing-words className={cn("block", data.route && "mt-3 border-t-[1.5px] border-dotted border-foreground/15 pt-3")}>
-                    <span className="block text-[13px] font-semibold text-muted-foreground">{t("thing.inWords")}</span>
-                    <span className="block text-[16.5px] font-bold leading-snug">{cap(reasonLabel(t, data.word[0]))}</span>
+                    <span className="block text-ms-small font-semibold text-muted-foreground">{t("thing.inWords")}</span>
+                    <span className="block text-ms-main font-bold leading-snug">{cap(reasonLabel(t, data.word[0]))}</span>
                     <span className={l2}>{t("thing.wordsCount", { k: data.word[1], n: data.said })}</span>
                   </span>
                 )}

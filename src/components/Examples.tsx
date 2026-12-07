@@ -41,7 +41,7 @@ export const ExampleBox = ({ line, children, kind }: { line: string; children: R
   if (!open) {
     return (
       <button type="button" data-example-folded={kind} onClick={() => { haptics.tap(); track("example_opened", { kind }); setOpen(true); }}
-        className="mx-auto flex h-10 w-fit items-center gap-1.5 rounded-full border-2 border-dashed border-foreground/20 px-4 text-[14px] font-bold text-muted-foreground">
+        className="mx-auto flex h-10 w-fit items-center gap-1.5 rounded-full border-2 border-dashed border-foreground/20 px-4 text-ms-small font-bold text-muted-foreground">
         <Eye className="h-4 w-4" strokeWidth={2.4} />{t("examples.show")}
       </button>
     );
@@ -50,8 +50,8 @@ export const ExampleBox = ({ line, children, kind }: { line: string; children: R
     <section ref={ref} data-example={kind} aria-label={`${t("tour.example")}: ${line}`}
       className="relative rounded-[22px] border-2 border-dashed border-foreground/20 px-4 pb-4 pt-3 animate-fade-in">
       <div className="flex items-center gap-2 pr-9">
-        <span className="shrink-0 rounded-full bg-foreground/[0.08] px-2.5 py-1 text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">{t("tour.example")}</span>
-        <p className="min-w-0 text-[14px] font-semibold leading-snug text-muted-foreground">{line}</p>
+        <span className="shrink-0 rounded-full bg-foreground/[0.08] px-2.5 py-1 text-ms-small font-extrabold uppercase tracking-[0.08em] text-muted-foreground">{t("tour.example")}</span>
+        <p className="min-w-0 text-ms-small font-semibold leading-snug text-muted-foreground">{line}</p>
       </div>
       <button type="button" data-example-hide onClick={() => { haptics.tap(); track("example_hidden", { kind }); markSeen(kind); setOpen(false); }} aria-label={t("examples.hide")}
         className="absolute right-1.5 top-1.5 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground">
@@ -91,15 +91,15 @@ export const ExampleLink = () => {
   const hard = "hsl(var(--strong))";
   return (
     <ExampleBox kind="link" line={t("examples.links")}>
-      <p className="text-[19px] font-bold leading-snug tracking-tight">{linkHead(t, r, of)}</p>
-      <p className="mt-1 text-[15px] font-semibold text-muted-foreground">{linkCount(t, r)}</p>
+      <p className="text-ms-main font-bold leading-snug tracking-tight">{linkHead(t, r, of)}</p>
+      <p className="mt-1 text-ms-main font-semibold text-muted-foreground">{linkCount(t, r)}</p>
       <div className="mt-3 space-y-3">
         <div>
-          <p className="mb-1.5 text-[14px] font-semibold text-muted-foreground">{cap(answerPhrase(t, a, false))}</p>
+          <p className="mb-1.5 text-ms-small font-semibold text-muted-foreground">{cap(answerPhrase(t, a, false))}</p>
           <Dots on={[1, 4, 5, 9, 12]} color={hard} />
         </div>
         <div>
-          <p className="mb-1.5 text-[14px] font-semibold text-muted-foreground">{cap(answerPhrase(t, b, true))}</p>
+          <p className="mb-1.5 text-ms-small font-semibold text-muted-foreground">{cap(answerPhrase(t, b, true))}</p>
           <Dots on={[2, 5, 6, 10, 11]} color={hard} />
         </div>
       </div>
@@ -129,10 +129,10 @@ export const ExampleMonth = () => {
   return (
     <ExampleBox kind="month" line={t("examples.month")}>
       <div className="grid grid-cols-7 gap-y-1.5">
-        {wd.map((w, i) => <span key={`w${i}`} className="text-center text-[12px] font-semibold text-muted-foreground">{w}</span>)}
+        {wd.map((w, i) => <span key={`w${i}`} className="text-center text-ms-small font-semibold text-muted-foreground">{w}</span>)}
         {MONTH.map((look, i) => (
           <span key={i} className="flex items-center justify-center">
-            <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full text-[12px] font-semibold tabular-nums"
+            <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full text-ms-small font-semibold tabular-nums"
               style={{
                 background: look === "hard" ? "hsl(var(--strong))" : look === "calm" ? "hsl(var(--balanced) / 0.35)" : "transparent",
                 color: look === "hard" ? "hsl(var(--strong-foreground))" : look === "none" ? "hsl(var(--muted-foreground))" : undefined,
@@ -153,9 +153,9 @@ export const ExampleRule = () => {
       <div className="surface flex items-start gap-3 rounded-[18px] px-3.5 py-3">
         <img src={mapPic("lighthouse")} alt="" width={22} height={30} className="mt-0.5 shrink-0 drop-shadow-[0_0_6px_hsl(44_96%_60%/0.9)]" />
         <span className="min-w-0">
-          <span className="block text-[16px] font-bold leading-snug">{a ? cardQuestion(a) : ""}</span>
-          <span className="mt-0.5 block text-[14px] font-semibold text-muted-foreground">{t("examples.ruleSaw")}</span>
-          <span className="mt-1.5 block text-[15px] font-bold text-[hsl(var(--coin-teal))]">{t("examples.rulePlan")}</span>
+          <span className="block text-ms-main font-bold leading-snug">{a ? cardQuestion(a) : ""}</span>
+          <span className="mt-0.5 block text-ms-small font-semibold text-muted-foreground">{t("examples.ruleSaw")}</span>
+          <span className="mt-1.5 block text-ms-main font-bold text-[hsl(var(--coin-teal))]">{t("examples.rulePlan")}</span>
         </span>
       </div>
     </ExampleBox>
@@ -170,9 +170,9 @@ export const ExampleTest = () => {
       <div className="surface flex items-start gap-3 rounded-[18px] px-3.5 py-3">
         <span className="icon-dot h-10 w-10 shrink-0"><Sprout className="h-5 w-5" strokeWidth={2.4} /></span>
         <span className="min-w-0">
-          <span className="block text-[16px] font-bold leading-snug">{t("examples.testName")}</span>
-          <span className="mt-0.5 block text-[14px] font-semibold text-[hsl(var(--coin-teal))]">{t("world4.testDay", { k: 9, count: 14 })}</span>
-          <span className="mt-0.5 block text-[14px] font-semibold text-muted-foreground">{t("examples.testSo")}</span>
+          <span className="block text-ms-main font-bold leading-snug">{t("examples.testName")}</span>
+          <span className="mt-0.5 block text-ms-small font-semibold text-[hsl(var(--coin-teal))]">{t("world4.testDay", { k: 9, count: 14 })}</span>
+          <span className="mt-0.5 block text-ms-small font-semibold text-muted-foreground">{t("examples.testSo")}</span>
         </span>
       </div>
     </ExampleBox>

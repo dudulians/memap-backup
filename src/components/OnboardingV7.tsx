@@ -70,11 +70,11 @@ const Top = ({ onBack, step, steps = 4 }: { onBack: () => void; step: number; st
   );
 };
 const H1 = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <h1 className={cn("text-[29px] font-bold leading-[1.12] tracking-tight", className)}>{children}</h1>
+  <h1 className={cn("text-ms-title font-bold leading-[1.12] tracking-tight", className)}>{children}</h1>
 );
 const Row = ({ on, onClick, icon, children, className }: { on: boolean; onClick: () => void; icon?: React.ReactNode; children: React.ReactNode; className?: string }) => (
   <button type="button" onClick={() => { haptics.tap(); onClick(); }} aria-pressed={on} data-onb-interactive
-    className={cn("surface flex min-h-[52px] w-full items-center gap-3 rounded-[18px] px-4 py-2 text-left text-[17px] font-bold", on && "pick-on", className)}>
+    className={cn("surface flex min-h-[52px] w-full items-center gap-3 rounded-[18px] px-4 py-2 text-left text-ms-main font-bold", on && "pick-on", className)}>
     {icon}<span className="min-w-0 flex-1 leading-snug">{children}</span>
     {on && <span className="tick is-on" aria-hidden="true"><Check className="h-4 w-4" strokeWidth={3} /></span>}
   </button>
@@ -114,14 +114,14 @@ export const WelcomeV7 = ({ onStart, onSimple }: { onStart: () => void; onSimple
           {night ? <Sun className="h-[18px] w-[18px] text-[hsl(var(--coin-teal))]" strokeWidth={2.4} /> : <Moon className="h-[18px] w-[18px] text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />}
         </button>
         <button type="button" onClick={() => { haptics.tap(); setLangOpen((v) => !v); }} aria-haspopup="listbox" aria-expanded={langOpen} aria-label={t("settings.language")}
-          className="lang-btn surface flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-bold">
+          className="lang-btn surface flex h-10 items-center gap-1.5 rounded-full px-3.5 text-ms-main font-bold">
           <Globe className="h-[18px] w-[18px] text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />{lang.toUpperCase()}
           <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", langOpen && "rotate-180")} strokeWidth={2.6} />
         </button>
         {langOpen && (
           <div role="listbox" aria-label={t("settings.language")} className="absolute right-0 top-[60px] z-20 w-[200px] overflow-hidden rounded-[18px] bg-white py-1 shadow-[0_14px_34px_-14px_rgba(20,40,90,.5)] animate-fade-in dark:bg-[hsl(var(--surface))]">
             {SUPPORTED_LANGUAGES.map((l) => (
-              <button key={l.code} type="button" role="option" aria-selected={lang === l.code} onClick={() => pick(l.code)} className="flex h-12 w-full items-center justify-between px-4 text-left text-[16px] font-bold">
+              <button key={l.code} type="button" role="option" aria-selected={lang === l.code} onClick={() => pick(l.code)} className="flex h-12 w-full items-center justify-between px-4 text-left text-ms-main font-bold">
                 {l.native}{lang === l.code && <Check className="h-4 w-4 text-[hsl(var(--coin-teal))]" strokeWidth={3} />}
               </button>
             ))}
@@ -133,24 +133,24 @@ export const WelcomeV7 = ({ onStart, onSimple }: { onStart: () => void; onSimple
         <PlanetGlobe decor sky={false} islands={DEMO_ISLANDS} routes={DEMO_ROUTES} avatar={who} days={DEMO_DAYS} labels={["health", "me", "love", "work", "body"]} onOpen={() => undefined} />
       </div>
       <div className="min-h-4 flex-1" />
-      <H1 className="text-[32px]">{t("onb7.welcomeTitle")}</H1>
-      <p className="mt-2 text-[17px] font-semibold leading-snug text-muted-foreground">{t("onb7.welcomeLine")}</p>
+      <H1 className="text-ms-title">{t("onb7.welcomeTitle")}</H1>
+      <p className="mt-2 text-ms-main font-semibold leading-snug text-muted-foreground">{t("onb7.welcomeLine")}</p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {([[Clock, "onb7.trustMin"], [UserX, "onb7.trustAccount"], [Lock, Capacitor.getPlatform() === "android" ? "onb7.trustPhone" : "onb7.trustICloud"]] as const).map(([Icon, k]) => (
-          <span key={k} className="trust-chip inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold">
+          <span key={k} className="trust-chip inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-ms-small font-bold">
             <Icon className="h-3.5 w-3.5 text-[hsl(var(--coin-teal))]" strokeWidth={2.6} />{t(k)}
           </span>
         ))}
       </div>
       {/* consent to the terms and the policy, before either button (her yes, Nov 10 2026; App Store 5.1.1: consent
           to collect usage data). Above the buttons, so it's on screen whenever they are. */}
-      <p data-agree className="mb-1.5 mt-3.5 text-center text-[13px] font-semibold leading-snug text-muted-foreground">
+      <p data-agree className="mb-1.5 mt-3.5 text-center text-ms-small font-semibold leading-snug text-muted-foreground">
         {t("onb7.agreeA")}{" "}
         <button type="button" data-onb-interactive onClick={() => openDoc("TERMS")} className="font-bold text-foreground underline underline-offset-2">{t("onb7.agreeTerms")}</button>{" "}
         {t("onb7.agreeAnd")}{" "}
         <button type="button" data-onb-interactive onClick={() => openDoc("PRIVACY_POLICY")} className="font-bold text-foreground underline underline-offset-2">{t("onb7.agreePrivacy")}</button>.
       </p>
-      <button type="button" onClick={() => { haptics.tap(); onSimple(); }} data-onb-interactive className="mb-2 h-11 text-[16px] font-bold text-muted-foreground">{t("onb7.startSimple")}</button>
+      <button type="button" onClick={() => { haptics.tap(); onSimple(); }} data-onb-interactive className="mb-2 h-11 text-ms-main font-bold text-muted-foreground">{t("onb7.startSimple")}</button>
       <Main onClick={() => { setLanguage(lang); onStart(); }}>{t("onb7.getStarted")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
     </Page>
   );
@@ -163,7 +163,7 @@ export const WhyV7 = ({ onBack, onPick, current }: { onBack: () => void; onPick:
   const { t } = useTranslation();
   const opt = (tone: Tone, Icon: typeof Sun, hue: string, label: string) => (
     <button type="button" onClick={() => { haptics.tap(); onPick(tone); }} data-onb-interactive aria-pressed={current === tone}
-      className={cn("surface flex min-h-[112px] w-full items-center gap-4 rounded-[22px] px-5 text-left text-[22px] font-extrabold leading-tight", current === tone && "pick-on")}>
+      className={cn("surface flex min-h-[112px] w-full items-center gap-4 rounded-[22px] px-5 text-left text-ms-lead font-extrabold leading-tight", current === tone && "pick-on")}>
       <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full" style={{ background: `hsl(${hue} / .16)`, color: `hsl(${hue})` }}>
         <Icon className="h-7 w-7" strokeWidth={2.2} />
       </span>
@@ -174,7 +174,7 @@ export const WhyV7 = ({ onBack, onPick, current }: { onBack: () => void; onPick:
     <Page>
       <Top onBack={onBack} step={0} steps={5} />
       <H1 className="mt-5">{t("onb7.whyTitle")}</H1>
-      <p className="mt-1.5 text-[16px] font-semibold text-muted-foreground">{t("onb7.whySub")}</p>
+      <p className="mt-1.5 text-ms-main font-semibold text-muted-foreground">{t("onb7.whySub")}</p>
       <div className="mt-6 flex flex-col gap-3">
         {opt("bother", CloudDrizzle, "230 50% 58%", t("onb7.whyBother"))}
         {opt("good", Sun, "36 85% 50%", t("onb7.whyGood"))}
@@ -246,9 +246,9 @@ export const TopicV7 = ({ tone, onBack, onPick, onOwn, onClearOwn, initial, own,
               <span key={k} className={cn("h-3.5 w-3.5 rounded-full transition-colors", k < sel.length + (own ? 1 : 0) ? "bg-[hsl(var(--coin-teal))]" : "bg-foreground/[0.14]")} />
             ))}
           </span>
-          <span className="text-[18px] font-extrabold leading-tight text-[hsl(var(--coin-teal))]">{t("onb7.topicThree")}</span>
+          <span className="text-ms-main font-extrabold leading-tight text-[hsl(var(--coin-teal))]">{t("onb7.topicThree")}</span>
         </div>
-        <p className="mt-1 pb-3 text-[16px] font-semibold text-muted-foreground" aria-hidden="true">{t("onb7.topicMore")}</p>
+        <p className="mt-1 pb-3 text-ms-main font-semibold text-muted-foreground" aria-hidden="true">{t("onb7.topicMore")}</p>
       </>}
       foot={<Main disabled={sel.length === 0 && !own} onClick={() => { track("door_selected", { own: !!own, count: sel.length + (own ? 1 : 0), tone }); onPick(sel); }}>{t("doors.continue")}</Main>}>
       <div className="mt-1 flex flex-col gap-2">
@@ -258,18 +258,18 @@ export const TopicV7 = ({ tone, onBack, onPick, onOwn, onClearOwn, initial, own,
           return (
             <div key={g.island} className="surface rounded-[20px] px-3.5">
               <button type="button" onClick={() => openClose(g)} aria-expanded={isOpen} data-onb-interactive
-                className="flex h-[54px] w-full items-center gap-3 text-left text-[18px] font-extrabold">
+                className="flex h-[54px] w-full items-center gap-3 text-left text-ms-main font-extrabold">
                 <img src={mapPic("icon_" + ISLAND_DEFS[g.island as keyof typeof ISLAND_DEFS].icon)} alt="" className="h-9 w-9 shrink-0 object-contain" />
                 <span className="min-w-0 flex-1 truncate">{islandName(t, g.island)}</span>
                 {picked > 0
-                  ? <span className="shrink-0 text-[14px] font-bold text-[hsl(var(--coin-teal))]">{t("onb7.picked", { count: picked })}</span>
+                  ? <span className="shrink-0 text-ms-small font-bold text-[hsl(var(--coin-teal))]">{t("onb7.picked", { count: picked })}</span>
                   : isOpen ? <ChevronUp className="h-5 w-5 text-muted-foreground" strokeWidth={2.4} /> : <ChevronDown className="h-5 w-5 text-muted-foreground" strokeWidth={2.4} />}
               </button>
               {isOpen && (
                 <div className="flex flex-wrap gap-2 pb-3.5 animate-fade-in">
                   {g.ids.map((id) => (
                     <button key={id} type="button" onClick={() => { haptics.tap(); toggle(id); }} aria-pressed={on(id)} data-onb-interactive
-                      className={cn("inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[16px] font-bold", on(id) ? "pick-on bg-card" : "bg-foreground/[0.05]", shake === id && "path-wiggle-flat")}>
+                      className={cn("inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-ms-main font-bold", on(id) ? "pick-on bg-card" : "bg-foreground/[0.05]", shake === id && "path-wiggle-flat")}>
                       {on(id) && <Check className="h-4 w-4 text-[hsl(var(--coin-teal))]" strokeWidth={3} />}{name(id)}
                     </button>
                   ))}
@@ -300,11 +300,11 @@ const YesIs = ({ hard, onPick }: { hard: boolean | null; onPick: (h: boolean) =>
   const { t } = useTranslation();
   return (
     <div className="mt-3">
-      <p className="text-[16px] font-bold">{t("islands.yesIs")}</p>
+      <p className="text-ms-main font-bold">{t("islands.yesIs")}</p>
       <div className="mt-2 grid grid-cols-2 gap-2.5">
         {[false, true].map((h) => (
           <button key={String(h)} type="button" onClick={() => { haptics.tap(); onPick(h); }} aria-pressed={hard === h} data-onb-interactive data-yes-is={h ? "hard" : "good"}
-            className={cn("flex h-14 items-center justify-center gap-2 rounded-2xl text-[16px] font-semibold", hard === h ? "surface pick-on font-bold" : "bg-foreground/[0.05]")}>
+            className={cn("flex h-14 items-center justify-center gap-2 rounded-2xl text-ms-main font-semibold", hard === h ? "surface pick-on font-bold" : "bg-foreground/[0.05]")}>
             <img src={mapPic(h ? "thunder_cloud" : "sun")} alt="" width={28} height={28} className="object-contain" />
             {t(h ? "islands.hard" : "islands.good")}
           </button>
@@ -322,15 +322,15 @@ export const OwnV7 = ({ onBack, onDone, initial = "", progress = [1, 5] }: { onB
     <Page>
       <Top onBack={onBack} step={progress[0]} steps={progress[1]} />
       <H1 className="mt-5">{t("onb7.ownTitle")}</H1>
-      <p className="mt-1.5 text-[16px] font-semibold text-muted-foreground">{t("onb7.ownSub")}</p>
+      <p className="mt-1.5 text-ms-main font-semibold text-muted-foreground">{t("onb7.ownSub")}</p>
       <input value={text} onChange={(e) => { setText(e.target.value.slice(0, 80)); setHard(null); }} placeholder={t("onb7.ownPlaceholder")} aria-label={t("onb7.ownTitle")} data-onb-interactive
-        className="surface pick-on mt-4 h-14 w-full rounded-[18px] px-4 text-[18px] font-bold outline-none placeholder:font-semibold placeholder:text-muted-foreground" />
-      {ok && <p className="mt-2 flex items-center gap-1.5 text-[14px] font-bold text-[hsl(var(--coin-teal))]"><Check className="h-4 w-4" strokeWidth={3} />{t("onb7.ownOk")}</p>}
+        className="surface pick-on mt-4 h-14 w-full rounded-[18px] px-4 text-ms-main font-bold outline-none placeholder:font-semibold placeholder:text-muted-foreground" />
+      {ok && <p className="mt-2 flex items-center gap-1.5 text-ms-small font-bold text-[hsl(var(--coin-teal))]"><Check className="h-4 w-4" strokeWidth={3} />{t("onb7.ownOk")}</p>}
       {ok && <YesIs hard={hard} onPick={setHard} />}
-      <p className="mt-6 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("onb7.ownIdeas")}</p>
+      <p className="mt-6 text-ms-small font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("onb7.ownIdeas")}</p>
       <div className="mt-2 flex flex-col gap-2">
         {IDEAS.map((k) => (
-          <button key={k} type="button" onClick={() => { haptics.tap(); setText(t(k)); setHard(IDEA_HARD[k]); }} data-onb-interactive className="surface flex min-h-[48px] items-center gap-2.5 rounded-[16px] px-4 text-left text-[16px] font-bold">
+          <button key={k} type="button" onClick={() => { haptics.tap(); setText(t(k)); setHard(IDEA_HARD[k]); }} data-onb-interactive className="surface flex min-h-[48px] items-center gap-2.5 rounded-[16px] px-4 text-left text-ms-main font-bold">
             <Plus className="h-4 w-4 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.8} />{t(k)}
           </button>
         ))}
@@ -444,7 +444,7 @@ export const QuestionsV7 = ({ pick, onBack, onDone, progress = [2, 5] }: { pick:
       head={<>
         <Top onBack={onBack} step={progress[0]} steps={progress[1]} />
         <H1 className="mt-5">{t("onb7.qTitle")}</H1>
-        <p className="mt-1.5 pb-3 text-[16px] font-semibold text-muted-foreground">{t("onb7.qSub")}</p>
+        <p className="mt-1.5 pb-3 text-ms-main font-semibold text-muted-foreground">{t("onb7.qSub")}</p>
       </>}
       foot={<Main disabled={busy || editing !== null} onClick={() => void save()}>{t("doors.continue")}</Main>}>
       {/* the main question of each topic */}
@@ -454,53 +454,53 @@ export const QuestionsV7 = ({ pick, onBack, onDone, progress = [2, 5] }: { pick:
           return (
             <div key={m.key} className="surface pick-on rounded-[20px] px-4 py-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+                <span className="flex min-w-0 items-center gap-1.5 text-ms-small font-bold uppercase tracking-[0.06em] text-muted-foreground">
                   <i className={cn("block h-2.5 w-2.5 shrink-0 rounded-full", neutral ? "bg-[hsl(var(--data-a))]" : "bg-[hsl(var(--coin-teal))]")} />
                   {/* whole words, never cut (QA, Nov 8 2026: «НАСТРОЕНИЕ · ГЛАВНЫЙ ВОП…») */}<span className="min-w-0 leading-tight">{m.tpl ? isl(m.tpl) : islandName(t, "mine" as IslandId)} · {t("onb7.qMain")}</span>
                 </span>
-                {editing !== i && <button type="button" onClick={() => { haptics.tap(); setEditing(i); }} data-onb-interactive className="flex shrink-0 items-center gap-1 text-[14px] font-bold text-[hsl(var(--coin-teal))]"><Pencil className="h-3.5 w-3.5" strokeWidth={2.6} />{t("onb7.qEdit")}</button>}
+                {editing !== i && <button type="button" onClick={() => { haptics.tap(); setEditing(i); }} data-onb-interactive className="flex shrink-0 items-center gap-1 text-ms-small font-bold text-[hsl(var(--coin-teal))]"><Pencil className="h-3.5 w-3.5" strokeWidth={2.6} />{t("onb7.qEdit")}</button>}
               </div>
               {editing === i ? (
                 <div className="mt-2 flex gap-2">
                   <input autoFocus value={texts[i]} onChange={(e) => { const v = e.target.value.slice(0, 80); setTexts((xs) => xs.map((x, k) => (k === i ? v : x))); }} aria-label={t("onb7.qMain")} data-onb-interactive
-                    className="h-11 min-w-0 flex-1 rounded-[12px] bg-foreground/[0.05] px-3 text-[17px] font-bold outline-none" />
-                  <button type="button" onClick={() => { haptics.tap(); setEditing(null); if (!texts[i].trim()) setTexts((xs) => xs.map((x, k) => (k === i ? m.base : x))); }} data-onb-interactive className="h-11 rounded-[12px] px-3 text-[15px] font-bold text-[hsl(var(--coin-teal))]">{t("onb7.qDone")}</button>
+                    className="h-11 min-w-0 flex-1 rounded-[12px] bg-foreground/[0.05] px-3 text-ms-main font-bold outline-none" />
+                  <button type="button" onClick={() => { haptics.tap(); setEditing(null); if (!texts[i].trim()) setTexts((xs) => xs.map((x, k) => (k === i ? m.base : x))); }} data-onb-interactive className="h-11 rounded-[12px] px-3 text-ms-main font-bold text-[hsl(var(--coin-teal))]">{t("onb7.qDone")}</button>
                 </div>
-              ) : <p className="mt-1.5 text-[20px] font-bold leading-snug">{texts[i]}</p>}
-              {(neutral || mains.length === 1) && <p className="mt-1 text-[14px] font-semibold text-muted-foreground">{neutral ? t("onb7.qNeutral") : t("onb7.qMainLine")}</p>}
+              ) : <p className="mt-1.5 text-ms-lead font-bold leading-snug">{texts[i]}</p>}
+              {(neutral || mains.length === 1) && <p className="mt-1 text-ms-small font-semibold text-muted-foreground">{neutral ? t("onb7.qNeutral") : t("onb7.qMainLine")}</p>}
             </div>
           );
         })}
       </div>
       {/* the ones around them */}
-      <p className="mt-5 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("onb7.qAlso")}</p>
+      <p className="mt-5 text-ms-small font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("onb7.qAlso")}</p>
       <div className="mt-2 flex flex-col gap-2">
         {aroundTpls.map((id) => (
-          <Row key={id} on={on.has(id)} onClick={() => toggle(id)} className="text-[16px]"
-            >{/* the island on its own small line above, never cut (QA, Nov 8 2026: "MIND & M…") */}<span className="block text-[11px] font-bold uppercase tracking-[0.04em] text-muted-foreground">{isl(id)}</span>{qOf(id)}</Row>
+          <Row key={id} on={on.has(id)} onClick={() => toggle(id)} className="text-ms-main"
+            >{/* the island on its own small line above, never cut (QA, Nov 8 2026: "MIND & M…") */}<span className="block text-ms-small font-bold uppercase tracking-[0.04em] text-muted-foreground">{isl(id)}</span>{qOf(id)}</Row>
         ))}
         {own.map((q, i) => (
-          <Row key={`own${i}`} on onClick={() => setOwn((o) => o.filter((_, k) => k !== i))} className="text-[16px]"
-            icon={<span className="w-[64px] shrink-0 truncate text-[11px] font-bold uppercase tracking-[0.04em] text-muted-foreground">{t("onb7.yours")}</span>}>{q}</Row>
+          <Row key={`own${i}`} on onClick={() => setOwn((o) => o.filter((_, k) => k !== i))} className="text-ms-main"
+            icon={<span className="w-[64px] shrink-0 truncate text-ms-small font-bold uppercase tracking-[0.04em] text-muted-foreground">{t("onb7.yours")}</span>}>{q}</Row>
         ))}
         {draft === null ? (
           <button type="button" onClick={() => { haptics.tap(); setDraft(""); setDraftHard(null); }} data-onb-interactive
-            className="flex h-12 items-center justify-center gap-1.5 rounded-[16px] border-[1.5px] border-dashed border-foreground/25 text-[16px] font-bold text-muted-foreground">
+            className="flex h-12 items-center justify-center gap-1.5 rounded-[16px] border-[1.5px] border-dashed border-foreground/25 text-ms-main font-bold text-muted-foreground">
             <Plus className="h-4 w-4" strokeWidth={2.8} />{t("onb7.qWrite")}
           </button>
         ) : (
           <div>
             <div className="flex gap-2">
               <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value.slice(0, 80))} placeholder={t("onb7.ownPlaceholder")} aria-label={t("onb7.qWrite")} data-onb-interactive
-                className="surface h-12 min-w-0 flex-1 rounded-[16px] px-4 text-[16px] font-bold outline-none placeholder:font-semibold" />
+                className="surface h-12 min-w-0 flex-1 rounded-[16px] px-4 text-ms-main font-bold outline-none placeholder:font-semibold" />
               <button type="button" disabled={draft.trim().length < 4 || draftHard === null} onClick={() => { haptics.tap(); const q = asQuestion(draft); OWN_HARD.set(q, !!draftHard); setOwn((o) => [...o, q]); setDraft(null); setDraftHard(null); }} data-onb-interactive
-                className="h-12 rounded-[16px] px-4 text-[15px] font-bold text-[hsl(var(--coin-teal))] disabled:opacity-40">{t("onb7.qAdd")}</button>
+                className="h-12 rounded-[16px] px-4 text-ms-main font-bold text-[hsl(var(--coin-teal))] disabled:opacity-40">{t("onb7.qAdd")}</button>
             </div>
             {draft.trim().length >= 4 && <YesIs hard={draftHard} onPick={setDraftHard} />}
           </div>
         )}
       </div>
-      <p className="mt-2 text-center text-[14px] font-semibold text-muted-foreground">{none ? t("onb7.qNone") : t(pick.kind === "own" ? "onb7.qNoteOwn" : pick.kind === "simple" ? "onb7.qNoteSimple" : "onb7.qNote")}</p>
+      <p className="mt-2 text-center text-ms-small font-semibold text-muted-foreground">{none ? t("onb7.qNone") : t(pick.kind === "own" ? "onb7.qNoteOwn" : pick.kind === "simple" ? "onb7.qNoteSimple" : "onb7.qNote")}</p>
     </Screen>
   );
 };
@@ -520,14 +520,14 @@ export const ValueV7 = ({ setup, pickKind, onBack, onStart, progress = [3, 5] }:
   const row = (pic: React.ReactNode, title: string, line: string) => (
     <div className="surface flex items-center gap-3 rounded-[18px] px-3.5 py-3">
       <span className="flex h-[52px] w-[60px] shrink-0 items-center justify-center" aria-hidden="true">{pic}</span>
-      <span className="min-w-0"><span className="block text-[16.5px] font-bold leading-tight">{title}</span><span className="mt-0.5 block text-[14px] font-semibold leading-snug text-muted-foreground">{line}</span></span>
+      <span className="min-w-0"><span className="block text-ms-main font-bold leading-tight">{title}</span><span className="mt-0.5 block text-ms-small font-semibold leading-snug text-muted-foreground">{line}</span></span>
     </div>
   );
   return (
     <Page>
       <Top onBack={onBack} step={progress[0]} steps={progress[1]} />
-      <H1 className="mt-5 text-[27px]">{t("onb7.vTitle")}</H1>
-      <p className="mt-1.5 text-[16px] font-semibold text-muted-foreground">{t("onb7.vSub")}</p>
+      <H1 className="mt-5 text-ms-title">{t("onb7.vTitle")}</H1>
+      <p className="mt-1.5 text-ms-main font-semibold text-muted-foreground">{t("onb7.vSub")}</p>
       <div className="mt-4 flex flex-col gap-2.5">
         {row(<span className="grid grid-cols-4 gap-1">{[1, 0, 0, 1, 0, 1, 0, 0].map((h, i) => <i key={i} className="block h-3 w-3 rounded-full" style={{ background: h ? "hsl(var(--strong))" : "hsl(var(--balanced))" }} />)}</span>, t("onb7.v1t"), t("onb7.v1l"))}
         {row(<span className="relative block h-12 w-[60px]"><Pic name="19_grassy_terraces" className="absolute bottom-0 left-0 w-[28px]" /><Pic name="09_waterfall" className="absolute bottom-1 right-0 w-[28px]" /><Link2 className="absolute left-[20px] top-0 h-5 w-5 text-[hsl(var(--data-a))]" strokeWidth={2.6} /></span>, t("onb7.v2t"), t("onb7.v2l", { example: t(`onb7.example.${exKey}`) }))}
@@ -541,14 +541,14 @@ export const ValueV7 = ({ setup, pickKind, onBack, onStart, progress = [3, 5] }:
         <div className="fixed inset-0 z-[120] flex items-end bg-[rgba(14,24,60,.35)] animate-fade-in" onClick={() => setAsk(false)}>
           <div className="w-full rounded-t-[28px] bg-white px-5 pb-safe pt-3 dark:bg-[hsl(var(--surface))]" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t("onb7.dayAsk")}>
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-foreground/15" />
-            <p className="text-[14px] font-bold text-[hsl(36_86%_45%)]">{t("onb7.dayTitle")}</p>
-            <p className="mt-1 text-[22px] font-bold leading-tight">{t("onb7.dayAsk")}</p>
+            <p className="text-ms-small font-bold text-[hsl(36_86%_45%)]">{t("onb7.dayTitle")}</p>
+            <p className="mt-1 text-ms-lead font-bold leading-tight">{t("onb7.dayAsk")}</p>
             <div className="mt-3 flex flex-col gap-2">
               <Row on={day === "yesterday"} onClick={() => setDay("yesterday")} icon={<CalendarDays className="h-5 w-5 shrink-0 text-[hsl(36_86%_52%)]" strokeWidth={2.2} />}>
-                <span className="block">{t("onb7.dayYesterday")}</span><span className="block text-[13px] font-semibold text-muted-foreground">{t("onb7.dayYesterdayLine")}</span>
+                <span className="block">{t("onb7.dayYesterday")}</span><span className="block text-ms-small font-semibold text-muted-foreground">{t("onb7.dayYesterdayLine")}</span>
               </Row>
               <Row on={day === "tonight"} onClick={() => setDay("tonight")} icon={<Moon className="h-5 w-5 shrink-0 text-[hsl(232_62%_62%)]" strokeWidth={2.2} />}>
-                <span className="block">{t("onb7.dayTonight")}</span><span className="block text-[13px] font-semibold text-muted-foreground">{t("onb7.dayTonightLine")}</span>
+                <span className="block">{t("onb7.dayTonight")}</span><span className="block text-ms-small font-semibold text-muted-foreground">{t("onb7.dayTonightLine")}</span>
               </Row>
             </div>
             <div className="h-4" />
@@ -570,11 +570,11 @@ export const ValueFirstV8 = ({ onBack, onNext, progress = [1, 5] }: { onBack: ()
     <div className="surface flex items-center gap-3 rounded-[18px] px-3.5 py-3">
       <span className="flex h-[52px] w-[60px] shrink-0 items-center justify-center" aria-hidden="true">{pic}</span>
       <span className="min-w-0 flex-1">
-        <span className="block px-2.5 text-[17px] font-bold leading-tight">{title}</span>
+        <span className="block px-2.5 text-ms-main font-bold leading-tight">{title}</span>
         {/* the example in its own box, its left edge on the title's (her note, Nov 15 2026) */}
         <span data-onb-example className="mt-1.5 block rounded-[12px] bg-foreground/[0.05] px-2.5 py-1.5">
-          <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-muted-foreground">{t("onb8.eg")}</span>
-          <span className="block text-[14px] font-semibold leading-snug">{line}</span>
+          <span className="block text-ms-small font-extrabold uppercase tracking-[0.06em] text-muted-foreground">{t("onb8.eg")}</span>
+          <span className="block text-ms-small font-semibold leading-snug">{line}</span>
         </span>
       </span>
     </div>
@@ -582,8 +582,8 @@ export const ValueFirstV8 = ({ onBack, onNext, progress = [1, 5] }: { onBack: ()
   return (
     <Page>
       <Top onBack={onBack} step={progress[0]} steps={progress[1]} />
-      <H1 className="mt-5 text-[27px]">{t("onb8.vTitle")}</H1>
-      <p className="mt-1.5 text-[16px] font-semibold text-muted-foreground">{t("onb8.vLead")}</p>
+      <H1 className="mt-5 text-ms-title">{t("onb8.vTitle")}</H1>
+      <p className="mt-1.5 text-ms-main font-semibold text-muted-foreground">{t("onb8.vLead")}</p>
       <div data-onb-value className="mt-4 flex flex-col gap-2.5">
         {row(<span className="grid grid-cols-4 gap-1">{[1, 0, 0, 1, 0, 1, 0, 0].map((h, i) => <i key={i} className="block h-3 w-3 rounded-full" style={{ background: h ? "hsl(var(--strong))" : "hsl(var(--balanced))" }} />)}</span>, t("onb8.v1t"), t("onb8.v1l"))}
         {row(<span className="relative block h-12 w-[60px]"><Pic name="19_grassy_terraces" className="absolute bottom-0 left-0 w-[28px]" /><Pic name="09_waterfall" className="absolute bottom-1 right-0 w-[28px]" /><Link2 className="absolute left-[20px] top-0 h-5 w-5 text-[hsl(var(--data-a))]" strokeWidth={2.6} /></span>, t("onb8.v2t"), t("onb8.v2l"))}
@@ -640,8 +640,8 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
     const tr = tplTracker(id);
     if (!tr) return null;
     return (
-      <span data-onb-could className="mt-1.5 flex flex-wrap items-center gap-1 text-[12.5px] font-bold">
-        <span className="mr-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-muted-foreground">{t("onb8.couldShow")}</span>
+      <span data-onb-could className="mt-1.5 flex flex-wrap items-center gap-1 text-ms-small font-bold">
+        <span className="mr-0.5 text-ms-small font-extrabold uppercase tracking-[0.06em] text-muted-foreground">{t("onb8.couldShow")}</span>
         <span className="rounded-full bg-[hsl(var(--data-a)/0.14)] px-2 py-0.5 text-foreground/85">{answerPhrase(t, tr, hardAnswer(tr))}</span>
         <Link2 className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={2.6} />
         <span className="rounded-full bg-[hsl(var(--pair-b)/0.2)] px-2 py-0.5 text-foreground/85">{mainWord}</span>
@@ -664,14 +664,14 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
         <H1 className="mt-5">{mains.length > 1 ? t("onb8.topicOf", { k: i + 1, n: mains.length }) : t("onb8.topicOne")}</H1>
       </>}
       foot={<>
-        <p className="pb-2 text-center text-[13.5px] font-semibold leading-snug text-muted-foreground">{t("onb8.addMore")}</p>
+        <p className="pb-2 text-center text-ms-small font-semibold leading-snug text-muted-foreground">{t("onb8.addMore")}</p>
         {!last ? (
           <Main disabled={editing !== null} onClick={() => { setEditing(null); setK(i + 1); }}>{t("onb8.next", { name: nextName })} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
         ) : daytime ? (
           <>
             <Main disabled={busy || editing !== null} onClick={() => void save("yesterday")}>{t("onb8.startYesterday")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
             <button type="button" disabled={busy || editing !== null} onClick={() => { haptics.tap(); void save("tonight"); }} data-onb-interactive
-              className="-mt-3 mb-3 h-11 w-full text-[16px] font-bold text-muted-foreground">{t("onb8.startTonight")}</button>
+              className="-mt-3 mb-3 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("onb8.startTonight")}</button>
           </>
         ) : (
           <Main disabled={busy || editing !== null} onClick={() => void save("today")}>{t("onb8.start")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
@@ -683,30 +683,30 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
             {editing === i ? (
               <div className="flex min-w-0 flex-1 gap-2">
                 <input autoFocus value={texts[i]} onChange={(e) => { const v = e.target.value.slice(0, 80); setTexts((xs) => xs.map((x, n) => (n === i ? v : x))); }} aria-label={t("onb8.topicOne")} data-onb-interactive
-                  className="h-11 min-w-0 flex-1 rounded-[12px] bg-foreground/[0.05] px-3 text-[17px] font-bold outline-none" />
-                <button type="button" onClick={() => { haptics.tap(); setEditing(null); if (!texts[i].trim()) setTexts((xs) => xs.map((x, n) => (n === i ? m.base : x))); }} data-onb-interactive className="h-11 rounded-[12px] px-3 text-[15px] font-bold text-[hsl(var(--coin-teal))]">{t("onb7.qDone")}</button>
+                  className="h-11 min-w-0 flex-1 rounded-[12px] bg-foreground/[0.05] px-3 text-ms-main font-bold outline-none" />
+                <button type="button" onClick={() => { haptics.tap(); setEditing(null); if (!texts[i].trim()) setTexts((xs) => xs.map((x, n) => (n === i ? m.base : x))); }} data-onb-interactive className="h-11 rounded-[12px] px-3 text-ms-main font-bold text-[hsl(var(--coin-teal))]">{t("onb7.qDone")}</button>
               </div>
-            ) : <p className="min-w-0 flex-1 text-[20px] font-bold leading-snug">{texts[i]}</p>}
+            ) : <p className="min-w-0 flex-1 text-ms-lead font-bold leading-snug">{texts[i]}</p>}
             {editing !== i && <button type="button" onClick={() => { haptics.tap(); setEditing(i); }} aria-label={t("onb7.qEdit")} data-onb-interactive className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[hsl(var(--coin-teal))]"><Pencil className="h-4 w-4" strokeWidth={2.6} /></button>}
           </div>
-          <p data-onb-island className="mt-1 text-[14px] font-bold text-[hsl(var(--coin-teal))]">{t("onb8.goesTo", { island: islandName(t, island) })}</p>
+          <p data-onb-island className="mt-1 text-ms-small font-bold text-[hsl(var(--coin-teal))]">{t("onb8.goesTo", { island: islandName(t, island) })}</p>
         </div>
         <div className="mt-3 rounded-[18px] bg-foreground/[0.04] px-4 py-3">
-          <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-[hsl(var(--coin-teal))]">{t("onb8.inTen")}</p>
-          <p data-onb-in-ten className="mt-0.5 text-[16px] font-bold leading-snug">{mainClause ? t("onb8.inTenLine", { main: mainClause }) : t("onb8.inTenOwn")}</p>
+          <p className="text-ms-small font-extrabold uppercase tracking-[0.08em] text-[hsl(var(--coin-teal))]">{t("onb8.inTen")}</p>
+          <p data-onb-in-ten className="mt-0.5 text-ms-main font-bold leading-snug">{mainClause ? t("onb8.inTenLine", { main: mainClause }) : t("onb8.inTenOwn")}</p>
         </div>
         {offers[i].length > 0 && (
           <>
-            <p className="mt-5 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("onb8.alsoNote")}</p>
+            <p className="mt-5 text-ms-small font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("onb8.alsoNote")}</p>
             <div className="mt-2 flex flex-col gap-2">
               {offers[i].map((id) => (
                 <div key={id} data-onb-offer={id} className={cn("surface flex items-center gap-3 rounded-[18px] px-4 py-3", on.has(id) && "pick-on")}>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[16px] font-bold leading-snug">{qOf(id)}</span>
+                    <span className="block text-ms-main font-bold leading-snug">{qOf(id)}</span>
                     {could(id)}
                   </span>
                   <button type="button" aria-pressed={on.has(id)} onClick={() => { haptics.tap(); toggle(id); }} data-onb-interactive
-                    className={cn("flex h-10 shrink-0 items-center gap-1 rounded-full border-[1.5px] px-3.5 text-[14px] font-bold",
+                    className={cn("flex h-10 shrink-0 items-center gap-1 rounded-full border-[1.5px] px-3.5 text-ms-small font-bold",
                       on.has(id) ? "border-transparent bg-[hsl(var(--coin-teal))] text-white" : "border-[hsl(var(--coin-teal))] text-[hsl(var(--coin-teal))]")}>
                     {on.has(id) ? <Check className="h-4 w-4" strokeWidth={3} /> : <Plus className="h-4 w-4" strokeWidth={2.8} />}
                     {on.has(id) ? t("onb8.added") : t("onb8.add")}

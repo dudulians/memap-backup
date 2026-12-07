@@ -37,34 +37,34 @@ export const ObserveTipSheet = ({ id, because, onClose }: { id: string | null; b
     <BottomSheet open={!!tip} onOpenChange={(o) => { if (!o) { if (tip && !added) { markTip(tip.id, "later"); track("observe_tip_later"); } close(); } }} ariaTitle={t("tipDay.step")}>
       {tip && words && (
         <div className="px-5 pb-8 pt-1">
-          <p className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+          <p className="flex items-center gap-2 text-ms-small font-semibold uppercase tracking-[0.06em] text-muted-foreground">
             <BookOpen className="h-4 w-4" strokeWidth={2.4} /> {t("tipDay.step")}
           </p>
           {because && (
-            <p data-tip-because className="mt-2 text-[15px] font-semibold leading-snug text-muted-foreground">
+            <p data-tip-because className="mt-2 text-ms-main font-semibold leading-snug text-muted-foreground">
               {t("tipDay.because")} <span className="text-foreground">{cardQuestion(because)}</span>
             </p>
           )}
-          <p className="mt-2 text-[24px] font-bold leading-tight tracking-tight">{words.title}</p>
-          <p className="mt-2 text-[17px] font-medium leading-snug">{words.line}</p>
+          <p className="mt-2 text-ms-lead font-bold leading-tight tracking-tight">{words.title}</p>
+          <p className="mt-2 text-ms-main font-medium leading-snug">{words.line}</p>
           {question && (
             <div className="surface mt-4 rounded-[18px] px-4 py-3">
-              <p className="text-[14px] font-semibold text-muted-foreground">{t("tipDay.asks")}</p>
-              <p className="mt-0.5 text-[17px] font-bold leading-snug">{question}</p>
+              <p className="text-ms-small font-semibold text-muted-foreground">{t("tipDay.asks")}</p>
+              <p className="mt-0.5 text-ms-main font-bold leading-snug">{question}</p>
             </div>
           )}
           {/* no source line (her content audit, Nov 10 2026): the source stays in observeTipsData.ts for checks */}
           {added ? (
             <>
-              <p className="mt-5 flex items-center gap-2 text-[17px] font-bold"><Check className="h-5 w-5 text-[hsl(var(--balanced))]" strokeWidth={3} /> {t("tipDay.added")}</p>
-              <button type="button" onClick={close} className="quiet-btn mt-3 h-12 w-full text-[16px]">{t("common.close")}</button>
+              <p className="mt-5 flex items-center gap-2 text-ms-main font-bold"><Check className="h-5 w-5 text-[hsl(var(--balanced))]" strokeWidth={3} /> {t("tipDay.added")}</p>
+              <button type="button" onClick={close} className="quiet-btn mt-3 h-12 w-full text-ms-main">{t("common.close")}</button>
             </>
           ) : (
             <>
-              <Pressable tone="teal" haptic="none" onClick={add} className="mt-5 h-[58px] w-full rounded-2xl" faceClassName="text-[16px] font-extrabold uppercase tracking-[0.06em]">
+              <Pressable tone="teal" haptic="none" onClick={add} className="mt-5 h-[58px] w-full rounded-2xl" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
                 {t("tipDay.watch")}
               </Pressable>
-              <button type="button" onClick={later} className="mt-1 h-11 w-full text-[15px] font-semibold text-muted-foreground">{t("tipDay.later")}</button>
+              <button type="button" onClick={later} className="mt-1 h-11 w-full text-ms-main font-semibold text-muted-foreground">{t("tipDay.later")}</button>
             </>
           )}
         </div>

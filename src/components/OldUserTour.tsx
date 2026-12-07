@@ -38,7 +38,7 @@ interface TourData {
 }
 
 const STEPS = 4;
-const H1 = ({ children }: { children: React.ReactNode }) => <h1 className="text-[29px] font-bold leading-[1.12] tracking-tight">{children}</h1>;
+const H1 = ({ children }: { children: React.ReactNode }) => <h1 className="text-ms-title font-bold leading-[1.12] tracking-tight">{children}</h1>;
 
 export const OldUserTour = ({ onDone }: { onDone: () => void }) => {
   const { t } = useTranslation();
@@ -109,17 +109,17 @@ export const OldUserTour = ({ onDone }: { onDone: () => void }) => {
               <div className="mt-4 grid grid-cols-3 gap-2">
                 {([[data.since.n, data.since.key], [data.islands.length, "upgrade.tileIslands"], [data.links, "upgrade.tileLinks"]] as const).map(([n, k]) => (
                   <div key={k} className="surface rounded-[18px] px-2 py-3 text-center">
-                    <p className="text-[28px] font-bold leading-none tabular-nums">{n}</p>
-                    <p className="mt-1.5 text-[14px] font-semibold text-muted-foreground">{t(k, { count: n })}</p>
+                    <p className="text-ms-title font-bold leading-none tabular-nums">{n}</p>
+                    <p className="mt-1.5 text-ms-small font-semibold text-muted-foreground">{t(k, { count: n })}</p>
                   </div>
                 ))}
               </div>
-              <p className="mt-4 text-[17px] font-semibold leading-snug text-muted-foreground">{t("upgrade.islandsLine")}</p>
+              <p className="mt-4 text-ms-main font-semibold leading-snug text-muted-foreground">{t("upgrade.islandsLine")}</p>
               {route && (
                 <div className="surface mt-3 rounded-[18px] px-4 py-3">
-                  <p className="text-[14px] font-semibold text-muted-foreground">{t("upgrade.linkHead")}</p>
-                  <p className="mt-0.5 text-[16px] font-bold leading-snug">{linkHead(t, route, trackerLookup(data.trackers))}</p>
-                  <p className="mt-0.5 text-[14px] font-medium text-muted-foreground">{linkCount(t, route)}</p>
+                  <p className="text-ms-small font-semibold text-muted-foreground">{t("upgrade.linkHead")}</p>
+                  <p className="mt-0.5 text-ms-main font-bold leading-snug">{linkHead(t, route, trackerLookup(data.trackers))}</p>
+                  <p className="mt-0.5 text-ms-small font-medium text-muted-foreground">{linkCount(t, route)}</p>
                 </div>
               )}
               <div className="min-h-6 flex-1" />
@@ -141,8 +141,8 @@ export const OldUserTour = ({ onDone }: { onDone: () => void }) => {
                   <div key={r.title} className="surface flex items-center gap-3.5 rounded-[20px] px-4 py-3.5">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-foreground/[0.05]">{r.icon}</span>
                     <span className="min-w-0">
-                      <span className="block text-[18px] font-bold leading-snug">{r.title}</span>
-                      <span className="block text-[15px] font-semibold leading-snug text-muted-foreground">{r.line}</span>
+                      <span className="block text-ms-main font-bold leading-snug">{r.title}</span>
+                      <span className="block text-ms-main font-semibold leading-snug text-muted-foreground">{r.line}</span>
                     </span>
                   </div>
                 ))}
@@ -156,18 +156,18 @@ export const OldUserTour = ({ onDone }: { onDone: () => void }) => {
             <>
               {/* 3. their days are a path now: the past folds into one chip, the lights start */}
               <div className="mt-6"><H1>{t("upgrade.pathTitle")}</H1></div>
-              <p className="mt-2 text-[17px] font-semibold leading-snug text-muted-foreground">{t("upgrade.pathLine")}</p>
+              <p className="mt-2 text-ms-main font-semibold leading-snug text-muted-foreground">{t("upgrade.pathLine")}</p>
               <div className="mt-8 flex flex-col items-center" aria-hidden="true">
-                <span className="surface inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[15px] font-bold">
+                <span className="surface inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-ms-main font-bold">
                   <Check className="h-4 w-4 text-[hsl(var(--balanced))]" strokeWidth={3} />{t("path.priorDays", { count: data.days })}
                 </span>
                 {data.islands.slice(0, 3).map((isl, i) => (
                   <div key={isl.id} className="flex flex-col items-center" style={{ marginLeft: i === 1 ? 120 : i === 2 ? -60 : 0, marginTop: i === 0 ? 22 : 10 }}>
-                    {i === 0 && <span className="surface mb-2 rounded-[14px] px-4 py-1.5 text-[17px] font-extrabold text-[hsl(var(--coin-teal))]">{t("path.start")}</span>}
+                    {i === 0 && <span className="surface mb-2 rounded-[14px] px-4 py-1.5 text-ms-main font-extrabold text-[hsl(var(--coin-teal))]">{t("path.start")}</span>}
                     <span className={cn("flex items-center justify-center rounded-full bg-white shadow-[0_6px_0_rgba(20,40,90,.12)] dark:bg-[hsl(var(--surface))]", i === 0 ? "h-[92px] w-[92px] ring-4 ring-[hsl(var(--coin-teal)/0.25)]" : "h-[68px] w-[68px]")}>
                       <img src={mapPic("icon_" + isl.def.icon)} alt="" width={i === 0 ? 48 : 36} height={i === 0 ? 48 : 36} />
                     </span>
-                    <span className="surface mt-1.5 rounded-full px-3 py-1 text-[14px] font-bold">{islandName(t, isl.id)}</span>
+                    <span className="surface mt-1.5 rounded-full px-3 py-1 text-ms-small font-bold">{islandName(t, isl.id)}</span>
                   </div>
                 ))}
               </div>
@@ -199,7 +199,7 @@ export const OldUserTour = ({ onDone }: { onDone: () => void }) => {
               <div className="sticky bottom-0 -mx-5 mt-4 bg-gradient-to-t from-background via-background/95 to-transparent px-5 pb-safe pt-6">
                 <button type="button" onClick={done} className={cn(btn, "mb-1")}>{t("upgrade.setSail")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></button>
                 {/* the way back, said where the new look begins (her note, Nov 11 2026: "не очевидна кнопка… как вернуться в старую версию") */}
-                <button type="button" data-tour-old onClick={() => { haptics.tap(); finish(); switchToOld("tour"); }} className="mb-4 h-12 w-full text-[16px] font-semibold text-muted-foreground">{t("upgrade.oldLook")}</button>
+                <button type="button" data-tour-old onClick={() => { haptics.tap(); finish(); switchToOld("tour"); }} className="mb-4 h-12 w-full text-ms-main font-semibold text-muted-foreground">{t("upgrade.oldLook")}</button>
               </div>
             </>
           )}

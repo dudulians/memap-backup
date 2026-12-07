@@ -54,24 +54,24 @@ export const SteadyCard = ({ trackers, entries }: { trackers: Tracker[]; entries
   );
   return (
     <div className="surface mb-4 rounded-[20px] px-4 py-3.5">
-      <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("steady.kicker")}</p>
-      <p className="mt-1 text-[18px] font-bold leading-snug">{t("steady.when", { q: cap(answerPhrase(t, data.main, true)) })}</p>
-      <p className="mt-2 text-[14px] font-semibold text-muted-foreground">{t("steady.col")}</p>
+      <p className="text-ms-small font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("steady.kicker")}</p>
+      <p className="mt-1 text-ms-main font-bold leading-snug">{t("steady.when", { q: cap(answerPhrase(t, data.main, true)) })}</p>
+      <p className="mt-2 text-ms-small font-semibold text-muted-foreground">{t("steady.col")}</p>
       {data.rows.map((r) => (
         <div key={r.c.id} className="mt-2.5">
-          <div className="flex justify-between gap-3 text-[15px] font-bold"><span className="min-w-0 truncate">{t("steady.on", { x: label(r.c).toLowerCase() })}</span><span className="shrink-0 tabular-nums text-muted-foreground">{t("steady.kOf", { k: r.k, count: r.n })}</span></div>
+          <div className="flex justify-between gap-3 text-ms-main font-bold"><span className="min-w-0 truncate">{t("steady.on", { x: label(r.c).toLowerCase() })}</span><span className="shrink-0 tabular-nums text-muted-foreground">{t("steady.kOf", { k: r.k, count: r.n })}</span></div>
           {bar(r.k, r.n, true)}
         </div>
       ))}
       <div className="mt-2.5">
-        <div className="flex justify-between gap-3 text-[15px] font-semibold text-muted-foreground"><span>{t("steady.other")}</span><span className="tabular-nums">{t("steady.kOf", { k: data.other.k, count: data.other.n })}</span></div>
+        <div className="flex justify-between gap-3 text-ms-main font-semibold text-muted-foreground"><span>{t("steady.other")}</span><span className="tabular-nums">{t("steady.kOf", { k: data.other.k, count: data.other.n })}</span></div>
         {bar(data.other.k, data.other.n)}
       </div>
       <div className="mt-3 rounded-[14px] bg-[hsl(var(--data-a)/0.12)] px-3 py-2.5">
-        <p className="text-[16px] font-bold">{t(`steady.v.${data.verdict}`, { count: Math.max(0, MIN_DAYS - data.answered) })}</p>
-        <p className="mt-0.5 text-[14px] font-semibold text-muted-foreground">{t(`steady.vLine.${data.verdict}`)}</p>
+        <p className="text-ms-main font-bold">{t(`steady.v.${data.verdict}`, { count: Math.max(0, MIN_DAYS - data.answered) })}</p>
+        <p className="mt-0.5 text-ms-small font-semibold text-muted-foreground">{t(`steady.vLine.${data.verdict}`)}</p>
       </div>
-      <p className="mt-2 text-center text-[13px] font-semibold text-muted-foreground">{t("steady.yours")}</p>
+      <p className="mt-2 text-center text-ms-small font-semibold text-muted-foreground">{t("steady.yours")}</p>
     </div>
   );
 };

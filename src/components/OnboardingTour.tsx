@@ -186,7 +186,7 @@ const LanguagePickerScreen = ({ onNext }: { onNext: () => void }) => {
       <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4">
         <Languages className="h-6 w-6" strokeWidth={1.75} />
       </div>
-      <h1 className="text-2xl font-bold text-center mb-5">{t("language.title")}</h1>
+      <h1 className="text-ms-title font-bold text-center mb-5">{t("language.title")}</h1>
       <div className="w-full max-w-[320px] space-y-2.5 mb-6">
         {SUPPORTED_LANGUAGES.map((lng) => {
           const isSelected = picked === lng.code;
@@ -201,7 +201,7 @@ const LanguagePickerScreen = ({ onNext }: { onNext: () => void }) => {
                 isSelected ? "bg-primary/10 border-primary/40 shadow-sm" : "bg-card border-border/50 hover:border-border",
               )}
             >
-              <div className="flex-1 min-w-0 text-lg font-medium">{lng.native}</div>
+              <div className="flex-1 min-w-0 text-ms-main font-medium">{lng.native}</div>
               {isSelected && (
                 <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center shrink-0">
                   <Check className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3} />
@@ -218,7 +218,7 @@ const LanguagePickerScreen = ({ onNext }: { onNext: () => void }) => {
           onNext();
         }}
         data-onb-interactive
-        className="rounded-full px-8 h-[52px] text-[17px] shadow-lg shadow-primary/20"
+        className="rounded-full px-8 h-[52px] text-ms-main shadow-lg shadow-primary/20"
       >
         {t("common.next")}
         <ArrowRight className="h-4 w-4 ml-1.5" />

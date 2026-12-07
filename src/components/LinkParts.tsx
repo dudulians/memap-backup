@@ -41,19 +41,19 @@ export const LinkIsles = ({ r, days }: { r: Pick<Route, "a" | "b">; days: Record
         {Array.from({ length: 9 }, (_, i) => { const u = 0.1 + (i / 8) * 0.8, x = 6 + u * 84, y = 26 - Math.sin(u * Math.PI) * 22; return <circle key={i} className="planet-route" cx={x} cy={y} r={2.6} />; })}
       </svg>
       <Pic id={r.a} days={days[r.a] ?? 0} />
-      <span className="mt-1 text-[14px] font-bold">{t("link.onIslandOf", { island: islandName(t, r.a) })}</span>
+      <span className="mt-1 text-ms-small font-bold">{t("link.onIslandOf", { island: islandName(t, r.a) })}</span>
     </span>
   );
   return (
     <span data-link-isles className="flex items-end justify-center gap-1">
-      <span className="flex flex-col items-center"><Pic id={r.a} days={days[r.a] ?? 0} /><span data-isle-name className="mt-1 text-[14px] font-bold">{islandName(t, r.a)}</span></span>
+      <span className="flex flex-col items-center"><Pic id={r.a} days={days[r.a] ?? 0} /><span data-isle-name className="mt-1 text-ms-small font-bold">{islandName(t, r.a)}</span></span>
       <svg aria-hidden="true" width="74" height="40" className="mb-8 shrink-0">
         {Array.from({ length: 7 }, (_, i) => {
           const u = (i + 0.5) / 7, x = 6 + u * 62, y = 30 - Math.sin(u * Math.PI) * 18, e = Math.min(1, Math.min(u, 1 - u) / 0.2);
           return <circle key={i} className="planet-route" cx={x} cy={y} r={2 + 1.6 * e} opacity={0.4 + 0.6 * e} />;
         })}
       </svg>
-      <span className="flex flex-col items-center"><Pic id={r.b} days={days[r.b] ?? 0} /><span data-isle-name className="mt-1 text-[14px] font-bold">{islandName(t, r.b)}</span></span>
+      <span className="flex flex-col items-center"><Pic id={r.b} days={days[r.b] ?? 0} /><span data-isle-name className="mt-1 text-ms-small font-bold">{islandName(t, r.b)}</span></span>
     </span>
   );
 };
@@ -99,7 +99,7 @@ export const DayBars = ({ rows }: { rows: BarRow[] }) => {
     <div data-day-bars className="mt-3.5">
       <div className="flex flex-col gap-1">
         {rows.map((r, k) => (
-          <p key={k} className={cn("flex min-w-0 items-center gap-2 text-[14px]", r.main ? "font-extrabold" : "font-semibold")}>
+          <p key={k} className={cn("flex min-w-0 items-center gap-2 text-ms-small", r.main ? "font-extrabold" : "font-semibold")}>
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: `hsl(${r.color})` }} />
             <span className="truncate">{r.label}</span>
           </p>
@@ -121,7 +121,7 @@ export const DayBars = ({ rows }: { rows: BarRow[] }) => {
           );
         }))}
       </svg>
-      <p data-day-key className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-semibold text-muted-foreground">
+      <p data-day-key className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-ms-small font-semibold text-muted-foreground">
         <span>{t("link.lastWeeks", { count: nW })}</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-[4px] rounded-full" style={{ background: `hsl(${rows[1]?.color ?? rows[0].color} / 0.35)` }} />{t("link.dayTogether")}</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-[4px] rounded-full" style={{ boxShadow: "inset 0 0 0 1px hsl(var(--foreground) / 0.25)" }} />{t("link.dayNone")}</span>
@@ -139,16 +139,16 @@ export const LinkNumbers = ({ r, onChart, bars }: { r: Pick<Route, "k" | "n" | "
   return (
     <div data-link-numbers>
       <div className="flex items-baseline justify-between gap-3">
-        <p data-link-times className="text-[30px] font-bold leading-[1.1] tracking-tight tabular-nums">{linkTimesBig(t, k, n)}</p>
+        <p data-link-times className="text-ms-title font-bold leading-[1.1] tracking-tight tabular-nums">{linkTimesBig(t, k, n)}</p>
         {onChart && (
           <button type="button" data-link-chart onClick={() => { haptics.tap(); onChart(); }}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 text-[15px] font-bold text-[hsl(var(--coin-teal))]">
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 text-ms-main font-bold text-[hsl(var(--coin-teal))]">
             <BarChart3 className="h-4 w-4" strokeWidth={2.4} />{t("link.chartShort")}
           </button>
         )}
       </div>
       {bars ? <DayBars rows={bars} /> : <LinkDots k={k} n={n} hard={r.secondHard} />}
-      {other && <p data-link-other className="mt-2.5 text-[16px] font-bold leading-snug">{cap(other)}</p>}
+      {other && <p data-link-other className="mt-2.5 text-ms-main font-bold leading-snug">{cap(other)}</p>}
     </div>
   );
 };
@@ -178,7 +178,7 @@ export const OrderAsk = ({ r, of, tracked, readsNow }: { r: Pick<Route, "first" 
   const firstOf = (id: string) => (id === a.id ? answerPhrase(t, a, r.firstYes) : answerPhrase(t, b, r.secondYes));
   // the app's picked row (one look kit): a teal ring and a tick, never a tinted ground (her note, Nov 12 2026: the
   // first version, small grey chips under the dots, "я вообще не увидела этот вопрос")
-  const row = (on: boolean) => cn("flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-[16px] outline-none active:scale-[0.99]", on ? "surface pick-on font-bold" : "bg-foreground/[0.05] font-semibold");
+  const row = (on: boolean) => cn("flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-ms-main outline-none active:scale-[0.99]", on ? "surface pick-on font-bold" : "bg-foreground/[0.05] font-semibold");
   const tick = (on: boolean) => <span aria-hidden="true" className={cn("tick", on && "is-on")}>{on && <Check className="h-4 w-4" strokeWidth={3} />}</span>;
   // the list stays as it was when "Not sure" was picked: an added question keeps its row, ticked
   const watch = chosen === "unsure" ? [...new Set([...watchKept, ...watchFor(a, b, tracked)])].slice(0, Math.max(2, watchKept.length)) : [];
@@ -192,7 +192,7 @@ export const OrderAsk = ({ r, of, tracked, readsNow }: { r: Pick<Route, "first" 
   };
   const watchList = watch.length > 0 && (
     <div data-watch-list className="mt-4">
-      <p className="text-[16px] font-bold leading-snug">{t("link.orderWatch")}</p>
+      <p className="text-ms-main font-bold leading-snug">{t("link.orderWatch")}</p>
       <div className="mt-2 space-y-2">
         {watch.map((id) => { const f = findTemplate(id); if (!f) return null; const on = added.includes(id); return (
           <button key={id} type="button" data-watch={id} aria-pressed={on} onClick={() => void addWatch(id)} className={row(on)}>
@@ -201,7 +201,7 @@ export const OrderAsk = ({ r, of, tracked, readsNow }: { r: Pick<Route, "first" 
           </button>
         ); })}
       </div>
-      {added.length > 0 && <p data-watch-added className="mt-2 text-[14px] font-semibold text-muted-foreground">{t("tipDay.added")}</p>}
+      {added.length > 0 && <p data-watch-added className="mt-2 text-ms-small font-semibold text-muted-foreground">{t("tipDay.added")}</p>}
     </div>
   );
   // answered: one picked row says what was chosen and what it did; "Change" opens the three rows again
@@ -209,8 +209,8 @@ export const OrderAsk = ({ r, of, tracked, readsNow }: { r: Pick<Route, "first" 
     <div data-order-ask data-order-done className="mt-4 mb-1">
       <div className="surface pick-on flex min-h-12 items-center gap-3 rounded-2xl px-4 py-2.5">
         <span aria-hidden="true" className="tick is-on"><Check className="h-4 w-4" strokeWidth={3} /></span>
-        <span data-order-mine className="min-w-0 flex-1 text-[16px] font-bold leading-snug">{chosen === "unsure" ? t("link.orderMineUnsure") : t("link.orderMine", { what: firstOf(chosen) })}</span>
-        <button type="button" data-order-change onClick={() => { haptics.tap(); setEditing(true); }} className="shrink-0 text-[15px] font-bold text-[hsl(var(--coin-teal))]">{t("link.orderChange")}</button>
+        <span data-order-mine className="min-w-0 flex-1 text-ms-main font-bold leading-snug">{chosen === "unsure" ? t("link.orderMineUnsure") : t("link.orderMine", { what: firstOf(chosen) })}</span>
+        <button type="button" data-order-change onClick={() => { haptics.tap(); setEditing(true); }} className="shrink-0 text-ms-main font-bold text-[hsl(var(--coin-teal))]">{t("link.orderChange")}</button>
       </div>
       {/* the sentence on top already reads in her order and lights up as it changes: no second copy of it here
           (her note, Nov 15 2026) */}
@@ -220,7 +220,7 @@ export const OrderAsk = ({ r, of, tracked, readsNow }: { r: Pick<Route, "first" 
   );
   return (
     <div data-order-ask className="mt-5 mb-1">
-      <p className="text-[19px] font-extrabold leading-snug tracking-tight">{t("link.orderAsk")}</p>
+      <p className="text-ms-main font-extrabold leading-snug tracking-tight">{t("link.orderAsk")}</p>
       <div className="mt-2.5 space-y-2">
         <button type="button" data-order="first" aria-pressed={chosen === a.id} onClick={() => pick(a.id, "first")} className={row(chosen === a.id)}><span className="min-w-0 flex-1">{cap(t("link.orderFirst", { what: answerPhrase(t, a, r.firstYes) }))}</span>{tick(chosen === a.id)}</button>
         <button type="button" data-order="second" aria-pressed={chosen === b.id} onClick={() => pick(b.id, "second")} className={row(chosen === b.id)}><span className="min-w-0 flex-1">{cap(t("link.orderFirst", { what: answerPhrase(t, b, r.secondYes) }))}</span>{tick(chosen === b.id)}</button>
@@ -251,11 +251,11 @@ export const LinkTry = ({ r, of }: { r: Pick<Route, "first" | "second" | "nextDa
   // только что решила сделать в линках, или нет… или они только в What Helps»)
   if (running) return (
     <div data-link-try="running" className="mt-4 rounded-2xl bg-foreground/[0.05] px-4 pt-3">
-      <p className="flex items-center gap-1.5 text-[13px] font-bold text-[hsl(var(--coin-teal))]"><FlaskConical className="h-4 w-4" strokeWidth={2.4} />{t("link.tryNow")}</p>
-      <p className="mt-0.5 text-[17px] font-bold leading-snug">{testNameOf(running.change)}</p>
-      <p className="mt-1 text-[14px] font-semibold text-muted-foreground">{t("world4.testDay", { k: Math.min(experimentDay(running), EXPERIMENT_DAYS), count: EXPERIMENT_DAYS })}</p>
+      <p className="flex items-center gap-1.5 text-ms-small font-bold text-[hsl(var(--coin-teal))]"><FlaskConical className="h-4 w-4" strokeWidth={2.4} />{t("link.tryNow")}</p>
+      <p className="mt-0.5 text-ms-main font-bold leading-snug">{testNameOf(running.change)}</p>
+      <p className="mt-1 text-ms-small font-semibold text-muted-foreground">{t("world4.testDay", { k: Math.min(experimentDay(running), EXPERIMENT_DAYS), count: EXPERIMENT_DAYS })}</p>
       <button type="button" data-link-try-helps onClick={() => { haptics.tap(); window.dispatchEvent(new CustomEvent("memap-open-helps", { detail: { id: running.id } })); }}
-        className="mt-2 flex min-h-12 w-full items-center justify-between gap-2 border-t-[1.5px] border-dotted border-foreground/15 text-left text-[15.5px] font-bold text-[hsl(var(--coin-teal))]">
+        className="mt-2 flex min-h-12 w-full items-center justify-between gap-2 border-t-[1.5px] border-dotted border-foreground/15 text-left text-ms-main font-bold text-[hsl(var(--coin-teal))]">
         <span className="min-w-0 flex-1">{t("link.inHelps")}</span>
         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.4} />
       </button>

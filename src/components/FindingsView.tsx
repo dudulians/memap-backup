@@ -62,11 +62,11 @@ const ExampleLinkCard = () => {
       <div className="surface rounded-[22px] px-[18px] pb-3.5 pt-3.5">
         <span className="mb-2 flex min-h-6 items-center gap-2">
           <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[hsl(var(--coin-teal)/0.14)] text-[hsl(var(--coin-teal))]"><Link2 className="h-3.5 w-3.5" strokeWidth={2.6} /></span>
-          <span className="min-w-0 flex-1 truncate text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">{[...new Set([islandOf(a), islandOf(b)])].map((x) => islandName(t, x)).join(" · ")}</span>
+          <span className="min-w-0 flex-1 text-ms-small font-extrabold uppercase leading-snug tracking-[0.08em] text-muted-foreground">{[...new Set([islandOf(a), islandOf(b)])].map((x) => islandName(t, x)).join(" · ")}</span>
         </span>
-        <span className="block text-[16.5px] font-bold leading-snug tracking-tight"><Said segs={linkHeadSegs(t, r, of)} /></span>
-        <span className="mt-1.5 block text-[14px] font-semibold text-muted-foreground">{cap(linkTimes(t, 4, 5))}</span>
-        <p className="mt-3 text-[12.5px] font-medium text-muted-foreground">{t("charts.daysAWeekShort")}</p>
+        <span className="block text-ms-main font-bold leading-snug tracking-tight"><Said segs={linkHeadSegs(t, r, of)} /></span>
+        <span className="mt-1.5 block text-ms-small font-semibold text-muted-foreground">{cap(linkTimes(t, 4, 5))}</span>
+        <p className="mt-3 text-ms-small font-medium text-muted-foreground">{t("charts.daysAWeekShort")}</p>
         <Chart series={series} height={130} big calm />
       </div>
     </ExampleBox>
@@ -84,7 +84,7 @@ const DayRows = ({ series, sameDay = true }: { series: Series[]; sameDay?: boole
     <div data-link-day-rows className="mt-2 space-y-3">
       {series.map((x, k) => (
         <div key={k}>
-          <p className="mb-1.5 flex items-center gap-2 text-[13.5px] font-semibold text-muted-foreground"><i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: `hsl(${x.color})` }} />{x.label}</p>
+          <p className="mb-1.5 flex items-center gap-2 text-ms-small font-semibold text-muted-foreground"><i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: `hsl(${x.color})` }} />{x.label}</p>
           <div className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
             {rows[k].map((v, i) => (
               <span key={i} className={cn("flex h-5 items-center justify-center rounded-full", both(i) && "bg-foreground/[0.06]")}>
@@ -190,9 +190,9 @@ export const FindingsView = ({
     return (
       <div className="space-y-3 animate-fade-in">
         <div className="rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] p-[18px]">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">{t("patterns.findEmptyLabel")}</p>
-          <p className="mt-2.5 text-[21px] font-bold leading-tight tracking-tight">{t("patterns.findEmptyTitle")}</p>
-          <p className="mt-2 text-[15px] leading-snug text-muted-foreground">
+          <p className="text-ms-small font-bold uppercase tracking-[0.14em] text-primary">{t("patterns.findEmptyLabel")}</p>
+          <p className="mt-2.5 text-ms-lead font-bold leading-tight tracking-tight">{t("patterns.findEmptyTitle")}</p>
+          <p className="mt-2 text-ms-main leading-snug text-muted-foreground">
             {past ? t("path.next4.linksWait") : t("patterns.findEmptyBody", { count: LINKS_AT })}
           </p>
           {!past && <>
@@ -201,7 +201,7 @@ export const FindingsView = ({
               <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < daysWithAnswers ? "bg-primary" : "bg-foreground/15")} />
             ))}
           </div>
-          <p className="mt-2 text-[13px] text-muted-foreground">
+          <p className="mt-2 text-ms-small text-muted-foreground">
             {t("patterns.findEmptyProgress", { count: daysWithAnswers, total: LINKS_AT })}
           </p>
           </>}
@@ -210,10 +210,10 @@ export const FindingsView = ({
         <ExampleLinkCard />
         {fact && counts && (
           <div className="rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] p-[18px]">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">{t("doors.echo.soFar")}</p>
+            <p className="text-ms-small font-bold uppercase tracking-[0.14em] text-muted-foreground">{t("doors.echo.soFar")}</p>
             {/* with its subject, as the week report says it (new-user walk, Nov 14 2026: "4 of 4 came on a stressful day.") */}
-            <p className="mt-2 text-[17px] leading-snug">{factLine(t, fact, doorDef ? t(`doors.${doorDef.id}.name`) : undefined)}</p>
-            <p className="mt-2 text-[13px] text-emerging">{t("doors.echo.early")}</p>
+            <p className="mt-2 text-ms-main leading-snug">{factLine(t, fact, doorDef ? t(`doors.${doorDef.id}.name`) : undefined)}</p>
+            <p className="mt-2 text-ms-small text-emerging">{t("doors.echo.early")}</p>
           </div>
         )}
       </div>
@@ -238,7 +238,7 @@ export const FindingsView = ({
     ];
     return (
       <div className="animate-fade-in">
-        <p data-deck-head className="mb-2 text-[14px] font-semibold text-muted-foreground">{t("link.deckHead", { count: items.length })}</p>
+        <p data-deck-head className="mb-2 text-ms-small font-semibold text-muted-foreground">{t("link.deckHead", { count: items.length })}</p>
         <div ref={deckRef} data-links-deck onScroll={onDeckScroll} className="-mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-3 scrollbar-hide">
           {items.map((x, i) => <div key={i} data-deck-item className={cn("shrink-0 snap-center", items.length > 1 ? "w-[88%]" : "w-full")}>{x}</div>)}
         </div>
@@ -256,7 +256,7 @@ export const FindingsView = ({
       {chain && <StoryCard kind="chain" kicker={t("link.kindChain")} text={chainText(t, chain[0], chain[1], of)} details={[linkCount(t, chain[0]), linkCount(t, chain[1])]} />}
       {shown.slice(1).map((g) => card(g, false))}
       {!allShown && groups.length > SHOWN && (
-        <button type="button" data-more-links onClick={() => setAllShown(true)} className="w-full rounded-[18px] py-3 text-[16px] font-bold text-[hsl(var(--coin-teal))]">
+        <button type="button" data-more-links onClick={() => setAllShown(true)} className="w-full rounded-[18px] py-3 text-ms-main font-bold text-[hsl(var(--coin-teal))]">
           {t("patterns.findAlso")} ({groups.length - SHOWN})
         </button>
       )}
@@ -278,14 +278,14 @@ const StoryCard = ({ kind, kicker, text, details, children }: { kind: string; ki
           <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[hsl(var(--coin-teal)/0.14)] text-[hsl(var(--coin-teal))]">
             {kind === "notit" ? <Unlink className="h-3.5 w-3.5" strokeWidth={2.6} /> : <Link2 className="h-3.5 w-3.5" strokeWidth={2.6} />}
           </span>
-          <span className="min-w-0 flex-1 truncate text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">{kicker}</span>
+          <span className="min-w-0 flex-1 text-ms-small font-extrabold uppercase leading-snug tracking-[0.08em] text-muted-foreground">{kicker}</span>
           <Chev open={open} />
         </span>
-        <span className="block text-[16.5px] font-bold leading-snug tracking-tight">{text}</span>
+        <span className="block text-ms-main font-bold leading-snug tracking-tight">{text}</span>
       </button>
       {open && (
         <div data-story-numbers className="space-y-1 px-[18px] pb-4 animate-fade-in">
-          {details.map((d, i) => <p key={i} className="text-[15px] font-semibold text-muted-foreground">{d}</p>)}
+          {details.map((d, i) => <p key={i} className="text-ms-main font-semibold text-muted-foreground">{d}</p>)}
           {children}
         </div>
       )}
@@ -306,11 +306,11 @@ const NotItCard = ({ x }: { x: NotIt }) => {
     <StoryCard kind="notit" kicker={head} text={line} details={[body]}>
       {x.watch.length > 0 && (
         <div className="pt-2">
-          <p className="text-[14px] font-bold text-foreground">{t("link.notItWatch")}</p>
+          <p className="text-ms-small font-bold text-foreground">{t("link.notItWatch")}</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {x.watch.map((id) => { const f = findTemplate(id); return f ? (
               <button key={id} type="button" data-watch={id} onClick={async () => { track("notit_watch_added"); await ensureTemplates([id]); }}
-                className="rounded-full bg-[hsl(var(--coin-teal)/0.12)] px-3 py-1.5 text-[14px] font-bold text-foreground">+ {templateQuestion(f.template)}</button>
+                className="rounded-full bg-[hsl(var(--coin-teal)/0.12)] px-3 py-1.5 text-ms-small font-bold text-foreground">+ {templateQuestion(f.template)}</button>
             ) : null; })}
           </div>
         </div>
@@ -330,7 +330,7 @@ const tintOf = (tr: Tracker | undefined, v: boolean) =>
 const Tag = ({ tr, yes }: { tr: Tracker | undefined; yes: boolean }) => {
   const { t } = useTranslation();
   return (
-    <span data-tag className="flex h-full min-h-[44px] w-full items-center justify-center rounded-[12px] px-2.5 py-2 text-center text-[15px] font-bold leading-tight text-foreground" style={{ background: tintOf(tr, yes) }}>
+    <span data-tag className="flex h-full min-h-[44px] w-full items-center justify-center rounded-[12px] px-2.5 py-2 text-center text-ms-main font-bold leading-tight text-foreground" style={{ background: tintOf(tr, yes) }}>
       {/* "2 pm" never splits ("Coffee after 2 / pm") */}
       {cap(answerPhrase(t, tr, yes)).replace(/(\d) (pm|am)\b/gi, "$1\u00a0$2")}
     </span>
@@ -497,9 +497,9 @@ export const LinkCard = ({ c, hero, of, entries, tracked, startOpen, kicker, als
             of the open one), the way When to act's cards start */}
         <span data-link-kicker className="mb-2 flex min-h-6 items-center gap-2">
           <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[hsl(var(--coin-teal)/0.14)] text-[hsl(var(--coin-teal))]"><Link2 className="h-3.5 w-3.5" strokeWidth={2.6} /></span>
-          <span className={cn("min-w-0 flex-1 truncate text-[12px] font-extrabold uppercase tracking-[0.08em]", hero ? "text-[hsl(var(--coin-teal))]" : "text-muted-foreground")}>{hero ? kicker ?? t("patterns.findStrongest") : isles}</span>
+          <span className={cn("min-w-0 flex-1 text-ms-small font-extrabold uppercase leading-snug tracking-[0.08em]", hero ? "text-[hsl(var(--coin-teal))]" : "text-muted-foreground")}>{hero ? kicker ?? t("patterns.findStrongest") : isles}</span>
           {mark && (
-            <span data-link-status={mark.kind} className={cn("flex shrink-0 items-center gap-1 text-[13px] font-bold", mark.kind === "seen" ? "text-muted-foreground" : "text-[hsl(var(--coin-teal))]")}>
+            <span data-link-status={mark.kind} className={cn("flex shrink-0 items-center gap-1 text-ms-small font-bold", mark.kind === "seen" ? "text-muted-foreground" : "text-[hsl(var(--coin-teal))]")}>
               {mark.kind === "trying" ? <FlaskConical className="h-4 w-4" strokeWidth={2.4} /> : <Check className="h-4 w-4" strokeWidth={3} />}
               {t(mark.kind === "trying" ? "link.tryNow" : mark.kind === "tried" ? "link.tried" : "link.seen")}
             </span>
@@ -507,10 +507,9 @@ export const LinkCard = ({ c, hero, of, entries, tracked, startOpen, kicker, als
           {!deck && <Chev open={open} />}
         </span>
         <span className="flex items-start gap-2">
-          <span data-link-sentence className={cn("-mx-1.5 min-w-0 flex-1 rounded-lg px-1.5 py-0.5 font-bold leading-snug tracking-tight transition-colors duration-700",
-            hero ? "text-[19px]" : "text-[16.5px]", lit && "bg-[hsl(var(--coin-teal)/0.16)]")}><Said segs={segs} /></span>
+          <span data-link-sentence className={cn("-mx-1.5 min-w-0 flex-1 rounded-lg px-1.5 py-0.5 text-ms-main font-bold leading-snug tracking-tight transition-colors duration-700", lit && "bg-[hsl(var(--coin-teal)/0.16)]")}><Said segs={segs} /></span>
         </span>
-        <span data-link-times className="mt-1.5 block text-[14px] font-semibold text-muted-foreground">{cap(linkTimes(t, k, n))}{c.stage === "fresh" && <span data-link-fresh>{" · "}{t("link.lastWeeks")}</span>}{!open && also.length > 0 && <span data-link-also-count>{" · "}{t("link.alsoMore", { count: also.length })}</span>}</span>
+        <span data-link-times className="mt-1.5 block text-ms-small font-semibold text-muted-foreground">{cap(linkTimes(t, k, n))}{c.stage === "fresh" && <span data-link-fresh>{" · "}{t("link.lastWeeks")}</span>}{!open && also.length > 0 && <span data-link-also-count>{" · "}{t("link.alsoMore", { count: also.length })}</span>}</span>
       </button>
       {open && (
         <div className="px-[18px] pb-4 animate-fade-in">
@@ -523,23 +522,23 @@ export const LinkCard = ({ c, hero, of, entries, tracked, startOpen, kicker, als
             <div data-link-chart-inline className="mt-1">
               {W < 4 ? (
                 <>
-                  <p className="text-[12.5px] font-medium text-muted-foreground">{t("charts.everyDay", { count: W })}</p>
+                  <p className="text-ms-small font-medium text-muted-foreground">{t("charts.everyDay", { count: W })}</p>
                   <DayRows series={series} sameDay={!r.nextDay} />
                 </>
               ) : (
                 <>
-                  <p className="text-[12.5px] font-medium text-muted-foreground">{t("charts.daysAWeekShort")}</p>
+                  <p className="text-ms-small font-medium text-muted-foreground">{t("charts.daysAWeekShort")}</p>
                   <Chart series={series} height={150} big calm at={at} onAt={setAt} />
                 </>
               )}
             </div>
           )}
-          {other && <p data-link-other className="mt-3 text-[15px] font-semibold leading-snug">{cap(other)}</p>}
+          {other && <p data-link-other className="mt-3 text-ms-main font-semibold leading-snug">{cap(other)}</p>}
           {words && (
             <div data-link-words className="mt-3 border-t-[1.5px] border-dotted border-foreground/15 pt-3">
-              <p className="text-[13px] font-semibold text-muted-foreground">{t("thing.inWords")}{" · "}{t(`why.many.${words.id}`)}</p>
-              <p className="text-[16.5px] font-bold leading-snug">{cap(reasonLabel(t, words.top))}</p>
-              <p className="mt-0.5 text-[14px] font-semibold text-muted-foreground">{t("thing.wordsCount", { k: words.k, n: words.said })}</p>
+              <p className="text-ms-small font-semibold text-muted-foreground">{t("thing.inWords")}{" · "}{t(`why.many.${words.id}`)}</p>
+              <p className="text-ms-main font-bold leading-snug">{cap(reasonLabel(t, words.top))}</p>
+              <p className="mt-0.5 text-ms-small font-semibold text-muted-foreground">{t("thing.wordsCount", { k: words.k, n: words.said })}</p>
             </div>
           )}
           </>)}
@@ -550,7 +549,7 @@ export const LinkCard = ({ c, hero, of, entries, tracked, startOpen, kicker, als
           {step === "try" && <LinkTry r={r} of={of} />}
           {steps.length > 1 && (
             <div data-link-steps={step} className="mt-4 flex items-center gap-3">
-              {stepAt > 0 && <button type="button" data-link-back onClick={() => go(-1)} className="h-12 px-2 text-[16px] font-bold text-muted-foreground">{t("common.back")}</button>}
+              {stepAt > 0 && <button type="button" data-link-back onClick={() => go(-1)} className="h-12 px-2 text-ms-main font-bold text-muted-foreground">{t("common.back")}</button>}
               <span className="flex flex-1 items-center justify-center gap-1.5" aria-hidden="true">
                 {steps.map((x, i) => <i key={x} className={cn("h-2 rounded-full transition-all", i === stepAt ? "w-5 bg-[hsl(var(--coin-teal))]" : "w-2 bg-foreground/15")} />)}
               </span>
@@ -566,8 +565,8 @@ export const LinkCard = ({ c, hero, of, entries, tracked, startOpen, kicker, als
             <button type="button" data-link-thing onClick={() => { haptics.tap(); window.dispatchEvent(new CustomEvent("memap-open-thing", { detail: { id: b.id } })); }}
               className="mt-4 flex min-h-12 w-full items-center justify-between gap-3 border-t-[1.5px] border-dotted border-foreground/15 pt-3 text-left">
               <span className="min-w-0 flex-1">
-                <span className="block text-[15.5px] font-bold leading-snug text-[hsl(var(--coin-teal))]">{t("link.thingAll", { thing: bName })}</span>
-                {also.length > 0 && <span className="mt-0.5 block text-[13.5px] font-semibold text-muted-foreground">{t("link.thingMore", { count: also.length })}</span>}
+                <span className="block text-ms-main font-bold leading-snug text-[hsl(var(--coin-teal))]">{t("link.thingAll", { thing: bName })}</span>
+                {also.length > 0 && <span className="mt-0.5 block text-ms-small font-semibold text-muted-foreground">{t("link.thingMore", { count: also.length })}</span>}
               </span>
               <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.4} />
             </button>

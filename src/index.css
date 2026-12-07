@@ -2252,6 +2252,21 @@ html[data-ui="new"] .onb button[class~="bg-primary"][class~="rounded-full"]:acti
 @keyframes grewIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .grew-toast { animation: none; } }
 /* a main button in the new look: teal, raised on its lip like the path's discs */
+/* ---- Text sizes: one small scale (her note, Dec 7 2026: different font sizes annoy her, "and in the app
+   too"). Four sizes only, used through Tailwind as text-ms-title / text-ms-lead / text-ms-main / text-ms-small:
+   - title 28: the name of a screen or sheet, the question on a question card, a big number;
+   - lead 22: the one main sentence of a card (a finding, a task, a result);
+   - main 17: every row, chip, button, sentence and label a person reads or taps;
+   - small 14: counts, dates, section labels in capitals, the tab bar, hints.
+   Items of one list or row always share a size; a long label wraps or ends in "…", it never shrinks on its own.
+   Check: marketing/tools/aurora-tests/test-r196-type-scale.mjs */
+:root { --fs-title: 28px; --fs-lead: 22px; --fs-main: 17px; --fs-small: 14px; }
+/* the shared building blocks (confirm dialogs, inputs, badges, the date picker) keep Tailwind's named sizes; in the new
+   look they follow the scale too, the old look (src/classic) keeps them as they were */
+html[data-ui="new"] .text-xs, html[data-ui="new"] .text-sm, html[data-ui="new"] .text-\[0\.8rem\] { font-size: var(--fs-small); line-height: 1.4; }
+html[data-ui="new"] .text-base, html[data-ui="new"] .text-lg { font-size: var(--fs-main); }
+html[data-ui="new"] .text-xl, html[data-ui="new"] .text-2xl { font-size: var(--fs-lead); }
+html[data-ui="new"] .text-3xl, html[data-ui="new"] .text-4xl { font-size: var(--fs-title); }
 /* ---- Aurora kit (her note, Nov 5 2026: "формат кнопок и переключателей
    должен быть везде одинаковый", no green backgrounds, check the fonts).
    - Main button: .raised-btn — teal face, darker lip, words as written.
@@ -2265,9 +2280,9 @@ html[data-ui="new"] .onb button[class~="bg-primary"][class~="rounded-full"]:acti
    Teal is the one accent colour for controls; gold is for lit lighthouses
    and the report, not for borders. One font: MeMap Sans. */
 .raised-btn { display: inline-flex; height: 56px; align-items: center; gap: 8px; border-radius: 9999px; padding: 0 28px; background: hsl(var(--coin-teal)); color: #fff;
-  font-size: 17px; font-weight: 800; box-shadow: 0 5px 0 hsl(var(--lip-teal)); transition: transform .1s ease-out, box-shadow .1s ease-out; }
+  font-size: var(--fs-main); font-weight: 800; box-shadow: 0 5px 0 hsl(var(--lip-teal)); transition: transform .1s ease-out, box-shadow .1s ease-out; }
 .raised-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 hsl(var(--lip-teal)); }
-.raised-btn.is-small { height: 50px; font-size: 16px; box-shadow: 0 4px 0 hsl(var(--lip-teal)); }
+.raised-btn.is-small { height: 50px; font-size: var(--fs-main); box-shadow: 0 4px 0 hsl(var(--lip-teal)); }
 .raised-btn.is-small:active { box-shadow: 0 1px 0 hsl(var(--lip-teal)); }
 .raised-btn.is-gold { background: hsl(var(--coin-gold)); color: hsl(28 70% 16%); box-shadow: 0 4px 0 hsl(var(--lip-gold)); }
 .raised-btn.is-gold:active { box-shadow: 0 1px 0 hsl(var(--lip-gold)); }
@@ -2277,13 +2292,13 @@ html[data-ui="new"] .onb button[class~="bg-primary"][class~="rounded-full"]:acti
 .raised-btn.is-icon { width: 44px; height: 44px; padding: 0; justify-content: center; box-shadow: 0 3px 0 hsl(var(--lip-teal)); }
 .raised-btn.is-icon:active { box-shadow: 0 1px 0 hsl(var(--lip-teal)); transform: translateY(2px); }
 .quiet-btn { display: inline-flex; height: 44px; align-items: center; justify-content: center; gap: 8px; border-radius: 9999px; padding: 0 20px;
-  background: hsl(var(--foreground) / 0.06); color: hsl(var(--foreground)); font-size: 15px; font-weight: 700; transition: transform .1s ease-out; }
+  background: hsl(var(--foreground) / 0.06); color: hsl(var(--foreground)); font-size: var(--fs-main); font-weight: 700; transition: transform .1s ease-out; }
 .quiet-btn:active { transform: scale(0.98); }
 .seg { display: inline-flex; border-radius: 9999px; background: hsl(var(--foreground) / 0.06); padding: 2px; }
 .chip { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; height: 40px; border-radius: 9999px; padding: 0 16px;
-  border: 1px solid transparent; background: hsl(var(--foreground) / 0.06); color: hsl(var(--muted-foreground)); font-size: 15px; font-weight: 600;
+  border: 1px solid transparent; background: hsl(var(--foreground) / 0.06); color: hsl(var(--muted-foreground)); font-size: var(--fs-main); font-weight: 600;
   transition: background-color .15s, color .15s, box-shadow .15s; }
-.seg .chip { background: transparent; height: 32px; padding: 0 14px; font-size: 14px; font-weight: 700; }
+.seg .chip { background: transparent; height: 32px; padding: 0 14px; font-size: var(--fs-main); font-weight: 700; }
 .chip.has-icon { padding: 0 14px 0 5px; }
 .chip.is-on, .seg .chip.is-on { background: hsl(var(--surface) / var(--surface-alpha, 1)); border-color: var(--surface-border, transparent); box-shadow: var(--surface-shadow);
   color: hsl(var(--foreground)); font-weight: 700; }
@@ -2357,17 +2372,17 @@ html[data-ui="new"][data-theme="aurora"] .missed-day { background: hsl(var(--sur
 /* the Start bubble over her step (StartBubble) */
 .path-start { transform: translate(-50%, -100%); transition: transform 120ms ease-out; }
 .path-start:active { transform: translate(-50%, -100%) scale(.95); }
-.path-start-body { position: relative; display: block; height: 46px; padding: 0 20px; border-radius: 16px; background: #fff; color: hsl(var(--coin-teal)); font-size: 18px; font-weight: 800; line-height: 46px; white-space: nowrap;
+.path-start-body { position: relative; display: block; height: 46px; padding: 0 20px; border-radius: 16px; background: #fff; color: hsl(var(--coin-teal)); font-size: var(--fs-main); font-weight: 800; line-height: 46px; white-space: nowrap;
   box-shadow: 0 10px 22px -12px rgba(16, 42, 56, .55); animation: pathStartBob 2.4s ease-in-out infinite; }
 .path-start-body::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 14px; height: 14px; margin-left: -7px; background: inherit; border-radius: 0 0 4px 0; transform: rotate(45deg); }
 html[data-ui="new"][data-theme="aurora"] .path-start-body { background: hsl(var(--surface)); color: #8FE3D2; box-shadow: 0 10px 22px -12px rgba(0, 0, 0, .7); }
 /* a second line under Start (a morning's questions: "You can change them tonight", Dec 6 2026) */
 .path-start-body.has-note { height: auto; padding: 8px 18px 9px; line-height: 1.1; white-space: nowrap; }
-.path-start-note { display: block; margin-top: 3px; font-size: 13px; font-weight: 700; color: hsl(var(--foreground) / .6); }
+.path-start-note { display: block; margin-top: 3px; font-size: var(--fs-small); font-weight: 700; color: hsl(var(--foreground) / .6); }
 html[data-ui="new"][data-theme="aurora"] .path-start-note { color: hsl(0 0% 100% / .7); }
 @keyframes pathStartBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .path-start-body { animation: none; } }
-.path-week-label { margin: 0 auto; width: fit-content; padding: 4px 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--foreground) / .55); }
+.path-week-label { margin: 0 auto; width: fit-content; padding: 4px 0; font-size: var(--fs-small); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--foreground) / .55); }
 [data-far], [data-far] * { pointer-events: none !important; }
 header h1 { transition: opacity 200ms ease; }
 /* A day/night switch cross-fades (switchTheme in src/lib/theme.ts). */
@@ -2424,7 +2439,7 @@ html[data-ui="new"][data-cb="1"] .rounded-full[style*="var(--balanced)"] { backg
 /* a link's sign on its route: opens the link card (LinkSheet) */
 /* a link inside one island (board 75) */
 .planet-map-isle .inner-loop { position: absolute; left: 14%; right: 14%; top: -6%; height: 34%; width: 72%; pointer-events: none; z-index: 1; overflow: visible; }
-.inner-chip { height: 28px; width: 60px; border-radius: 14px; background: #fff; color: hsl(var(--data-a)); display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 800;
+.inner-chip { height: 28px; width: 60px; border-radius: 14px; background: #fff; color: hsl(var(--data-a)); display: flex; align-items: center; justify-content: center; gap: 3px; font-size: var(--fs-small); font-weight: 800;
   box-shadow: 0 6px 14px -8px rgba(20, 50, 90, .55); }
 html[data-ui="new"][data-theme="aurora"] .inner-chip { background: hsl(var(--surface)); }
 /* the trust line on the first screen (onboarding v7) */
@@ -2453,7 +2468,7 @@ html[data-ui="new"][data-theme="aurora"] .planet-isle .main-glow { background: r
 .planet-map-isle .new-tool { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 14px; background: #fff; color: hsl(var(--coin-teal));
   display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px -10px rgba(20, 40, 90, .55); }
 html[data-ui="new"][data-theme="aurora"] .planet-map-isle .new-tool { background: hsl(var(--surface)); }
-.planet-map-isle .new-tool-cap { position: absolute; left: 50%; top: calc(42% + 30px); transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 800; color: hsl(var(--muted-foreground)); }
+.planet-map-isle .new-tool-cap { position: absolute; left: 50%; top: calc(42% + 30px); transform: translateX(-50%); white-space: nowrap; font-size: var(--fs-small); font-weight: 800; color: hsl(var(--muted-foreground)); }
 /* the language button on the first screen: a soft teal ring so it's noticed (Nov 6 2026) */
 .lang-btn { box-shadow: 0 0 0 2px hsl(var(--coin-teal) / 0.35), 0 8px 18px -12px rgba(20, 40, 90, .45); }
 /* 22px since Nov 15 2026 (her note: the circles were too big and always somewhere odd) */
@@ -2521,14 +2536,14 @@ html[data-ui="new"][data-theme="aurora"] .planet-route { fill: #D8FFF6; stroke: 
 @keyframes planetBob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-3px) rotate(1.5deg); } }
 .planet-label { position: absolute; left: 0; top: 0; width: 180px; margin-left: -90px; display: flex; justify-content: center; will-change: transform, opacity; }
 .planet-label span { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px 0 9px; border-radius: 14px; background: rgba(255, 255, 255, .95);
-  color: #1E2A33; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 14px -8px rgba(20, 50, 90, .5); }
+  color: #1E2A33; font-size: var(--fs-small); font-weight: 700; white-space: nowrap; box-shadow: 0 6px 14px -8px rgba(20, 50, 90, .5); }
 /* a step's name on Today's path may wrap to a second line rather than run off the path (Nov 14 2026) */
 .path-label span { white-space: normal; height: auto; min-height: 28px; max-width: 176px; padding-top: 4px; padding-bottom: 4px; line-height: 1.25; text-align: center; justify-content: center; }
 html[data-ui="new"][data-theme="aurora"] .planet-label span { background: none; box-shadow: none; color: #F1F5FF; text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
 .planet-hint { position: absolute; left: 50%; bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 4; pointer-events: none;
   /* wraps inside the screen with side room (QA, Nov 8 2026: the RU pill ran edge to edge) */
   width: max-content; max-width: calc(100vw - 48px); text-align: center; line-height: 1.3;
-  border-radius: 999px; background: hsl(var(--surface) / .9); padding: 8px 14px; font-size: 14px; font-weight: 700; color: hsl(var(--foreground) / .7); }
+  border-radius: 999px; background: hsl(var(--surface) / .9); padding: 8px 14px; font-size: var(--fs-small); font-weight: 700; color: hsl(var(--foreground) / .7); }
 
 @media (prefers-reduced-motion: reduce) {
   main.snap-y { scroll-snap-type: none; }
@@ -2653,7 +2668,7 @@ svg .tour-pop { transform-box: fill-box; transform-origin: center; }
 @keyframes linkMomentNew { from { filter: drop-shadow(0 0 0 rgba(255, 220, 130, 0)); transform: translate(-50%, -94%); } to { filter: drop-shadow(0 0 10px rgba(255, 220, 130, .95)); transform: translate(-50%, -94%) scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .planet-isle .treasure.link-moment-new { animation: none; filter: drop-shadow(0 0 8px rgba(255, 220, 130, .9)); } }
 .tour-link-under { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-.tour-link-count { display: inline-block; border-radius: 999px; background: #fff; padding: 4px 10px; font-size: 14px; font-weight: 800; color: hsl(var(--coin-teal)); font-variant-numeric: tabular-nums; box-shadow: 0 6px 16px -6px rgba(20, 40, 90, .5); animation: tourPop .45s cubic-bezier(.22, 1, .36, 1) both; }
+.tour-link-count { display: inline-block; border-radius: 999px; background: #fff; padding: 4px 10px; font-size: var(--fs-small); font-weight: 800; color: hsl(var(--coin-teal)); font-variant-numeric: tabular-nums; box-shadow: 0 6px 16px -6px rgba(20, 40, 90, .5); animation: tourPop .45s cubic-bezier(.22, 1, .36, 1) both; }
 .tour-link-chip { position: absolute; display: flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 999px; background: #fff; color: hsl(var(--coin-teal)); box-shadow: 0 6px 16px -6px rgba(20, 40, 90, .5); }
 @keyframes tourFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tourPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .55); } 100% { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0); } }
@@ -2668,8 +2683,8 @@ svg .tour-pop { transform-box: fill-box; transform-origin: center; }
 }
 
 /* What a line is (Nov 9 2026, KindTag.tsx): Finding amber, Task teal, Question indigo */
-.kind-tag { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; line-height: 1.25; }
-.kind-tag .kind-extra { font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; color: hsl(var(--muted-foreground)); }
+.kind-tag { display: flex; align-items: center; gap: 6px; font-size: var(--fs-small); font-weight: 800; text-transform: uppercase; letter-spacing: .07em; line-height: 1.25; }
+.kind-tag .kind-extra { font-size: var(--fs-small); font-weight: 700; text-transform: none; letter-spacing: 0; color: hsl(var(--muted-foreground)); }
 .kind-task { color: hsl(var(--coin-teal)); }
 .kind-question { color: hsl(var(--data-a)); }
 .kind-finding { color: hsl(28 78% 42%); }

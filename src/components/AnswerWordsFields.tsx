@@ -24,17 +24,17 @@ export const AnswerWordsFields = ({ value, onChange, label }: { value: AnswerWor
   const { t } = useTranslation();
   const field = (k: "yes" | "no") => (
     <label className="flex h-12 items-center gap-2.5 rounded-2xl bg-foreground/[0.06] pl-2 pr-3">
-      <span className="flex h-8 min-w-[52px] items-center justify-center rounded-xl bg-background px-2 text-[14px] font-bold">{t(`answerWords.${k}`)}</span>
+      <span className="flex h-8 min-w-[52px] items-center justify-center rounded-xl bg-background px-2 text-ms-small font-bold">{t(`answerWords.${k}`)}</span>
       <input value={value[k] ?? ""} onChange={(e) => onChange({ ...value, [k]: e.target.value.slice(0, 40) })} placeholder={t(`answerWords.ph${k === "yes" ? "Yes" : "No"}`)}
-        aria-label={`${t("answerWords.title")}: ${t(`answerWords.${k}`)}`} className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-semibold outline-none placeholder:font-medium placeholder:text-muted-foreground" />
+        aria-label={`${t("answerWords.title")}: ${t(`answerWords.${k}`)}`} className="h-full min-w-0 flex-1 bg-transparent text-ms-main font-semibold outline-none placeholder:font-medium placeholder:text-muted-foreground" />
     </label>
   );
   const sample = (value.no || value.yes || "").trim();
   return (
     <div>
-      {label ? <p className="text-[16px] font-bold leading-snug">{label}</p> : <p className="text-[19px] font-semibold">{t("answerWords.title")}</p>}
+      {label ? <p className="text-ms-main font-bold leading-snug">{label}</p> : <p className="text-ms-main font-semibold">{t("answerWords.title")}</p>}
       <div className="mt-3 space-y-2">{field("yes")}{field("no")}</div>
-      {sample && <p className="mt-2 text-[14px] font-semibold text-muted-foreground">{t("answerWords.example", { w: sample })}</p>}
+      {sample && <p className="mt-2 text-ms-small font-semibold text-muted-foreground">{t("answerWords.example", { w: sample })}</p>}
     </div>
   );
 };
@@ -55,7 +55,7 @@ export const OwnWordsPrompt = ({ trackers }: { trackers: (Tracker | undefined)[]
   if (!open) {
     return (
       <button type="button" data-own-words={list.map((x) => x.id).join(" ")} onClick={() => { haptics.tap(); track("own_words_opened"); setOpen(true); }}
-        className="mt-1 flex min-h-[40px] items-center gap-2 text-left text-[15px] font-bold text-[hsl(var(--coin-teal))]">
+        className="mt-1 flex min-h-[40px] items-center gap-2 text-left text-ms-main font-bold text-[hsl(var(--coin-teal))]">
         <PenLine className="h-4 w-4 shrink-0" strokeWidth={2.6} />{t("answerWords.nameShort", { count: list.length })}
       </button>
     );

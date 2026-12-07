@@ -44,12 +44,12 @@ export const IslandThings = ({ island, islands, trackers, entries, pick, ...acts
         <button type="button" onClick={() => step(-1)} disabled={i === 0} aria-label={t("islandQ.prev")} className={arrow}>
           <ChevronLeft className="h-5 w-5" strokeWidth={2.4} />
         </button>
-        <p data-switcher-question className="min-w-0 flex-1 text-center text-[18px] font-bold leading-snug">{cardQuestion(tr)}</p>
+        <p data-switcher-question className="min-w-0 flex-1 text-center text-ms-main font-bold leading-snug">{cardQuestion(tr)}</p>
         <button type="button" onClick={() => step(1)} disabled={i === list.length - 1} aria-label={t("islandQ.next")} className={arrow}>
           <ChevronRight className="h-5 w-5" strokeWidth={2.4} />
         </button>
       </div>
-      <div className="mb-3 mt-0.5 flex flex-wrap items-center justify-center gap-x-2 text-[13px] font-bold">
+      <div className="mb-3 mt-0.5 flex flex-wrap items-center justify-center gap-x-2 text-ms-small font-bold">
         <span data-question-whose className={cn("inline-flex items-center gap-1", mine ? "text-[hsl(var(--coin-teal))]" : "text-muted-foreground")}>
           {mine && <Star className="h-3 w-3 fill-current" strokeWidth={2.4} />}
           {t(mine === "came" ? "islandQ.yoursCame" : mine === "own" ? "islandQ.yoursOwn" : "islandQ.suggested")}
@@ -65,7 +65,7 @@ export const IslandThings = ({ island, islands, trackers, entries, pick, ...acts
       {/* ▾: the island's questions, hers first; pick one, move or remove one, add one here */}
       <BottomSheet open={listOpen} onOpenChange={(o) => { if (!o) setListOpen(false); }} className="h-auto max-h-[85vh]" ariaTitle={t("islandQ.listTitle", { island: islandName(t, island.id) })}>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
-          <h2 className="pb-2 pr-10 pt-1 text-[22px] font-bold tracking-tight">{t("islandQ.listTitle", { island: islandName(t, island.id) })}</h2>
+          <h2 className="pb-2 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("islandQ.listTitle", { island: islandName(t, island.id) })}</h2>
           <IslandQuestions key={island.id} island={island} islands={islands} trackers={trackers} current={tr.id}
             onPick={(id) => { const k = list.findIndex((x) => x.id === id); if (k >= 0) setAt(k); setListOpen(false); }} />
         </div>
