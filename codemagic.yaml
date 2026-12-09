@@ -42,12 +42,13 @@ workflows:
         # didn't write the team into the .pbxproj.
         APPLE_TEAM_ID: "X4QQRGJ6C4"
       node: 22.11.0
-      # Pinned, never "latest" (Dec 3 2026): "latest" moved to Xcode 27.2 and build #74 crashed
-      # at launch on every phone. Apps built with the iOS 27 SDK must use the UIScene life
-      # cycle or iOS won't launch them (Apple TN3187), and this AppDelegate has no scenes yet.
-      # #71 (the approved 2.0) was built with 26.6. Move up only after adopting UIScene and
-      # trying the build in TestFlight; Apple will require the iOS 27 SDK for uploads in spring 2027.
-      xcode: 26.6
+      # Pinned, never "latest". Dec 3 2026: "latest" moved to Xcode 27.2 and build #74 crashed
+      # at launch on every phone: apps built with the iOS 27 SDK must use the UIScene life cycle
+      # (Apple TN3187). Dec 9 2026: the app now starts through a SceneDelegate (Capacitor 8.5.3,
+      # AppDelegate.swift + Info.plist UIApplicationSceneManifest), so it moves to 27.2. Apple
+      # requires the iOS 27 SDK for uploads from April 2027 (ITMS-90725 mail on every 26.x upload).
+      # The step "Launch on an iOS simulator" starts the app before upload and prints whether it lives.
+      xcode: 27.2
       cocoapods: default
 
     scripts:
@@ -123,6 +124,45 @@ workflows:
             echo "==> packageClassList after patch:"
             python3 -c "import json; print(json.load(open('$IOS_CFG')).get('packageClassList'))"
           fi
+
+      - name: Launch on an iOS simulator
+        script: |
+          # Build #74 (Xcode 27, no scenes) died at launch on every phone. Start this build on the
+          # newest simulator first: if it dies there, stop here, before anything reaches TestFlight.
+          # A simulator build keeps the app's entitlements (iCloud) without a profile. A build or
+          # install problem of the simulator itself only prints and goes on.
+          cd $CM_BUILD_DIR/ios/App
+          set +e
+          xcodebuild -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -configuration Release             -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/sim build > /tmp/sim-build.log 2>&1
+          if [ $? -ne 0 ]; then echo "SMOKE: simulator build failed (not blocking)"; grep -E "error:" /tmp/sim-build.log | head -20; tail -15 /tmp/sim-build.log; exit 0; fi
+          APP=$(find /tmp/sim/Build/Products -maxdepth 2 -name "App.app" | head -1)
+          PICK=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          ios = [r for r in d if 'SimRuntime.iOS-' in r and any('iPhone' in x['name'] for x in d[r])]
+          ios.sort(key=lambda r: [int(v) for v in r.split('iOS-')[-1].split('-')])
+          r = ios[-1]
+          print(next(x['udid'] for x in d[r] if 'iPhone' in x['name']), r.split('.')[-1])
+          ")
+          UDID=${PICK%% *}; RUNTIME=${PICK##* }
+          echo "==> simulator runtime $RUNTIME"
+          xcrun simctl boot "$UDID" 2>/dev/null; xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1
+          xcrun simctl install "$UDID" "$APP" || { echo "SMOKE: install failed"; exit 0; }
+          PID=$(xcrun simctl launch "$UDID" "$BUNDLE_ID" | awk '{print $NF}')
+          echo "==> launched, pid $PID"
+          sleep 20
+          xcrun simctl io "$UDID" screenshot /tmp/smoke-launch.png > /dev/null 2>&1
+          if kill -0 "$PID" 2>/dev/null; then
+            echo "SMOKE: alive after 20 s on $RUNTIME"
+          else
+            echo "SMOKE: DIED on $RUNTIME"
+            CR=$(ls -t ~/Library/Logs/DiagnosticReports/App* 2>/dev/null | head -1)
+            [ -n "$CR" ] && head -c 6000 "$CR" | grep -E "exception|Exception|reason|Termination|Thread 0|frame|App " | head -40
+            xcrun simctl shutdown "$UDID" > /dev/null 2>&1
+            exit 1
+          fi
+          xcrun simctl shutdown "$UDID" > /dev/null 2>&1
+          exit 0
 
       - name: Set up code signing
         script: |
@@ -273,6 +313,7 @@ workflows:
       - ios/App/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
       - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.app
+      - /tmp/smoke-launch.png
 
     publishing:
       app_store_connect:

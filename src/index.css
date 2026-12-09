@@ -2274,7 +2274,7 @@ html[data-ui="new"] .text-3xl, html[data-ui="new"] .text-4xl { font-size: var(--
    - Second button: .quiet-btn — grey.
    - Switches and filters: .chip on a grey ground; the chosen one is white
      and lifted, like Map | Globe (and a two-way switch: .seg around chips).
-   - A picked row: .pick-on (a teal ring) and .tick (a teal tick), never a
+   - A picked row: .pick-on (a teal ring inside its edge) and .tick (a teal tick), never a
      tinted background.
    - Icon circles: .icon-dot, grey with a teal icon.
    Teal is the one accent colour for controls; gold is for lit lighthouses
@@ -2334,7 +2334,8 @@ html[data-ui="new"][data-theme="aurora"] .settings-seg button[aria-pressed="true
 .onb-disc.is-link { background: #fff; color: hsl(232 62% 62%); box-shadow: 0 5px 0 #D3DAE8; }
 html[data-ui="new"][data-theme="aurora"] .onb-disc { background: rgba(70, 86, 160, .9); color: #c7cff5; box-shadow: 0 5px 0 rgba(40, 52, 110, .9); }
 @media (prefers-reduced-motion: reduce) { .onb-float, .onb-bob, .onb-rise, .onb-cloud-out { animation: none; } .onb-cloud-out { opacity: 0; } }
-.pick-on { box-shadow: 0 0 0 2px hsl(var(--coin-teal)), var(--surface-shadow) !important; }
+/* the ring sits inside the card's edge (her note, Dec 9 2026: in What helps the framed card ran into the next one) */
+.pick-on { box-shadow: inset 0 0 0 2px hsl(var(--coin-teal)), var(--surface-shadow) !important; }
 .tick { display: flex; width: 28px; height: 28px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; border: 2px solid hsl(var(--foreground) / 0.2); }
 .tick.is-on { border-color: hsl(var(--coin-teal)); background: hsl(var(--coin-teal)); color: #fff; }
 .icon-dot { display: flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; background: hsl(var(--foreground) / 0.06); color: hsl(var(--coin-teal)); }
@@ -2618,9 +2619,9 @@ html[data-ui="new"] .map-sea::-webkit-scrollbar { display: none; }
 .tour-shade { fill: rgba(14, 18, 44, .58); }
 .tour-cut { opacity: 0; transition: opacity .26s ease; }
 .tour-cut.is-open { opacity: 1; }
-.tour-ring { position: absolute; border-radius: 22px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .95); opacity: 0; transition: opacity .26s ease; pointer-events: none; }
-.tour-ring.is-on { opacity: 1; }
-.tour-ring::after { content: ""; position: absolute; inset: 0; border-radius: inherit; animation: tourPulse 1.8s ease-out 2; }
+/* an island's moment comes in slowly: the dim, then the soft light over the island (her note, Dec 9 2026: «резко») */
+.tour.is-soft .tour-veil { animation-duration: .7s; }
+.tour.is-soft .tour-cut { transition-duration: .7s; }
 /* while a tour card is up nothing under the dim keeps moving: the tiles' glow, the islands, the path (her phone, Nov 15 2026:
    «всё дёргается, особенно когда онбординг по World»; a phone redraws all of it under the full-screen dim) */
 /* no glow and no hint line while a tour card is up (her note, Nov 15 2026: the World tab's green frame showed during the
@@ -2653,12 +2654,15 @@ svg .tour-pop { transform-box: fill-box; transform-origin: center; }
    new one swells in, a soft burst */
 .grow-old { position: absolute; pointer-events: none; animation: growOld .9s .35s ease-in both; transform-origin: 50% 100%; }
 @keyframes growOld { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.85); } }
-.planet-isle.grow-pulse { animation: growPulse 1.1s .45s cubic-bezier(.22, 1, .36, 1) both; transform-origin: 50% 85%; }
+/* the pulse is on the picture, never on the island itself: on the globe the island's place is its transform, and the
+   pulse took it away (her phone, Dec 9 2026: the island jumped into the corner behind the card and the light framed an
+   empty sea with its name) */
+.grow-pulse img.island-art { animation: growPulse 1.1s .45s cubic-bezier(.22, 1, .36, 1) both; transform-origin: 50% 85%; }
 @keyframes growPulse { 0% { transform: scale(.88); } 55% { transform: scale(1.08); } 100% { transform: none; } }
 .grow-burst { position: absolute; width: 20px; height: 20px; margin: -10px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 3px rgba(255, 236, 170, .9); animation: growBurst 1s .5s ease-out both; }
 @keyframes growBurst { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(9); } }
 .grow-spark { position: absolute; width: 38px; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .grow-old { animation: none; opacity: 0; } .planet-isle.grow-pulse, .grow-burst { animation: none; } .grow-burst { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .grow-old { animation: none; opacity: 0; } .grow-pulse img.island-art, .grow-burst { animation: none; } .grow-burst { opacity: 0; } }
 /* the next treasure on "Done for today" (Nov 6 2026): tonight's dot lights up */
 .next-treasure { background: hsl(var(--foreground) / 0.04); }
 .next-treasure:active { transform: scale(.98); }
@@ -2671,8 +2675,7 @@ svg .tour-pop { transform-box: fill-box; transform-origin: center; }
 .tour-link-count { display: inline-block; border-radius: 999px; background: #fff; padding: 4px 10px; font-size: var(--fs-small); font-weight: 800; color: hsl(var(--coin-teal)); font-variant-numeric: tabular-nums; box-shadow: 0 6px 16px -6px rgba(20, 40, 90, .5); animation: tourPop .45s cubic-bezier(.22, 1, .36, 1) both; }
 .tour-link-chip { position: absolute; display: flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 999px; background: #fff; color: hsl(var(--coin-teal)); box-shadow: 0 6px 16px -6px rgba(20, 40, 90, .5); }
 @keyframes tourFade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes tourPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .55); } 100% { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0); } }
-@media (prefers-reduced-motion: reduce) { .tour-veil, .tour-ring::after, .tour-pop, .tour-glow, .tour-caret { animation: none; } .tour-draw { animation: none; stroke-dashoffset: 0; } .tour-cut, .tour-ring, .tour-card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tour-veil, .tour-pop, .tour-glow, .tour-caret { animation: none; } .tour-draw { animation: none; stroke-dashoffset: 0; } .tour-cut, .tour-card { transition: none; } }
 .planet-label.is-static { position: static; width: auto; margin-left: 0; }
 .planet-label .is-new { color: hsl(var(--muted-foreground)); }
 

@@ -549,14 +549,15 @@ export const AppTour = () => {
           page never flashes between stops */}
       <svg className="tour-veil" aria-hidden="true">
         <defs>
+          {/* soft edges, no white frame (her note, Dec 9 2026: the frames looked like a bug) */}
+          <filter id="tour-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" /></filter>
           <mask id="tour-mask">
             <rect width="100%" height="100%" fill="white" />
-            {hole && <rect className={cn("tour-cut", lit && "is-open")} x={hole.x} y={hole.y} width={hole.w} height={hole.h} rx={22} fill="black" />}
+            {hole && <rect className={cn("tour-cut", lit && "is-open")} x={hole.x - 6} y={hole.y - 6} width={hole.w + 12} height={hole.h + 12} rx={26} fill="black" filter="url(#tour-soft)" />}
           </mask>
         </defs>
         <rect width="100%" height="100%" className="tour-shade" mask="url(#tour-mask)" />
       </svg>
-      {hole && <div className={cn("tour-ring", lit && "is-on")} style={{ left: hole.x, top: hole.y, width: hole.w, height: hole.h }} />}
       {linkDots && lit && (
         <div key={view.at} aria-hidden="true">
           <svg className="tour-link">

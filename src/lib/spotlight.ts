@@ -10,12 +10,33 @@ export const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms))
 /** Turns the globe so these islands face her (PlanetGlobe), then waits for it to settle. */
 export const focusGlobe = async (ids: string[]) => { window.dispatchEvent(new CustomEvent("memap-globe-focus", { detail: { ids } })); await wait(720); };
 export const frames = (n: number) => new Promise<void>((r) => { const go = (k: number) => (k <= 0 ? r() : requestAnimationFrame(() => go(k - 1))); go(n); });
+// her last touch anywhere (Dec 9 2026, her phone: she was turning the globe and "Your island grew" jumped in, sudden,
+// in a square): the World's own moments never start under her finger, only after a few calm seconds
+let lastTouch = 0, fingerDown = false;
+if (typeof window !== "undefined") {
+  const opt = { capture: true, passive: true } as const;
+  const at = () => { lastTouch = Date.now(); };
+  window.addEventListener("pointerdown", () => { fingerDown = true; at(); }, opt);
+  window.addEventListener("pointerup", () => { fingerDown = false; at(); }, opt);
+  window.addEventListener("pointercancel", () => { fingerDown = false; at(); }, opt);
+  window.addEventListener("pointermove", () => { if (fingerDown) at(); }, opt);
+  window.addEventListener("wheel", at, opt);
+}
+const CALM_MS = 2500;
+/** She touched the screen after this time (or her finger is on it now). */
+export const touchedSince = (t: number) => fingerDown || lastTouch > t;
+/** A sheet, a card or another moment is open: any dialog but the one inside `own`. */
+export const otherDialog = (own?: Element | null) => [...document.querySelectorAll('[role="dialog"]')].some((d) => !own || !own.contains(d));
+/** A World moment put off (a sheet opened over it, or she touched the screen while it got ready): it comes back once
+ *  the World is clear and calm, and only while she is still on the World (never pulls her back from another tab). */
+export const later = (event: string, detail?: unknown): (() => void) =>
+  whenClear(() => { if (document.querySelector("[data-isle]")) window.dispatchEvent(new CustomEvent(event, { detail })); }, 900);
 /** Starts one of the World's own moments only over a clear page (her phone, Dec 9 2026: a step opened "When to act" on
  *  the World, and "Your island grew" lit a square over the sheet, where the island stood under it): waits while a
  *  sheet, a card or another moment is open, looking twice a second. Returns how to call it off. */
 export const whenClear = (go: () => void, delay: number): (() => void) => {
   let id = 0;
-  const check = () => { if (document.querySelector('[role="dialog"]')) id = window.setTimeout(check, 500); else go(); };
+  const check = () => { if (otherDialog() || fingerDown || Date.now() - lastTouch < CALM_MS) id = window.setTimeout(check, 500); else go(); };
   id = window.setTimeout(check, delay);
   return () => window.clearTimeout(id);
 };

@@ -18,7 +18,7 @@ import { getEntries, getTrackers } from "@/lib/storage";
 import { buildIslands, buildRoutes, type Route } from "@/lib/islands";
 import { linkCount, linkHead } from "@/lib/linkText";
 import { firstLinkState, markFirstLinkSeen } from "@/lib/firstLink";
-import { findTarget, focusGlobe, frames, isleRects, union, wait } from "@/lib/spotlight";
+import { findTarget, focusGlobe, frames, isleRects, later, otherDialog, touchedSince, union, wait } from "@/lib/spotlight";
 import { track } from "@/lib/analytics";
 
 interface Shown { route: Route; titles: [string, string]; rect: DOMRect }
@@ -32,12 +32,16 @@ export const LinkMoment = () => {
   const busy = useRef(false);
   const viewBefore = useRef<string | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const putOff = useRef<(() => void) | null>(null);
   const [cardH, setCardH] = useState(300);
 
   useEffect(() => {
     const run = async () => {
       if (busy.current) return;
       busy.current = true;
+      putOff.current?.(); putOff.current = null;
+      const t0 = Date.now();
       const [trackers, entries] = await Promise.all([getTrackers(), getEntries()]);
       const routes = buildRoutes(trackers, entries, buildIslands(trackers, entries));
       const { route } = firstLinkState(routes, entries.length > 0);
@@ -65,6 +69,8 @@ export const LinkMoment = () => {
         await frames(2); await wait(80);
         r = union(isleRects([ea, eb]));
       }
+      // a sheet opened, or she touched the screen, while it got ready: not now, it comes back once the World is clear
+      if (otherDialog() || touchedSince(t0)) { busy.current = false; putOff.current = later("memap-link-moment"); return; }
       const byId = new Map(trackers.map((x) => [x.id, x]));
       const of = (id: string) => byId.get(id);
       setShown({ route, titles: [linkHead(t, route, of), linkCount(t, route)], rect: r });
@@ -75,8 +81,21 @@ export const LinkMoment = () => {
       cardTimer.current = window.setTimeout(() => setCardOn(true), 2300);
     };
     window.addEventListener("memap-link-moment", run);
-    return () => window.removeEventListener("memap-link-moment", run);
+    return () => { window.removeEventListener("memap-link-moment", run); putOff.current?.(); };
   }, []);
+  // a sheet opened over the moment: it steps aside, unseen, and comes back once the World is clear
+  useEffect(() => {
+    if (!shown) return;
+    const id = window.setInterval(() => {
+      if (!otherDialog(rootRef.current)) return;
+      window.clearTimeout(cardTimer.current);
+      document.documentElement.classList.remove("link-moment-on");
+      document.querySelectorAll(".link-moment-new").forEach((el) => el.classList.remove("link-moment-new"));
+      setCardOn(false); setShown(null); busy.current = false;
+      putOff.current = later("memap-link-moment");
+    }, 300);
+    return () => window.clearInterval(id);
+  }, [shown]);
   useLayoutEffect(() => { if (cardRef.current) setCardH(cardRef.current.offsetHeight); }, [shown]);
 
   if (!shown) return null;
@@ -105,7 +124,7 @@ export const LinkMoment = () => {
   const [head, count] = shown.titles;
 
   return createPortal(
-    <div data-link-moment className="tour fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label={t("firstLink.title")}>
+    <div ref={rootRef} data-link-moment className="tour fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label={t("firstLink.title")}>
       <div className="fixed left-4 right-4 mx-auto max-w-[380px]" style={place}>
         <div ref={cardRef} className={cn("tour-card surface rounded-[24px] px-5 pb-4 pt-4", !cardOn && "is-moving")}>
           <p className="text-ms-lead font-bold leading-tight tracking-tight">{t("firstLink.title")}</p>

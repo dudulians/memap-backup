@@ -802,7 +802,8 @@ export const WhatHelps = ({ trackers, entries, onResult, onPick, focusId, onFocu
     setOpen(null); setTick((k) => k + 1);
   };
   return (
-    <div className="space-y-2.5">
+    // a little more room between the cards (her note, Dec 9 2026: «расстояния между ними нет»)
+    <div className="space-y-3.5">
       {/* what she is trying, said first (her note, Nov 15 2026: «сразу там писать: вы сейчас пробуете то-то…») */}
       {running.length > 0 && <p data-now-trying className="px-1 text-ms-small font-extrabold uppercase tracking-[0.08em] text-muted-foreground">{t("experiment.nowTrying")}</p>}
       {running.map((x) => experimentOver(x) ? (
@@ -934,7 +935,7 @@ const ChangeSheet = ({ tracker, name, why, onClose, couplesOff, trackers = [], e
           <KindTag kind="task" className="mt-5" />
           <p className="mt-0.5 text-ms-lead font-bold leading-tight tracking-tight">{t(had ? "rules.instead" : "rules.plan")}</p>
         </div>
-        <div className="mt-4 space-y-2.5">
+        <div className="mt-4 space-y-3">
           {ideas.map((s) => {
             const on = pick === s;
             return (

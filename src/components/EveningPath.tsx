@@ -1570,7 +1570,8 @@ export const EveningPath = ({
             const isToday = d === todayIso;
             const ahead = d > todayIso;
             const on = d === inView;
-            const letter = new Date(d + "T00:00:00").toLocaleDateString(lang, { weekday: "narrow" });
+            // two letters in Russian (Dec 9 2026, her note: «Ч, П, С, В… должны быть Пн, Пт, Сб»), one in English
+            const letter = lang.startsWith("ru") ? cap(new Date(d + "T00:00:00").toLocaleDateString(lang, { weekday: "short" }).replace(".", "")) : new Date(d + "T00:00:00").toLocaleDateString(lang, { weekday: "narrow" });
             const glow = done ? "shadow-[0_0_14px_5px_hsl(43_96%_58%/0.8)]" : isToday ? "shadow-[0_0_14px_5px_hsl(var(--coin-teal)/0.6)]" : "shadow-[0_0_14px_5px_rgba(255,255,255,0.95)]";
             return (
               <button key={d} type="button" data-strip-cell={d} aria-label={dayTitle(d)} aria-current={on ? "date" : undefined} onClick={() => goToDay(d)}

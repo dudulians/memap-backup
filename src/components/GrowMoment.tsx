@@ -13,7 +13,7 @@ import { haptics } from "@/lib/haptics";
 import { ASPECT, LADDER_WIDTH, STAGE_AT, STAGE_SCALE, art, artOf, toNextStage, islandEvenings, type Stage } from "@/lib/globeArt";
 import { islandName, isNightMap, mapPicFor, type IslandId } from "@/lib/islands";
 import { getEntries, getTrackers } from "@/lib/storage";
-import { findTarget, focusGlobe, frames, isleRects, union, wait } from "@/lib/spotlight";
+import { findTarget, focusGlobe, frames, isleRects, later, otherDialog, touchedSince, union, wait } from "@/lib/spotlight";
 import { markGrowSeen } from "@/lib/growMoment";
 import { track } from "@/lib/analytics";
 import { isPlayful } from "@/lib/playful";
@@ -30,6 +30,8 @@ export const GrowMoment = () => {
   const viewBefore = useRef<string | null>(null);
   const isleEl = useRef<HTMLElement | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const putOff = useRef<(() => void) | null>(null);
   const [cardH, setCardH] = useState(300);
 
   useEffect(() => {
@@ -38,6 +40,8 @@ export const GrowMoment = () => {
       // not with "Games and rewards" off (Nov 9 2026): the island just stands grown on the globe
       if (!d || busy.current || d.stage < 2 || !isPlayful()) return;
       busy.current = true;
+      putOff.current?.(); putOff.current = null;
+      const t0 = Date.now();
       const [trackers, entries] = await Promise.all([getTrackers(), getEntries()]);
       const days = islandEvenings(trackers, entries).get(d.island) ?? 0;
       window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "patterns" } }));
@@ -48,6 +52,9 @@ export const GrowMoment = () => {
       if (!el) { busy.current = false; return; }
       let r = union(isleRects([el]));
       if (r.top < 70 || r.bottom > window.innerHeight - 90) { el.scrollIntoView({ block: "center" }); await frames(2); await wait(120); r = union(isleRects([el])); }
+      // a sheet opened, or she touched the screen, while it got ready (a push opening What helps; her finger on the
+      // globe): not now, it comes back once the World is clear
+      if (otherDialog() || touchedSince(t0)) { busy.current = false; putOff.current = later("memap-grow-moment", d); return; }
       const pic = el.querySelector<HTMLElement>(".island-art:not([style*='display: none'])") ?? el;
       isleEl.current = el;
       el.classList.add("grow-pulse");
@@ -58,8 +65,20 @@ export const GrowMoment = () => {
       timer.current = window.setTimeout(() => setCardOn(true), 1700);
     };
     window.addEventListener("memap-grow-moment", run);
-    return () => window.removeEventListener("memap-grow-moment", run);
+    return () => { window.removeEventListener("memap-grow-moment", run); putOff.current?.(); };
   }, []);
+  // a sheet opened over the moment (a push's What helps came up a moment later): it steps aside, unseen, and comes back
+  useEffect(() => {
+    if (!shown) return;
+    const id = window.setInterval(() => {
+      if (!otherDialog(rootRef.current)) return;
+      window.clearTimeout(timer.current);
+      isleEl.current?.classList.remove("grow-pulse");
+      setLit(false); setCardOn(false); setShown(null); busy.current = false;
+      putOff.current = later("memap-grow-moment", { island: shown.island, stage: shown.stage });
+    }, 300);
+    return () => window.clearInterval(id);
+  }, [shown]);
   useLayoutEffect(() => { if (cardRef.current) setCardH(cardRef.current.offsetHeight); }, [shown]);
 
   if (!shown) return null;
@@ -90,17 +109,18 @@ export const GrowMoment = () => {
   const name = islandName(t, shown.island);
 
   return createPortal(
-    <div className="tour fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label={t("growMoment.title", { island: name })}>
+    <div ref={rootRef} className="tour is-soft fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label={t("growMoment.title", { island: name })}>
+      {/* a soft round light over the island, no frame (her note, Dec 9 2026: the white square looked like a bug) */}
       <svg className="tour-veil" aria-hidden="true">
         <defs>
+          <filter id="grow-moment-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16" /></filter>
           <mask id="grow-moment-mask">
             <rect width="100%" height="100%" fill="white" />
-            <rect className={cn("tour-cut", lit && "is-open")} x={hole.x} y={hole.y} width={hole.w} height={hole.h} rx={24} fill="black" />
+            <ellipse className={cn("tour-cut", lit && "is-open")} cx={hole.x + hole.w / 2} cy={hole.y + hole.h / 2} rx={hole.w * 0.62 + 14} ry={hole.h * 0.62 + 14} fill="black" filter="url(#grow-moment-soft)" />
           </mask>
         </defs>
         <rect width="100%" height="100%" className="tour-shade" mask="url(#grow-moment-mask)" />
       </svg>
-      <div className={cn("tour-ring", lit && "is-on")} style={{ left: hole.x, top: hole.y, width: hole.w, height: hole.h }} />
       {lit && (
         <div aria-hidden="true">
           <img className="grow-old" src={art(oldName, night)} alt="" style={oldBox} />

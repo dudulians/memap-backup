@@ -77,7 +77,7 @@ for (const run of ["evening", "daytime"]) {
     await p.waitForTimeout(1300);
     await shot(`tour${k}`);
     stops.push(await p.evaluate(() => {
-      const ring = document.querySelector(".tour-ring"), r = ring?.getBoundingClientRect();
+      const ring = document.querySelector(".tour mask .tour-cut"), r = ring?.getBoundingClientRect();
       return { card: document.querySelector("[data-tour-card]")?.innerText.replace(/\s+/g, " ").slice(0, 110), hole: r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] : null, tab: document.querySelector("nav [aria-current=page]")?.textContent, scroll: (() => { const m = document.querySelector("main"); const c = document.querySelector(".path-node.disc-current"); return m ? [Math.round(m.scrollTop), m.scrollHeight, m.clientHeight, c ? Math.round(c.getBoundingClientRect().top) : null, getComputedStyle(m).overflowY] : null; })() };
     }));
     await p.locator("[data-tour-card] button").last().click();
