@@ -5,6 +5,27 @@ import Speech
 import AVFoundation
 import CloudKit
 import AdServices
+import FacebookCore
+
+// Meta (Facebook / Instagram) ads: the SDK tells Meta only that the app was installed and
+// opened, so Meta counts the installs its ads bring and finds people like them. Her
+// decision, Dec 9 2026 («я все-таки хочу код для меты»). Kept small on purpose:
+// - no advertising id and no "Allow tracking" window (FacebookAdvertiserIDCollectionEnabled
+//   false in Info.plist, and again here);
+// - no screen titles or screen layouts (FBSDKAutoLogMetaDataEnabled /
+//   FBSDKAutoLogProductImprovementEnabled false), no custom events: nothing about anyone's days;
+// - SDK 18.0.3, pinned in codemagic.yaml: 18.1.0-19.0.1 ship an arm64e slice that can stop
+//   the app launching on iOS 17/18 after an App Store update (facebook-ios-sdk #3997).
+// Starts only when Info.plist holds a real client token, so a build without one sends nothing.
+enum MeMapMeta {
+    static func start(_ application: UIApplication, _ launchOptions: [UIApplication.LaunchOptionsKey: Any]?) {
+        guard let token = Bundle.main.object(forInfoDictionaryKey: "FacebookClientToken") as? String,
+              token.count > 8, !token.hasPrefix("FILL") else { return }
+        Settings.shared.isAdvertiserIDCollectionEnabled = false
+        Settings.shared.isAutoLogAppEventsEnabled = true
+        _ = ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+}
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -12,7 +33,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        MeMapMeta.start(application, launchOptions)
         return true
     }
 

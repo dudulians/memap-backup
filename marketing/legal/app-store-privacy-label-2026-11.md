@@ -29,6 +29,15 @@
 
 С 2.0.2 (7 дек. 2026, её «Да, добавляй»): новая установка в первую неделю спрашивает Apple через AdServices, была ли это реклама Apple Ads (`src/lib/attribution.ts`, `MeMapAttributionPlugin` в `AppDelegate.swift`). Это ответ самой Apple, без IDFA и без окна ATT, поэтому Tracking остаётся **No** (так же объявлено у Atlas 1.1.2). Добавить в App Privacy строку Advertising Data из таблицы выше **в тот же день, когда 2.0.2 уходит на проверку**, не раньше. Политику на сайте (обновлена 7 дек.) выложить на Netlify в день выхода 2.0.2.
 
+## Meta SDK (с 9 дек. 2026, её «я все-таки хочу код для меты»)
+В сборке с Meta SDK (FacebookCore 18.0.3, `MeMapMeta` в `AppDelegate.swift`, ключи в `Info.plist`) Meta получает: установка и открытие приложения (авто-события SDK), версия приложения, модель, язык и часовой пояс телефона, случайный anon_id SDK, IP. Не получает: IDFA (`FacebookAdvertiserIDCollectionEnabled` = false, окна ATT нет), названия и разметку экранов (`FBSDKAutoLogMetaDataEnabled`, `FBSDKAutoLogProductImprovementEnabled` = false), ничего о днях, вопросах, ответах, темах (своих событий в Meta не шлём).
+
+Что поменять в App Privacy **в тот день, когда сборка с Meta SDK уходит на проверку**:
+- **Usage Data → Product Interaction**: добавить цель **Third-Party Advertising** (к Analytics). Linked: No. Tracking: No.
+- **Identifiers → Device ID**: добавить цель **Third-Party Advertising** (anon_id SDK). Linked: No. Tracking: No.
+- **Location → Coarse Location**: добавить цель **Third-Party Advertising** (Meta видит IP). Linked: No. Tracking: No.
+- **Tracking** остаётся **No**: IDFA не читаем, окна ATT нет; без разрешения Meta использует данные только в сводном виде (Aggregated Event Measurement). Риск: проверка Apple может спросить про 5.1.2, раз в приложении SDK рекламной сети. Ответ на этот случай: SDK работает с выключенным сбором рекламного id, без ATT, только авто-события установки и открытия. Если Apple не примет такой ответ, остаётся два пути: окно «Разрешить отслеживание» и Tracking: Yes, или убрать SDK.
+
 ## Что ещё проверить в Connect
 - Privacy Policy URL: `https://memap-tracker.netlify.app/PRIVACY_POLICY.html`. Новый текст начнёт работать, когда папку `docs` снова перетащат на Netlify Drop.
 - В описании версии/скринах не обещать «no analytics» или «nothing leaves your phone» — правда звучит так: «your answers and notes stay on your phone».

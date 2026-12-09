@@ -87,6 +87,27 @@ workflows:
             grep "node_modules" "$PKG" || echo "(no node_modules lines)"
           fi
 
+          # Meta (Facebook) SDK for install counting in Meta ads (her decision, Dec 9 2026).
+          # `cap sync` rewrites Package.swift from npm plugins only, so add the package here,
+          # after the sync. Pinned to 18.0.3: 18.1.0-19.0.1 carry an arm64e slice that can stop
+          # the app launching on iOS 17/18 after an App Store update (facebook-ios-sdk #3997).
+          python3 - "$PKG" <<'PY'
+          import sys
+          p = sys.argv[1]; d = open(p).read()
+          dep = '.package(url: "https://github.com/meta/facebook-ios-sdk.git", exact: "18.0.3")'
+          prod = '.product(name: "FacebookCore", package: "facebook-ios-sdk")'
+          a = '.package(url: "https://github.com/ionic-team/capacitor-swift-pm.git"'
+          b = '.product(name: "Cordova", package: "capacitor-swift-pm")'
+          NL = chr(10)
+          if dep not in d:
+              i = d.index(a); j = d.index(NL, i); d = d[:j].rstrip(',') + ',' + NL + '        ' + dep + ',' + d[j:]
+          if prod not in d:
+              i = d.index(b) + len(b); d = d[:i] + ',' + NL + '                ' + prod + d[i:]
+          open(p, 'w').write(d)
+          PY
+          grep -q 'facebook-ios-sdk.git", exact: "18.0.3"' "$PKG" && grep -q 'name: "FacebookCore"' "$PKG" || { echo "!! Meta SDK not added to Package.swift"; cat "$PKG"; exit 1; }
+          echo "==> Package.swift with the Meta SDK:"; cat "$PKG"
+
           # `cap sync ios` regenerates ios/App/App/capacitor.config.json,
           # auto-populating packageClassList from npm packages only.
           # That wipes our entry for the host-app CoreHapticsPlugin
@@ -232,6 +253,21 @@ workflows:
           echo "==> signed entitlements:"; plutil -p /tmp/app-ent.plist 2>/dev/null || cat /tmp/app-ent.plist
           grep -q "iCloud.com.uliana.memap" /tmp/app-ent.plist && grep -q "CloudKit" /tmp/app-ent.plist || { echo "!! The signed app has no iCloud entitlements: not uploading"; exit 1; }
           grep -q "Production" /tmp/app-ent.plist || echo "(note: no Production container environment in the signed app)"
+          # Meta SDK: its frameworks come in through CapApp-SPM, so make sure Xcode embedded them
+          # (a missing one would crash the app at launch) and that none carries arm64e (#3997).
+          for FW in FBSDKCoreKit FBSDKCoreKit_Basics FBAEMKit; do
+            BIN="$APP/Frameworks/$FW.framework/$FW"
+            if [ -f "$BIN" ]; then
+              ARCHS=$(lipo -archs "$BIN"); echo "==> $FW: $ARCHS"
+              case " $ARCHS " in *" arm64e "*) echo "!! $FW has an arm64e slice: not uploading"; exit 1;; esac
+            elif otool -L "$APP/$(basename "$APP" .app)" | grep -q "$FW"; then
+              echo "!! The app links $FW but it is not inside the app: not uploading"; exit 1
+            else
+              echo "==> $FW: linked statically or not used"
+            fi
+          done
+          grep -q "FacebookClientToken" "$APP/Info.plist" 2>/dev/null || plutil -p "$APP/Info.plist" | grep -q FacebookClientToken || { echo "!! No FacebookClientToken in the app"; exit 1; }
+          plutil -p "$APP/Info.plist" | grep -q 'FacebookClientToken" => "FILL' && echo "(note: Meta client token not filled in yet: the SDK stays off in this build)" || true
 
     artifacts:
       - ios/App/build/ios/ipa/*.ipa
