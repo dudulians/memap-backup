@@ -14,6 +14,7 @@ import { Tracker, TrackerEntry } from "@/types/tracker";
 import { getTrackers, getEntries } from "@/lib/storage";
 import { firstLinkState } from "@/lib/firstLink";
 import { growSeen } from "@/lib/growMoment";
+import { whenClear } from "@/lib/spotlight";
 import { grewToday } from "@/lib/globeArt";
 import { buildInnerLinks, buildIslands, buildRoutes, IslandId, islandName, isOwnIsland, linkCardCount, linkWorthShowing, LINKS_TOP, mapPic, type Route } from "@/lib/islands";
 import { computeCorrelations } from "@/lib/correlations";
@@ -190,15 +191,14 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
     if (!loaded || entries.length === 0 || firstLinkState(routes, true).route) return;
     const g = grewToday(trackers, entries).find((x) => x.stage >= 2 && !growSeen(x.island, x.stage));
     if (!g) return;
-    const id = window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-grow-moment", { detail: g })), 700);
-    return () => window.clearTimeout(id);
+    // not over a sheet: a step may have opened one on the World (Dec 9 2026); it plays once the World is clear
+    return whenClear(() => window.dispatchEvent(new CustomEvent("memap-grow-moment", { detail: g })), 700);
   }, [loaded, routes, trackers, entries]);
   // opening World the day her first link is found plays its moment (once)
   useEffect(() => {
     if (!loaded || entries.length === 0) return;
     if (!firstLinkState(routes, true).route) return;
-    const id = window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-link-moment")), 650);
-    return () => window.clearTimeout(id);
+    return whenClear(() => window.dispatchEvent(new CustomEvent("memap-link-moment")), 650);
   }, [loaded, routes, entries.length]);
   const island = open ? islands.find((i) => i.id === open) : undefined;
   // How much of each island is answered today: a calm ring by its name.

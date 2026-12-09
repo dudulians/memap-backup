@@ -10,6 +10,15 @@ export const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms))
 /** Turns the globe so these islands face her (PlanetGlobe), then waits for it to settle. */
 export const focusGlobe = async (ids: string[]) => { window.dispatchEvent(new CustomEvent("memap-globe-focus", { detail: { ids } })); await wait(720); };
 export const frames = (n: number) => new Promise<void>((r) => { const go = (k: number) => (k <= 0 ? r() : requestAnimationFrame(() => go(k - 1))); go(n); });
+/** Starts one of the World's own moments only over a clear page (her phone, Dec 9 2026: a step opened "When to act" on
+ *  the World, and "Your island grew" lit a square over the sheet, where the island stood under it): waits while a
+ *  sheet, a card or another moment is open, looking twice a second. Returns how to call it off. */
+export const whenClear = (go: () => void, delay: number): (() => void) => {
+  let id = 0;
+  const check = () => { if (document.querySelector('[role="dialog"]')) id = window.setTimeout(check, 500); else go(); };
+  id = window.setTimeout(check, delay);
+  return () => window.clearTimeout(id);
+};
 export const findTarget = async (sel: string): Promise<HTMLElement | null> => {
   for (let i = 0; i < 60; i++) {
     const el = document.querySelector<HTMLElement>(sel);

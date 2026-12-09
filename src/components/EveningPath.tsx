@@ -48,6 +48,7 @@ import { linkWorthShowing } from "@/lib/islands";
 import { litTrackers, needOf } from "@/lib/lighthouses";
 import { isHardAnswer, isNeutralQuestion, islandDef, islandName, islandOf, mapPicFor, type IslandId } from "@/lib/islands";
 import { art, artOf, islandEvenings, stageOf, toNextStage } from "@/lib/globeArt";
+import { growSeen } from "@/lib/growMoment";
 import { islandHsl } from "@/lib/islandColors";
 import { NoteSheet, newDraft, type NoteDraft } from "@/components/NoteSheet";
 import { getDoorState, isoLocal } from "@/lib/doors";
@@ -480,8 +481,11 @@ export const EveningPath = ({
       };
     }
     const s = n.step;
-    // an island grew today: done already, with a sprout
-    if (s.kind === "grew") return { look: "done", icon: <Sprout className="h-6 w-6" strokeWidth={2.6} />, hue: hueOf(s), title: stepName(s) };
+    // an island grew today: a step to see it, with a sprout; gold once seen (Dec 9 2026)
+    if (s.kind === "grew") {
+      if (s.done) return { look: "done", icon: <Sprout className="h-6 w-6" strokeWidth={2.6} />, hue: hueOf(s), title: stepName(s) };
+      return { look: current ? "current" : "todo", icon: <Sprout className={current ? "h-10 w-10" : "h-6 w-6"} strokeWidth={2.2} />, hue: hueOf(s), title: stepName(s), action: current ? t("firstLink.see") : undefined };
+    }
     const Icon = s.kind === "task" ? TASK_ICON[s.task!] : s.kind === "game" ? Lightbulb : s.kind === "fill" ? CalendarDays
       : s.kind === "act" ? Lightbulb : s.kind === "test" ? FlaskConical : s.kind === "unload" ? Wind : s.kind === "report" ? FileBarChart2
       : s.kind === "discover" ? MapIcon : s.kind === "link" ? Link2 : s.kind === "tip" ? BookOpen : s.kind === "why" ? MessageCircleQuestion
@@ -948,6 +952,11 @@ export const EveningPath = ({
     }
     else if (s.kind === "link") window.dispatchEvent(new CustomEvent("memap-link-moment"));
     else if (s.kind === "tip") setTipOpen(s.tipId ?? null);
+    else if (s.kind === "grew") {
+      // the first island whose growing she hasn't seen yet; the light stays until each one has been seen
+      const g = (s.grew ?? []).find((x) => x.stage >= 2 && !growSeen(x.island, x.stage)) ?? s.grew?.[0];
+      if (g) window.dispatchEvent(new CustomEvent("memap-grow-moment", { detail: { island: g.island, stage: g.stage } }));
+    }
     else if (s.kind === "why") setWhyItems(whyPending.map((e) => ({ trackerId: e.trackerId, date: e.date })));
     else if (s.kind === "report") setChestOpen({ week: m.week - 1, dates: m.pastWeeks[m.week - 1]?.dates ?? [] });
     else if (s.kind === "task") onTask(s.task!);

@@ -15,6 +15,7 @@ import { pairOf } from "@/lib/findingForms";
 import { newLinkState } from "@/lib/newLinks";
 import { firstLinkState } from "@/lib/firstLink";
 import { grewToday } from "@/lib/globeArt";
+import { growSeen } from "@/lib/growMoment";
 import { getDoorState, isoLocal } from "@/lib/doors";
 import { eveningDates, eveningStreak } from "@/lib/eveningPath";
 import { litTrackers } from "@/lib/lighthouses";
@@ -846,9 +847,10 @@ export const pathModel = (trackers: Tracker[], entries: TrackerEntry[], now = ne
       steps.splice(step.done ? lastQ + 1 : boat >= 0 ? boat : steps.length, 0, step);
     }
   }
-  // An island that reached a new stage with today's answers: a step already
-  // done, right after the questions that grew it (her note, Nov 5 2026: one
-  // evening of answers should show progress by itself, no extra taps).
+  // An island that reached a new stage with today's answers: a light right after the questions that grew it.
+  // Gold only once its growing has been seen (her phone, Dec 9 2026: «жёлтые… я должна на него нажимать?» — gold is
+  // what she did, Nov 10 2026, yet this one stood gold before she ever saw it); until then it is the step to do, and
+  // "See it" plays the moment on her map. Opening World plays it too, and that counts as seen.
   // Several islands growing the same evening are one light (QA, Nov 8 2026: four stacked lights
   // "Your … island grew" for one event), after the last questions step that grew one of them.
   // Not with "Games and rewards" off (Nov 9 2026): the island still grows on the globe, quietly.
@@ -860,7 +862,9 @@ export const pathModel = (trackers: Tracker[], entries: TrackerEntry[], now = ne
       if (s.kind === "questions" && s.trackerIds.some((id) => { const t = byId.get(id); return !!t && isl.has(islandOf(t)); })) at = i;
     });
     const first = grown[0];
-    steps.splice(at >= 0 ? at + 1 : steps.length, 0, { id: grown.length === 1 ? `grew:${first.island}` : "grew:many", kind: "grew", island: first.island, stage: first.stage, grew: grown, trackerIds: [], answered: 0, done: true });
+    // a first stage has no moment to see (GrowMoment plays from stage 2)
+    const seen = grown.every((g) => g.stage < 2 || growSeen(g.island, g.stage));
+    steps.splice(at >= 0 ? at + 1 : steps.length, 0, { id: grown.length === 1 ? `grew:${first.island}` : "grew:many", kind: "grew", island: first.island, stage: first.stage, grew: grown, trackerIds: [], answered: 0, done: seen });
   }
 
   // A calm day (her "а что ты предлагаешь", Nov 8 2026; QA C16: the morning after week 1 jumped to
