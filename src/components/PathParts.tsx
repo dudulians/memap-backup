@@ -141,6 +141,7 @@ export const WeekStrip = ({
   answered,
   quiet,
   firstOffset = 0,
+  from,
   chest,
   onOpenDay,
   onOpenChest,
@@ -156,6 +157,9 @@ export const WeekStrip = ({
   quiet?: boolean;
   /** coming: days from today to this week's first day */
   firstOffset?: number;
+  /** past: the path's first day; in a first week that began mid-week the days before it aren't drawn
+   *  (weeks run Monday to Sunday, Dec 2026) */
+  from?: string;
   chest?: ChestRecord | null;
   onOpenDay?: (date: string) => void;
   onOpenChest?: () => void;
@@ -166,8 +170,10 @@ export const WeekStrip = ({
     const w = d.toLocaleDateString(lang, { weekday: "long" });
     return w.charAt(0).toUpperCase() + w.slice(1);
   };
-  const stops = useMemo(() => weekStops(width, [...Array(DAYS_PER_WEEK).fill(R_DAY), R_CHEST]), [width]);
-  const height = stops[DAYS_PER_WEEK].y + R_CHEST + 52;
+  const first = kind === "past" && from && dates ? Math.max(0, dates.findIndex((d) => d >= from)) : 0;
+  const n = DAYS_PER_WEEK - first;
+  const stops = useMemo(() => weekStops(width, [...Array(n).fill(R_DAY), R_CHEST]), [width, n]);
+  const height = stops[n].y + R_CHEST + 52;
   const day = (i: number) => {
     if (kind === "past" && dates?.[i]) return new Date(dates[i] + "T00:00:00");
     const d = new Date();
@@ -184,7 +190,8 @@ export const WeekStrip = ({
         </div>
       </div>
       <div className="path-box relative mx-auto mt-2 [overflow-x:clip]" style={{ width, height }}>
-        {stops.map((p, i) => {
+        {stops.map((p, j) => {
+          const i = first + j;
           if (i === DAYS_PER_WEEK && kind === "past" && quiet && !chest) {
             return (
               <div key={i} data-wheel data-cy={p.y} style={{ transformOrigin: `${p.x}px ${p.y}px` }}>

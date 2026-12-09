@@ -304,7 +304,7 @@ const YesIs = ({ hard, onPick }: { hard: boolean | null; onPick: (h: boolean) =>
       <div className="mt-2 grid grid-cols-2 gap-2.5">
         {[false, true].map((h) => (
           <button key={String(h)} type="button" onClick={() => { haptics.tap(); onPick(h); }} aria-pressed={hard === h} data-onb-interactive data-yes-is={h ? "hard" : "good"}
-            className={cn("flex h-14 items-center justify-center gap-2 rounded-2xl text-ms-main font-semibold", hard === h ? "surface pick-on font-bold" : "bg-foreground/[0.05]")}>
+            className={cn("flex h-14 items-center justify-center gap-2 rounded-[16px] text-ms-main font-semibold", hard === h ? "surface pick-on font-bold" : "bg-foreground/[0.05]")}>
             <img src={mapPic(h ? "thunder_cloud" : "sun")} alt="" width={28} height={28} className="object-contain" />
             {t(h ? "islands.hard" : "islands.good")}
           </button>

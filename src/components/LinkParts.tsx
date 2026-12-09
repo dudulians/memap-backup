@@ -178,7 +178,7 @@ export const OrderAsk = ({ r, of, tracked, readsNow }: { r: Pick<Route, "first" 
   const firstOf = (id: string) => (id === a.id ? answerPhrase(t, a, r.firstYes) : answerPhrase(t, b, r.secondYes));
   // the app's picked row (one look kit): a teal ring and a tick, never a tinted ground (her note, Nov 12 2026: the
   // first version, small grey chips under the dots, "я вообще не увидела этот вопрос")
-  const row = (on: boolean) => cn("flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-ms-main outline-none active:scale-[0.99]", on ? "surface pick-on font-bold" : "bg-foreground/[0.05] font-semibold");
+  const row = (on: boolean) => cn("flex min-h-12 w-full items-center gap-3 rounded-[16px] px-4 py-2.5 text-left text-ms-main outline-none active:scale-[0.99]", on ? "surface pick-on font-bold" : "bg-foreground/[0.05] font-semibold");
   const tick = (on: boolean) => <span aria-hidden="true" className={cn("tick", on && "is-on")}>{on && <Check className="h-4 w-4" strokeWidth={3} />}</span>;
   // the list stays as it was when "Not sure" was picked: an added question keeps its row, ticked
   const watch = chosen === "unsure" ? [...new Set([...watchKept, ...watchFor(a, b, tracked)])].slice(0, Math.max(2, watchKept.length)) : [];
@@ -193,7 +193,7 @@ export const OrderAsk = ({ r, of, tracked, readsNow }: { r: Pick<Route, "first" 
   const watchList = watch.length > 0 && (
     <div data-watch-list className="mt-4">
       <p className="text-ms-main font-bold leading-snug">{t("link.orderWatch")}</p>
-      <div className="mt-2 space-y-2">
+      <div className="mt-2 space-y-3">
         {watch.map((id) => { const f = findTemplate(id); if (!f) return null; const on = added.includes(id); return (
           <button key={id} type="button" data-watch={id} aria-pressed={on} onClick={() => void addWatch(id)} className={row(on)}>
             <span className="min-w-0 flex-1">{templateQuestion(f.template)}</span>
@@ -207,7 +207,7 @@ export const OrderAsk = ({ r, of, tracked, readsNow }: { r: Pick<Route, "first" 
   // answered: one picked row says what was chosen and what it did; "Change" opens the three rows again
   if (chosen && !editing) return (
     <div data-order-ask data-order-done className="mt-4 mb-1">
-      <div className="surface pick-on flex min-h-12 items-center gap-3 rounded-2xl px-4 py-2.5">
+      <div className="surface pick-on flex min-h-12 items-center gap-3 rounded-[16px] px-4 py-2.5">
         <span aria-hidden="true" className="tick is-on"><Check className="h-4 w-4" strokeWidth={3} /></span>
         <span data-order-mine className="min-w-0 flex-1 text-ms-main font-bold leading-snug">{chosen === "unsure" ? t("link.orderMineUnsure") : t("link.orderMine", { what: firstOf(chosen) })}</span>
         <button type="button" data-order-change onClick={() => { haptics.tap(); setEditing(true); }} className="shrink-0 text-ms-main font-bold text-[hsl(var(--coin-teal))]">{t("link.orderChange")}</button>
@@ -221,7 +221,7 @@ export const OrderAsk = ({ r, of, tracked, readsNow }: { r: Pick<Route, "first" 
   return (
     <div data-order-ask className="mt-5 mb-1">
       <p className="text-ms-main font-extrabold leading-snug tracking-tight">{t("link.orderAsk")}</p>
-      <div className="mt-2.5 space-y-2">
+      <div className="mt-2.5 space-y-3">
         <button type="button" data-order="first" aria-pressed={chosen === a.id} onClick={() => pick(a.id, "first")} className={row(chosen === a.id)}><span className="min-w-0 flex-1">{cap(t("link.orderFirst", { what: answerPhrase(t, a, r.firstYes) }))}</span>{tick(chosen === a.id)}</button>
         <button type="button" data-order="second" aria-pressed={chosen === b.id} onClick={() => pick(b.id, "second")} className={row(chosen === b.id)}><span className="min-w-0 flex-1">{cap(t("link.orderFirst", { what: answerPhrase(t, b, r.secondYes) }))}</span>{tick(chosen === b.id)}</button>
         <button type="button" data-order="unsure" aria-pressed={chosen === "unsure"} onClick={() => pick("unsure", "unsure")} className={row(chosen === "unsure")}><span className="min-w-0 flex-1">{t("link.orderUnsure")}</span>{tick(chosen === "unsure")}</button>

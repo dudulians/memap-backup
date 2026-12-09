@@ -131,6 +131,8 @@ export interface PathWeek {
 }
 
 export interface PathModel {
+  /** the day the path began: in its first week the days before it aren't on the path (weeks run Monday to Sunday) */
+  start: string;
   /** counted days before the path started (an old user's history), folded into one chip */
   prior: number;
   /** finished calendar weeks before this one, oldest first */
@@ -551,9 +553,37 @@ export const rewardFor = (week: number) => CHEST_REWARDS[week % CHEST_REWARDS.le
 export const CHEST_TITLES = ["explorer", "pathfinder", "navigator", "cartographer", "captain", "keeper", "legend"];
 export const titleFor = (week: number) => CHEST_TITLES[Math.min(week, CHEST_TITLES.length - 1)];
 
+/** Reports are kept under their week's number. Until Dec 2026 weeks ran from the path start's weekday (a path
+ *  begun on a Thursday had Thursday-to-Wednesday weeks); now they run Monday to Sunday. Each report moves to
+ *  the Monday week that holds its first day: those days are seven apart, so no two land in one week, and no
+ *  report lands in a week still to come. A report saved with another device's old numbers moves the same way.
+ *  Reports without days (kept, never on the path) keep their place. */
+const chestsByMonday = (all: Record<number, ChestRecord>): Record<number, ChestRecord> => {
+  let start: string | null = null;
+  try { start = localStorage.getItem(START_KEY); } catch { /* not yet */ }
+  if (!start) return all;
+  const monday = mondayOf(start);
+  const out: Record<number, ChestRecord> = {};
+  let moved = false;
+  // the latest opened first: in an odd clash it keeps the week, the other is kept off the path
+  const list = Object.entries(all).map(([k, r]) => ({ k: Number(k), r })).sort((a, b) => (b.r.openedAt ?? "").localeCompare(a.r.openedAt ?? ""));
+  const spare: ChestRecord[] = [];
+  for (const { k, r } of list) {
+    const first = r.dates?.[0];
+    const w = first && /^\d{4}-\d{2}-\d{2}$/.test(first) ? Math.floor(daysBetween(monday, first) / DAYS_PER_WEEK) : k;
+    if (w !== k) moved = true;
+    if (w < 0 && k >= 0) { spare.push(r); continue; }
+    if (out[w]) { spare.push(r); moved = true; continue; }
+    out[w] = r;
+  }
+  for (const r of spare) { let w = -1; while (out[w]) w--; out[w] = r; }
+  if (moved) { try { localStorage.setItem(CHESTS_KEY, JSON.stringify(out)); } catch { /* moved again next time */ } }
+  return out;
+};
+
 export const getChests = (): Record<number, ChestRecord> => {
   try {
-    return migrateChests(JSON.parse(localStorage.getItem(CHESTS_KEY) || "{}"));
+    return chestsByMonday(migrateChests(JSON.parse(localStorage.getItem(CHESTS_KEY) || "{}")));
   } catch {
     return {};
   }
@@ -572,12 +602,12 @@ const migrateChests = (all: Record<number, ChestRecord>): Record<number, ChestRe
   let start: string | null = null;
   try { start = localStorage.getItem(START_KEY); } catch { /* not yet */ }
   if (!start) return all; // the path's start isn't known yet: placed on a later load
-  const thisWeek = Math.floor(Math.max(0, daysBetween(start, isoLocal(new Date()))) / DAYS_PER_WEEK);
+  const thisWeek = Math.floor(Math.max(0, daysBetween(mondayOf(start), isoLocal(new Date()))) / DAYS_PER_WEEK);
   const out: Record<number, ChestRecord> = {};
   for (const [k, r] of Object.entries(all)) if (r.dates) out[Number(k)] = r;
   for (const { r } of old.sort((a, b) => b.k - a.k)) {
     const opened = /^\d{4}-\d{2}-\d{2}$/.test(r.openedAt ?? "") ? r.openedAt : isoLocal(new Date(r.openedAt));
-    const since = daysBetween(start, opened);
+    const since = daysBetween(mondayOf(start), opened);
     let w = !Number.isFinite(since) ? -1 : Math.floor((since - 1) / DAYS_PER_WEEK);
     if (w >= thisWeek) w = thisWeek - 1;
     while (w >= 0 && out[w]) w--;
@@ -598,22 +628,35 @@ export const saveChest = (week: number, rec: ChestRecord) => {
   }
 };
 
-/** Week w's seven calendar days from the path start. */
-const weekDatesOf = (start: string, w: number) => Array.from({ length: DAYS_PER_WEEK }, (_, i) => addDaysIso(start, w * DAYS_PER_WEEK + i));
+/** The Monday on or before a day. Weeks run Monday to Sunday (her note, Dec 9 2026: «верхнюю строку с
+ *  понедельника по воскресенье. Если человек зашел в четверг, ничего, с середины недели будет»), so the
+ *  first week of a path that began on a Thursday is Thursday to Sunday. */
+export const mondayOf = (iso: string) => {
+  const d = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+  return addDaysIso(iso, -((d.getDay() + 6) % 7));
+};
+
+/** Week w's seven calendar days, Monday to Sunday, counted from the path start's week. */
+const weekDatesOf = (start: string, w: number) => Array.from({ length: DAYS_PER_WEEK }, (_, i) => addDaysIso(mondayOf(start), w * DAYS_PER_WEEK + i));
+
+/** Evenings a week needs for its report: REPORT_MIN, or fewer in a first week that began late (from Friday on,
+ *  fewer than three evenings are left before Sunday). */
+const reportNeed = (start: string, w: number) => (w === 0 ? Math.min(REPORT_MIN, DAYS_PER_WEEK - daysBetween(mondayOf(start), start)) : REPORT_MIN);
 
 /** Where a day stands in its calendar week: the week, the day in it, and the week's report. */
 const weekState = (start: string, counted: Set<string>, today: string) => {
-  const since = Math.max(0, daysBetween(start, today));
+  const since = Math.max(0, daysBetween(mondayOf(start), today));
   const week = Math.floor(since / DAYS_PER_WEEK);
   const dayInWeek = since % DAYS_PER_WEEK;
   const weekDates = weekDatesOf(start, week);
   const pastInWeek = weekDates.slice(0, dayInWeek).filter((d) => counted.has(d));
   const todayCounted = counted.has(today);
-  // the week's report: the evening of its last day, with at least REPORT_MIN answered evenings
+  // the week's report: the evening of its last day (Sunday), with at least REPORT_MIN answered evenings
   const doneInWeek = pastInWeek.length + (todayCounted ? 1 : 0);
   const eveningsLeft = DAYS_PER_WEEK - dayInWeek - (todayCounted ? 1 : 0);
-  const weekComplete = eveningsLeft === 0 && doneInWeek >= REPORT_MIN;
-  const quietWeek = doneInWeek + eveningsLeft < REPORT_MIN;
+  const need = reportNeed(start, week);
+  const weekComplete = eveningsLeft === 0 && doneInWeek >= need;
+  const quietWeek = doneInWeek + eveningsLeft < need;
   const reportIn = eveningsLeft > 0 && !quietWeek ? eveningsLeft : null;
   return { week, dayInWeek, weekDates, pastInWeek, weekComplete, quietWeek, reportIn };
 };
@@ -651,11 +694,12 @@ export const pathModel = (trackers: Tracker[], entries: TrackerEntry[], now = ne
   const counted = new Set(all);
   // Calendar weeks from the path start (her note, Nov 9 2026: one missed evening shifted everything —
   // "Week 2 · 6 of 7" on a Monday, a report six days late): a week is seven days in a row, whatever was
-  // answered; "k of 7" counts its answered evenings; a missed day is just an empty dot.
+  // answered; "k of 7" counts its answered evenings; a missed day is just an empty dot. Since Dec 2026 the weeks
+  // run Monday to Sunday (mondayOf): the first one starts on the path's own day.
   const { week, dayInWeek, weekDates, pastInWeek, weekComplete, quietWeek, reportIn } = weekState(start, counted, today);
   const pastWeeks: PathWeek[] = Array.from({ length: week }, (_, w) => {
     const dates = weekDatesOf(start, w), answered = dates.filter((d) => counted.has(d));
-    return { dates, answered, quiet: answered.length < REPORT_MIN };
+    return { dates, answered, quiet: answered.length < reportNeed(start, w) };
   });
   // days to fill in if she remembers: the last 7 before today, since the path began
   const missedDays = Array.from({ length: DAYS_PER_WEEK }, (_, i) => addDaysIso(today, i - DAYS_PER_WEEK)).filter((d) => d >= start && !counted.has(d));
@@ -908,6 +952,7 @@ export const pathModel = (trackers: Tracker[], entries: TrackerEntry[], now = ne
   }
 
   return {
+    start,
     prior,
     pastWeeks,
     week,

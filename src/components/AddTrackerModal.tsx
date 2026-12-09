@@ -774,7 +774,7 @@ export const AddTrackerModal = ({
 
             {/* Theme chips */}
             {!searchQuery.trim() && (
-              <div className="-mx-5 px-5 flex gap-2 overflow-x-auto scrollbar-hide">
+              <div className="-mx-5 px-5 flex shrink-0 gap-2 overflow-x-auto scrollbar-hide">
                 {[{ id: "all", title: "" }, ...visibleGroups].map((group) => {
                   const on = selectedTheme === group.id;
                   return (

@@ -230,8 +230,9 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
               </div>
             )}
             <p className={cn("text-ms-title font-bold leading-tight tracking-tight", runningHere.length > 0 ? "mt-5" : "mt-2")}>{runningHere.length > 0 ? t("experiment.somethingElse") : t("experiment.ask", { count: EXPERIMENT_DAYS })}</p>
-            {/* Which island (from an action point: that question's island only) */}
-            <div className="-mx-6 mt-5 flex gap-2 overflow-x-auto px-6 scrollbar-hide">
+            {/* Which island (from an action point: that question's island only). shrink-0: a scroll row in a scrolling column
+                gave way to a long idea list and folded to nothing (r200) */}
+            <div className="-mx-6 mt-5 flex shrink-0 gap-2 overflow-x-auto px-6 scrollbar-hide">
               {islands.filter((isl) => (!plan && !forQ) || isl.id === island).map((isl) => (
                 <button key={isl.id} type="button" disabled={!!plan} onClick={() => { haptics.tap(); setIsland(isl.id); setIdea(null); }} aria-pressed={island === isl.id}
                   className={cn("chip has-icon", island === isl.id && "is-on")}>
@@ -242,7 +243,7 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
             </div>
             {/* Which change */}
             {island && (
-              <div className="mt-4 space-y-2.5">
+              <div className="mt-4 flex flex-col gap-3">
                 {/* an island's ideas under the question each is for, said plainly (her note, Nov 15 2026: the grey "For:" line under
                     each was not seen) */}
                 {[...choices].sort((a, b) => { const fa = forLine(a), fb = forLine(b); return fa === fb ? 0 : choices.findIndex((x) => forLine(x) === fa) - choices.findIndex((x) => forLine(x) === fb); }).map((k, i, list) => {
@@ -250,9 +251,9 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
                   const head = forLine(k), newHead = !!head && (i === 0 || forLine(list[i - 1]) !== head);
                   return (
                     <div key={k} className="contents">
-                    {newHead && <p data-idea-for className={cn("px-1 text-ms-main font-bold text-[hsl(var(--coin-teal))]", i > 0 && "pt-2")}>{head}</p>}
+                    {newHead && <p data-idea-for className={cn("-mb-1 px-1 text-ms-main font-bold text-[hsl(var(--coin-teal))]", i > 0 && "pt-2")}>{head}</p>}
                     <button type="button" onClick={() => { haptics.tap(); setIdea(k); setOwn(""); }} aria-pressed={on}
-                      className={cn("surface flex min-h-14 w-full items-center gap-3 rounded-2xl px-5 py-3 text-left text-ms-main outline-none transition-shadow duration-150 active:scale-[0.99]", on ? "pick-on font-bold" : "font-semibold")}>
+                      className={cn("surface flex min-h-14 w-full items-center gap-3 rounded-[16px] px-5 py-3 text-left text-ms-main outline-none transition-shadow duration-150 active:scale-[0.99]", on ? "pick-on font-bold" : "font-semibold")}>
                       <span className="min-w-0 flex-1">{label(k)}{k === PLAN && planDoing && <span data-already className="mt-0.5 block text-ms-small font-semibold text-muted-foreground">{t("rules.alreadyDoing", { k: planDoing.k, count: planDoing.n })}</span>}</span>
                       <span aria-hidden="true" className={cn("tick", on && "is-on")}>
                         {on && <Check className="h-4 w-4" strokeWidth={3} />}
@@ -263,7 +264,7 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
                 })}
                 {choices.length === 0 && <p data-no-more className="px-1 text-ms-main font-semibold leading-snug text-muted-foreground">{t(forQ ? "experiment.noIdeasFor" : "experiment.noMoreIdeas")}</p>}
                 <input value={own} onChange={(e) => { setOwn(e.target.value); setIdea(null); }} placeholder={t("experiment.own")} maxLength={60}
-                  className={cn("h-14 w-full rounded-2xl border border-foreground/[0.14] bg-foreground/[0.04] px-5 text-ms-main outline-none", own.trim() && "pick-on")} />
+                  className={cn("h-14 w-full rounded-[16px] border border-foreground/[0.14] bg-foreground/[0.04] px-5 text-ms-main outline-none", own.trim() && "pick-on")} />
               </div>
             )}
             <div className="mt-auto pt-8">

@@ -940,7 +940,7 @@ const ChangeSheet = ({ tracker, name, why, onClose, couplesOff, trackers = [], e
             const on = pick === s;
             return (
               <button key={s} type="button" onClick={() => { haptics.tap(); setPick(on ? null : s); setOwn(""); }} aria-pressed={on}
-                className={cn("surface flex min-h-14 w-full items-center gap-3 rounded-2xl px-5 py-3 text-left text-ms-main outline-none transition-shadow duration-150 active:scale-[0.99]", on ? "pick-on font-bold" : "font-semibold")}>
+                className={cn("surface flex min-h-14 w-full items-center gap-3 rounded-[16px] px-5 py-3 text-left text-ms-main outline-none transition-shadow duration-150 active:scale-[0.99]", on ? "pick-on font-bold" : "font-semibold")}>
                 <span className="min-w-0 flex-1">{s}</span>
                 <span aria-hidden="true" className={cn("tick", on && "is-on")}>
                   {on && <Check className="h-4 w-4" strokeWidth={3} />}
@@ -950,7 +950,7 @@ const ChangeSheet = ({ tracker, name, why, onClose, couplesOff, trackers = [], e
           })}
           <input value={own} onChange={(e) => { setOwn(e.target.value); setPick(null); }} placeholder={t("experiment.own")} maxLength={90}
             aria-label={t("rules.plan")}
-            className={cn("h-14 w-full rounded-2xl border border-foreground/[0.14] bg-foreground/[0.04] px-5 text-ms-main outline-none focus:ring-2 focus:ring-[hsl(var(--coin-teal))]", own.trim() && "pick-on")} />
+            className={cn("h-14 w-full rounded-[16px] border border-foreground/[0.14] bg-foreground/[0.04] px-5 text-ms-main outline-none focus:ring-2 focus:ring-[hsl(var(--coin-teal))]", own.trim() && "pick-on")} />
         </div>
         <button type="button" data-plan-save onClick={save} disabled={!next} className="raised-btn is-floating sticky bottom-3 z-10 mt-6 w-full shrink-0 justify-center">{t("common.save")}</button>
         <button type="button" onClick={off} className="mt-3 h-12 w-full text-ms-main font-semibold text-muted-foreground">{t("rules.turnOff")}</button>

@@ -482,7 +482,7 @@ export const TrendChart = ({ trackers, entries, prefilterIds, roomy = false }: T
 
         {/* Tracker legend chips */}
         {/* Roomy: one scrolling row, so the chart stays on screen. */}
-        <div className={cn("flex gap-2 pb-1", roomy ? "-mx-4 px-4 overflow-x-auto scrollbar-hide" : "flex-wrap")}>
+        <div className={cn("flex shrink-0 gap-2 pb-1", roomy ? "-mx-4 px-4 overflow-x-auto scrollbar-hide" : "flex-wrap")}>
           {selectedIds.size > 0 && (
             <button
               onClick={() => setSelectedIds(new Set())}

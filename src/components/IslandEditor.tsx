@@ -105,7 +105,7 @@ export const IslandEditor = ({
 
         {/* Ideas, until she types. */}
         {!name && (
-          <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
+          <div className="-mx-4 mt-3 flex shrink-0 gap-2 overflow-x-auto px-4 pb-1">
             {IDEAS.filter((i) => !names.has(t(`islands.idea.${i.key}`).toLowerCase())).map((i) => (
               <button key={i.key} type="button" onClick={() => { haptics.tap(); setName(t(`islands.idea.${i.key}`)); setIcon(i.icon); setIconPicked(true); }}
                 className="surface inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full pl-1 pr-3 text-ms-main font-semibold">

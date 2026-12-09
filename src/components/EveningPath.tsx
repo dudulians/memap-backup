@@ -325,9 +325,10 @@ export const EveningPath = ({
   }, [m, entries]);
   const fillCardOn = missedToFill.length > 0 && missedToFill.some((d) => !fillHidden.includes(d));
   const nodes: PNode[] = useMemo(() => {
-    // this calendar week's days before today: answered ones done, the others empty dots
+    // this calendar week's days before today: answered ones done, the others empty dots; in a first week that
+    // began mid-week the days before the start aren't on the path (weeks run Monday to Sunday, Dec 2026)
     const answered = new Set(m.pastInWeek);
-    const out: PNode[] = m.weekDates.slice(0, m.dayInWeek).map((date) => (answered.has(date) ? { kind: "past" as const, date } : { kind: "missed" as const, date }));
+    const out: PNode[] = m.weekDates.slice(0, m.dayInWeek).filter((date) => date >= m.start).map((date) => (answered.has(date) ? { kind: "past" as const, date } : { kind: "missed" as const, date }));
     for (const step of steps) out.push({ kind: "step", step });
     if (steps.length > 0) out.push({ kind: "end" });
     const coming = DAYS_PER_WEEK - 1 - m.dayInWeek;
@@ -335,7 +336,7 @@ export const EveningPath = ({
     out.push({ kind: "chest" });
     return out;
   }, [m, steps]);
-  const firstStep = m.dayInWeek;
+  const firstStep = m.weekDates.slice(0, m.dayInWeek).filter((date) => date >= m.start).length;
   // a report already opened for this week (one opened before calendar weeks moved here, Nov 10 2026):
   // it stands where the report would, gold, and opens; never "A quiet week." over it
   const chestHere = !!getChests()[m.week];
@@ -1364,7 +1365,7 @@ export const EveningPath = ({
       {m.pastWeeks.slice(pastFrom).map((pw, j) => {
         const w = pastFrom + j;
         return (
-          <WeekStrip key={w} week={w} width={width} kind="past" dates={pw.dates} answered={pw.answered} quiet={pw.quiet} chest={chests[w] ?? null}
+          <WeekStrip key={w} week={w} width={width} kind="past" dates={pw.dates} answered={pw.answered} quiet={pw.quiet} from={m.start} chest={chests[w] ?? null}
             onOpenDay={onOpenDay} onOpenChest={() => setChestOpen({ week: w, dates: pw.dates })} />
         );
       })}
@@ -1560,8 +1561,9 @@ export const EveningPath = ({
         </div>
       )}
 
-      {/* The week strip (her pick, board E; no card since her note, Nov 15 2026): seven days in a row of the header;
-          gold = answered, pale = not filled, today teal; the day in view lights up (no ring around it) */}
+      {/* The week strip (her pick, board E; no card since her note, Nov 15 2026): seven days in a row of the header,
+          Monday to Sunday since Dec 2026; gold = answered, pale = not filled, today teal; the day in view lights up
+          (no ring around it) */}
       {headerBelow && createPortal(
         <div ref={(el) => { stripRef.current = el; if (el && el.offsetHeight !== stripH) setStripH(el.offsetHeight); }}
           data-week-strip data-tour="week" className="mx-auto grid max-w-[420px] grid-cols-7 justify-items-center pb-2">
@@ -1570,12 +1572,14 @@ export const EveningPath = ({
             const isToday = d === todayIso;
             const ahead = d > todayIso;
             const on = d === inView;
+            // Monday to Sunday (Dec 2026): a first week that began mid-week shows its earlier days faint, not to tap
+            const before = d < m.start && !done;
             // two letters in Russian (Dec 9 2026, her note: «Ч, П, С, В… должны быть Пн, Пт, Сб»), one in English
             const letter = lang.startsWith("ru") ? cap(new Date(d + "T00:00:00").toLocaleDateString(lang, { weekday: "short" }).replace(".", "")) : new Date(d + "T00:00:00").toLocaleDateString(lang, { weekday: "narrow" });
             const glow = done ? "shadow-[0_0_14px_5px_hsl(43_96%_58%/0.8)]" : isToday ? "shadow-[0_0_14px_5px_hsl(var(--coin-teal)/0.6)]" : "shadow-[0_0_14px_5px_rgba(255,255,255,0.95)]";
             return (
-              <button key={d} type="button" data-strip-cell={d} aria-label={dayTitle(d)} aria-current={on ? "date" : undefined} onClick={() => goToDay(d)}
-                className="grid h-10 w-10 place-items-center rounded-full">
+              <button key={d} type="button" data-strip-cell={d} aria-label={dayTitle(d)} aria-current={on ? "date" : undefined} disabled={before} onClick={() => goToDay(d)}
+                className={cn("grid h-10 w-10 place-items-center rounded-full", before && "opacity-45")}>
                 <span className={cn("grid h-7 w-7 place-items-center rounded-full text-ms-small font-extrabold transition-[transform,box-shadow] duration-300",
                   done ? "bg-[linear-gradient(180deg,#FFD866_0%,#F6B92B_100%)] text-white"
                     : isToday ? "bg-[hsl(var(--coin-teal)/0.16)] text-[hsl(var(--coin-teal))]"

@@ -239,7 +239,7 @@ export const FindingsView = ({
     return (
       <div className="animate-fade-in">
         <p data-deck-head className="mb-2 text-ms-small font-semibold text-muted-foreground">{t("link.deckHead", { count: items.length })}</p>
-        <div ref={deckRef} data-links-deck onScroll={onDeckScroll} className="-mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-3 scrollbar-hide">
+        <div ref={deckRef} data-links-deck onScroll={onDeckScroll} className="-mx-4 flex shrink-0 snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-3 scrollbar-hide">
           {items.map((x, i) => <div key={i} data-deck-item className={cn("shrink-0 snap-center", items.length > 1 ? "w-[88%]" : "w-full")}>{x}</div>)}
         </div>
         {items.length > 1 && (
