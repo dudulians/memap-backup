@@ -49,7 +49,7 @@ const model = (p) => p.evaluate(async () => {
   const m = ps.pathModel(await st.getTrackers(), await st.getEntries());
   return { week: m.week, dayInWeek: m.dayInWeek, weekDates: m.weekDates, reportIn: m.reportIn, quietWeek: m.quietWeek, weekComplete: m.weekComplete, pastWeeks: m.pastWeeks.map((w) => ({ first: w.dates[0], last: w.dates[6], quiet: w.quiet })), steps: m.steps.map((s) => s.id) };
 });
-const strip = (p) => p.$$eval("[data-week-strip] [data-strip-cell]", (els) => els.map((e) => ({ d: e.getAttribute("data-strip-cell"), off: e.disabled, letter: e.textContent.trim() })));
+const strip = (p) => p.$$eval("[data-week-strip] [data-strip-cell]", (els) => els.map((e) => ({ d: e.getAttribute("data-strip-cell"), off: e.disabled, letter: (e.querySelector("[data-strip-name]") ?? e).textContent.trim() })));
 const pathText = (p) => p.evaluate(() => document.body.innerText);
 
 for (const lang of ["en", "ru"]) {
@@ -63,7 +63,7 @@ for (const lang of ["en", "ru"]) {
     const s = await strip(p);
     ok(`${lang} W: the strip runs Monday to Sunday`, s.length === 7 && s[0].d === "2026-12-07" && s[6].d === "2026-12-13", s);
     ok(`${lang} W: Mon–Wed before the start are faint, not to tap`, s.slice(0, 3).every((x) => x.off) && s.slice(3).every((x) => !x.off), s);
-    ok(`${lang} W: first letters`, RU ? s[0].letter === "Пн" && s[6].letter === "Вс" : s[0].letter === "M" && s[6].letter === "S", s.map((x) => x.letter));
+    ok(`${lang} W: weekday names (r201: "Mon", not "M")`, RU ? s[0].letter === "Пн" && s[6].letter === "Вс" : s[0].letter === "Mon" && s[6].letter === "Sun", s.map((x) => x.letter));
     const txt = await pathText(p);
     ok(`${lang} W: no "${notFilled}" days on the path`, !txt.includes(notFilled), txt.slice(0, 300));
     const m = await model(p);

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { haptics } from "@/lib/haptics";
 import { playTick } from "@/lib/feedback";
 import { DAYS_PER_WEEK, type ChestRecord } from "@/lib/pathSteps";
+import { isoDay } from "@/lib/eveningPath";
 
 // Lights wind down the middle, Duolingo-style (her note, Nov 4 2026): a share
 // of the width left (-) or right (+) of the centre, eight to a turn.
@@ -194,14 +195,14 @@ export const WeekStrip = ({
           const i = first + j;
           if (i === DAYS_PER_WEEK && kind === "past" && quiet && !chest) {
             return (
-              <div key={i} data-wheel data-cy={p.y} style={{ transformOrigin: `${p.x}px ${p.y}px` }}>
+              <div key={i} data-wheel data-cy={p.y} data-day={isoDay(day(DAYS_PER_WEEK - 1))} style={{ transformOrigin: `${p.x}px ${p.y}px` }}>
                 <QuietLine stop={p} text={t("path.quietWeekN", { n: week + 1 })} />
               </div>
             );
           }
           if (i === DAYS_PER_WEEK) {
             return (
-              <div key={i} data-wheel data-cy={p.y} style={{ transformOrigin: `${p.x}px ${p.y}px` }}>
+              <div key={i} data-wheel data-cy={p.y} data-day={isoDay(day(DAYS_PER_WEEK - 1))} style={{ transformOrigin: `${p.x}px ${p.y}px` }}>
                 <LightLabel stop={p} text={t("path.weekNReport", { n: week + 1 })} dim={kind === "coming"} />
                 {/* gold = opened; a report not opened yet stays lit, not "done" (QA re-check, Nov 9 2026) */}
                 <PathNode stop={p} look={kind === "past" ? (chest ? "gold" : "todo") : "locked"} hue="var(--coin-gold)" label={t("path.weekNReport", { n: week + 1 })} onClick={kind === "past" ? onOpenChest : undefined}>
@@ -213,8 +214,9 @@ export const WeekStrip = ({
           const d = day(i);
           // a day with no answers: an empty dot (it still opens, to fill it in there)
           const missed = kind === "past" && !!dates?.[i] && !!answered && !answered.includes(dates[i]);
+          // data-day: the header strip follows this week while its lights pass the middle (Dec 10 2026)
           return (
-            <div key={i} data-wheel data-cy={p.y} style={{ transformOrigin: `${p.x}px ${p.y}px` }}>
+            <div key={i} data-wheel data-cy={p.y} data-day={isoDay(d)} style={{ transformOrigin: `${p.x}px ${p.y}px` }}>
               <LightLabel stop={p} text={dayName(d)} dim={kind === "coming" || missed} />
               <PathNode stop={p} look={missed ? "empty" : kind === "past" ? "done" : "locked"} label={dayName(d)} hue={kind === "past" ? undefined : DAY_AHEAD}
                 onClick={kind === "past" && dates?.[i] ? () => onOpenDay?.(dates[i]) : undefined}>

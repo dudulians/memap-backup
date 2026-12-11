@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 import { haptics } from "@/lib/haptics";
 import { playWheelTick, preloadSounds } from "@/lib/feedback";
 import { isoDay } from "@/lib/eveningPath";
-import { DAYS_PER_WEEK, LINKS_AT, countedDays, getChests, markActSeen, markFillDay, pathModel, questionGroups, skipTask, unskipTask, syncTasks, unloadPlayedToday, type Step, type TaskId } from "@/lib/pathSteps";
+import { DAYS_PER_WEEK, LINKS_AT, addDaysIso, countedDays, getChests, mondayOf, markActSeen, markFillDay, pathModel, questionGroups, skipTask, unskipTask, syncTasks, unloadPlayedToday, type Step, type TaskId } from "@/lib/pathSteps";
 import { tipFor, tipTopicOf } from "@/lib/observeTips";
 import { answerPhrase } from "@/lib/answerPhrases";
 import { cardQuestion } from "@/lib/cardText";
@@ -868,14 +868,28 @@ export const EveningPath = ({
     return null;
   };
   const inView = inViewDate ?? dateOfNode(focus) ?? todayIso;
+  // every answered evening on the path, this week's and the weeks before
+  const answeredAll = useMemo(() => new Set([...m.pastWeeks.flatMap((p) => p.answered), ...m.pastInWeek, ...(m.todayCounted ? [todayIso] : [])]), [m, todayIso]);
+  // the strip shows the week of the day in view, Monday to Sunday: scrolled back into an earlier week it shows that
+  // week, with dates, so its Monday can't pass for this week's (her note, Dec 10 2026)
+  const stripMonday = mondayOf(inView);
+  const stripWeek = useMemo(() => Array.from({ length: DAYS_PER_WEEK }, (_, i) => addDaysIso(stripMonday, i)), [stripMonday]);
   // the report closes the week: its light reads as the week's last day
   const dayOfNode = (i: number) => dateOfNode(i) ?? m.weekDates[m.weekDates.length - 1];
   const goToDay = (date: string) => {
     haptics.tap();
     // a missed day already in view opens to be filled in ("Not filled · tap to fill in")
-    if (date < todayIso && !m.pastInWeek.includes(date) && date === inView) { fillMissed(date); return; }
+    if (date < todayIso && !answeredAll.has(date) && date === inView) { fillMissed(date); return; }
     const i = date === todayIso && dateOfNode(focus) === todayIso ? focus : nodes.findIndex((_, k) => dateOfNode(k) === date);
-    const at = i >= 0 ? toMiddle(i) : null;
+    // a day of another week: its light in that week's box
+    const other = (): { main: Element; d: number } | null => {
+      const main = boxRef.current?.closest("main");
+      const el = main?.querySelector<HTMLElement>(`.path-box [data-day="${date}"]`);
+      const box = el?.closest(".path-box");
+      if (!main || !el || !box) return null;
+      return { main, d: box.getBoundingClientRect().top + Number(el.dataset.cy) - (main.getBoundingClientRect().top + mid.current) };
+    };
+    const at = i >= 0 ? toMiddle(i) : other();
     if (!at) return;
     pinRef.current = date;
     lastDayRef.current = date;
@@ -887,7 +901,7 @@ export const EveningPath = ({
   const stripLine = (() => {
     const named = (iso: string) => `${cap(new Date(iso + "T00:00:00").toLocaleDateString(lang, { weekday: "short" }).replace(".", ""))} ${Number(iso.slice(8))}`;
     if (inView === todayIso) return { day: t("path.stripToday", { day: named(todayIso) }), today: true, missed: false };
-    return { day: named(inView), today: false, missed: inView < todayIso && !m.pastInWeek.includes(inView) };
+    return { day: named(inView), today: false, missed: inView < todayIso && !answeredAll.has(inView) };
   })();
 
   if (trackers.length === 0) return null;
@@ -1563,29 +1577,32 @@ export const EveningPath = ({
 
       {/* The week strip (her pick, board E; no card since her note, Nov 15 2026): seven days in a row of the header,
           Monday to Sunday since Dec 2026; gold = answered, pale = not filled, today teal; the day in view lights up
-          (no ring around it) */}
+          (no ring around it). Since Dec 10 2026 each day is its weekday over its date, and the strip follows the
+          week in view (her note: scrolled back, it stayed on this week's Thursday; a bare "Mon" could be any Monday). */}
       {headerBelow && createPortal(
         <div ref={(el) => { stripRef.current = el; if (el && el.offsetHeight !== stripH) setStripH(el.offsetHeight); }}
-          data-week-strip data-tour="week" className="mx-auto grid max-w-[420px] grid-cols-7 justify-items-center pb-2">
-          {m.weekDates.map((d) => {
-            const done = m.pastInWeek.includes(d) || (d === todayIso && m.todayCounted);
+          data-week-strip data-strip-week={stripMonday} data-tour="week" className="mx-auto grid max-w-[420px] grid-cols-7 justify-items-center pb-2">
+          {stripWeek.map((d) => {
+            const done = answeredAll.has(d);
             const isToday = d === todayIso;
             const ahead = d > todayIso;
             const on = d === inView;
             // Monday to Sunday (Dec 2026): a first week that began mid-week shows its earlier days faint, not to tap
             const before = d < m.start && !done;
-            // two letters in Russian (Dec 9 2026, her note: «Ч, П, С, В… должны быть Пн, Пт, Сб»), one in English
-            const letter = lang.startsWith("ru") ? cap(new Date(d + "T00:00:00").toLocaleDateString(lang, { weekday: "short" }).replace(".", "")) : new Date(d + "T00:00:00").toLocaleDateString(lang, { weekday: "narrow" });
+            // the weekday in full words' short form: «Пн, Пт, Сб» (Dec 9 2026, her note: «Ч, П, С, В… должны быть Пн,
+            // Пт, Сб»), "Mon, Fri, Sat" (one letter left two T's and two S's)
+            const name = cap(new Date(d + "T00:00:00").toLocaleDateString(lang, { weekday: "short" }).replace(".", ""));
             const glow = done ? "shadow-[0_0_14px_5px_hsl(43_96%_58%/0.8)]" : isToday ? "shadow-[0_0_14px_5px_hsl(var(--coin-teal)/0.6)]" : "shadow-[0_0_14px_5px_rgba(255,255,255,0.95)]";
             return (
               <button key={d} type="button" data-strip-cell={d} aria-label={dayTitle(d)} aria-current={on ? "date" : undefined} disabled={before} onClick={() => goToDay(d)}
-                className={cn("grid h-10 w-10 place-items-center rounded-full", before && "opacity-45")}>
-                <span className={cn("grid h-7 w-7 place-items-center rounded-full text-ms-small font-extrabold transition-[transform,box-shadow] duration-300",
+                className={cn("flex min-h-[52px] w-11 flex-col items-center justify-start gap-0.5 rounded-[14px]", before && "opacity-45")}>
+                <span data-strip-name className={cn("text-ms-small font-bold leading-[18px]", isToday ? "text-[hsl(var(--coin-teal))]" : "text-foreground/60")}>{name}</span>
+                <span data-strip-date className={cn("grid h-8 w-8 place-items-center rounded-full text-ms-small font-extrabold tabular-nums transition-[transform,box-shadow] duration-300",
                   done ? "bg-[linear-gradient(180deg,#FFD866_0%,#F6B92B_100%)] text-white"
                     : isToday ? "bg-[hsl(var(--coin-teal)/0.16)] text-[hsl(var(--coin-teal))]"
                     : ahead ? "bg-white/40 text-foreground/55 dark:bg-white/10"
                     : "bg-white/55 text-foreground/50 dark:bg-white/15",
-                  on && cn("scale-[1.18]", glow))}>{letter}</span>
+                  on && cn("scale-[1.15]", glow))}>{Number(d.slice(8))}</span>
               </button>
             );
           })}
