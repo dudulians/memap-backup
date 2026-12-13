@@ -11,7 +11,7 @@ import ClassicIndex from "./classic/ClassicIndex";
 import { getUiMode } from "@/lib/uiMode";
 import { UpgradeInvite } from "@/components/UpgradeInvite";
 import NotFound from "./pages/NotFound";
-import { getNotificationSettings, scheduleNotification } from "@/lib/notifications";
+import { afterSettingsTrip, getNotificationSettings, scheduleNotification } from "@/lib/notifications";
 import { primeAudio } from "@/lib/feedback";
 import { primeHaptics } from "@/lib/haptics";
 import { runStartupMigrations } from "@/lib/storage";
@@ -36,6 +36,7 @@ const App = () => {
       scheduleNotification(notificationSettings).catch(() => {});
     };
     refreshSchedule();
+    void afterSettingsTrip(); // a start after a trip to iPhone Settings counts as coming back from it
 
     // Run one-time data migrations on app boot. Currently: legacy
     // advice text auto-refresh — see storage.ts. Wrapped so failures
@@ -175,6 +176,8 @@ const App = () => {
       }
       sessionStart = Date.now();
       noteActive();
+      // back from iPhone Settings after "Open Settings": notifications allowed now = the evening reminder is on
+      void afterSettingsTrip();
       const now = Date.now();
       if (now - lastForegroundAt < 10 * 60 * 1000) return;
       lastForegroundAt = now;

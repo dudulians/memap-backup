@@ -52,7 +52,7 @@ import { growSeen } from "@/lib/growMoment";
 import { islandHsl } from "@/lib/islandColors";
 import { NoteSheet, newDraft, type NoteDraft } from "@/components/NoteSheet";
 import { getDoorState, isoLocal } from "@/lib/doors";
-import { getNotificationSettings } from "@/lib/notifications";
+import { markReminderOffered, notificationReach, reminderOfferDue } from "@/lib/notifications";
 import { getNotes } from "@/lib/notes";
 import { DAY_AHEAD, LightLabel, PathNode, QuietLine, R_CHEST, R_CURRENT, R_DAY, R_STEP, StartBubble, WEEK_TITLES, WeekStrip, islandIcon, weekStops, type NodeLook } from "@/components/PathParts";
 import { WeekChest } from "@/components/WeekChest";
@@ -60,7 +60,7 @@ import { HunchGame } from "@/components/HunchGame";
 import { hunchTarget, readyHunch } from "@/lib/hunches";
 import { avatarUrl, getAvatar } from "@/lib/avatar";
 import { Tracker, TrackerEntry, askedOn } from "@/types/tracker";
-import { track, onbVariant } from "@/lib/analytics";
+import { track, onbVariant, currentScreen } from "@/lib/analytics";
 import { markLinksSeen } from "@/lib/newLinks";
 import { pairOf } from "@/lib/findingForms";
 import { reopenLink } from "./FindingsView";
@@ -353,18 +353,32 @@ export const EveningPath = ({
   // card offers what's left, all optional — a card on tap, never one that stays
   // on the path ("не нравится эта табличка на постоянке").
   const eveningDone = steps.length > 0 && firstOpen < 0;
-  // the first evening done (not before the tour, her pick Nov 15 2026): now ask for the evening reminder, once
+  // The evening reminder is offered after the first finished step, still not before the tour (her pick, Nov 15 2026),
+  // and once more on another day, to anyone it can't reach yet: people who said "Not now", people who updated with it
+  // off, people whose phone said no (Mixpanel, Dec 5–12 2026: the offer came only after the WHOLE first evening, and 1
+  // of 14 new people had the reminder on; her note, Dec 13: «странно, что они так неактивно пушат», and those who had
+  // turned notifications off should be asked too). Two offers in all; Settings and the Today card are always there.
+  const stepDone = steps.some((s) => s.done && s.kind !== "unload");
   useEffect(() => {
-    if (!eveningDone || touring || !todayTourOver()) return;
-    const door = getDoorState();
-    if (!door || door.startedAt !== isoDay(new Date()) || getNotificationSettings().enabled) return;
-    try { if (localStorage.getItem("memap_remind_asked") === "1") return; } catch { return; }
-    const id = window.setTimeout(() => {
-      try { localStorage.setItem("memap_remind_asked", "1"); } catch { /* asked again, harmless */ }
-      window.dispatchEvent(new Event("memap-ask-reminder"));
-    }, 1500);
-    return () => window.clearTimeout(id);
-  }, [eveningDone, touring]);
+    if (!stepDone || touring || !todayTourOver()) return;
+    const which = reminderOfferDue();
+    if (!which) return;
+    // check scripts (never a real phone) get the offer only when they ask for it, as onboarding A in analytics.ts
+    if (navigator.webdriver && localStorage.getItem("memap_remind_offer_check") !== "1") return;
+    let gone = false, id = 0, tries = 0;
+    // only over Today itself: while the next step, a game or a tip is open, it waits for it to close
+    const attempt = () => {
+      if (gone) return;
+      if (currentScreen() !== "tab:cards") { if (++tries < 120) id = window.setTimeout(attempt, 1500); return; }
+      void notificationReach().then((reach) => {
+        if (gone || reach === "on" || reminderOfferDue() !== which || currentScreen() !== "tab:cards") return;
+        markReminderOffered(which);
+        window.dispatchEvent(new CustomEvent("memap-ask-reminder", { detail: { which, blocked: reach === "blocked" } }));
+      });
+    };
+    id = window.setTimeout(attempt, 1500);
+    return () => { gone = true; window.clearTimeout(id); };
+  }, [stepDone, touring]);
   // a partner shouted or said something hurtful today
   const hardHome = useMemo(() => { const d = isoDay(new Date()); return entries.some((e) => e.date === d && e.value === true && HOME_HARM_IDS.has(moodTemplateOf(trackers.find((x) => x.id === e.trackerId) ?? ({ id: "", title: "" } as Tracker)) ?? "")); }, [entries, trackers]);
   const openLeft = steps.filter((s) => isOpenStep(s) && s.kind !== "unload").length;

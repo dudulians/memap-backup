@@ -432,6 +432,7 @@ public class A11yPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "A11y"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "differentiateWithoutColor", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
     ]
 
     public override func load() {
@@ -445,6 +446,20 @@ public class A11yPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func differentiateWithoutColor(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             call.resolve(["on": UIAccessibility.shouldDifferentiateWithoutColor])
+        }
+    }
+
+    // MeMap's own page in iPhone Settings, where Notifications can be switched back on after the phone said no
+    // (v202, Dec 13 2026). JS side: openPhoneSettings in src/lib/notifications.ts.
+    @objc func openSettings(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let url = URL(string: UIApplication.openSettingsURLString) else {
+                call.reject("no settings url")
+                return
+            }
+            UIApplication.shared.open(url, options: [:]) { opened in
+                if opened { call.resolve() } else { call.reject("not opened") }
+            }
         }
     }
 }

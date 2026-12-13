@@ -36,6 +36,16 @@ const MIN_DAYS_TRACKED = 5;
 const MIN_DAYS_WITH_CORRELATION = 3;
 const COOLDOWN_DAYS = 120;
 
+// Happy moments (v202, her ask Dec 13 2026: «Оставьте отзыв», so the App Store gets its stars). Apple allows only its
+// own window (guideline 5.6.1: no home-made rating cards) and shows it at most 3 times a year, so the window is asked
+// for right after the moments people are glad about: the first link, an island that grew, a try that helped. Each
+// moment asks once, after 3 answered days, and not within 45 days of the last ask.
+export type RatingMoment = "link" | "grew" | "try";
+const MOMENTS_KEY = "memap_rating_moments";
+const MOMENT_MIN_DAYS = 3;
+const MOMENT_COOLDOWN_DAYS = 45;
+const momentsAsked = (): RatingMoment[] => { try { const v = JSON.parse(localStorage.getItem(MOMENTS_KEY) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+
 // Store page "write a review" deep link for the Settings row. Unlike
 // requestReview() it always opens, so it is only ever user-initiated.
 export const APP_STORE_REVIEW_URL =
@@ -74,29 +84,35 @@ const daysSince = (iso: string): number => {
  *   - App.tsx cold start (fallback for people who answer from
  *     notifications and rarely see the done screen)
  */
-export const maybeRequestRating = async (): Promise<boolean> => {
+/** Whether Apple's rating window may be asked for now, by the rules above (nothing is asked here; the checks call it). */
+export const ratingDue = async (moment?: RatingMoment): Promise<{ due: boolean; distinctDays: number; seenCorrelation: boolean }> => {
+  const no = { due: false, distinctDays: 0, seenCorrelation: false };
+  // Condition 3 — cooldown (shorter after a happy moment, and each moment only once)
+  const lastAsked = localStorage.getItem(ASKED_KEY);
+  if (lastAsked && daysSince(lastAsked) < (moment ? MOMENT_COOLDOWN_DAYS : COOLDOWN_DAYS)) return no;
+  if (moment && momentsAsked().includes(moment)) return no;
+  const entries = await getEntries();
+  const distinctDays = new Set(entries.map((e) => e.date)).size;
+  const seenCorrelation = !!localStorage.getItem(SEEN_CORRELATION_KEY);
+  const needed = moment ? MOMENT_MIN_DAYS : seenCorrelation ? MIN_DAYS_WITH_CORRELATION : MIN_DAYS_TRACKED;
+  return { due: distinctDays >= needed, distinctDays, seenCorrelation };
+};
+
+export const maybeRequestRating = async (moment?: RatingMoment): Promise<boolean> => {
   try {
-    // Condition 3 — cooldown
-    const lastAsked = localStorage.getItem(ASKED_KEY);
-    if (lastAsked && daysSince(lastAsked) < COOLDOWN_DAYS) return false;
+    const { due, distinctDays, seenCorrelation } = await ratingDue(moment);
+    if (!due) return false;
 
-    // Condition 1 — enough distinct days of entries. Counted as
-    // unique dates (one user can have multiple trackers per day; we
-    // count the DAY not the entry). A seen correlation lowers the bar
-    // from 5 days to 3. Until 1.7.9 the correlation was REQUIRED, and
-    // only 2 of 107 users ever saw one: 0 ratings at 116 downloads.
-    const entries = await getEntries();
-    const distinctDays = new Set(entries.map((e) => e.date)).size;
-    const seenCorrelation = !!localStorage.getItem(SEEN_CORRELATION_KEY);
-    const needed = seenCorrelation ? MIN_DAYS_WITH_CORRELATION : MIN_DAYS_TRACKED;
-    if (distinctDays < needed) return false;
-
+    // Condition 1 (in ratingDue) — enough distinct days of entries, counted as unique dates. A seen correlation lowers
+    // the bar from 5 days to 3, a happy moment too. Until 1.7.9 the correlation was REQUIRED, and only 2 of 107 users
+    // ever saw one: 0 ratings at 116 downloads.
     // All conditions met — fire the native prompt. Wrapped in try
     // because the plugin can throw if the OS is in a weird state
     // (e.g. simulator without an App Store account).
     await InAppReview.requestReview();
     localStorage.setItem(ASKED_KEY, new Date().toISOString());
-    track("rating_prompt_shown", { distinctDays, seenCorrelation });
+    if (moment) localStorage.setItem(MOMENTS_KEY, JSON.stringify([...momentsAsked(), moment]));
+    track("rating_prompt_shown", { distinctDays, seenCorrelation, moment: moment ?? "routine" });
     return true;
   } catch (err) {
     // Don't crash the app over a rating prompt. Log to Sentry so

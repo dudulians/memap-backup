@@ -13,9 +13,13 @@ const KEY = "memap_colorblind";
 
 interface A11yPlugin {
   differentiateWithoutColor(): Promise<{ on: boolean }>;
+  /** MeMap's own page in iPhone Settings (v202: for notifications the phone said no to; builds before it reject) */
+  openSettings(): Promise<void>;
   addListener(event: "change", cb: (d: { on: boolean }) => void): Promise<{ remove: () => Promise<void> }>;
 }
 const A11y = registerPlugin<A11yPlugin>("A11y");
+/** the same native plugin, for other phone settings (notifications.ts opens MeMap's page in iPhone Settings) */
+export const A11yNative = A11y;
 /** the iPhone's "Differentiate Without Color", once read */
 let systemOn = false;
 

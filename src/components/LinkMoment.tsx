@@ -20,6 +20,7 @@ import { linkCount, linkHead } from "@/lib/linkText";
 import { firstLinkState, markFirstLinkSeen } from "@/lib/firstLink";
 import { findTarget, focusGlobe, frames, isleRects, later, otherDialog, touchedSince, union, wait } from "@/lib/spotlight";
 import { track } from "@/lib/analytics";
+import { maybeRequestRating } from "@/lib/appRating";
 
 interface Shown { route: Route; titles: [string, string]; rect: DOMRect }
 
@@ -108,6 +109,8 @@ export const LinkMoment = () => {
     document.querySelectorAll(".link-moment-new").forEach((el) => el.classList.remove("link-moment-new"));
     window.clearTimeout(cardTimer.current);
     setCardOn(false); setShown(null); busy.current = false;
+    // the first link is the moment people are glad about: Apple's rating window may come now (appRating gates it)
+    window.setTimeout(() => { void maybeRequestRating("link"); }, 900);
     if (open) {
       window.dispatchEvent(new CustomEvent("memap-open-link", { detail: { a: route.a, b: route.b } }));
     } else if (viewBefore.current === "globe") {

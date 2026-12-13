@@ -17,6 +17,7 @@ import { findTarget, focusGlobe, frames, isleRects, later, otherDialog, touchedS
 import { markGrowSeen } from "@/lib/growMoment";
 import { track } from "@/lib/analytics";
 import { isPlayful } from "@/lib/playful";
+import { maybeRequestRating } from "@/lib/appRating";
 
 interface Shown { island: IslandId; stage: Stage; days: number; rect: DOMRect; art: DOMRect }
 
@@ -92,6 +93,8 @@ export const GrowMoment = () => {
     setLit(false); setCardOn(false); setShown(null); busy.current = false;
     window.dispatchEvent(new Event("memap-grow-seen"));
     if (open) window.dispatchEvent(new CustomEvent("memap-open-island", { detail: { island } }));
+    // a happy moment: Apple's rating window may come now (appRating gates it)
+    window.setTimeout(() => { void maybeRequestRating("grew"); }, 900);
   };
 
   // the old picture, the size it stood at, fading off the new one

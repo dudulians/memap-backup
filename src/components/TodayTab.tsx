@@ -41,6 +41,7 @@ import {
   saveNotificationSettings,
   scheduleNotification,
   requestNotificationPermissionDetailed,
+  openPhoneSettings,
 } from "@/lib/notifications";
 
 import { SwipeableTrackerCard } from "./SwipeableTrackerCard";
@@ -123,6 +124,13 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
   // the card answers in place: why it couldn't turn on, or "on · 20:00" for a moment
   const [notifErr, setNotifErr] = useState<string | null>(null);
   const [notifJustOn, setNotifJustOn] = useState<string | null>(null);
+  // the phone said no: the card's line gets "Open Settings"; back with them allowed, the card says "on" (v202)
+  const [notifDenied, setNotifDenied] = useState(false);
+  useEffect(() => {
+    const on = () => { const s = getNotificationSettings(); setNotifErr(null); setNotifDenied(false); setNotifsEnabled(true); setNotifJustOn(s.time); window.setTimeout(() => setNotifJustOn(null), 3000); };
+    window.addEventListener("memap-reminder-on", on);
+    return () => window.removeEventListener("memap-reminder-on", on);
+  }, []);
 
   // Drives the soft halo pulse on the floating "+" FAB. Fires ONLY on
   // the user's first day if they haven't yet created their own
@@ -531,8 +539,10 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
     if (!result.granted) {
       const r = result.reason;
       setNotifErr(t(r === "denied" ? "permissions.lineDenied" : r === "unsupported" || r === "insecure-origin" ? "permissions.lineNoApp" : "permissions.lineUnknown"));
+      setNotifDenied(r === "denied");
       return;
     }
+    setNotifDenied(false);
     const current = getNotificationSettings();
     const next = { ...current, enabled: true };
     saveNotificationSettings(next);
@@ -1156,6 +1166,10 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
                 </div>
                 {notifErr && !notifJustOn && (
                   <p data-notif-error className="mt-1.5 pl-8 pr-2 pb-1 text-ms-main font-medium leading-snug text-destructive">{notifErr}</p>
+                )}
+                {notifErr && notifDenied && !notifJustOn && (
+                  <button type="button" data-open-phone-settings onClick={() => void openPhoneSettings("today")}
+                    className="ml-8 h-9 text-ms-main font-bold text-primary">{t("onb7.openSettings")}</button>
                 )}
               </div>
             )}

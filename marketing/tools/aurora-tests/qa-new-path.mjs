@@ -15,7 +15,7 @@ p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() 
 const at = (h) => { const d = new Date(2026, 10, 8 + dayOff); d.setHours(Math.floor(h), Math.round((h % 1) * 60) || 20, 0, 0); return d; };
 await p.clock.install({ time: at(hour) });
 await p.goto("http://localhost:8080/"); await p.waitForTimeout(2600);
-await p.evaluate((theme) => localStorage.setItem("memap_theme", theme), theme);
+await p.evaluate((theme) => { localStorage.setItem("memap_theme", theme); localStorage.setItem("memap_remind_offer_check", "1"); }, theme); // the walk sees the reminder offer as a person would
 if (dayOff > 0) {
   // seed every day before today that has no answers yet: a believable pattern (short nights before the
   // main problem), every active question answered; "today" stays open

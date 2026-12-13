@@ -34,6 +34,7 @@ import { cardQuestion } from "@/lib/cardText";
 import { busyIdeas, clockTime, goalOf, ideaOf, morningStep, testNameOf, testQuestionOf, quotedTestName } from "@/lib/testWords";
 import { alreadyDoing, measuringQuestion } from "@/lib/alreadyDoing";
 import { EVENING_AT } from "@/lib/pathSteps";
+import { maybeRequestRating } from "@/lib/appRating";
 
 /* Chosen: a teal ring and a teal tick (the Aurora kit, Nov 5 2026: no
    tinted backgrounds, one accent colour). */
@@ -185,6 +186,8 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
     // the reminder goes on, or stops, right away
     try { await scheduleNotification(getNotificationSettings()); } catch { /* next start */ }
     onClose();
+    // a try that helped: Apple's rating window may come now (appRating gates it)
+    if (result && verdictOf(result) === "better") window.setTimeout(() => { void maybeRequestRating("try"); }, 900);
   };
 
   return createPortal(

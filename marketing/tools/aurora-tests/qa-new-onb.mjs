@@ -14,7 +14,7 @@ p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() 
 const at = (h) => { const d = new Date(); d.setHours(h, 5, 0, 0); return d; };
 await p.clock.install({ time: at(hour) });
 await p.goto("http://localhost:8080/"); await p.waitForTimeout(800);
-await p.evaluate(({ theme, lang }) => { localStorage.clear(); localStorage.setItem("memap_ui", "new"); localStorage.setItem("memap_theme", theme); localStorage.setItem("memap_language", lang); localStorage.setItem("memap_language_chosen", "1"); }, { theme, lang });
+await p.evaluate(({ theme, lang }) => { localStorage.clear(); localStorage.setItem("memap_remind_offer_check", "1"); localStorage.setItem("memap_ui", "new"); localStorage.setItem("memap_theme", theme); localStorage.setItem("memap_language", lang); localStorage.setItem("memap_language_chosen", "1"); }, { theme, lang });
 await p.reload(); await p.waitForTimeout(2400);
 let n = 0;
 const audit = () => p.evaluate(() => {

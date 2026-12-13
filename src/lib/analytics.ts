@@ -255,6 +255,9 @@ export type AnalyticsEvent =
   // so without this most real returns were invisible in retention.
   | "app_foregrounded"
   | "rate_app_tapped"
+  | "reminder_offer_shown"
+  | "notif_settings_opened"
+  | "notif_back_on"
   // 2.0 (Nov 6 2026, her ask: "намного больше данных"). Same rule: the fact of an
   // action and its kind, never a question, an answer or a note.
   | "onboarding_screen" // screen: welcome, fork, pain, good, promise, door, own, curious, companion

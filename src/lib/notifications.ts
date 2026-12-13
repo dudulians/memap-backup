@@ -14,6 +14,7 @@ import { track } from "@/lib/analytics";
 import { isLit } from "@/lib/lighthouses";
 import { HOME_HARM_IDS } from "@/lib/supportLines";
 import { matchTemplateIdByTitle } from "@/lib/relatedQuestions";
+import { A11yNative } from "@/lib/colorBlind";
 
 const NOTIFICATION_ENABLED_KEY = "memap_notification_enabled";
 const NOTIFICATION_TIME_KEY = "memap_notification_time";
@@ -109,6 +110,8 @@ export type PermissionFailure =
 export interface PermissionResult {
   granted: boolean;
   reason?: PermissionFailure;
+  /** the phone's own question was really put (not an answer it already had) */
+  asked?: boolean;
 }
 
 /**
@@ -120,7 +123,9 @@ export interface PermissionResult {
  *  nothing when the phone said no, and that was invisible). Only yes/no and the reason, nothing else. */
 export const requestNotificationPermissionDetailed = async (): Promise<PermissionResult> => {
   const r = await askNotificationPermission();
-  track("reminder_permission", { granted: r.granted, ...(r.granted ? {} : { reason: String(r.reason ?? "unknown") }) });
+  // counted only when the phone really asked, or said no (Dec 13 2026: every re-schedule of an allowed reminder
+  // sent one, 79 a week from one person, and the count meant nothing)
+  if (r.asked || !r.granted) track("reminder_permission", { granted: r.granted, ...(r.granted ? {} : { reason: String(r.reason ?? "unknown") }) });
   return r;
 };
 const askNotificationPermission = async (): Promise<PermissionResult> => {
@@ -138,17 +143,19 @@ const askNotificationPermission = async (): Promise<PermissionResult> => {
 
       if (!("Notification" in window)) return { granted: false, reason: "unsupported" };
 
+      if (Notification.permission === "granted") return { granted: true };
       const permission = await Notification.requestPermission();
-      if (permission === "granted") return { granted: true };
-      return { granted: false, reason: "denied" };
+      if (permission === "granted") return { granted: true, asked: true };
+      return { granted: false, reason: "denied", asked: true };
     }
 
     const current = await LocalNotifications.checkPermissions();
     if (current.display === "granted") return { granted: true };
 
+    const asked = current.display !== "denied";
     const requested = await LocalNotifications.requestPermissions();
-    if (requested.display === "granted") return { granted: true };
-    return { granted: false, reason: "denied" };
+    if (requested.display === "granted") return { granted: true, asked };
+    return { granted: false, reason: "denied", asked };
   } catch (error) {
     console.error("Notification permission error", error);
     return { granted: false, reason: "unknown" };
@@ -159,6 +166,82 @@ const askNotificationPermission = async (): Promise<PermissionResult> => {
 export const requestNotificationPermission = async (): Promise<boolean> => {
   const r = await requestNotificationPermissionDetailed();
   return r.granted;
+};
+
+// ---- Can the evening reminder reach her? (Dec 13 2026) ----
+// Mixpanel, Dec 5–12: of 14 new people only 1 had the reminder on, and 1 of 8 came back another day. The offer came
+// once, only after the whole first evening; now it comes after the first finished step (still after the tour), and
+// once more on another day. Her note the same day: people who update and had turned notifications off get the
+// offer too, and when the phone itself said no, the card opens iPhone Settings.
+
+/** "on" = switched on and allowed; "off" = off in MeMap, the phone would still ask; "blocked" = the phone said no,
+ *  only iPhone Settings can turn them back on. */
+export type NotificationReach = "on" | "off" | "blocked";
+const PREVIEW_REACH_KEY = "memap_notif_preview"; // browser checks only: "blocked" / "granted" = what the phone would say
+const phoneAllows = async (): Promise<"granted" | "denied" | "prompt"> => {
+  // the browser preview has no phone: only the check scripts' key says what the phone would answer
+  if (Capacitor.getPlatform() === "web") {
+    const v = localStorage.getItem(PREVIEW_REACH_KEY);
+    return v === "blocked" ? "denied" : v === "granted" ? "granted" : "prompt";
+  }
+  const p = await LocalNotifications.checkPermissions();
+  return p.display === "granted" ? "granted" : p.display === "denied" ? "denied" : "prompt";
+};
+export const notificationReach = async (): Promise<NotificationReach> => {
+  const on = getNotificationSettings().enabled;
+  try {
+    const p = await phoneAllows();
+    if (p === "denied") return "blocked";
+    // in the browser the switch is all there is (the checks never grant the browser's own permission)
+    if (Capacitor.getPlatform() === "web") return on ? "on" : "off";
+    return on && p === "granted" ? "on" : "off";
+  } catch { return on ? "on" : "off"; }
+};
+
+const ASKED_KEY = "memap_remind_asked";        // "1": the first offer was made (since v80)
+const ASKED_DAY_KEY = "memap_remind_asked_day"; // the day of the first offer (since v202)
+const ASKED_AGAIN_KEY = "memap_remind_asked2";  // the day of the second, last offer
+/** Which offer is due now: the first one, a second one on another day, or none (two is all). */
+export const reminderOfferDue = (): "first" | "again" | null => {
+  try {
+    if (localStorage.getItem(ASKED_KEY) !== "1") return "first";
+    if (localStorage.getItem(ASKED_AGAIN_KEY)) return null;
+    return localStorage.getItem(ASKED_DAY_KEY) === localISODate(new Date()) ? null : "again";
+  } catch { return null; }
+};
+export const markReminderOffered = (which: "first" | "again"): void => {
+  try {
+    if (which === "first") { localStorage.setItem(ASKED_KEY, "1"); localStorage.setItem(ASKED_DAY_KEY, localISODate(new Date())); }
+    else localStorage.setItem(ASKED_AGAIN_KEY, localISODate(new Date()));
+  } catch { /* asked again some day: harmless */ }
+};
+
+const SETTINGS_TRIP_KEY = "memap_notif_settings_trip";
+/** Opens MeMap's page in iPhone Settings (Notifications is on it). Native: A11yPlugin.openSettings; an older build
+ *  without it gets the plain app-settings: link. */
+export const openPhoneSettings = async (from: string): Promise<void> => {
+  track("notif_settings_opened", { from });
+  try { localStorage.setItem(SETTINGS_TRIP_KEY, localISODate(new Date())); } catch { /* the reminder just won't switch on by itself */ }
+  if (Capacitor.isNativePlatform()) {
+    try { await A11yNative.openSettings(); return; } catch { /* below */ }
+  }
+  try { window.open("app-settings:", "_blank"); } catch { /* nothing more to do */ }
+};
+/** Back from iPhone Settings: if notifications are allowed now, the evening reminder switches on by itself. */
+export const afterSettingsTrip = async (): Promise<boolean> => {
+  let since: string | null = null;
+  try { since = localStorage.getItem(SETTINGS_TRIP_KEY); } catch { return false; }
+  if (!since) return false;
+  // a trip from more than two days ago is over
+  if (Date.now() - new Date(`${since}T00:00:00`).getTime() > 3 * 86400000) { try { localStorage.removeItem(SETTINGS_TRIP_KEY); } catch { /* fine */ } return false; }
+  try { if ((await phoneAllows()) !== "granted") return false; } catch { return false; }
+  try { localStorage.removeItem(SETTINGS_TRIP_KEY); } catch { /* fine */ }
+  const next = { ...getNotificationSettings(), enabled: true };
+  saveNotificationSettings(next);
+  try { await scheduleNotification(next); } catch { /* next start */ }
+  track("notif_back_on");
+  window.dispatchEvent(new Event("memap-reminder-on"));
+  return true;
 };
 
 // Cancel ALL daily notifications we may have scheduled. Iterates a

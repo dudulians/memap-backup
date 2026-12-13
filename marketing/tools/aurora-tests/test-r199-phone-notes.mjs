@@ -83,10 +83,11 @@ for (const lang of ["ru", "en"]) {
     out[`${lang} N: goal`] = r.goal; out[`${lang} N: evening check`] = r.check;
     ok(`${lang} N: the weekly goal counts right`, lang === "ru" ? /1 раз в/.test(r.goal[0]) && /3 раза в/.test(r.goal[1]) && /5 раз в/.test(r.goal[2]) : /once a week/.test(r.goal[0]) && /3 times/.test(r.goal[1]), r.goal);
     // ---------- W. the week strip ----------
-    const letters = await p.evaluate(() => [...document.querySelectorAll("[data-week-strip] [data-strip-cell] span")].map((s) => s.textContent.trim()));
+    // since v201 each cell is the weekday over its date: the first line is the weekday
+    const letters = await p.evaluate(() => [...document.querySelectorAll("[data-week-strip] [data-strip-cell]")].map((c) => c.querySelector("span")?.textContent.trim()));
     out[`${lang} W: week strip`] = letters.join(" ");
     ok(`${lang} W: the week strip has seven days`, letters.length === 7, letters);
-    ok(`${lang} W: days read whole (Пн Вт… in Russian)`, lang === "ru" ? letters.every((l) => /^(Пн|Вт|Ср|Чт|Пт|Сб|Вс)$/.test(l)) : letters.every((l) => /^[MTWFS]$/.test(l)), letters);
+    ok(`${lang} W: days read whole (Пн Вт… in Russian)`, lang === "ru" ? letters.every((l) => /^(Пн|Вт|Ср|Чт|Пт|Сб|Вс)$/.test(l)) : letters.every((l) => /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/.test(l)), letters);
     if (SHOTS) await p.screenshot({ path: `${D}/${lang}-week-strip.png`, clip: { x: 0, y: 0, width: 390, height: 260 } });
     await ctx.close();
   }

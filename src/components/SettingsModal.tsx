@@ -13,7 +13,7 @@ import { SUPPORTED_LANGUAGES, SupportedLanguage, setLanguage, getLanguage } from
 import { Languages, User } from "lucide-react";
 import { POL_CHANGED_EVENT, getPol } from "@/lib/genderPolish";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { getNotificationSettings, saveNotificationSettings, requestNotificationPermissionDetailed, scheduleNotification } from "@/lib/notifications";
+import { getNotificationSettings, saveNotificationSettings, requestNotificationPermissionDetailed, scheduleNotification, openPhoneSettings } from "@/lib/notifications";
 import { calculateGlobalStreak } from "@/lib/globalStreak";
 import { getEntries, getTrackers, saveTrackers, saveEntries } from "@/lib/storage";
 import { generateDevData } from "@/lib/devDataGenerator";
@@ -230,6 +230,13 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
   // No pop-up windows (her note, Nov 10 2026). Feedback stays in place: the row that was tapped
   // says "Saved" for a moment, a plain line under the row says what went wrong (until the next try).
   const [notifErr, setNotifErr] = useState<string | null>(null);
+  // the phone said no: the line under the switch gets "Open Settings" (v202)
+  const [notifDenied, setNotifDenied] = useState(false);
+  useEffect(() => {
+    const on = () => { setNotifErr(null); setNotifDenied(false); setNotificationSettings(getNotificationSettings()); };
+    window.addEventListener("memap-reminder-on", on);
+    return () => window.removeEventListener("memap-reminder-on", on);
+  }, []);
   const [flash, setFlash] = useState<"backup" | "csv" | null>(null);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flashRow = (row: "backup" | "csv") => {
@@ -253,6 +260,10 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
   );
   const errLine = (text: string) => (
     <p role="alert" data-settings-error className="px-4 pb-3 -mt-1 text-ms-main font-medium leading-snug text-destructive">{text}</p>
+  );
+  const settingsLink = (
+    <button type="button" data-open-phone-settings onClick={() => { haptics.tap(); void openPhoneSettings("settings"); }}
+      className="mx-4 mb-3 -mt-1 h-9 text-ms-main font-bold text-primary">{t("onb7.openSettings")}</button>
   );
 
   const handleLanguageChange = (lng: SupportedLanguage) => {
@@ -333,9 +344,11 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
         // the switch stays off; the line under it says why, in plain words
         const r = result.reason;
         setNotifErr(t(r === "denied" ? "permissions.lineDenied" : r === "unsupported" || r === "insecure-origin" ? "permissions.lineNoApp" : "permissions.lineUnknown"));
+        setNotifDenied(r === "denied");
         return;
       }
     }
+    setNotifDenied(false);
 
     const newSettings = { ...notificationSettings, enabled };
     setNotificationSettings(newSettings);
@@ -865,6 +878,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                             />
                           </div>
                           {notifErr && errLine(notifErr)}
+                          {notifErr && notifDenied && settingsLink}
                         </div>
                         <div className={row}>
                           <span className="flex-1 text-ms-main font-medium">{t("settings.theme")}</span>
@@ -995,6 +1009,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                       <Switch id="notifications-toggle" checked={notificationSettings.enabled} onCheckedChange={handleNotificationToggle} />
                     </div>
                     {notifErr && errLine(notifErr)}
+                    {notifErr && notifDenied && settingsLink}
                   </div>
                   {notificationSettings.enabled && (
                     <div className={cn(row, "animate-fade-in")}>

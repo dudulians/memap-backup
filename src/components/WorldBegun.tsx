@@ -13,22 +13,38 @@ import { getEntries, getTrackers } from "@/lib/storage";
 import { getDoorState } from "@/lib/doors";
 import { art, artOf, islandEvenings, toNextStage } from "@/lib/globeArt";
 import { islandName, islandOf, mapPicFor, type IslandId } from "@/lib/islands";
-import { getNotificationSettings, requestNotificationPermissionDetailed, saveNotificationSettings, scheduleNotification } from "@/lib/notifications";
+import { getNotificationSettings, markReminderOffered, openPhoneSettings, reminderOfferDue, requestNotificationPermissionDetailed, saveNotificationSettings, scheduleNotification } from "@/lib/notifications";
 import { GrowthLadder } from "./IslandStats";
 import { PlanetGlobe } from "./PlanetGlobe";
 import { buildIslands, type Island } from "@/lib/islands";
 import { avatarUrl, DEFAULT_AVATAR, getAvatar } from "@/lib/avatar";
 
-type Shown = { kind: "begun"; island: IslandId; days: number; date: string; islands: Island[]; dayMap: Record<string, number> } | { kind: "waiting" } | { kind: "nothing"; date: string; ids?: string[] } | { kind: "remind" };
+type Offer = "first" | "again";
+type Shown = { kind: "begun"; island: IslandId; days: number; date: string; islands: Island[]; dayMap: Record<string, number> } | { kind: "waiting" } | { kind: "nothing"; date: string; ids?: string[] } | { kind: "remind"; which?: Offer; blocked?: boolean };
 const TIMES = ["20:00", "21:00", "22:00"];
 
-const Reminder = ({ onDone, inline = false }: { onDone: () => void; inline?: boolean }) => {
+/** The evening reminder offer. "again" = the second and last offer, on another day (v202); "blocked" = the phone
+ *  said no to notifications, so only iPhone Settings can turn them on: the card opens it, and coming back with
+ *  them allowed switches the reminder on (afterSettingsTrip in notifications.ts). */
+const Reminder = ({ onDone, inline = false, which = "first", blocked = false }: { onDone: () => void; inline?: boolean; which?: Offer; blocked?: boolean }) => {
   const { t } = useTranslation();
   const [time, setTime] = useState(() => { const s = getNotificationSettings().time; return TIMES.includes(s) ? s : "21:00"; });
   const [other, setOther] = useState(false);
+  // shown inside onboarding's own screens (Tonight, variant C): that was the first offer
+  useEffect(() => { if (reminderOfferDue() === "first") markReminderOffered("first"); }, []);
+  const notNow = () => { haptics.tap(); track("onboarding_reminder", { on: false, which, ...(blocked ? { blocked: true } : {}) }); onDone(); };
+  if (blocked) return (
+    <div className={cn(inline ? "surface mt-5 rounded-[22px] px-4 py-4" : "")}>
+      <p className="text-ms-lead font-bold leading-tight">{t("onb7.blockedTitle")}</p>
+      <p className="mt-1 text-ms-main font-semibold text-muted-foreground">{t("onb7.blockedLine")}</p>
+      <button type="button" onClick={() => { haptics.tap(); track("onboarding_reminder", { on: true, which, blocked: true }); void openPhoneSettings("offer"); onDone(); }}
+        className="raised-btn mt-4 w-full justify-center">{t("onb7.openSettings")}</button>
+      <button type="button" onClick={notNow} className="mt-1 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("onb7.notNow")}</button>
+    </div>
+  );
   const turnOn = async () => {
     haptics.tap();
-    track("onboarding_reminder", { on: true, time });
+    track("onboarding_reminder", { on: true, time, which });
     try {
       const r = await requestNotificationPermissionDetailed();
       if (r.granted) { const next = { ...getNotificationSettings(), enabled: true, time }; saveNotificationSettings(next); await scheduleNotification(next); }
@@ -37,8 +53,8 @@ const Reminder = ({ onDone, inline = false }: { onDone: () => void; inline?: boo
   };
   return (
     <div className={cn(inline ? "surface mt-5 rounded-[22px] px-4 py-4" : "")}>
-      <p className="text-ms-lead font-bold leading-tight">{t("onb7.remindTitle")}</p>
-      <p className="mt-1 text-ms-main font-semibold text-muted-foreground">{t("onb7.remindLine")}</p>
+      <p className="text-ms-lead font-bold leading-tight">{t(which === "again" ? "onb7.againTitle" : "onb7.remindTitle")}</p>
+      <p className="mt-1 text-ms-main font-semibold text-muted-foreground">{t(which === "again" ? "onb7.againLine" : "onb7.remindLine")}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         {TIMES.map((x) => (
           <button key={x} type="button" aria-pressed={!other && time === x} onClick={() => { haptics.tap(); setOther(false); setTime(x); }}
@@ -52,7 +68,7 @@ const Reminder = ({ onDone, inline = false }: { onDone: () => void; inline?: boo
         )}
       </div>
       <button type="button" onClick={() => void turnOn()} className="raised-btn mt-4 w-full justify-center">{t("onb7.remindOn")}</button>
-      <button type="button" onClick={() => { haptics.tap(); track("onboarding_reminder", { on: false }); onDone(); }} className="mt-1 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("onb7.notNow")}</button>
+      <button type="button" onClick={notNow} className="mt-1 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("onb7.notNow")}</button>
     </div>
   );
 };
@@ -93,8 +109,13 @@ export const WorldBegun = () => {
       asked.current = false; tourAfter.current = false;
     };
     const waiting = () => { try { localStorage.setItem("memap_tour_today", "pending"); } catch { /* fine */ } setShown({ kind: "waiting" }); track("world_waiting"); };
-    // the end of the first evening (EveningPath): now the reminder (her pick, Nov 15 2026: not before the tour)
-    const remind = () => { if (!getNotificationSettings().enabled) setShown({ kind: "remind" }); };
+    // a finished step (EveningPath, v202): the reminder offer, first or again, or Settings when the phone said no
+    const remind = (e: Event) => {
+      const d = (e as CustomEvent<{ which?: Offer; blocked?: boolean }>).detail ?? {};
+      if (!d.blocked && getNotificationSettings().enabled) return;
+      track("reminder_offer_shown", { which: d.which ?? "first", blocked: !!d.blocked });
+      setShown({ kind: "remind", which: d.which, blocked: d.blocked });
+    };
     window.addEventListener("memap-world-begun", begun);
     window.addEventListener("memap-world-waiting", waiting);
     window.addEventListener("memap-ask-reminder", remind);
@@ -107,9 +128,9 @@ export const WorldBegun = () => {
     const done = () => { close(); window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "cards" } })); };
     return (
       <div className="fixed inset-0 z-[95] flex items-end bg-[rgba(14,24,60,.32)] animate-fade-in" onClick={done}>
-        <div role="dialog" aria-modal="true" aria-label={t("onb7.remindTitle")} className="w-full rounded-t-[28px] bg-white px-5 pb-safe pt-3 dark:bg-[hsl(var(--surface))]" onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-label={t(shown.blocked ? "onb7.blockedTitle" : shown.which === "again" ? "onb7.againTitle" : "onb7.remindTitle")} data-reminder-offer={shown.blocked ? "blocked" : shown.which ?? "first"} className="w-full rounded-t-[28px] bg-white px-5 pb-safe pt-3 dark:bg-[hsl(var(--surface))]" onClick={(e) => e.stopPropagation()}>
           <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-foreground/15" />
-          <Reminder onDone={done} />
+          <Reminder onDone={done} which={shown.which} blocked={shown.blocked} />
         </div>
       </div>
     );
