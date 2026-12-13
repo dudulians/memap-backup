@@ -216,6 +216,27 @@ export const markReminderOffered = (which: "first" | "again"): void => {
   } catch { /* asked again some day: harmless */ }
 };
 
+// Reminders were on in MeMap, then notifications were turned off in iPhone Settings (Dec 13 2026, her question: do we
+// give a hint to someone who switched them off after having them?): a hint of its own, not counted with the two
+// offers above, at most twice, 14 days apart. Switching the reminder off inside MeMap is a choice: no hint for that.
+const LOST_KEY = "memap_remind_lost"; // {"n": hints shown, "last": "YYYY-MM-DD"}
+const LOST_GAP_DAYS = 14;
+export const lostReminderDue = (): boolean => {
+  try {
+    if (!getNotificationSettings().enabled) return false;
+    const v = JSON.parse(localStorage.getItem(LOST_KEY) || "null") as { n: number; last: string } | null;
+    if (!v) return true;
+    if (v.n >= 2) return false;
+    return Date.now() - new Date(`${v.last}T00:00:00`).getTime() >= LOST_GAP_DAYS * 86400000;
+  } catch { return false; }
+};
+export const markLostOffered = (): void => {
+  try {
+    const v = JSON.parse(localStorage.getItem(LOST_KEY) || "null") as { n: number } | null;
+    localStorage.setItem(LOST_KEY, JSON.stringify({ n: (v?.n ?? 0) + 1, last: localISODate(new Date()) }));
+  } catch { /* shown again some day: harmless */ }
+};
+
 const SETTINGS_TRIP_KEY = "memap_notif_settings_trip";
 /** Opens MeMap's page in iPhone Settings (Notifications is on it). Native: A11yPlugin.openSettings; an older build
  *  without it gets the plain app-settings: link. */

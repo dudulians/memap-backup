@@ -8,7 +8,7 @@ import { useMemo, type ReactNode } from "react";
 import { art } from "@/lib/globeArt";
 import { mapPicFor } from "@/lib/islands";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Briefcase, Check, ChevronRight, Coffee, Dumbbell, FileBarChart2, Flower2, Heart, HeartPulse, Home, Layers, Lock, MoonStar, Music, Palette, PawPrint, Plane, Sprout, Users, Utensils, type LucideIcon } from "lucide-react";
+import { BookOpen, Briefcase, Check, ChevronRight, Coffee, Dumbbell, FileBarChart2, Flower2, Heart, HeartPulse, Home, Layers, Lock, MoonStar, Music, Pencil, Palette, PawPrint, Plane, Sprout, Users, Utensils, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptics } from "@/lib/haptics";
 import { playTick } from "@/lib/feedback";
@@ -212,7 +212,7 @@ export const WeekStrip = ({
             );
           }
           const d = day(i);
-          // a day with no answers: an empty dot (it still opens, to fill it in there)
+          // a day with no answers: a quiet dot with a pencil (it opens, to fill it in there)
           const missed = kind === "past" && !!dates?.[i] && !!answered && !answered.includes(dates[i]);
           // data-day: the header strip follows this week while its lights pass the middle (Dec 10 2026)
           return (
@@ -220,7 +220,7 @@ export const WeekStrip = ({
               <LightLabel stop={p} text={dayName(d)} dim={kind === "coming" || missed} />
               <PathNode stop={p} look={missed ? "empty" : kind === "past" ? "done" : "locked"} label={dayName(d)} hue={kind === "past" ? undefined : DAY_AHEAD}
                 onClick={kind === "past" && dates?.[i] ? () => onOpenDay?.(dates[i]) : undefined}>
-                {missed ? null : kind === "past" ? <Check className="h-6 w-6" strokeWidth={3} /> : <MoonStar className="h-6 w-6" strokeWidth={2} />}
+                {missed ? <Pencil className="h-6 w-6" strokeWidth={2.4} /> : kind === "past" ? <Check className="h-6 w-6" strokeWidth={3} /> : <MoonStar className="h-6 w-6" strokeWidth={2} />}
               </PathNode>
             </div>
           );

@@ -19,7 +19,8 @@ import { PlanetGlobe } from "./PlanetGlobe";
 import { buildIslands, type Island } from "@/lib/islands";
 import { avatarUrl, DEFAULT_AVATAR, getAvatar } from "@/lib/avatar";
 
-type Offer = "first" | "again";
+// "lost": reminders were on, then notifications were turned off in iPhone Settings (always the blocked card)
+type Offer = "first" | "again" | "lost";
 type Shown = { kind: "begun"; island: IslandId; days: number; date: string; islands: Island[]; dayMap: Record<string, number> } | { kind: "waiting" } | { kind: "nothing"; date: string; ids?: string[] } | { kind: "remind"; which?: Offer; blocked?: boolean };
 const TIMES = ["20:00", "21:00", "22:00"];
 
@@ -31,7 +32,7 @@ const Reminder = ({ onDone, inline = false, which = "first", blocked = false }: 
   const [time, setTime] = useState(() => { const s = getNotificationSettings().time; return TIMES.includes(s) ? s : "21:00"; });
   const [other, setOther] = useState(false);
   // shown inside onboarding's own screens (Tonight, variant C): that was the first offer
-  useEffect(() => { if (reminderOfferDue() === "first") markReminderOffered("first"); }, []);
+  useEffect(() => { if (which !== "lost" && reminderOfferDue() === "first") markReminderOffered("first"); }, []);
   const notNow = () => { haptics.tap(); track("onboarding_reminder", { on: false, which, ...(blocked ? { blocked: true } : {}) }); onDone(); };
   if (blocked) return (
     <div className={cn(inline ? "surface mt-5 rounded-[22px] px-4 py-4" : "")}>
@@ -128,7 +129,7 @@ export const WorldBegun = () => {
     const done = () => { close(); window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "cards" } })); };
     return (
       <div className="fixed inset-0 z-[95] flex items-end bg-[rgba(14,24,60,.32)] animate-fade-in" onClick={done}>
-        <div role="dialog" aria-modal="true" aria-label={t(shown.blocked ? "onb7.blockedTitle" : shown.which === "again" ? "onb7.againTitle" : "onb7.remindTitle")} data-reminder-offer={shown.blocked ? "blocked" : shown.which ?? "first"} className="w-full rounded-t-[28px] bg-white px-5 pb-safe pt-3 dark:bg-[hsl(var(--surface))]" onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-label={t(shown.blocked ? "onb7.blockedTitle" : shown.which === "again" ? "onb7.againTitle" : "onb7.remindTitle")} data-reminder-offer={shown.which === "lost" ? "lost" : shown.blocked ? "blocked" : shown.which ?? "first"} className="w-full rounded-t-[28px] bg-white px-5 pb-safe pt-3 dark:bg-[hsl(var(--surface))]" onClick={(e) => e.stopPropagation()}>
           <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-foreground/15" />
           <Reminder onDone={done} which={shown.which} blocked={shown.blocked} />
         </div>

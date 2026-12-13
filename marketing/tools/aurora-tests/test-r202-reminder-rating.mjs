@@ -5,6 +5,8 @@
 //     and once more on another day; two offers in all. Not while the reminder is on, not before a step is done today.
 //  B. When the phone said no: the offer says notifications are off and opens iPhone Settings; Settings and the Today
 //     card get "Open Settings" under their line too.
+//  L. (r203, Dec 13, her question) on in MeMap, then turned off in iPhone Settings: a hint of its own (twice, 14 days
+//     apart, not counted with the two offers); Settings shows the phone-off line and "Open Settings" on opening.
 //  N. reminder_permission counts only real asks (rules in notifications.ts).
 //  S. Rating: Apple's window after happy moments (first link, island grew, try helped) from 3 answered days, each
 //     moment once, 45 days apart; routine asks keep 5 days and 120 days.
@@ -113,10 +115,10 @@ for (const lang of ["en", "ru"]) {
     ok(`${lang} R: other check scripts never meet the offer`, (await offer(p)) === null);
     await ctx.close();
   }
-  // ---- B: the phone said no (the reminder switched on in MeMap does nothing then): the offer opens Settings
+  // ---- B: the phone said no, the reminder never on: the offer opens Settings
   {
     const { ctx, p } = await open(lang);
-    await seed(p, lang, [START, TODAY], { memap_notification_enabled: "true", memap_notif_preview: "blocked" });
+    await seed(p, lang, [START, TODAY], { memap_notif_preview: "blocked" });
     await p.reload();
     const o = await waitOffer(p);
     ok(`${lang} B: the blocked offer`, o === "blocked", o);
@@ -135,6 +137,52 @@ for (const lang of ["en", "ru"]) {
       return { before, enabled: localStorage.getItem("memap_notification_enabled"), trip: localStorage.getItem("memap_notif_settings_trip") };
     });
     ok(`${lang} B: without the phone's yes nothing switches on, the trip waits`, back.before === false && back.enabled === "false" && back.trip !== null, back);
+    await ctx.close();
+  }
+  // ---- L (r203): the reminder was on, then the phone turned notifications off: its own hint, twice, 14 days apart,
+  //      even after both offers were used, and it does not use up the first offer
+  {
+    const { ctx, p } = await open(lang);
+    await seed(p, lang, [START, TODAY], { memap_notification_enabled: "true", memap_notif_preview: "blocked", memap_remind_asked: "1", memap_remind_asked_day: dayOff(-9), memap_remind_asked2: dayOff(-8) });
+    await p.reload();
+    const o1 = await waitOffer(p);
+    ok(`${lang} L: on, then off in the phone: a hint even after both offers`, o1 === "lost", o1);
+    const t = await p.locator("[data-reminder-offer]").innerText();
+    ok(`${lang} L: it says they are off, with Open Settings`, W(/Notifications are off[\s\S]*Open Settings/, /Уведомления выключены[\s\S]*Открыть настройки/).test(t), t);
+    await shot(p, `${lang}-lost`);
+    await p.locator("[data-reminder-offer] button", { hasText: W(/^Not now/, /^Не сейчас/) }).click(); await p.waitForTimeout(500);
+    await p.reload(); await p.waitForTimeout(4500);
+    ok(`${lang} L: not again within 14 days`, (await offer(p)) === null);
+    await p.evaluate((d) => localStorage.setItem("memap_remind_lost", JSON.stringify({ n: 1, last: d })), dayOff(-15));
+    await p.reload();
+    ok(`${lang} L: once more after 14 days`, (await waitOffer(p)) === "lost");
+    await p.locator("[data-reminder-offer] button", { hasText: W(/^Not now/, /^Не сейчас/) }).click(); await p.waitForTimeout(500);
+    await p.evaluate((d) => localStorage.setItem("memap_remind_lost", JSON.stringify({ n: 2, last: d })), dayOff(-40));
+    await p.reload(); await p.waitForTimeout(4500);
+    ok(`${lang} L: two hints in all`, (await offer(p)) === null);
+    // a phone that never had the first offer: the hint comes, the first offer stays for later
+    await seed(p, lang, [START, TODAY], { memap_notification_enabled: "true", memap_notif_preview: "blocked" });
+    await p.reload();
+    const o2 = await waitOffer(p);
+    const k = await ls(p, ["memap_remind_asked"]);
+    ok(`${lang} L: the hint does not use up the first offer`, o2 === "lost" && k.memap_remind_asked === null, { o2, k });
+    // switched off inside MeMap: a choice, no hint (the two offers already used)
+    await seed(p, lang, [START, TODAY], { memap_notification_enabled: "false", memap_notif_preview: "blocked", memap_remind_asked: "1", memap_remind_asked_day: dayOff(-9), memap_remind_asked2: dayOff(-8) });
+    await p.reload(); await p.waitForTimeout(5000);
+    ok(`${lang} L: switched off in MeMap: no hint`, (await offer(p)) === null);
+    await ctx.close();
+  }
+  // ---- L: Settings opened while the reminder is on but the phone said no: the line and "Open Settings" at once
+  {
+    const { ctx, p } = await open(lang);
+    await seed(p, lang, [START, TODAY], { memap_notification_enabled: "true", memap_notif_preview: "blocked", memap_remind_lost: JSON.stringify({ n: 2, last: TODAY }) });
+    await p.reload(); await p.waitForTimeout(2500);
+    await p.evaluate(() => window.dispatchEvent(new CustomEvent("memap-open-you"))); await p.waitForTimeout(700);
+    await p.getByRole("button", { name: W(/^Settings/, /^Настройки/) }).first().click({ timeout: 3000 }).catch(() => {});
+    await p.waitForTimeout(1200);
+    const line = await p.locator("[data-settings-error]").first().innerText().catch(() => "");
+    ok(`${lang} L: Settings says so on opening, with Open Settings`, W(/Notifications are off for MeMap/, /Уведомления для MeMap выключены/).test(line) && (await p.locator("[data-open-phone-settings]").count()) === 1, line);
+    await shot(p, `${lang}-settings-lost`);
     await ctx.close();
   }
   // ---- B: Settings: "Open Settings" under the "phone said no" line

@@ -25,7 +25,7 @@ import { templateIdOf as moodTemplateOf } from "@/lib/answerPhrases";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, BarChart3, CalendarDays, Check, ChevronDown, ChevronRight, ChevronUp, Compass, FileBarChart2, Flag, FlaskConical, Flame, Layers, Lightbulb, Link2, Wind, Map as MapIcon, MessageCircleQuestion, MoonStar, PenLine, Plus, Sparkles, Sprout, type LucideIcon, BookOpen } from "lucide-react";
+import { ArrowRight, BarChart3, CalendarDays, Check, ChevronDown, ChevronRight, ChevronUp, Compass, FileBarChart2, Pencil, Flag, FlaskConical, Flame, Layers, Lightbulb, Link2, Wind, Map as MapIcon, MessageCircleQuestion, MoonStar, PenLine, Plus, Sparkles, Sprout, type LucideIcon, BookOpen } from "lucide-react";
 import { ReasonSheet, type ReasonItem } from "@/components/ReasonSheet";
 import { markAsked, pendingReasons, reasonKey, reasonName } from "@/lib/reasons";
 import { cn } from "@/lib/utils";
@@ -52,7 +52,7 @@ import { growSeen } from "@/lib/growMoment";
 import { islandHsl } from "@/lib/islandColors";
 import { NoteSheet, newDraft, type NoteDraft } from "@/components/NoteSheet";
 import { getDoorState, isoLocal } from "@/lib/doors";
-import { markReminderOffered, notificationReach, reminderOfferDue } from "@/lib/notifications";
+import { lostReminderDue, markLostOffered, markReminderOffered, notificationReach, reminderOfferDue } from "@/lib/notifications";
 import { getNotes } from "@/lib/notes";
 import { DAY_AHEAD, LightLabel, PathNode, QuietLine, R_CHEST, R_CURRENT, R_DAY, R_STEP, StartBubble, WEEK_TITLES, WeekStrip, islandIcon, weekStops, type NodeLook } from "@/components/PathParts";
 import { WeekChest } from "@/components/WeekChest";
@@ -362,7 +362,7 @@ export const EveningPath = ({
   useEffect(() => {
     if (!stepDone || touring || !todayTourOver()) return;
     const which = reminderOfferDue();
-    if (!which) return;
+    if (!which && !lostReminderDue()) return;
     // check scripts (never a real phone) get the offer only when they ask for it, as onboarding A in analytics.ts
     if (navigator.webdriver && localStorage.getItem("memap_remind_offer_check") !== "1") return;
     let gone = false, id = 0, tries = 0;
@@ -371,7 +371,14 @@ export const EveningPath = ({
       if (gone) return;
       if (currentScreen() !== "tab:cards") { if (++tries < 120) id = window.setTimeout(attempt, 1500); return; }
       void notificationReach().then((reach) => {
-        if (gone || reach === "on" || reminderOfferDue() !== which || currentScreen() !== "tab:cards") return;
+        if (gone || reach === "on" || currentScreen() !== "tab:cards") return;
+        // on in MeMap, then turned off in iPhone Settings: its own hint, before the two offers
+        if (reach === "blocked" && lostReminderDue()) {
+          markLostOffered();
+          window.dispatchEvent(new CustomEvent("memap-ask-reminder", { detail: { which: "lost", blocked: true } }));
+          return;
+        }
+        if (!which || reminderOfferDue() !== which) return;
         markReminderOffered(which);
         window.dispatchEvent(new CustomEvent("memap-ask-reminder", { detail: { which, blocked: reach === "blocked" } }));
       });
@@ -470,7 +477,7 @@ export const EveningPath = ({
   const viewOf = (n: PNode, i: number): { look: NodeLook; icon: ReactNode; title: string; sub?: string; action?: string; note?: string; hue?: string } => {
     const current = i === currentNode;
     if (n.kind === "past") return { look: "done", icon: <Check className="h-6 w-6" strokeWidth={3} />, title: cap(weekdayName(n.date)) };
-    if (n.kind === "missed") return { look: "empty", icon: null, title: cap(weekdayName(n.date)), sub: t("path.notFilled") };
+    if (n.kind === "missed") return { look: "empty", icon: <Pencil className="h-6 w-6" strokeWidth={2.4} />, title: cap(weekdayName(n.date)), sub: t("path.notFilled") };
     if (n.kind === "future") {
       return { look: "locked", hue: DAY_AHEAD, icon: <MoonStar className="h-6 w-6" strokeWidth={2} />, title: n.offset === 1 ? t("path.tomorrow") : cap(addDays(new Date(), n.offset).toLocaleDateString(lang, { weekday: "long" })) };
     }
@@ -1590,7 +1597,8 @@ export const EveningPath = ({
       )}
 
       {/* The week strip (her pick, board E; no card since her note, Nov 15 2026): seven days in a row of the header,
-          Monday to Sunday since Dec 2026; gold = answered, pale = not filled, today teal; the day in view lights up
+          Monday to Sunday since Dec 2026; gold = answered, not filled = a blue ring (the fill step's colour), today solid teal
+          with a white number (Dec 13 2026, her note: the pale teal tint over the sky read as mould); the day in view lights up
           (no ring around it). Since Dec 10 2026 each day is its weekday over its date, and the strip follows the
           week in view (her note: scrolled back, it stayed on this week's Thursday; a bare "Mon" could be any Monday). */}
       {headerBelow && createPortal(
@@ -1606,14 +1614,16 @@ export const EveningPath = ({
             // the weekday in full words' short form: «Пн, Пт, Сб» (Dec 9 2026, her note: «Ч, П, С, В… должны быть Пн,
             // Пт, Сб»), "Mon, Fri, Sat" (one letter left two T's and two S's)
             const name = cap(new Date(d + "T00:00:00").toLocaleDateString(lang, { weekday: "short" }).replace(".", ""));
-            const glow = done ? "shadow-[0_0_14px_5px_hsl(43_96%_58%/0.8)]" : isToday ? "shadow-[0_0_14px_5px_hsl(var(--coin-teal)/0.6)]" : "shadow-[0_0_14px_5px_rgba(255,255,255,0.95)]";
+            const missed = !done && !isToday && !ahead && !before;
+            const glow = done ? "shadow-[0_0_14px_5px_hsl(43_96%_58%/0.8)]" : "shadow-[0_0_14px_5px_rgba(255,255,255,0.95)]";
             return (
               <button key={d} type="button" data-strip-cell={d} aria-label={dayTitle(d)} aria-current={on ? "date" : undefined} disabled={before} onClick={() => goToDay(d)}
                 className={cn("flex min-h-[52px] w-11 flex-col items-center justify-start gap-0.5 rounded-[14px]", before && "opacity-45")}>
                 <span data-strip-name className={cn("text-ms-small font-bold leading-[18px]", isToday ? "text-[hsl(var(--coin-teal))]" : "text-foreground/60")}>{name}</span>
                 <span data-strip-date className={cn("grid h-8 w-8 place-items-center rounded-full text-ms-small font-extrabold tabular-nums transition-[transform,box-shadow] duration-300",
                   done ? "bg-[linear-gradient(180deg,#FFD866_0%,#F6B92B_100%)] text-white"
-                    : isToday ? "bg-[hsl(var(--coin-teal)/0.16)] text-[hsl(var(--coin-teal))]"
+                    : isToday ? "bg-[hsl(var(--coin-teal))] text-white"
+                    : missed ? "bg-white/70 text-[hsl(205_46%_50%)] shadow-[inset_0_0_0_2px_hsl(205_46%_58%/0.75)] dark:bg-white/15 dark:text-[hsl(205_70%_80%)] dark:shadow-[inset_0_0_0_2px_hsl(205_70%_80%/0.6)]"
                     : ahead ? "bg-white/40 text-foreground/55 dark:bg-white/10"
                     : "bg-white/55 text-foreground/50 dark:bg-white/15",
                   on && cn("scale-[1.15]", glow))}>{Number(d.slice(8))}</span>

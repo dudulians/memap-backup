@@ -13,7 +13,7 @@ import { SUPPORTED_LANGUAGES, SupportedLanguage, setLanguage, getLanguage } from
 import { Languages, User } from "lucide-react";
 import { POL_CHANGED_EVENT, getPol } from "@/lib/genderPolish";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { getNotificationSettings, saveNotificationSettings, requestNotificationPermissionDetailed, scheduleNotification, openPhoneSettings } from "@/lib/notifications";
+import { getNotificationSettings, saveNotificationSettings, requestNotificationPermissionDetailed, scheduleNotification, openPhoneSettings, notificationReach } from "@/lib/notifications";
 import { calculateGlobalStreak } from "@/lib/globalStreak";
 import { getEntries, getTrackers, saveTrackers, saveEntries } from "@/lib/storage";
 import { generateDevData } from "@/lib/devDataGenerator";
@@ -250,7 +250,15 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
   const [ownerNote, setOwnerNote] = useState<string | null>(null);
   const [restoredNow, setRestoredNow] = useState(false);
   useEffect(() => {
-    if (!open) { setNotifErr(null); setDataErr(null); setOwnerNote(null); }
+    if (!open) { setNotifErr(null); setDataErr(null); setOwnerNote(null); return; }
+    // the reminder is on here but iPhone Settings turned notifications off (Dec 13 2026): say so under the switch,
+    // with "Open Settings", instead of a switch that looks on while nothing arrives
+    let gone = false;
+    if (getNotificationSettings().enabled) void notificationReach().then((r) => {
+      if (gone || r !== "blocked") return;
+      setNotifErr(t("permissions.lineDenied")); setNotifDenied(true);
+    });
+    return () => { gone = true; };
   }, [open]);
   const savedMark = (
     <span className="flex items-center gap-1 text-ms-main font-semibold text-[hsl(var(--coin-teal))] animate-fade-in">
