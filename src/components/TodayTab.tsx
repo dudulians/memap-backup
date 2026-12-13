@@ -33,7 +33,7 @@ import { AddTrackerModal } from "./AddTrackerModal";
 import { DailySession } from "./DailySession";
 import { EveningPath } from "./EveningPath";
 import { DaySheet } from "./DaySheet";
-import { extendPathStart, markTaskDone, pathModel, type Step, type TaskId } from "@/lib/pathSteps";
+import { dayParts, extendPathStart, markTaskDone, pathModel, type Step, type TaskId } from "@/lib/pathSteps";
 import { haptics } from "@/lib/haptics";
 import { DateSelector } from "./DateSelector";
 import {
@@ -203,7 +203,8 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
   const [addTrackerModalOpen, setAddTrackerModalOpen] = useState(false);
   const [dailySessionOpen, setDailySessionOpen] = useState(false);
   // A step on Today's path answers one topic only (Aurora, Nov 2 2026).
-  const [step, setStep] = useState<{ ids?: string[]; title?: string; redo?: boolean } | null>(null);
+  // a past day in parts (dayParts): the parts, the one open now, and how many of the day's questions were answered before it
+  const [step, setStep] = useState<{ ids?: string[]; title?: string; redo?: boolean; parts?: string[][]; at?: number; before?: number } | null>(null);
   // onboarding v7: the first real check-in (its date), then "Your world has begun"
   const [firstCheckin, setFirstCheckin] = useState<string | null>(null);
   useEffect(() => {
@@ -241,6 +242,21 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
   const [selectedDate, setSelectedDate] = useState(() => 
     isoLocal(new Date())
   );
+  const answeredOn = (date: string, list: TrackerEntry[] = entries) => new Set(list.filter((e) => e.date === date).map((e) => e.trackerId));
+  // "Question 6 of 15" over the whole day, and "Keep going" to its next part (her note, Dec 13 2026: the swipe filled
+  // 4 of 15 of a past day and the rest had to be tapped one by one)
+  const dayCount = (() => {
+    if (!step?.parts || step.at === undefined) return undefined;
+    const parts = step.parts, at = step.at, got = answeredOn(selectedDate);
+    const all = parts.flat();
+    const next = parts.findIndex((p, i) => i > at && p.some((id) => !got.has(id)));
+    return {
+      before: step.before ?? 0,
+      total: all.length,
+      done: all.filter((id) => got.has(id)).length,
+      onNext: next < 0 ? undefined : () => setStep({ ...step, ids: parts[next], at: next, before: all.filter((id) => got.has(id)).length }),
+    };
+  })();
 
   const today = isoLocal(new Date());
   const isViewingToday = selectedDate === today;
@@ -419,10 +435,17 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
   // block the UI which has already optimistically updated.
   // One day's answers, changed one at a time (DaySheet): set, or clear with null.
   const [dayOpen, setDayOpen] = useState<{ date: string; ids?: string[] } | null>(null);
+  // The day's answers sheet saves a tap after it is painted, as a transition (Dec 13 2026): quick taps build on the
+  // last one even before the Today screen shows it, so none is lost
+  const dayAnswersAhead = useRef<TrackerEntry[] | null>(null);
+  useEffect(() => { if (dayAnswersAhead.current === entries) dayAnswersAhead.current = null; }, [entries]);
+  useEffect(() => { if (!dayOpen) dayAnswersAhead.current = null; }, [dayOpen]);
   const setDayAnswer = async (trackerId: string, date: string, value: boolean | null) => {
-    const old = entries.find((e) => e.trackerId === trackerId && e.date === date);
-    const rest = entries.filter((e) => e !== old);
+    const base = dayAnswersAhead.current ?? entries;
+    const old = base.find((e) => e.trackerId === trackerId && e.date === date);
+    const rest = base.filter((e) => e !== old);
     const next = value === null ? rest : [...rest, { ...(old ?? { id: uuid(), trackerId, date }), value }];
+    dayAnswersAhead.current = next;
     setEntries(next);
     try { await saveEntries(next); setSaveFailed(false); } catch (err) { console.warn("[DaySheet] save failed", err); setSaveFailed(true); }
   };
@@ -959,6 +982,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
           playMode={playMode}
           onlyIds={step?.ids}
           stepTitle={step?.title}
+          dayCount={dayCount}
           includeAnswered={!!step?.redo}
           // Re-mount the session whenever play mode turns on or a new
           // round is requested, so each round gets a fresh shuffle.
@@ -999,8 +1023,11 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
         onFillDay={(date, redo, ids) => {
           if (redo) { setDayOpen({ date }); return; }
           pendingStart.current = date;
-          // from the path a missed day is one short step (ids); from the calendar it is the whole day
-          setStep(redo ? { redo: true } : ids ? { ids } : null);
+          // from the path a missed day is one short part (ids), and its next parts follow; from the calendar it is the whole day
+          const parts = ids && date < isoLocal(new Date()) ? dayParts(trackers, date) : [];
+          const at = ids ? parts.findIndex((p) => p.length === ids.length && p.every((id, i) => id === ids[i])) : -1;
+          const got = answeredOn(date);
+          setStep(ids ? (at >= 0 && parts.length > 1 ? { ids, parts, at, before: parts.flat().filter((id) => got.has(id)).length } : { ids }) : null);
           setSelectedDate(date);
           setDailySessionOpen(true);
         }}

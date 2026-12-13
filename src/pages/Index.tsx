@@ -272,9 +272,14 @@ const Index = () => {
   useEffect(() => {
     const el = mainRef.current;
     if (!el) return;
-    const handler = () => { setShowBackToTop(el.scrollTop > 300); };
+    // only when it flips: a state write on every scroll frame made the whole app render again each time (Dec 13 2026,
+    // the scroll hitch: the most time of any one function while scrolling Today)
+    let shown = el.scrollTop > 300;
+    const handler = () => { const v = el.scrollTop > 300; if (v === shown) return; shown = v; setShowBackToTop(v); };
+    const reset = () => { shown = false; };
+    window.addEventListener("memap-back-top-reset", reset);
     el.addEventListener("scroll", handler, { passive: true });
-    return () => el.removeEventListener("scroll", handler);
+    return () => { el.removeEventListener("scroll", handler); window.removeEventListener("memap-back-top-reset", reset); };
   }, []);
   // Reset scroll + hide the button whenever the active tab changes, so
   // switching tabs always lands the user at the top of the new one. A layout
@@ -283,6 +288,7 @@ const Index = () => {
   useLayoutEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
     setShowBackToTop(false);
+    window.dispatchEvent(new Event("memap-back-top-reset"));
   }, [activeTab]);
   // Same treatment for sub-section switches inside Patterns — dispatched
   // by PatternsTab.handleSectionChange. Without this, scrolling deep
@@ -291,6 +297,7 @@ const Index = () => {
     const handler = () => {
       mainRef.current?.scrollTo({ top: 0 });
       setShowBackToTop(false);
+      window.dispatchEvent(new Event("memap-back-top-reset"));
     };
     window.addEventListener("memap-scroll-main-top", handler);
     return () => window.removeEventListener("memap-scroll-main-top", handler);

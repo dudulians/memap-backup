@@ -57,7 +57,7 @@ export const ObserveTipSheet = ({ id, because, onClose }: { id: string | null; b
           {added ? (
             <>
               <p className="mt-5 flex items-center gap-2 text-ms-main font-bold"><Check className="h-5 w-5 text-[hsl(var(--balanced))]" strokeWidth={3} /> {t("tipDay.added")}</p>
-              <button type="button" onClick={close} className="quiet-btn mt-3 h-12 w-full text-ms-main">{t("common.close")}</button>
+              <button type="button" onClick={close} className="quiet-btn mt-3 min-h-12 w-full text-ms-main">{t("common.close")}</button>
             </>
           ) : (
             <>

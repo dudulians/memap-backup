@@ -260,6 +260,17 @@ export const questionGroups = (trackers: Tracker[], opts: { together?: boolean; 
   return out;
 };
 
+/** A past day's questions in short parts that follow one another (her notes: Nov 14 2026 "17 in a row is too many" and the
+ *  rest of that day must not stay empty; Dec 13 2026: the swipe filled 4 of 15 and the rest had to be tapped one by one):
+ *  up to 7 in a part, evenly (15 make 5 + 5 + 5), answered ones included, so the parts stay the same while she fills them. */
+export const dayParts = (trackers: Tracker[], date: string): string[][] => {
+  const asked = new Set(trackers.filter((t) => askedOn(t, date)).map((t) => t.id));
+  const all = questionGroups(trackers, { together: true }).flatMap((g) => g.ids).filter((id) => asked.has(id));
+  if (!all.length) return [];
+  const parts = Math.ceil(all.length / MAX_PER_STEP), size = Math.ceil(all.length / parts);
+  return Array.from({ length: parts }, (_, p) => all.slice(p * size, (p + 1) * size)).filter((p) => p.length > 0);
+};
+
 /** Days that count (ascending, up to today): a whole topic step answered
  *  with at least two answers that day (one answer logged in the moment
  *  isn't a day), or half of all questions (the old evening rule, so old
@@ -733,14 +744,14 @@ export const pathModel = (trackers: Tracker[], entries: TrackerEntry[], now = ne
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back);
     const iso = isoLocal(d);
     const onPath = back === 1 && dayOneMorning;
-    // a missed day goes in short steps, not every question in a row (her notes, Nov 14 2026: 17 in a row is too
-    // many; and the rest of that day must not stay empty): the first topic step with something unanswered, then
-    // the next one. The first step counts the day (countedDays); once she began filling yesterday from the path
-    // (fillDay), its other steps keep coming, "part 2 of 3", until that day is whole.
+    // a missed day goes in short parts, not every question in a row (her notes, Nov 14 2026: 17 in a row is too
+    // many; and the rest of that day must not stay empty): the first part with something unanswered (dayParts), and
+    // the deck goes on to the next part with "Keep going". The first part counts the day (countedDays); once she began
+    // filling yesterday from the path (fillDay), the step stays until that day is whole.
     const going = back === 1 && fillDay() === iso;
     if (!going && (counted.has(iso) || (!onPath && (iso < started || !firstEntry || firstEntry >= iso)))) continue;
     const got = new Set(entries.filter((e) => e.date === iso).map((e) => e.trackerId));
-    const groups = questionGroups(trackers).map((g) => g.ids);
+    const groups = dayParts(trackers, iso);
     const at = groups.findIndex((g) => g.some((id) => !got.has(id)));
     if (at < 0) continue;
     const ids = groups[at];

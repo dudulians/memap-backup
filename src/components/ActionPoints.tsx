@@ -699,7 +699,7 @@ const ShowSheet = ({ tracker, k, st, entries, name, onClose, onTry, blocked, onD
           <RuleChips hard={tracker.problemWhen !== "no"} value={ruleKeyOf(rule)} customLabel={t("rules.custom", { n: rule.threshold, count: rule.periodDays })}
             onChange={(_, r) => setRule(r)} plan={plan} onPlan={setPlan} showPlan={false} />
         ) : (
-          <button type="button" onClick={() => { haptics.tap(); setLimitOpen(true); }} className="quiet-btn h-11 w-full text-ms-main">{t("rules.changeLimit")}</button>
+          <button type="button" onClick={() => { haptics.tap(); setLimitOpen(true); }} className="quiet-btn min-h-11 w-full text-ms-main">{t("rules.changeLimit")}</button>
         )}
         {lit && !home && kind === "once" && (
           <button type="button" onClick={did} className="raised-btn w-full justify-center"><Check className="h-5 w-5" strokeWidth={2.6} /> {t("rules.doneOnce")}</button>
@@ -707,7 +707,7 @@ const ShowSheet = ({ tracker, k, st, entries, name, onClose, onTry, blocked, onD
         {lit && !home && kind === "daily" && (blocked
           ? <p className="flex items-center gap-2 rounded-2xl bg-foreground/[0.05] px-3.5 py-2.5 text-ms-small font-semibold leading-snug text-muted-foreground"><FlaskConical className="h-4 w-4 shrink-0" strokeWidth={2.4} />{blocked}</p>
           : <button type="button" onClick={() => void tryNow()} className="raised-btn w-full justify-center"><FlaskConical className="h-5 w-5" strokeWidth={2.4} /> {t("rules.tryDaily")}</button>)}
-        <button type="button" onClick={close} className={lit ? "quiet-btn h-12 w-full text-ms-main" : "raised-btn w-full justify-center"}>{t("common.close")}</button>
+        <button type="button" onClick={close} className={lit ? "quiet-btn min-h-12 w-full text-ms-main" : "raised-btn w-full justify-center"}>{t("common.close")}</button>
       </div>
     </BottomSheet>
   );

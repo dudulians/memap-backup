@@ -1,7 +1,7 @@
 // r203 (Dec 13 2026, her cosmetic notes on build 79):
 //  P. «когда какие-то дни не пройдены и кнопки просто белые — как будто не прогрузились»: a missed day's light on the
 //     path carries a pencil in the fill step's blue (in today's week and in past weeks), and in the week strip a missed
-//     day has a blue ring and a blue number.
+//     day has a blue number and a small blue pencil on its date (r204: no ring, her note «зелёная обводка»).
 //  T. «сегодняшний день подсвечивается зелёным и выглядит как плесень»: today in the week strip is solid teal with a
 //     white number (no pale teal tint, no teal glow).
 // EN, light + dark. Run from marketing/tools:  MEMAP_URL=http://localhost:8087/ node aurora-tests/test-r203-day-looks.mjs
@@ -38,7 +38,7 @@ for (const theme of ["aurora-light", "aurora"]) {
       const today = new Date(); const tIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
       const cell = document.querySelector(`[data-strip-cell="${tIso}"] [data-strip-date]`);
       const cs = cell ? getComputedStyle(cell) : null;
-      const cells = [...document.querySelectorAll("[data-strip-cell]")].map((c) => ({ d: c.getAttribute("data-strip-cell"), shadow: getComputedStyle(c.querySelector("[data-strip-date]")).boxShadow, bg: getComputedStyle(c.querySelector("[data-strip-date]")).backgroundColor, disabled: c.hasAttribute("disabled") }));
+      const cells = [...document.querySelectorAll("[data-strip-cell]")].map((c) => ({ d: c.getAttribute("data-strip-cell"), pencil: !!c.querySelector("[data-strip-pencil] svg.lucide-pencil"), shadow: getComputedStyle(c.querySelector("[data-strip-date]")).boxShadow, bg: getComputedStyle(c.querySelector("[data-strip-date]")).backgroundColor, disabled: c.hasAttribute("disabled") }));
       return {
         empties: empties.length, withPencil: empties.filter((e) => e.querySelector("svg.lucide-pencil")).length,
         pencilColor: empties[0] ? getComputedStyle(empties[0]).color : null,
@@ -53,7 +53,9 @@ for (const theme of ["aurora-light", "aurora"]) {
     ok(`${L} T: today is solid teal`, /^rgb\(/.test(r.todayBg ?? "") && !/rgba/.test(r.todayBg ?? ""), r.todayBg);
     ok(`${L} T: today's number is white`, r.todayColor === "rgb(255, 255, 255)", r.todayColor);
     ok(`${L} T: no teal glow round today`, !/rgba?\((5[0-9]|6[0-9]), (1[3-6][0-9]), (1[2-5][0-9])/.test(r.todayShadow ?? ""), r.todayShadow);
-    ok(`${L} P: missed strip days carry a ring`, missedCells.some((c) => /inset/.test(c.shadow)), missedCells);
+    ok(`${L} P: missed strip days carry a pencil`, missedCells.length > 0 && missedCells.every((c) => c.pencil), missedCells);
+    ok(`${L} P: no ring round any strip day`, r.cells.every((c) => !/inset/.test(c.shadow)), r.cells);
+    ok(`${L} P: only missed days have the pencil`, r.cells.filter((c) => c.pencil).length === missedCells.length, r.cells);
     await ctx.close();
   }
 }

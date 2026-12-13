@@ -528,11 +528,11 @@ export const OverviewCard = ({
             </p>
             {picked.size > 0 && (
               <div className="mt-3 grid grid-cols-2 gap-2.5">
-                <button type="button" onClick={() => answerPicked(false)} className="quiet-btn h-[50px] text-ms-main">
+                <button type="button" onClick={() => answerPicked(false)} className="quiet-btn min-h-[50px] text-ms-main">
                   {t("common.no")}
                 </button>
                 {/* both plain: a teal "Yes" read as "good" on a hard question (QA, Nov 8 2026) */}
-                <button type="button" onClick={() => answerPicked(true)} className="quiet-btn h-[50px] text-ms-main">
+                <button type="button" onClick={() => answerPicked(true)} className="quiet-btn min-h-[50px] text-ms-main">
                   {t("common.yes")}
                 </button>
               </div>

@@ -90,6 +90,8 @@ interface DailySessionProps {
   includeAnswered?: boolean;
   /** onboarding v7's first check-in: no "Done" card, straight to "Your world has begun" */
   autoComplete?: boolean;
+  /** a past day in parts (Dec 13 2026): the header counts the whole day, and the end of a part goes on to the next one */
+  dayCount?: { before: number; total: number; done: number; onNext?: () => void };
 }
 
 interface SessionQuestion {
@@ -181,6 +183,7 @@ export const DailySession = ({
   stepTitle,
   includeAnswered = false,
   autoComplete = false,
+  dayCount,
 }: DailySessionProps) => {
   const { t } = useTranslation();
   useScreen(playMode ? "play" : "questions");
@@ -888,10 +891,12 @@ export const DailySession = ({
         <span className="flex h-24 w-24 items-center justify-center rounded-full bg-[hsl(var(--coin-teal))] text-white shadow-[0_6px_0_hsl(var(--lip-teal))]">
           <Check className="h-12 w-12" strokeWidth={3.2} />
         </span>
-        <p className="mt-6 text-ms-title font-bold tracking-tight">{t("path.stepDone")}</p>
-        <p className="mt-1 text-ms-main font-medium text-muted-foreground">
-          {weekDone !== null ? t(weekDone.first ? "path.weekSaved" : "path.weekSavedN", { n: weekDone.week + 1 }) : t("path.stepSaved", { count: answeredCount })}
-        </p>
+        <p className="mt-6 text-ms-title font-bold tracking-tight">{dayCount?.onNext ? t("path.dayPartDone", { done: dayCount.done, total: dayCount.total }) : t("path.stepDone")}</p>
+        {!dayCount?.onNext && (
+          <p className="mt-1 text-ms-main font-medium text-muted-foreground">
+            {weekDone !== null ? t(weekDone.first ? "path.weekSaved" : "path.weekSavedN", { n: weekDone.week + 1 }) : t("path.stepSaved", { count: answeredCount })}
+          </p>
+        )}
         {/* a fight or a headache this sitting: the reasons can come later, on the path ("Why?") */}
         {whyAsked.current && !hurtTonight.current && <p data-why-later className="mt-3 text-ms-main font-semibold text-muted-foreground">{t("why.later")}</p>}
         {/* tonight's step of a night test (her note, Nov 10 2026: "не забудь сегодня лечь так, чтоб было 8 часов"): its
@@ -905,9 +910,19 @@ export const DailySession = ({
             ))}
           </div>
         )}
-        <Pressable tone="teal" haptic="medium" onClick={onComplete} className="mt-8 h-[58px] w-full max-w-sm rounded-2xl" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
-          {t("path.continue")}
-        </Pressable>
+        {dayCount?.onNext ? (
+          <>
+            {/* the day's next part, by swiping too (her note, Dec 13 2026) */}
+            <Pressable data-day-next tone="teal" haptic="medium" onClick={dayCount.onNext} className="mt-8 h-[58px] w-full max-w-sm rounded-2xl" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
+              {t("path.keepGoing")}
+            </Pressable>
+            <button type="button" data-day-later onClick={onComplete} className="quiet-btn mt-3 min-h-12 w-full max-w-sm text-ms-main">{t("path.partLater")}</button>
+          </>
+        ) : (
+          <Pressable tone="teal" haptic="medium" onClick={onComplete} className="mt-8 h-[58px] w-full max-w-sm rounded-2xl" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">
+            {t("path.continue")}
+          </Pressable>
+        )}
         <SupportSheet open={support} onClose={() => setSupport(false)} about={supportAbout} layer="z-[80]" />
       </div>,
       document.body,
@@ -1405,7 +1420,9 @@ export const DailySession = ({
               {onDateChange && <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", showDates && "rotate-180")} strokeWidth={2.4} />}
             </button>
             {/* which question of how many, on its own line (her note, Nov 8 2026: "Health 1/2 · 3 of 8") */}
-            <p className="text-ms-small font-semibold text-muted-foreground">{t("dailySession.questionOf", { current: currentIndex + 1, total: totalQuestions })}</p>
+            <p className="text-ms-small font-semibold text-muted-foreground">{dayCount
+              ? t("dailySession.questionOf", { current: Math.min(dayCount.total, dayCount.before + currentIndex + 1), total: dayCount.total })
+              : t("dailySession.questionOf", { current: currentIndex + 1, total: totalQuestions })}</p>
             {/* Which day the questions are about (her note, Nov 3 2026: a
                 card says "Felt anxious", and it wasn't clear: today? ever?).
                 A past day is already named in the title. */}

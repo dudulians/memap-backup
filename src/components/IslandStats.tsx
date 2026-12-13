@@ -275,7 +275,7 @@ export const IslandTreasures = ({ placed, facts, onAll }: { placed?: PlacedTreas
         );
       })}
       <p className="mt-3 text-ms-small font-semibold leading-snug text-muted-foreground">{t("items.restInYou", { you: t("map.you") })}</p>
-      <button type="button" onClick={() => { haptics.tap(); onAll(); }} className="quiet-btn mt-2 h-11 w-full">{t("items.all")}</button>
+      <button type="button" onClick={() => { haptics.tap(); onAll(); }} className="quiet-btn mt-2 min-h-11 w-full">{t("items.all")}</button>
     </div>
   );
 };

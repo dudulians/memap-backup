@@ -22,7 +22,7 @@ import { switchToOld } from "./UpgradeInvite";
 import { SupportSheet } from "./SupportSheet";
 import { HEAVY_MOOD_IDS, HOME_HARM_IDS } from "@/lib/supportLines";
 import { templateIdOf as moodTemplateOf } from "@/lib/answerPhrases";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, BarChart3, CalendarDays, Check, ChevronDown, ChevronRight, ChevronUp, Compass, FileBarChart2, Pencil, Flag, FlaskConical, Flame, Layers, Lightbulb, Link2, Wind, Map as MapIcon, MessageCircleQuestion, MoonStar, PenLine, Plus, Sparkles, Sprout, type LucideIcon, BookOpen } from "lucide-react";
@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 import { haptics } from "@/lib/haptics";
 import { playWheelTick, preloadSounds } from "@/lib/feedback";
 import { isoDay } from "@/lib/eveningPath";
-import { DAYS_PER_WEEK, LINKS_AT, addDaysIso, countedDays, getChests, mondayOf, markActSeen, markFillDay, pathModel, questionGroups, skipTask, unskipTask, syncTasks, unloadPlayedToday, type Step, type TaskId } from "@/lib/pathSteps";
+import { DAYS_PER_WEEK, LINKS_AT, addDaysIso, countedDays, dayParts, getChests, mondayOf, markActSeen, markFillDay, pathModel, skipTask, unskipTask, syncTasks, unloadPlayedToday, type Step, type TaskId } from "@/lib/pathSteps";
 import { tipFor, tipTopicOf } from "@/lib/observeTips";
 import { answerPhrase } from "@/lib/answerPhrases";
 import { cardQuestion } from "@/lib/cardText";
@@ -112,6 +112,24 @@ const readFillHidden = (): string[] => {
 
 /** The evenings the doctor-report card was shown on Today (three, then it steps back). */
 const REPORT_TIP_KEY = "memap_report_tip_days", REPORT_TIP_EVENINGS = 3;
+
+// The day in view (the header's title and the week strip) changes while she scrolls: kept outside the path's own state,
+// so a new day passing the middle redraws only the title and the strip, not the whole path (her note, Dec 13 2026: the
+// scroll hitched now and then, each time the next day came to the middle)
+type InViewStore = { get: () => string | null; set: (day: string | null) => void; sub: (f: () => void) => () => void };
+const makeInViewStore = (): InViewStore => {
+  let v: string | null = null;
+  const subs = new Set<() => void>();
+  return {
+    get: () => v,
+    set: (day) => { if (day === v) return; v = day; subs.forEach((f) => f()); },
+    sub: (f) => { subs.add(f); return () => { subs.delete(f); }; },
+  };
+};
+const InView = ({ store, fallback, children }: { store: InViewStore; fallback: string; children: (day: string) => ReactNode }) => {
+  const v = useSyncExternalStore(store.sub, store.get);
+  return <>{children(v ?? fallback)}</>;
+};
 
 export const EveningPath = ({
   trackers,
@@ -302,12 +320,13 @@ export const EveningPath = ({
   const whyPending = useMemo(() => pendingReasons(trackers, entries, isoDay(new Date())), [trackers, entries, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   const whySub = useMemo(() => [...new Set(whyPending.map((e) => reasonName(t, trackers.find((x) => x.id === e.trackerId))))].join(" · "), [whyPending, trackers, t]);
   const [whyItems, setWhyItems] = useState<ReasonItem[] | null>(null);
-  // A missed day from its pale light or the missed-days card is one short step too, like the path's own fill step
-  // (old-user walk, Nov 14 2026: both asked all 9 questions in a row): the first topic step of that day with
-  // something unanswered; yesterday keeps offering its next part on the path.
+  // A missed day from its light, the week strip or the missed-days card goes in short parts, like the path's own fill
+  // step (old-user walk, Nov 14 2026: both asked all 9 questions in a row): the first part with something unanswered,
+  // and the deck goes on to the next one with "Keep going" (her note, Dec 13 2026: the swipe filled 4 of 15, the rest
+  // had to be tapped one by one).
   const fillMissed = (date: string) => {
     const got = new Set(entries.filter((e) => e.date === date).map((e) => e.trackerId));
-    const ids = questionGroups(trackers).map((g) => g.ids).find((g) => g.some((id) => !got.has(id)));
+    const ids = dayParts(trackers, date).find((g) => g.some((id) => !got.has(id)));
     if (ids) markFillDay(date);
     onFillDay(date, false, ids);
   };
@@ -682,9 +701,21 @@ export const EveningPath = ({
   const [away, setAway] = useState<"up" | "down" | null>(null);
   // the week strip on top: the day of the light in the middle of the screen, and the strip's height (the cards
   // that stand at the top go under it)
-  const [inViewDate, setInViewDate] = useState<string | null>(null);
+  const inViewStore = useMemo(makeInViewStore, []);
   const [stripH, setStripH] = useState(0);
   const stripRef = useRef<HTMLDivElement | null>(null);
+  // the strip's height, watched, not read on every render (reading it each time the day in view changed laid out the
+  // whole page again: a hitch while scrolling, Dec 13 2026)
+  const stripObs = useRef<ResizeObserver | null>(null);
+  const stripRefCb = useCallback((el: HTMLDivElement | null) => {
+    stripRef.current = el;
+    stripObs.current?.disconnect();
+    stripObs.current = null;
+    if (!el) return;
+    setStripH(el.offsetHeight);
+    stripObs.current = new ResizeObserver(() => setStripH(el.offsetHeight));
+    stripObs.current.observe(el);
+  }, []);
   const pinRef = useRef<string | null>(null);
   // the day the strip shows now (a tap sets it too, so the next scroll by hand moves it on)
   const lastDayRef = useRef("");
@@ -755,7 +786,7 @@ export const EveningPath = ({
         // an open card: its own day (her small phone, Nov 15 2026: today's card open, the title said Tuesday)
         const openDay = typeof openRef.current === "number" ? main.querySelector<HTMLElement>(`[data-path-stop="${openRef.current}"]`)?.closest<HTMLElement>("[data-day]")?.dataset.day : undefined;
         const day = openDay ?? (best as HTMLElement | null)?.dataset.day;
-        if (day && day !== lastDayRef.current) { lastDayRef.current = day; setInViewDate(day); }
+        if (day && day !== lastDayRef.current) { lastDayRef.current = day; inViewStore.set(day); }
       }
       const fw = focusRef.current?.closest<HTMLElement>("[data-cy]");
       const fd = fw ? yOf(fw) - midY : NaN;
@@ -888,19 +919,19 @@ export const EveningPath = ({
     if (n.kind === "future") return isoDay(addDays(new Date(), n.offset));
     return null;
   };
-  const inView = inViewDate ?? dateOfNode(focus) ?? todayIso;
+  const inViewFallback = dateOfNode(focus) ?? todayIso;
+  const inViewNow = () => inViewStore.get() ?? inViewFallback;
   // every answered evening on the path, this week's and the weeks before
   const answeredAll = useMemo(() => new Set([...m.pastWeeks.flatMap((p) => p.answered), ...m.pastInWeek, ...(m.todayCounted ? [todayIso] : [])]), [m, todayIso]);
   // the strip shows the week of the day in view, Monday to Sunday: scrolled back into an earlier week it shows that
   // week, with dates, so its Monday can't pass for this week's (her note, Dec 10 2026)
-  const stripMonday = mondayOf(inView);
-  const stripWeek = useMemo(() => Array.from({ length: DAYS_PER_WEEK }, (_, i) => addDaysIso(stripMonday, i)), [stripMonday]);
+  const weekOf = (inView: string) => { const mon = mondayOf(inView); return { mon, days: Array.from({ length: DAYS_PER_WEEK }, (_, i) => addDaysIso(mon, i)) }; };
   // the report closes the week: its light reads as the week's last day
   const dayOfNode = (i: number) => dateOfNode(i) ?? m.weekDates[m.weekDates.length - 1];
   const goToDay = (date: string) => {
     haptics.tap();
     // a missed day already in view opens to be filled in ("Not filled · tap to fill in")
-    if (date < todayIso && !answeredAll.has(date) && date === inView) { fillMissed(date); return; }
+    if (date < todayIso && !answeredAll.has(date) && date === inViewNow()) { fillMissed(date); return; }
     const i = date === todayIso && dateOfNode(focus) === todayIso ? focus : nodes.findIndex((_, k) => dateOfNode(k) === date);
     // a day of another week: its light in that week's box
     const other = (): { main: Element; d: number } | null => {
@@ -914,16 +945,16 @@ export const EveningPath = ({
     if (!at) return;
     pinRef.current = date;
     lastDayRef.current = date;
-    setInViewDate(date);
+    inViewStore.set(date);
     modeRef.current = "auto";
     at.main.scrollBy({ top: at.d, behavior: reduceQuery().matches ? "auto" : "smooth" });
   };
   // "Today · Sun 15", "Fri 13 · Not filled": short, the header's width (her note: less text)
-  const stripLine = (() => {
+  const stripLineOf = (inView: string) => {
     const named = (iso: string) => `${cap(new Date(iso + "T00:00:00").toLocaleDateString(lang, { weekday: "short" }).replace(".", ""))} ${Number(iso.slice(8))}`;
     if (inView === todayIso) return { day: t("path.stripToday", { day: named(todayIso) }), today: true, missed: false };
     return { day: named(inView), today: false, missed: inView < todayIso && !answeredAll.has(inView) };
-  })();
+  };
 
   if (trackers.length === 0) return null;
 
@@ -1019,7 +1050,7 @@ export const EveningPath = ({
       className={cn("mt-3 w-full justify-center gap-1",
         look === "teal" && "raised-btn is-small",
         look === "gold" && "raised-btn is-small is-gold",
-        look === "plain" && "quiet-btn h-12 text-ms-main")}>
+        look === "plain" && "quiet-btn min-h-12 text-ms-main")}>
       {children}
     </button>
   );
@@ -1126,10 +1157,14 @@ export const EveningPath = ({
       );
     }
     if (n.kind === "past") {
+      // a day filled only in part: the rest by swiping, first (her note, Dec 13 2026: 4 of 15, the rest only by tapping)
+      const got = new Set(entries.filter((e) => e.date === n.date).map((e) => e.trackerId));
+      const more = dayParts(trackers, n.date).flat().filter((id) => !got.has(id)).length;
       return (
         <>
           {head(dayTitle(n.date), t("path.answers", { count: answersOn(n.date) }))}
           {dots(active.map((tr) => tr.id), n.date)}
+          {more > 0 && <div data-fill-more>{button(t("path.fillMore", { count: more }), () => { setOpen(null); fillMissed(n.date); })}</div>}
           {/* One way in: the day's answers, change just the ones she wants (her note, Nov 3 2026). */}
           {button(t("path.dayAnswers"), () => { setOpen(null); onOpenDay(n.date); }, "plain")}
         </>
@@ -1415,13 +1450,13 @@ export const EveningPath = ({
         headerSlot,
       )}
       {/* the header's title is the day in view (the week strip under it, Nov 15 2026) */}
-      {headerTitle && createPortal(
+      {headerTitle && <InView store={inViewStore} fallback={inViewFallback}>{(inView) => { const stripLine = stripLineOf(inView); return createPortal(
         <span data-strip-day-line aria-live="polite" className={cn("whitespace-nowrap text-ms-main font-bold leading-[1.5] tracking-tight", stripLine.today ? "text-[hsl(var(--coin-teal))]" : "text-foreground")}>
           {stripLine.day}
           {stripLine.missed && <span data-strip-sub className="font-semibold text-muted-foreground"> · {t("path.notFilled")}</span>}
         </span>,
         headerTitle,
-      )}
+      ); }}</InView>}
 
       {/* The week starts with its name, plain (her note: the card that
           rolled with the path was "уродская плашка"). */}
@@ -1464,7 +1499,7 @@ export const EveningPath = ({
                 <p className="text-ms-main font-bold leading-snug">{t("playful.ask")}</p>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <button type="button" onClick={() => answerPlayful(true)} className="raised-btn is-small justify-center px-3">{t("playful.keep")}</button>
-                  <button type="button" onClick={() => answerPlayful(false)} className="quiet-btn h-[50px] px-3 text-ms-main">{t("playful.off")}</button>
+                  <button type="button" onClick={() => answerPlayful(false)} className="quiet-btn min-h-[50px] px-3 text-ms-main">{t("playful.off")}</button>
                 </div>
                 <p className="mt-2 text-ms-small font-semibold leading-snug text-muted-foreground">{t("playful.line")}</p>
               </div>
@@ -1582,7 +1617,7 @@ export const EveningPath = ({
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
               {missedToFill.map((d) => (
                 <button key={d} type="button" data-fill-day={d} onClick={() => { haptics.tap(); track("fill_day_opened", { ago: Math.round((Date.parse(isoDay(new Date())) - Date.parse(d)) / 864e5), from: "card" }); fillMissed(d); }}
-                  className="quiet-btn h-10 px-3.5 tabular-nums">{shortDay(d)}</button>
+                  className="quiet-btn min-h-10 px-3.5 tabular-nums">{shortDay(d)}</button>
               ))}
               <button type="button" onClick={() => {
                 haptics.tap();
@@ -1597,14 +1632,15 @@ export const EveningPath = ({
       )}
 
       {/* The week strip (her pick, board E; no card since her note, Nov 15 2026): seven days in a row of the header,
-          Monday to Sunday since Dec 2026; gold = answered, not filled = a blue ring (the fill step's colour), today solid teal
+          Monday to Sunday since Dec 2026; gold = answered, not filled = a small blue pencil on its date, as on the path (her
+          note, Dec 13 2026: a ring round it read as a green outline, unclear), today solid teal
           with a white number (Dec 13 2026, her note: the pale teal tint over the sky read as mould); the day in view lights up
           (no ring around it). Since Dec 10 2026 each day is its weekday over its date, and the strip follows the
           week in view (her note: scrolled back, it stayed on this week's Thursday; a bare "Mon" could be any Monday). */}
-      {headerBelow && createPortal(
-        <div ref={(el) => { stripRef.current = el; if (el && el.offsetHeight !== stripH) setStripH(el.offsetHeight); }}
-          data-week-strip data-strip-week={stripMonday} data-tour="week" className="mx-auto grid max-w-[420px] grid-cols-7 justify-items-center pb-2">
-          {stripWeek.map((d) => {
+      {headerBelow && <InView store={inViewStore} fallback={inViewFallback}>{(inView) => { const strip = weekOf(inView); return createPortal(
+        <div ref={stripRefCb}
+          data-week-strip data-strip-week={strip.mon} data-tour="week" className="mx-auto grid max-w-[420px] grid-cols-7 justify-items-center pb-2">
+          {strip.days.map((d) => {
             const done = answeredAll.has(d);
             const isToday = d === todayIso;
             const ahead = d > todayIso;
@@ -1620,19 +1656,26 @@ export const EveningPath = ({
               <button key={d} type="button" data-strip-cell={d} aria-label={dayTitle(d)} aria-current={on ? "date" : undefined} disabled={before} onClick={() => goToDay(d)}
                 className={cn("flex min-h-[52px] w-11 flex-col items-center justify-start gap-0.5 rounded-[14px]", before && "opacity-45")}>
                 <span data-strip-name className={cn("text-ms-small font-bold leading-[18px]", isToday ? "text-[hsl(var(--coin-teal))]" : "text-foreground/60")}>{name}</span>
-                <span data-strip-date className={cn("grid h-8 w-8 place-items-center rounded-full text-ms-small font-extrabold tabular-nums transition-[transform,box-shadow] duration-300",
+                <span data-strip-date className={cn("relative grid h-8 w-8 place-items-center rounded-full text-ms-small font-extrabold tabular-nums transition-[transform,box-shadow] duration-300",
                   done ? "bg-[linear-gradient(180deg,#FFD866_0%,#F6B92B_100%)] text-white"
                     : isToday ? "bg-[hsl(var(--coin-teal))] text-white"
-                    : missed ? "bg-white/70 text-[hsl(205_46%_50%)] shadow-[inset_0_0_0_2px_hsl(205_46%_58%/0.75)] dark:bg-white/15 dark:text-[hsl(205_70%_80%)] dark:shadow-[inset_0_0_0_2px_hsl(205_70%_80%/0.6)]"
+                    : missed ? "bg-white/70 text-[hsl(205_46%_50%)] dark:bg-white/15 dark:text-[hsl(205_70%_80%)]"
                     : ahead ? "bg-white/40 text-foreground/55 dark:bg-white/10"
                     : "bg-white/55 text-foreground/50 dark:bg-white/15",
-                  on && cn("scale-[1.15]", glow))}>{Number(d.slice(8))}</span>
+                  on && cn("scale-[1.15]", glow))}>
+                  {Number(d.slice(8))}
+                  {missed && (
+                    <span data-strip-pencil aria-hidden="true" className="absolute -bottom-1 -right-1.5 grid h-4 w-4 place-items-center rounded-full bg-[hsl(205_46%_58%)] text-white">
+                      <Pencil className="h-2.5 w-2.5" strokeWidth={3} />
+                    </span>
+                  )}
+                </span>
               </button>
             );
           })}
         </div>,
         headerBelow,
-      )}
+      ); }}</InView>}
 
       {/* Away from her step: back to it, her avatar on the button. */}
       {away && typeof open !== "number" && createPortal(

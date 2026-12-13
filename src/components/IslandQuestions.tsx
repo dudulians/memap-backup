@@ -131,7 +131,7 @@ export const IslandQuestions = ({ island, islands, trackers, onPick, current }: 
 
       {!adding ? (
         <button type="button" onClick={() => { haptics.tap(); setAdding(true); setSaved(false); }}
-          className="quiet-btn h-12 w-full text-ms-main">
+          className="quiet-btn min-h-12 w-full text-ms-main">
           <Plus className="h-5 w-5" strokeWidth={2.4} /> {t("islands.addHere")}
         </button>
       ) : (

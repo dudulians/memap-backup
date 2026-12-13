@@ -3,7 +3,7 @@
 // Every question of that day with Yes and No right there: tap the one to
 // change (tapping the one already chosen does nothing). The day's notes below. Opened
 // from a past day on the path, or a done step (only its questions).
-import { useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Tracker, TrackerEntry } from "@/types/tracker";
@@ -32,7 +32,11 @@ export const DaySheet = ({ date, ids, trackers, entries, onSet, onClose }: {
     getNotes().then((ns) => setNotes(ns.filter((n) => n.date === date))).catch(() => setNotes([]));
   }, [date]);
   const list = useMemo(() => trackers.filter((tr) => !tr.archived && tr.source !== "play" && (!ids || ids.includes(tr.id))), [trackers, ids]);
-  const answer = (id: string) => entries.find((e) => e.trackerId === id && e.date === date)?.value;
+  // a tap shows at once (her note, Dec 13 2026: "No" lit up a moment after the tap): the button changes here first and
+  // is painted; the save, with the Today screen under the sheet, follows right after that frame
+  const [mine, setMine] = useState<Record<string, boolean>>({});
+  useEffect(() => { setMine({}); }, [date]);
+  const answer = (id: string) => (id in mine ? mine[id] : entries.find((e) => e.trackerId === id && e.date === date)?.value);
   // the same way the path names a day
   const title = date ? (() => {
     const s = new Date(date + "T00:00:00").toLocaleDateString(ru ? "ru-RU" : "en-US", { weekday: "long", day: "numeric", month: "long" });
@@ -42,7 +46,8 @@ export const DaySheet = ({ date, ids, trackers, entries, onSet, onClose }: {
     if (!date) return;
     if (answer(id) === v) return;
     haptics.tap();
-    onSet(id, date, v);
+    setMine((m) => ({ ...m, [id]: v }));
+    requestAnimationFrame(() => { window.setTimeout(() => { startTransition(() => { onSet(id, date, v); }); }, 0); });
   };
 
   return (

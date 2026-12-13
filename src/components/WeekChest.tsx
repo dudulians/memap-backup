@@ -405,12 +405,12 @@ export const WeekChest = ({
                 </Pressable>
                 {/* her week as a picture to share (Nov 6 2026) */}
                 <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("memap-share-world", { detail: { from: "report" } }))}
-                  className="quiet-btn mt-3 h-12 w-full justify-center gap-2 text-ms-main">
+                  className="quiet-btn mt-3 min-h-12 w-full justify-center gap-2 text-ms-main">
                   <Share2 className="h-5 w-5" strokeWidth={2.4} /> {t("share.button")}
                 </button>
                 {/* the PDF report of her days, to print or send (her note, Nov 14 2026: from the report on the steps) */}
                 <button type="button" data-chest-pdf onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-doctor-report")), 320); }}
-                  className="quiet-btn mt-2 h-12 w-full justify-center gap-2 text-ms-main">
+                  className="quiet-btn mt-2 min-h-12 w-full justify-center gap-2 text-ms-main">
                   <FileBarChart2 className="h-5 w-5" strokeWidth={2.4} /> {t("path.chest.pdf")}
                 </button>
                 </>

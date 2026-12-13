@@ -449,7 +449,7 @@ export const UnloadGame = ({ onClose }: { onClose: () => void }) => {
             {offer.saved ? (
               <span className="shrink-0 px-2 text-ms-small font-bold text-[hsl(var(--coin-teal))]">{t("unload.savedOne")}</span>
             ) : (
-              <button type="button" onClick={saveOffer} className="quiet-btn h-9 shrink-0 px-3.5 text-ms-small text-[hsl(var(--coin-teal))]">
+              <button type="button" onClick={saveOffer} className="quiet-btn min-h-9 shrink-0 px-3.5 text-ms-small text-[hsl(var(--coin-teal))]">
                 {t("unload.toNotes")}
               </button>
             )}
