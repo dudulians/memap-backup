@@ -1,0 +1,5 @@
+# Short link for the Instagram bio: memap-tracker.netlify.app/app -> App Store.
+# 302 (temporary) so it can later point to a smart iOS/Android page without browsers caching the old target.
+# pt = Apple provider id, ct = campaign name: App Store Connect > Analytics > Campaigns shows "instagram_bio"
+# (Apple lists a campaign once it has 5+ downloads from people who share data with developers).
+/app  https://apps.apple.com/app/apple-store/id6764054148?pt=128833811&ct=instagram_bio&mt=8  302
