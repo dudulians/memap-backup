@@ -9,6 +9,7 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "check:ru": "node scripts/check-ru-gender.mjs",
+    "postinstall": "node scripts/patch-vaul.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
