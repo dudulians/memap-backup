@@ -26,7 +26,9 @@ export type DoorId = "fights" | "mood" | "migraine" | "drinking" | "kid" | "slee
   // onboarding v7 (Nov 6 2026): health first; "a thought keeps coming back"
   | "period" | "stress" | "quit" | "move"
   // Nov 8 2026 (her note: "почему так мало вариантов"): more topics on every island
-  | "headache" | "backPain" | "stomach" | "fatigue" | "anxiety" | "comparing" | "loneliness" | "anger" | "procrastination" | "irritation" | "aloneTogether" | "phones" | "chores" | "bedtime" | "meltdowns" | "overwhelmed" | "childSleep" | "overtime" | "burnout" | "boss" | "noWork" | "sweets" | "screens" | "lateEating" | "smoking" | "spending" | "water" | "daylight" | "wakeTime" | "nature" | "selfTime" | "gratitude" | "creative" | "reading" | "together" | "friends" | "kidTime" | "brightMoment" | "focusHour" | "fulfilled" | "steps" | "veggies" | "cooking" | "phoneFree";
+  | "headache" | "backPain" | "stomach" | "fatigue" | "anxiety" | "comparing" | "loneliness" | "anger" | "procrastination" | "irritation" | "aloneTogether" | "phones" | "chores" | "bedtime" | "meltdowns" | "overwhelmed" | "childSleep" | "overtime" | "burnout" | "boss" | "noWork" | "sweets" | "screens" | "lateEating" | "smoking" | "spending" | "water" | "daylight" | "wakeTime" | "nature" | "selfTime" | "gratitude" | "creative" | "reading" | "together" | "friends" | "kidTime" | "brightMoment" | "focusHour" | "fulfilled" | "steps" | "veggies" | "cooking" | "phoneFree"
+  // Dec 14 2026 (her ask: "даже про слёзы нет"): the honest topics of paper year trackers
+  | "crying" | "indoors" | "snooze";
 
 export interface Door {
   id: DoorId;
@@ -209,6 +211,12 @@ export const DOORS: Door[] = [
     reasons: branch === "good" ? goodReasons(id) : [],
     icon: branch === "good" ? Sparkles : Activity, iconClass: "text-[hsl(var(--coin-teal))]",
   })),
+  // Dec 14 2026: crying, days without going out and snoozing were the most talked-about pages of paper year
+  // trackers on Instagram (lola_life_system, 100k–1M views), and onboarding had none of them. Library questions
+  // only; a day indoors is a NO to "30 minutes outside", a snoozed morning a NO to "up on the first alarm".
+  { id: "crying", branch: "pain", kind: "event", mainTemplateId: "cried-today", contextTemplateIds: ["slept-enough", "felt-stressed", "felt-lonely"], reasons: [], icon: Activity, iconClass: "text-[hsl(var(--coin-teal))]" },
+  { id: "indoors", branch: "pain", kind: "event", mainTemplateId: "outside-30min", mainValue: false, contextTemplateIds: ["felt-fatigued", "felt-anxious", "slept-enough"], reasons: [], icon: Activity, iconClass: "text-[hsl(var(--coin-teal))]" },
+  { id: "snooze", branch: "pain", kind: "event", mainTemplateId: "no-snooze", mainValue: false, contextTemplateIds: ["slept-enough", "screens-before-bed", "drank-alcohol"], reasons: [], icon: Activity, iconClass: "text-[hsl(var(--coin-teal))]" },
 ];
 
 export const getDoor = (id: DoorId): Door | undefined => DOORS.find((d) => d.id === id);

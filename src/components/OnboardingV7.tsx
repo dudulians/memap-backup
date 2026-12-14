@@ -192,8 +192,9 @@ export const ISLAND_TOPICS: Record<Tone, { island: IslandId; ids: DoorId[] }[]> 
   // each topic under the island its main question lives on (energy and moving are Mind & mood)
   // Nov 8 2026 (her note: "почему так мало вариантов"): 4–8 topics on every island
   bother: [
-    { island: "health", ids: ["sleep", "migraine", "period", "headache", "backPain", "stomach", "fatigue"] },
-    { island: "me", ids: ["stress", "mood", "energy", "anxiety", "comparing", "loneliness", "anger", "procrastination", "move"] },
+    // Dec 14 2026: crying, days indoors and snoozing (the main question's island: outside time is Health)
+    { island: "health", ids: ["sleep", "migraine", "period", "headache", "backPain", "stomach", "fatigue", "indoors"] },
+    { island: "me", ids: ["stress", "mood", "crying", "energy", "anxiety", "comparing", "loneliness", "anger", "procrastination", "snooze", "move"] },
     { island: "love", ids: ["fights", "irritation", "aloneTogether", "phones", "chores"] },
     { island: "kids", ids: ["kid", "bedtime", "meltdowns", "overwhelmed", "childSleep"] },
     { island: "work", ids: ["quit", "overtime", "burnout", "boss", "noWork"] },

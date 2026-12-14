@@ -1923,6 +1923,9 @@ const en = {
       veggies: "Days with vegetables",
       cooking: "Days you cooked",
       phoneFree: "Your phone-free mornings",
+      crying: "Days you cried",
+      indoors: "Your days indoors",
+      snooze: "Days you hit snooze",
       any: "Your days on a calendar",
     },
     newQuestionsTitle: "New questions",
@@ -3374,6 +3377,10 @@ const en = {
     veggies: { name: "Vegetables and fruit", noun_one: "day with vegetables", noun_other: "days with vegetables" },
     cooking: { name: "Cooking at home", noun_one: "home-cooked day", noun_other: "home-cooked days" },
     phoneFree: { name: "Phone-free mornings", noun_one: "phone-free morning", noun_other: "phone-free mornings" },
+    // Dec 14 2026: the honest topics of paper year trackers
+    crying: { name: "Crying", noun_one: "day with tears", noun_other: "days with tears" },
+    indoors: { name: "Days indoors", noun_one: "day indoors", noun_other: "days indoors" },
+    snooze: { name: "Hitting snooze", noun_one: "day you hit snooze", noun_other: "days you hit snooze" },
     own: {
       name: "Something else",
       blurb: "Make your own questions.",
