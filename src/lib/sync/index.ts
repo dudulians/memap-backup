@@ -214,14 +214,16 @@ export const bootSync = async (): Promise<void> => {
   }
 };
 
-/** "Reset all data": clears this phone and, through resetAt, the iCloud copy and every other device. Test data on
- *  this phone (paused) resets this phone only. */
-export const resetEverywhere = () => {
+/** "Reset all data": clears this phone and, through resetAt, the iCloud copy and every other device — also on a
+ *  phone with owner test data on it (her Dec 14 2026 note: the first reset there brought her days back from iCloud,
+ *  only the second one cleared). `testDataOnly` is the other choice on such a phone, "Back to my days": this phone
+ *  is cleared and the days in iCloud come back. */
+export const resetEverywhere = (opts: { testDataOnly?: boolean } = {}) => {
   halted = true;
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
-  const wasPaused = paused();
+  const keepCloud = !!opts.testDataOnly && paused();
   window.localStorage.clear();
-  if (!wasPaused) { try { window.localStorage.setItem(RESET_KEY, String(Date.now())); } catch { /* fine */ } }
+  if (!keepCloud) { try { window.localStorage.setItem(RESET_KEY, String(Date.now())); } catch { /* fine */ } }
 };
 
 /** Owner tools put test data on this phone: it never goes to iCloud (and never deletes her real days there). */

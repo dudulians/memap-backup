@@ -217,9 +217,9 @@ await B.page.evaluate(async () => {
 });
 await sync(B); await tick(3500);
 check("paused for test data: nothing sent", cloud.saves.length === savesBefore12 && cloud.data === docBefore12);
-await B.page.evaluate(async () => { const m = await import("/src/lib/sync/index.ts"); m.resetEverywhere(); });
+await B.page.evaluate(async () => { const m = await import("/src/lib/sync/index.ts"); m.resetEverywhere({ testDataOnly: true }); }); // "Back to my days"
 await B.page.reload(); await B.page.waitForTimeout(2500);
-check("reset on a test-data phone: the cloud is untouched", cloud.data === docBefore12);
+check("\"Back to my days\" on a test-data phone: the cloud is untouched", cloud.data === docBefore12);
 bb = await state(B); a = await state(A);
 check("…and B's real days come back from iCloud", same(bb.entries, a.entries) && same(bb.notes, a.notes), `${bb.entries.length} answers`);
 

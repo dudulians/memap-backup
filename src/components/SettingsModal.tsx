@@ -756,9 +756,10 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
     setTimeout(() => window.location.reload(), 900);
   };
 
-  const handleResetData = () => {
-    // with iCloud on, the copy there and on her other devices is cleared too (lib/sync: resetAt)
-    resetEverywhere();
+  const handleResetData = (testDataOnly = false) => {
+    // with iCloud on, the copy there and on her other devices is cleared too (lib/sync: resetAt);
+    // testDataOnly = "Back to my days" on a phone with test data: only this phone, the days in iCloud come back
+    resetEverywhere({ testDataOnly });
     setResetDialogOpen(false);
     // the app restarts empty right away: that is the feedback. The phone preview page (an artifact) has its own way
     // back to its address and starts as a new user (her note, Nov 15 2026: reset showed "Not found", then the demo again)
@@ -1351,20 +1352,40 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
       </AlertDialog>
 
       <AlertDialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("settings.resetConfirmTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t(sync === "on" ? "settings.resetConfirmDescICloud" : "settings.resetConfirmDesc")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleResetData} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              {t("settings.resetEverything")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
+        {sync === "paused" ? (
+          // test data on this phone (owner tools): her own days wait in iCloud. Two plain choices, so a reset never
+          // brings the days back by surprise (her Dec 14 2026 note)
+          <AlertDialogContent data-reset-test>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("settings.resetTestTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>{t("settings.resetTestDesc")}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="gap-2 sm:gap-0">
+              <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+              <AlertDialogAction data-reset-keep-cloud onClick={() => handleResetData(true)}>
+                {t("settings.resetTestBack")}
+              </AlertDialogAction>
+              <AlertDialogAction data-reset-all onClick={() => handleResetData(false)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                {t("settings.resetTestAll")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        ) : (
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("settings.resetConfirmTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t(sync === "on" ? "settings.resetConfirmDescICloud" : "settings.resetConfirmDesc")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+              <AlertDialogAction data-reset-all onClick={() => handleResetData(false)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                {t("settings.resetEverything")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        )}
       </AlertDialog>
     </>
   );

@@ -1564,6 +1564,11 @@ const en = {
     resetConfirmDesc: "This will permanently delete all your questions, entries, streaks, notes, and settings. This action cannot be undone.",
     resetConfirmDescICloud: "This will permanently delete all your questions, entries, notes and settings, on this phone and in your iCloud, on all your devices. This can't be undone.",
     resetEverything: "Reset Everything",
+    // a phone with test data on it (owner tools): her own days wait in iCloud, two plain choices (Dec 14 2026)
+    resetTestTitle: "Test data is on this phone",
+    resetTestDesc: "Your own days are safe in your iCloud.",
+    resetTestBack: "Back to my days",
+    resetTestAll: "Delete everything, iCloud too",
   },
 
   notifications: {
