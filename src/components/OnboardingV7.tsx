@@ -105,8 +105,10 @@ export const WelcomeV7 = ({ onStart, onSimple }: { onStart: () => void; onSimple
   const [night, setNight] = useState(isNight());
   useEffect(() => { const on = () => setNight(isNight()); window.addEventListener("memap-theme-changed", on); return () => window.removeEventListener("memap-theme-changed", on); }, []);
   const who = avatarUrl(getAvatar() ?? DEFAULT_AVATAR);
+  // h-full: on a short phone the globe gives way, so "Get started" stays on screen (Dec 14 2026: on an iPhone SE
+  // it sat 98px below the edge, on a mini 17px)
   return (
-    <Page>
+    <Page className="h-full">
       {/* the language: one globe button; the list only on tap (v75) */}
       <div className="relative flex justify-end gap-2 pt-4">
         <button type="button" data-night-toggle onClick={() => { haptics.soft(); toggleNight(); }} aria-label={night ? t("common.dayMode") : t("common.nightMode")}
@@ -129,7 +131,7 @@ export const WelcomeV7 = ({ onStart, onSimple }: { onStart: () => void; onSimple
         )}
       </div>
       {/* her world as it will be: the same globe as on World, three islands, a link, the boat */}
-      <div className="relative -mx-5 mt-1 h-[300px]" aria-hidden="true">
+      <div className="relative -mx-5 mt-1 h-[300px] min-h-[150px] shrink" aria-hidden="true">
         <PlanetGlobe decor sky={false} islands={DEMO_ISLANDS} routes={DEMO_ROUTES} avatar={who} days={DEMO_DAYS} labels={["health", "me", "love", "work", "body"]} onOpen={() => undefined} />
       </div>
       <div className="min-h-4 flex-1" />
@@ -523,18 +525,15 @@ export const ValueV7 = ({ setup, pickKind, onBack, onStart, progress = [3, 5] }:
       <span className="min-w-0"><span className="block text-ms-main font-bold leading-tight">{title}</span><span className="mt-0.5 block text-ms-small font-semibold leading-snug text-muted-foreground">{line}</span></span>
     </div>
   );
+  // the button stays at the bottom and only the list scrolls (Dec 14 2026, as on the first "What MeMap will show")
   return (
-    <Page>
-      <Top onBack={onBack} step={progress[0]} steps={progress[1]} />
-      <H1 className="mt-5 text-ms-title">{t("onb7.vTitle")}</H1>
-      <p className="mt-1.5 text-ms-main font-semibold text-muted-foreground">{t("onb7.vSub")}</p>
-      <div className="mt-4 flex flex-col gap-2.5">
-        {row(<span className="grid grid-cols-4 gap-1">{[1, 0, 0, 1, 0, 1, 0, 0].map((h, i) => <i key={i} className="block h-3 w-3 rounded-full" style={{ background: h ? "hsl(var(--strong))" : "hsl(var(--balanced))" }} />)}</span>, t("onb7.v1t"), t("onb7.v1l"))}
-        {row(<span className="relative block h-12 w-[60px]"><Pic name="19_grassy_terraces" className="absolute bottom-0 left-0 w-[28px]" /><Pic name="09_waterfall" className="absolute bottom-1 right-0 w-[28px]" /><Link2 className="absolute left-[20px] top-0 h-5 w-5 text-[hsl(var(--data-a))]" strokeWidth={2.6} /></span>, t("onb7.v2t"), t("onb7.v2l", { example: t(`onb7.example.${exKey}`) }))}
-        {row(<Pic name="lighthouse" map className="w-[30px]" />, t("onb7.v3t"), t("onb7.v3l"))}
-        {row(<Pic name="green_tree" map className="w-[40px]" />, t("onb7.v4t"), t("onb7.v4l"))}
-      </div>
-      <div className="min-h-6 flex-1" />
+    <Screen
+      head={<>
+        <Top onBack={onBack} step={progress[0]} steps={progress[1]} />
+        <H1 className="mt-5 text-ms-title">{t("onb7.vTitle")}</H1>
+        <p className="mt-1.5 text-ms-main font-semibold text-muted-foreground">{t("onb7.vSub")}</p>
+      </>}
+      foot={<>
       <Main onClick={() => { if (daytime) { setAsk(true); return; } track("onboarding_day", { day: "today" }); onStart("today"); }}>{t("onb7.vStart")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
       {/* daytime: tonight, or yesterday (all answers for one day) */}
       {ask && (
@@ -557,7 +556,14 @@ export const ValueV7 = ({ setup, pickKind, onBack, onStart, progress = [3, 5] }:
           </div>
         </div>
       )}
-    </Page>
+      </>}>
+      <div className="mt-4 flex flex-col gap-2.5">
+        {row(<span className="grid grid-cols-4 gap-1">{[1, 0, 0, 1, 0, 1, 0, 0].map((h, i) => <i key={i} className="block h-3 w-3 rounded-full" style={{ background: h ? "hsl(var(--strong))" : "hsl(var(--balanced))" }} />)}</span>, t("onb7.v1t"), t("onb7.v1l"))}
+        {row(<span className="relative block h-12 w-[60px]"><Pic name="19_grassy_terraces" className="absolute bottom-0 left-0 w-[28px]" /><Pic name="09_waterfall" className="absolute bottom-1 right-0 w-[28px]" /><Link2 className="absolute left-[20px] top-0 h-5 w-5 text-[hsl(var(--data-a))]" strokeWidth={2.6} /></span>, t("onb7.v2t"), t("onb7.v2l", { example: t(`onb7.example.${exKey}`) }))}
+        {row(<Pic name="lighthouse" map className="w-[30px]" />, t("onb7.v3t"), t("onb7.v3l"))}
+        {row(<Pic name="green_tree" map className="w-[40px]" />, t("onb7.v4t"), t("onb7.v4l"))}
+      </div>
+    </Screen>
   );
 };
 
@@ -579,20 +585,23 @@ export const ValueFirstV8 = ({ onBack, onNext, progress = [1, 5] }: { onBack: ()
       </span>
     </div>
   );
+  // the button stays at the bottom and only the examples scroll (Dec 14 2026: on an iPhone mini "Continue" was
+  // below the edge, on a 12–14 in Russian 5px of it)
   return (
-    <Page>
-      <Top onBack={onBack} step={progress[0]} steps={progress[1]} />
-      <H1 className="mt-5 text-ms-title">{t("onb8.vTitle")}</H1>
-      <p className="mt-1.5 text-ms-main font-semibold text-muted-foreground">{t("onb8.vLead")}</p>
+    <Screen
+      head={<>
+        <Top onBack={onBack} step={progress[0]} steps={progress[1]} />
+        <H1 className="mt-5 text-ms-title">{t("onb8.vTitle")}</H1>
+        <p className="mt-1.5 text-ms-main font-semibold text-muted-foreground">{t("onb8.vLead")}</p>
+      </>}
+      foot={<Main onClick={onNext}>{t("doors.continue")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>}>
       <div data-onb-value className="mt-4 flex flex-col gap-2.5">
         {row(<span className="grid grid-cols-4 gap-1">{[1, 0, 0, 1, 0, 1, 0, 0].map((h, i) => <i key={i} className="block h-3 w-3 rounded-full" style={{ background: h ? "hsl(var(--strong))" : "hsl(var(--balanced))" }} />)}</span>, t("onb8.v1t"), t("onb8.v1l"))}
         {row(<span className="relative block h-12 w-[60px]"><Pic name="19_grassy_terraces" className="absolute bottom-0 left-0 w-[28px]" /><Pic name="09_waterfall" className="absolute bottom-1 right-0 w-[28px]" /><Link2 className="absolute left-[20px] top-0 h-5 w-5 text-[hsl(var(--data-a))]" strokeWidth={2.6} /></span>, t("onb8.v2t"), t("onb8.v2l"))}
         {row(<Pic name="lighthouse" map className="w-[30px]" />, t("onb8.v3t"), t("onb8.v3l"))}
         {row(<Pic name="green_tree" map className="w-[40px]" />, t("onb8.v4t"), t("onb8.v4l"))}
       </div>
-      <div className="min-h-6 flex-1" />
-      <Main onClick={onNext}>{t("doors.continue")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
-    </Page>
+    </Screen>
   );
 };
 
