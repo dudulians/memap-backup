@@ -384,8 +384,8 @@ export const DoorPickerScreen = ({ onPick, branch = "pain", onBack }: { onPick: 
           example together on the chosen one; the rest are just added. */}
       {asking && (
         <div className="fixed inset-0 z-[110] flex flex-col justify-end">
-          <button type="button" aria-label={t("common.close")} className="absolute inset-0 bg-black/55" onClick={() => setAsking(false)} />
-          <div className="relative rounded-t-[30px] bg-background px-5 pt-3 pb-safe animate-in slide-in-from-bottom duration-300">
+          <button type="button" aria-label={t("common.close")} className="bleed-x absolute inset-0 bg-black/55" onClick={() => setAsking(false)} />
+          <div className="sheet-wide relative w-full rounded-t-[30px] bg-background px-5 pt-3 pb-safe animate-in slide-in-from-bottom duration-300">
             <div className="mx-auto h-1.5 w-12 rounded-full bg-foreground/25" />
             <h2 className="mt-5 text-ms-title font-bold tracking-tight">{t("doors.which.title")}</h2>
             <div className="mt-4 flex flex-col gap-2.5">

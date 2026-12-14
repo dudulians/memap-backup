@@ -91,8 +91,8 @@ export const UpgradeInvite = () => {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-end bg-[rgba(12,38,50,0.32)] backdrop-blur-[2px] animate-fade-in" role="dialog" aria-modal="true">
-      <div className="w-full rounded-t-[28px] bg-[hsl(200_40%_96%)] px-6 pb-[max(env(safe-area-inset-bottom),24px)] pt-6 text-center text-[hsl(205_40%_18%)]">
+    <div className="bleed-x fixed inset-0 z-[80] flex items-end bg-[rgba(12,38,50,0.32)] backdrop-blur-[2px] animate-fade-in" role="dialog" aria-modal="true">
+      <div className="sheet-wide w-full rounded-t-[28px] bg-[hsl(200_40%_96%)] px-6 pb-[max(env(safe-area-inset-bottom),24px)] pt-6 text-center text-[hsl(205_40%_18%)]">
         <div className="flex justify-center gap-1">
           {data.islands.slice(0, 5).map((i) => <img key={i.id} src={mapPic("icon_" + i.def.icon)} alt="" width={44} height={44} />)}
         </div>

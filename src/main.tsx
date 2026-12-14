@@ -3,5 +3,7 @@
 import { bootSync } from "./lib/sync";
 // the styles stay in the first file, so the page has its colours while the sync looks (no white flash)
 import "./index.css";
+// an iPhone Duo's side column (lib/sideSafe): marked before the first screen is drawn
+import "./lib/sideSafe";
 
 void bootSync().finally(() => import("./startApp"));

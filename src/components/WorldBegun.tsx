@@ -128,8 +128,8 @@ export const WorldBegun = () => {
   if (shown.kind === "remind") {
     const done = () => { close(); window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "cards" } })); };
     return (
-      <div className="fixed inset-0 z-[95] flex items-end bg-[rgba(14,24,60,.32)] animate-fade-in" onClick={done}>
-        <div role="dialog" aria-modal="true" aria-label={t(shown.blocked ? "onb7.blockedTitle" : shown.which === "again" ? "onb7.againTitle" : "onb7.remindTitle")} data-reminder-offer={shown.which === "lost" ? "lost" : shown.blocked ? "blocked" : shown.which ?? "first"} className="w-full rounded-t-[28px] bg-white px-5 pb-safe pt-3 dark:bg-[hsl(var(--surface))]" onClick={(e) => e.stopPropagation()}>
+      <div className="bleed-x fixed inset-0 z-[95] flex items-end bg-[rgba(14,24,60,.32)] animate-fade-in" onClick={done}>
+        <div role="dialog" aria-modal="true" aria-label={t(shown.blocked ? "onb7.blockedTitle" : shown.which === "again" ? "onb7.againTitle" : "onb7.remindTitle")} data-reminder-offer={shown.which === "lost" ? "lost" : shown.blocked ? "blocked" : shown.which ?? "first"} className="sheet-wide w-full rounded-t-[28px] bg-white px-5 pb-safe pt-3 dark:bg-[hsl(var(--surface))]" onClick={(e) => e.stopPropagation()}>
           <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-foreground/15" />
           <Reminder onDone={done} which={shown.which} blocked={shown.blocked} />
         </div>
@@ -146,7 +146,7 @@ export const WorldBegun = () => {
   const left = shown.kind === "begun" ? toNextStage(shown.days) : null;
 
   return (
-    <div className="fixed inset-0 z-[90] flex flex-col bg-background animate-fade-in" role="dialog" aria-modal="true"
+    <div className="bleed-x fixed inset-0 z-[90] flex flex-col bg-background animate-fade-in" role="dialog" aria-modal="true"
       aria-label={shown.kind === "begun" ? t("onb7.begunTitle") : shown.kind === "waiting" ? t("onb7.waitTitle") : t("onb7.nothingTitle")}>
       <div aria-hidden="true" className="memap-sea-bg memap-path-bg pointer-events-none absolute inset-0 -z-10" />
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col overflow-y-auto px-5 pb-safe pt-safe">
@@ -199,8 +199,8 @@ export const WorldBegun = () => {
       </div>
       {/* the reminder as a sheet over the reward */}
       {sheet && shown.kind === "begun" && (
-        <div className="fixed inset-0 z-[95] flex items-end bg-[rgba(14,24,60,.32)] animate-fade-in" onClick={() => setSheet(false)}>
-          <div className="w-full rounded-t-[28px] bg-white px-5 pb-safe pt-3 dark:bg-[hsl(var(--surface))]" onClick={(e) => e.stopPropagation()}>
+        <div className="bleed-x fixed inset-0 z-[95] flex items-end bg-[rgba(14,24,60,.32)] animate-fade-in" onClick={() => setSheet(false)}>
+          <div className="sheet-wide w-full rounded-t-[28px] bg-white px-5 pb-safe pt-3 dark:bg-[hsl(var(--surface))]" onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-foreground/15" />
             <Reminder onDone={() => { if (tourAfter.current) closeAndTour(); else setSheet(false); }} />
           </div>

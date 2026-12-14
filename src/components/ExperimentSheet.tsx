@@ -191,7 +191,7 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
   };
 
   return createPortal(
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[70] flex flex-col bg-background animate-fade-in">
+    <div role="dialog" aria-modal="true" className="bleed-x fixed inset-0 z-[70] flex flex-col bg-background animate-fade-in">
       <div className="flex justify-end px-3 pt-[max(env(safe-area-inset-top),12px)]">
         <button type="button" onClick={onClose} aria-label={t("common.close")} className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground">
           <X className="h-6 w-6" />

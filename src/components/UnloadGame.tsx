@@ -414,7 +414,7 @@ export const UnloadGame = ({ onClose }: { onClose: () => void }) => {
   const avatar = avatarUrl(getAvatar());
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={t("unload.title")} className="fixed inset-0 z-[70] flex flex-col animate-fade-in"
+    <div role="dialog" aria-modal="true" aria-label={t("unload.title")} className="bleed-x fixed inset-0 z-[70] flex flex-col animate-fade-in"
       style={{ background: night ? "linear-gradient(180deg,#141c39 0%,#1b2550 55%,#2a3470 100%)" : "linear-gradient(180deg,#eef8fb 0%,#cfeaf3 55%,#b2dfec 100%)" }}>
       <div className="flex items-center gap-2 px-3 pt-[max(env(safe-area-inset-top),12px)]">
         <button type="button" onClick={finish} aria-label={t("common.close")} className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground">

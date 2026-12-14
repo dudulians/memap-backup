@@ -328,7 +328,7 @@ const Index = () => {
     : "linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 120px), transparent calc(100% - 24px))";
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col relative">
+    <div className="app-shell h-screen overflow-hidden flex flex-col relative">
       {/* Her sea at dawn behind Today and Notes (Nov 1 2026). Light Aurora
           only (index.css); the Map tab draws its own sea. Fixed: the tab
           content scrolls over it. */}

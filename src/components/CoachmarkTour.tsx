@@ -2,6 +2,7 @@ import { useState, useEffect, useLayoutEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { viewW } from "@/lib/sideSafe";
 
 const COACHMARK_SEEN_KEY = "memap_coachmark_seen";
 
@@ -216,7 +217,8 @@ export const CoachmarkTour = ({
   // Bubble dimensions are best-estimated from the max-w-[300px] design;
   // we use 300x180 as the planning size, then let the actual element
   // shrink as needed.
-  const VW = window.innerWidth;
+  // the app's width, not the screen's: on an iPhone Duo the side column is not ours (lib/sideSafe)
+  const VW = viewW();
   const VH = window.innerHeight;
   const BUBBLE_W = Math.min(300, VW * 0.88);
   const BUBBLE_H_EST = 180;

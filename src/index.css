@@ -544,6 +544,43 @@
     overscroll-behavior: none;
   }
 
+  /* iPhone Duo (Dec 14 2026): a phone with a safe area at the side (lib/sideSafe marks <html class="side-safe">;
+     on the Duo folded, its status bar, Dynamic Island and camera run down the right edge). The body becomes the
+     frame every fixed layer is placed in (a transform makes it one), so the screens, the sheets, the tab bar and
+     the floating buttons all stay beside that column without each knowing about it. Backgrounds and dims still
+     reach the edge: .bleed-x (below) widens a layer by the side safe area with a see-through border, so its own
+     background fills the column while what is inside stays clear of it. Phones without a side safe area: nothing
+     here applies. The !important values win over the inline styles the sheets' library puts on the body while a
+     sheet is open. */
+  html.side-safe body {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: auto !important;
+    left: env(safe-area-inset-left, 0px) !important;
+    right: env(safe-area-inset-right, 0px) !important;
+    transform: translateZ(0);
+    /* the questions and the onboarding hide the body's overflow while open; here that would cut the dims off */
+    overflow: visible !important;
+  }
+  html.side-safe #root, html.side-safe .app-shell { overflow: visible; }
+  html.side-safe :is(.bleed-x, .memap-sea-bg, .planet-sky, .app-head-map, .onb, [data-vaul-overlay]) {
+    margin-left: calc(-1 * env(safe-area-inset-left, 0px));
+    margin-right: calc(-1 * env(safe-area-inset-right, 0px));
+    border-left: env(safe-area-inset-left, 0px) solid transparent;
+    border-right: env(safe-area-inset-right, 0px) solid transparent;
+    background-origin: border-box !important;
+  }
+  /* the tours' dim is drawn in screen coordinates: it spans the whole screen */
+  html.side-safe .tour-veil {
+    left: calc(-1 * env(safe-area-inset-left, 0px));
+    width: calc(100% + env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px));
+  }
+  /* the open iPhone Duo (and an iPad): a bottom sheet is a phone-wide card in the middle, not a 950pt band */
+  @media (min-width: 700px) {
+    .sheet-wide { max-width: 640px; margin-left: auto !important; margin-right: auto !important; }
+  }
+
   /* An app, not a web page (her note, Nov 11 2026: "каждое слово в приложении можно скопировать… даже
      иконки внизу, если неудачно нажать… я бы это не разрешала"): no selecting, no copy menu, no long-press
      callout, no dragging pictures. Only the places she types in keep it. */

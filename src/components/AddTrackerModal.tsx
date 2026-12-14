@@ -709,11 +709,11 @@ export const AddTrackerModal = ({
     <>
       {/* Custom full-height sheet — swipe down handle to close, sticky header always accessible */}
       <div
-        className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm animate-fade-in"
+        className="bleed-x fixed inset-0 z-50 bg-black/40 backdrop-blur-sm animate-fade-in"
         onClick={onClose}
       />
       <div
-        className="fixed inset-x-0 bottom-0 z-50 flex flex-col bg-background rounded-t-3xl shadow-2xl animate-fade-in"
+        className="sheet-wide fixed inset-x-0 bottom-0 z-50 flex flex-col bg-background rounded-t-3xl shadow-2xl animate-fade-in"
         style={{
           // 86vh (was 92vh) — leaves ~14% above the modal so the
           // app header (MeMap) stays visible AND the swipe-to-

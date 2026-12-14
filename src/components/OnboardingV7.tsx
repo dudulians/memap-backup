@@ -537,8 +537,8 @@ export const ValueV7 = ({ setup, pickKind, onBack, onStart, progress = [3, 5] }:
       <Main onClick={() => { if (daytime) { setAsk(true); return; } track("onboarding_day", { day: "today" }); onStart("today"); }}>{t("onb7.vStart")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
       {/* daytime: tonight, or yesterday (all answers for one day) */}
       {ask && (
-        <div className="fixed inset-0 z-[120] flex items-end bg-[rgba(14,24,60,.35)] animate-fade-in" onClick={() => setAsk(false)}>
-          <div className="w-full rounded-t-[28px] bg-white px-5 pb-safe pt-3 dark:bg-[hsl(var(--surface))]" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t("onb7.dayAsk")}>
+        <div className="bleed-x fixed inset-0 z-[120] flex items-end bg-[rgba(14,24,60,.35)] animate-fade-in" onClick={() => setAsk(false)}>
+          <div className="sheet-wide w-full rounded-t-[28px] bg-white px-5 pb-safe pt-3 dark:bg-[hsl(var(--surface))]" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t("onb7.dayAsk")}>
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-foreground/15" />
             <p className="text-ms-small font-bold text-[hsl(36_86%_45%)]">{t("onb7.dayTitle")}</p>
             <p className="mt-1 text-ms-lead font-bold leading-tight">{t("onb7.dayAsk")}</p>

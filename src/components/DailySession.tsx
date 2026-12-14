@@ -862,7 +862,7 @@ export const DailySession = ({
   const carePopup = care ? createPortal(
     // pointer-events-auto: the deck's sheet turns pointer events off on <body> while it is open, and this window lives in
     // <body> too — on a phone every tap went through it to the cards (her note, Nov 10 2026: "Talk to someone не работает")
-    <div className="pointer-events-auto fixed inset-0 z-[75] flex items-end justify-center bg-black/40 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] animate-fade-in sm:items-center" role="presentation">
+    <div className="bleed-x pointer-events-auto fixed inset-0 z-[75] flex items-end justify-center bg-black/40 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] animate-fade-in sm:items-center" role="presentation">
       <div data-care-window role="dialog" aria-modal="true" aria-label={t("support.chip")} className="surface w-full max-w-sm rounded-[24px] px-5 pb-5 pt-6 text-left shadow-[0_22px_40px_-18px_rgba(16,42,56,0.45)]">
         <p className="text-ms-main font-bold leading-snug tracking-tight">{t("support.careLine")}</p>
         <div className="mt-5 flex flex-col gap-2">
@@ -887,7 +887,7 @@ export const DailySession = ({
   // yesterday in the morning, the old look's streak sheet with confetti came up)
   if (completed && (onlyIds || includeAnswered || getUiMode() === "new")) {
     return <>{createPortal(
-      <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-background px-6 text-center animate-fade-in">
+      <div className="bleed-x fixed inset-0 z-[60] flex flex-col items-center justify-center bg-background px-6 text-center animate-fade-in">
         <span className="flex h-24 w-24 items-center justify-center rounded-full bg-[hsl(var(--coin-teal))] text-white shadow-[0_6px_0_hsl(var(--lip-teal))]">
           <Check className="h-12 w-12" strokeWidth={3.2} />
         </span>

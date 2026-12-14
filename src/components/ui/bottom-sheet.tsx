@@ -139,7 +139,7 @@ export const BottomSheet = ({
       <DrawerPrimitive.Content
         ref={contentRef}
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-3xl bg-background shadow-2xl outline-none",
+          "sheet-wide fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-3xl bg-background shadow-2xl outline-none",
           // Default cap. Consumer can override with `className` since
           // tailwind-merge resolves height conflicts in cn().
           "max-h-[92vh]",
