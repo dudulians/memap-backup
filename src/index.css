@@ -544,6 +544,20 @@
     overscroll-behavior: none;
   }
 
+  /* No stretch past the ends of any list (her note, Dec 16 2026): on the iPhone a list longer than the screen
+     (My days, a page, a sheet) could be pulled down past its top, leaving an empty gap like a pull-to-refresh
+     in a browser; screens that fit did not do it. On iOS a scroll box with "contain" still bounces, "none"
+     stops it, so every box gets "none", the ones made later too. */
+  *, *::before, *::after {
+    overscroll-behavior: none;
+  }
+  /* A row that scrolls only sideways (the island chips on a page) still counts as an up-down box to the
+     browser, and with "none" a swipe up or down that starts on it would stop there: it passes that swipe on to
+     the list around it, as before. */
+  :is(.overflow-x-auto, .overflow-x-scroll):not(.overflow-y-auto, .overflow-y-scroll, .overflow-auto, .overflow-scroll) {
+    overscroll-behavior-y: auto;
+  }
+
   /* iPhone Duo (Dec 14 2026): a phone with a safe area at the side (lib/sideSafe marks <html class="side-safe">;
      on the Duo folded, its status bar, Dynamic Island and camera run down the right edge). The body becomes the
      frame every fixed layer is placed in (a transform makes it one), so the screens, the sheets, the tab bar and

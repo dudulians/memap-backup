@@ -379,7 +379,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
   };
 
   return (
-    <div ref={boxRef} className="map-sea relative flex h-full flex-col overflow-hidden overscroll-contain" style={{ background: "transparent" }}>
+    <div ref={boxRef} className="map-sea relative flex h-full flex-col overflow-hidden overscroll-none" style={{ background: "transparent" }}>
       {/* The header stays at the top (her note): the name, this week's
           summary, and a small Map | Globe switch. */}
       {/* Globe only (her note, Nov 7 2026, v81 try; the flat map, PlanetMap.tsx, stays in

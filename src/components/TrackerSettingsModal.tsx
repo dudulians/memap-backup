@@ -196,9 +196,9 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
         <h2 className="text-ms-title font-bold tracking-tight pr-10 truncate">{name}</h2>
       </div>
 
-      {/* `overscroll-y-contain` stops the iOS rubber-band inside the
+      {/* `overscroll-none` stops the iOS rubber-band inside the
           body, which otherwise fights vaul's drag-to-close. */}
-      <div className="flex-1 overflow-y-auto overscroll-y-contain px-6 py-3 space-y-7">
+      <div className="flex-1 overflow-y-auto overscroll-none px-6 py-3 space-y-7">
         <div className="space-y-2">
           <Textarea
             id="questionText"

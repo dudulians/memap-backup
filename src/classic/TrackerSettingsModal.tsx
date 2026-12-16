@@ -192,14 +192,14 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave }: Tracker
 
       {/* Scrollable body — same paddings and section rhythm as
           ReflectionSheet / SettingsModal sub-screens.
-          `overscroll-y-contain` kills the iOS rubber-band overscroll
+          `overscroll-none` kills the iOS rubber-band overscroll
           inside the body. Without it, pulling down on a scrolled
           form gives an elastic "pull-to-refresh"-style bounce that
           fights with vaul's drag-to-close gesture from the handle.
-          With `overscroll-contain` the body just stops at scrollTop=0
+          With `overscroll-none` the body just stops at scrollTop=0
           / bottom — no bounce, no fake pull-to-refresh feel — and
           vaul cleanly takes over the gesture. */}
-      <div className="flex-1 overflow-y-auto overscroll-y-contain px-6 py-5 space-y-6">
+      <div className="flex-1 overflow-y-auto overscroll-none px-6 py-5 space-y-6">
         {/* Question Text */}
         <div className="space-y-2">
           <Label htmlFor="questionText">{t("trackerSettings.questionText")}</Label>

@@ -8,7 +8,8 @@
  * Short actions (a day, a note, sharing) stay sheets and open over the page.
  *
  * With `pager` the page is one of several (My days · Links · When to act · What helps, her ask the same day):
- * dots on top, and a sideways swipe anywhere on the page flips to the next or the previous one.
+ * dots on top, and a sideways swipe anywhere on the page flips to the next or the previous one; past the first
+ * and the last part the page does not move.
  * "MeMap tracker" with the app icon sits top right (BrandMark), so a screenshot says how to find the app.
  *
  * Same open / onOpenChange as BottomSheet, so a sheet becomes a page by swapping the wrapper.
@@ -151,9 +152,11 @@ export const FullPage = ({ open, onOpenChange, children, backLabel, ariaTitle, p
       e.preventDefault();
       if (s.mode === "back") { s.dx = Math.max(0, dx); setDrag(s.dx); return; }
       const pg = pagerRef.current;
+      // past the first or the last part there is nothing, so the page stays where it is (her note, Dec 16 2026:
+      // My days could be pulled to the side where no part is)
       const end = !pg || (pg.index === 0 && dx > 0) || (pg.index === pg.count - 1 && dx < 0);
-      s.dx = dx;
-      setBody({ x: end ? dx * 0.25 : dx, fade: false, anim: false });
+      s.dx = end ? 0 : dx;
+      setBody({ x: s.dx, fade: false, anim: false });
     };
     const up = () => {
       const g = s;

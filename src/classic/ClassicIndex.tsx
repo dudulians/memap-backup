@@ -445,7 +445,7 @@ const Index = () => {
           devices with a tall home indicator still clear the nav. */}
       <main
         ref={mainRef}
-        className="flex-1 min-h-0 overflow-y-auto overscroll-contain max-w-2xl w-full mx-auto px-4 py-4"
+        className="flex-1 min-h-0 overflow-y-auto overscroll-none max-w-2xl w-full mx-auto px-4 py-4"
         style={{ paddingBottom: "calc(10rem + env(safe-area-inset-bottom, 0px))" }}
       >
         {activeTab === "cards" && <TodayTab key={`cards-${refreshKey}`} />}
