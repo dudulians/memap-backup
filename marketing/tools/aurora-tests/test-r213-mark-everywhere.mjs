@@ -1,5 +1,6 @@
 // r213 (her asks, Dec 16 2026): "MeMap tracker" with the app icon on every screen, so any screenshot says how to
-// find the app: Today, World and Notes in the middle of the header (Today: over its day line), pages top right; and the
+// find the app: Today, World and Notes in the middle of the header, pages top right (v214: Today's day line is said to
+// VoiceOver only, the day shows in the week strip's ball, her note); and the
 // tab bar steps away while a page is open, coming back with the way back.
 // Checks the mark is there, centred, whole, clear of the status bar and of everything beside it (flame, day line,
 // Night, You), EN and RU, light and dark, with an iPhone's safe areas; the tab bar on pages. Shots in work/r213/.
@@ -43,28 +44,30 @@ const head = (p) => p.evaluate(() => {
   const mark = box(m);
   const over = (a, b) => a && b && a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5;
   // everything else in the header row: the flame, the day line, Night, You
-  const near = [...document.querySelectorAll("header button, #memap-header-start > *, #memap-header-center [data-strip-day-line]")].filter((el) => !h1.contains(el) && el.getBoundingClientRect().width > 0);
+  const near = [...document.querySelectorAll("header button, #memap-header-start > *, #memap-header-center [data-strip-day-line]")].filter((el) => !h1.contains(el) && el.getBoundingClientRect().width > 2);
   const others = { day: box(document.querySelector("#memap-header-center [data-strip-day-line]")), you: box(document.querySelector("header [data-coachmark=settings-button]")) };
   const hits = near.filter((el) => over(mark, box(el))).map((el) => el.getAttribute("aria-label") || el.textContent.trim().slice(0, 20));
   const cs = m ? getComputedStyle(h1) : null;
   return { text: m?.textContent.trim(), icon: !!img && img.complete && img.naturalWidth > 0, mid: mark ? Math.round((mark.l + mark.r) / 2) : null,
     top: mark ? Math.round(mark.t) : null, bottom: mark ? Math.round(mark.b) : null, cut: m ? m.scrollWidth > m.clientWidth + 1 : null, opacity: cs ? +cs.opacity : null,
-    hits, near: near.length, dayTop: others.day ? Math.round(others.day.t) : null, dayText: document.querySelector("#memap-header-center [data-strip-day-line]")?.textContent ?? null,
+    hits, near: near.length, mid_y: mark ? Math.round((mark.t + mark.b) / 2) : null, you_y: others.you ? Math.round((others.you.t + others.you.b) / 2) : null,
+    dayShown: (() => { const d = document.querySelector("#memap-header-center [data-strip-day-line]"); return d ? d.getBoundingClientRect().width > 2 : false; })(),
+    todayBall: !!document.querySelector("header [data-strip-cell][aria-current]") || !!document.querySelector("header button[aria-label*='December 16'], header button[aria-label*='16 декабря']"), dayTop: others.day ? Math.round(others.day.t) : null, dayText: document.querySelector("#memap-header-center [data-strip-day-line]")?.textContent ?? null,
     you: others.you ? Math.round(others.you.t) : null };
 });
 const fine = (h, safeTop = 62) => h.text === "MeMap tracker" && h.icon && Math.abs(h.mid - 195) <= 2 && !h.cut && h.opacity === 1 && h.hits.length === 0 && h.top >= safeTop - 1;
 for (const [theme, lang, tag] of [["aurora-light", "en", "light EN"], ["aurora", "en", "dark EN"], ["aurora-light", "ru", "light RU"]]) {
   const { ctx, p } = await open({ theme, lang });
   let h = await head(p);
-  ok(`${tag} World: "MeMap tracker" in the middle of the header, clear of Night and You`, fine(h), h);
+  ok(`${tag} World: "MeMap tracker" in the middle of the header, clear of Night and You`, fine(h) && Math.abs(h.mid_y - h.you_y) <= 4, h);
   await p.screenshot({ path: `${D}/${tag.replace(" ", "-")}-world.png` });
   await p.click("[data-tour=tab-cards]"); await wait(p, 1800);
   h = await head(p);
-  ok(`${tag} Today: the mark over the day line «${h.dayText}», clear of the flame and the buttons`, fine(h) && h.dayText && h.bottom <= h.dayTop + 1, h);
+  ok(`${tag} Today: the mark in the middle, in line with the flame and the buttons; «${h.dayText}» said, not written`, fine(h) && Math.abs(h.mid_y - h.you_y) <= 4 && h.dayText && !h.dayShown && h.todayBall, h);
   await p.screenshot({ path: `${D}/${tag.replace(" ", "-")}-today.png` });
   await p.evaluate(() => document.querySelector("main")?.scrollBy(0, 900)); await wait(p, 900);
   h = await head(p);
-  ok(`${tag} Today scrolled: «${h.dayText}» under the mark`, fine(h) && h.bottom <= h.dayTop + 1, h);
+  ok(`${tag} Today scrolled: the mark stays, «${h.dayText}» said, not written`, fine(h) && !h.dayShown && /19/.test(h.dayText), h);
   await p.click("[data-tour=tab-notes]"); await wait(p, 1500);
   h = await head(p);
   ok(`${tag} Notes: the mark in the middle`, fine(h), h);

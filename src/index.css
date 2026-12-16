@@ -2430,10 +2430,7 @@ html[data-ui="new"][data-theme="aurora"] .path-start-note { color: hsl(0 0% 100%
 header h1 { transition: opacity 200ms ease; }
 /* A day/night switch cross-fades (switchTheme in src/lib/theme.ts). */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 280ms; animation-timing-function: ease-out; }
-/* Today: its day line ("Today · Wed 16") and "MeMap tracker" over it share the height of the buttons beside them (Dec 16 2026) */
-#memap-header-center:not(:empty) { bottom: 0.375rem; }
-#memap-header-center [data-strip-day-line] { line-height: 1.25; }
-#memap-header-center:not(:empty) ~ h1 { transform: translateY(-14px); }
+/* Today's day in view is said to VoiceOver only (EveningPath): "MeMap tracker" stays in the middle of the header, as on World and Notes */
 
 /* A treasure new on her shelf rises in, once (IslandStats). */
 .treasure-new { animation: treasureIn 320ms ease-out both; }

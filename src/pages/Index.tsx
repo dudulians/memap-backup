@@ -356,12 +356,11 @@ const Index = () => {
         <div className="relative pb-2.5">
         {/* Left of the title: Today's flame chip (EveningPath portals it in). */}
         <div id="memap-header-start" className="absolute left-3 bottom-1.5 flex items-center" />
-        {/* Today puts "Week N · k/7" here once its week card has rolled away;
-            the title gives way (index.css). */}
+        {/* Today says its day in view here, to VoiceOver only (EveningPath) */}
         <div id="memap-header-center" className="pointer-events-none absolute inset-x-24 bottom-2.5 flex justify-center" />
         {/* "MeMap tracker" with the app icon on every tab, World too (her ask, Dec 16 2026: a screenshot says how to
-            find the app); small and quiet, so it is no second title over "Your world" (board 76 A). On Today it
-            rises above the day line (index.css). */}
+            find the app); small and quiet, so it is no second title over "Your world" (board 76 A). Today shows its
+            day in the week strip's ball, so the mark has the middle there too (Dec 16 2026). */}
         <h1 data-head-brand className="flex h-[1.6rem] items-center justify-center"><BrandMark /></h1>
         <button
           type="button"

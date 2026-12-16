@@ -1449,9 +1449,11 @@ export const EveningPath = ({
         </span>,
         headerSlot,
       )}
-      {/* the header's title is the day in view (the week strip under it, Nov 15 2026) */}
+      {/* the day in view, said to VoiceOver only: on screen the week strip under the header shows it in its ball
+          (her note, Dec 16 2026: "Today · Wed 16" written out over the strip looked heavy, the middle of the header
+          is for "MeMap tracker" now, as on World and Notes) */}
       {headerTitle && <InView store={inViewStore} fallback={inViewFallback}>{(inView) => { const stripLine = stripLineOf(inView); return createPortal(
-        <span data-strip-day-line aria-live="polite" className={cn("whitespace-nowrap text-ms-main font-bold leading-[1.5] tracking-tight", stripLine.today ? "text-[hsl(var(--coin-teal))]" : "text-foreground")}>
+        <span data-strip-day-line aria-live="polite" className="sr-only">
           {stripLine.day}
           {stripLine.missed && <span data-strip-sub className="font-semibold text-muted-foreground"> · {t("path.notFilled")}</span>}
         </span>,
