@@ -133,7 +133,7 @@ export const Chart = ({ series, height, big = false, calm = false, at = null, on
   const rows = big ? series.filter((s) => s.days) : [];
   const stripH = rows.length ? rows.length * BH + (rows.length - 1) * ROWGAP : 0;
   return (
-    <div ref={ref} className="relative mt-2 w-full select-none" style={{ touchAction: big ? "pan-y" : undefined }}
+    <div ref={ref} className="relative mt-2 w-full select-none" style={{ touchAction: big ? "pan-y" : undefined }} data-no-pager={big ? "" : undefined}
       onPointerDown={big ? (e) => read(e.clientX) : undefined} onPointerMove={big ? (e) => { if (e.buttons || e.pointerType === "touch") read(e.clientX); } : undefined}>
       <svg width={W} height={height} className="block overflow-visible" aria-hidden="true">
         <defs>

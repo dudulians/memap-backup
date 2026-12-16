@@ -2754,10 +2754,10 @@ html[data-ui="new"][data-cb="1"] :is(.bg-balanced\/35, .bg-balanced\/60) { backg
 html[data-ui="new"][data-cb="1"] path[data-series="1"] { stroke-dasharray: 7 6; }
 html[data-ui="new"][data-cb="1"] [data-legend-swatch="1"] { background: repeating-linear-gradient(90deg, var(--sw) 0 5px, transparent 5px 8px) !important; }
 
-/* A World part open as its own page (full-page.tsx, Dec 16 2026): the tab bar stays over it. */
+/* A World part or an island open as its own page (full-page.tsx, Dec 16 2026): the tab bar stays over it. */
 html.has-full-page nav[data-tabbar] { z-index: 30; }
 /* what scrolls on the page runs to the bottom and fades out behind the floating tab bar, as on Today */
-[data-full-page] > .overflow-y-auto {
+[data-page-body] > .overflow-y-auto {
   padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)) !important;
   mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent calc(100% - 24px));
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent calc(100% - 24px));

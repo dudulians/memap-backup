@@ -320,7 +320,10 @@ export const OverviewCard = ({
     <div className="animate-fade-in">
       {/* The question, whole (her note, Nov 8 2026: "в календаре иногда плохо читаются вопросы" —
           a row of chips cut them off at both edges): ‹ the question › and the list on a tap. */}
-      <div ref={chipsContainerRef} className="surface flex items-center gap-1 rounded-[20px] px-1.5 py-1" data-no-tabswipe>
+      {/* a sideways swipe on the question card goes to the next question; anywhere else on the page it flips
+          the World's parts (Dec 16 2026: the swipe moved here from the month) */}
+      <div ref={swipeAreaRef} style={{ touchAction: "pan-y" }} data-no-pager>
+      <div ref={chipsContainerRef} className="surface flex items-center gap-1 rounded-[20px] px-1.5 py-1">
         {trackers.length > 1 && (
           <button type="button" onClick={() => stepQ(-1)} aria-label={t("overview.prevQ")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground">
             <ChevronLeft className="h-6 w-6" strokeWidth={2.4} />
@@ -344,6 +347,7 @@ export const OverviewCard = ({
             <ChevronRight className="h-6 w-6" strokeWidth={2.4} />
           </button>
         )}
+      </div>
       </div>
       {listOpen && (
         <div className="surface mt-2 max-h-[46vh] overflow-y-auto rounded-[20px] py-1.5 animate-fade-in">
@@ -442,7 +446,7 @@ export const OverviewCard = ({
       )}
 
       {view === "month" && (
-      <div ref={swipeAreaRef} style={{ touchAction: "pan-y" }}>
+      <div>
         {/* the one number that matters (the month is on the row above) */}
         <p className="mt-2 flex items-baseline gap-2.5">
           <span className="text-ms-title leading-none font-bold tracking-tight tabular-nums">{monthCount}</span>

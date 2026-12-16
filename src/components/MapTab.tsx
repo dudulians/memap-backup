@@ -354,6 +354,29 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
   }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
   const onlyTitle = (o: Only) => t(o === "findings" || o === "linkchart" ? "world4.links" : o === "signals" ? "world4.whenToAct" : "world4.myDays");
   const linkBack = () => !!backTo.current && (only === "overview" || only === "trends" || only === "linkchart");
+  // The four parts are one page you can flip through (her ask, Dec 16 2026): My days · Links · When to act · What helps.
+  // A link's own chart is not one of them (no flipping there).
+  const partAt = helpsOpen ? 3 : only === "findings" ? 1 : only === "signals" ? 2 : only === "overview" || only === "trends" ? 0 : -1;
+  const lastDays = useRef<"overview" | "trends">("overview");
+  if (only === "overview" || only === "trends") lastDays.current = only;
+  const goPart = (i: number) => {
+    backTo.current = null;
+    setOnlyIds(null);
+    if (i === 3) { setOnly(null); setHelpsOpen(true); return; }
+    setHelpsOpen(false); setHelpsLit(null);
+    setOnly(i === 0 ? lastDays.current : i === 1 ? "findings" : "signals");
+  };
+  // a part opened from an island lies over it, and its way back says the island's name
+  const [partFrom, setPartFrom] = useState<IslandId | null>(null);
+  useEffect(() => { if (!only && !helpsOpen) setPartFrom(null); }, [only, helpsOpen]);
+  const closePart = () => {
+    if (helpsOpen) { setHelpsOpen(false); setHelpsLit(null); }
+    else {
+      if ((only === "overview" || only === "trends" || only === "linkchart") && backToLink()) return;
+      backTo.current = null; setOnly(null); setOnlyIds(null);
+    }
+    if (!partFrom) tripDone();
+  };
 
   return (
     <div ref={boxRef} className="map-sea relative flex h-full flex-col overflow-hidden overscroll-contain" style={{ background: "transparent" }}>
@@ -395,19 +418,10 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
           </button>
         </div>
       )}
-      <FullPage backLabel={t("map.title")} open={helpsOpen} onOpenChange={(o) => { if (!o) { setHelpsOpen(false); setHelpsLit(null); } }} ariaTitle={t("world4.whatHelps")}>
+      {/* an island's page only when the island is there (never an empty one); a page of its own since Dec 16 2026 */}
+      <FullPage backLabel={t("map.title")} open={!!island && loaded} onOpenChange={(o) => { if (!o) { setOpen(null); setPick(null); tripDone(); } }} ariaTitle={island ? islandName(t, island.id) : t("map.summary")}>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
-          <div data-sheet-head className="sticky top-0 z-[5] -mx-4 bg-background px-4"><h2 className="pb-3 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("world4.whatHelps")}</h2></div>
-          {!tourCompleted() && <TipCard id="block:helps" className="mb-3" title={t("world4.whatHelps")} line={t("tour.helps.line")} />}
-          <WhatHelps trackers={trackers} entries={entries} focusId={helpsFocus} onFocused={() => setHelpsFocus(null)} litId={helpsLit}
-            onResult={(x) => { setHelpsOpen(false); window.setTimeout(() => setHelpsResult(x), 250); }}
-            onPick={() => { setHelpsOpen(false); window.setTimeout(pickTest, 250); }} />
-        </div>
-      </FullPage>
-      {/* an island's sheet only when the island is there (never an empty one) */}
-      <BottomSheet open={!!island && loaded} onOpenChange={(o) => { if (!o) { setOpen(null); setPick(null); tripDone(); } }} className="h-[88vh]" ariaTitle={island ? islandName(t, island.id) : t("map.summary")}>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
-          <div className="flex items-center gap-2.5 pb-3 pr-10">
+          <div className="flex items-center gap-2.5 pb-3 pt-1">
             {/* the island as it stands now, and how far its next stage is (WORLD-BIBLE, "Рост острова") */}
             {island ? (
               // the island exactly as on the globe, with its treasures (Nov 11 2026)
@@ -431,9 +445,9 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
             <>
               {/* her pick, Nov 15 2026 (board C): the question switcher and its four rows; how the island grows below */}
               <IslandThings key={island.id} island={island} islands={islands} trackers={trackers} entries={entries} pick={pick}
-                onDays={(id) => fromIsland(() => { backTo.current = null; setOnlyIsland(null); setOnlyIds([id]); setOnly("overview"); })}
-                onLinks={(id, pair) => fromIsland(() => { backTo.current = null; if (pair) reopenLink(pair); setOnlyIsland(null); setOnlyIds([id]); setOnly("findings"); })}
-                onAct={() => fromIsland(() => { backTo.current = null; setOnlyIsland(null); setOnlyIds(null); setOnly("signals"); })}
+                onDays={(id) => { setPartFrom(island.id); backTo.current = null; setOnlyIsland(null); setOnlyIds([id]); setOnly("overview"); }}
+                onLinks={(id, pair) => { setPartFrom(island.id); backTo.current = null; if (pair) reopenLink(pair); setOnlyIsland(null); setOnlyIds([id]); setOnly("findings"); }}
+                onAct={() => { setPartFrom(island.id); backTo.current = null; setOnlyIsland(null); setOnlyIds(null); setOnly("signals"); }}
                 onTry={(isl, q) => fromIsland(() => { fromOutside.current = false; setTestForQ(q ?? null); setTestFor(isl); })} />
               <div className="mt-6">
                 <GrowthLadder island={island.id} days={dayCount[island.id] ?? 0}
@@ -442,15 +456,25 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
             </>
           ) : null}
         </div>
-      </BottomSheet>
+      </FullPage>
       {/* Calendar / chart / lighthouses for everything, straight away. */}
-      <FullPage backLabel={linkBack() ? t("map.backToLink") : t("map.title")} open={!!only} onOpenChange={(o) => { if (!o) { if ((only === "overview" || only === "trends" || only === "linkchart") && backToLink()) return; backTo.current = null; setOnly(null); setOnlyIds(null); tripDone(); } }}
-        ariaTitle={only ? onlyTitle(only) : ""}>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
+      <FullPage layer={21} backLabel={linkBack() ? t("map.backToLink") : partFrom ? islandName(t, partFrom) : t("map.title")} open={!!only || helpsOpen}
+        onOpenChange={(o) => { if (!o) closePart(); }} ariaTitle={helpsOpen ? t("world4.whatHelps") : only ? onlyTitle(only) : ""}
+        pager={partAt >= 0 ? { index: partAt, count: 4, labels: [t("world4.myDays"), t("world4.links"), t("world4.whenToAct"), t("world4.whatHelps")], onPage: goPart } : undefined}>
+        {helpsOpen ? (
+          <div key="helps" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
+            <div data-sheet-head className="sticky top-0 z-[5] -mx-4 bg-background px-4"><h2 className="pb-3 text-ms-title font-bold tracking-tight">{t("world4.whatHelps")}</h2></div>
+            {!tourCompleted() && <TipCard id="block:helps" className="mb-3" title={t("world4.whatHelps")} line={t("tour.helps.line")} />}
+            <WhatHelps trackers={trackers} entries={entries} focusId={helpsFocus} onFocused={() => setHelpsFocus(null)} litId={helpsLit}
+              onResult={(x) => { setHelpsOpen(false); window.setTimeout(() => setHelpsResult(x), 250); }}
+              onPick={() => { setHelpsOpen(false); window.setTimeout(pickTest, 250); }} />
+          </div>
+        ) : (
+        <div key={`part-${partAt}`} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
           {/* the title, its tabs and the island chips stay on top while the list scrolls (her note, Nov 15 2026) */}
           <div data-sheet-head className="sticky top-0 z-[5] -mx-4 shrink-0 bg-background px-4">
           {/* tighter top (her note, Nov 10 2026: the calendar didn't fit in My days) */}
-          <h2 className="pb-1.5 pr-10 text-ms-title font-bold tracking-tight">{only && onlyTitle(only)}</h2>
+          <h2 className="pb-1.5 text-ms-title font-bold tracking-tight">{only && onlyTitle(only)}</h2>
           {/* My days holds both the calendar and the chart (her note, Nov 6 2026) */}
           {(only === "overview" || only === "trends") && (
             <div className="seg mb-2 w-full" role="tablist" aria-label={t("world4.myDays")}>
@@ -488,6 +512,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
               onTry={(x) => { backTo.current = null; setOnly(null); window.setTimeout(() => setTrying(x), 250); }} />
           )}
         </div>
+        )}
       </FullPage>
       <BottomSheet open={shareOpen} onOpenChange={(o) => { if (!o) setShareOpen(false); }} className="h-auto" ariaTitle={t("map.share")}>
         <div data-share-sheet className="flex flex-col gap-2.5 px-4 pb-10">
