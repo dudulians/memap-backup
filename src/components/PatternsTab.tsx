@@ -13,6 +13,7 @@ import { ChartViews } from "./ChartViews";
 import { ActionPoints, type TryAction } from "./ActionPoints";
 import { ReflectionSheet } from "./ReflectionSheet";
 import { uuid } from "@/lib/uuid";
+import { noteEarlierDay } from "@/lib/earlierDays";
 import { localizeTrackerAdvice, localizeTrackerTitle } from "@/lib/trackerLocalize";
 import { mapPic } from "@/lib/islands";
 import { getDoorState, isoLocal } from "@/lib/doors";
@@ -190,6 +191,8 @@ export const PatternsTab = ({ focusIds, only, onTry, pair = false }: { focusIds?
       setEntries(updatedEntries);
       await saveEntries(updatedEntries);
     } else {
+      // a day before the start, added from paper or memory: never in a run of evenings (src/lib/earlierDays.ts)
+      noteEarlierDay(date, entries.some((e) => e.date === date));
       const newEntry: TrackerEntry = {
         id: uuid(),
         trackerId,
@@ -210,6 +213,7 @@ export const PatternsTab = ({ focusIds, only, onTry, pair = false }: { focusIds?
     if (value !== null) {
       updatedEntries = updatedEntries.map((e) => (e.trackerId === trackerId && picked.has(e.date) ? { ...e, value } : e));
       for (const date of dates) {
+        noteEarlierDay(date, entries.some((e) => e.date === date));
         if (!updatedEntries.some((e) => e.trackerId === trackerId && e.date === date)) {
           updatedEntries.push({ id: uuid(), trackerId, date, value });
         }

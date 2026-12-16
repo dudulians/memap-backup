@@ -1951,6 +1951,13 @@ const ru: Translation = {
     earlierWeeks_few: "Прошлых недель: {{count}}",
     earlierWeeks_many: "Прошлых недель: {{count}}",
     earlierWeeks_other: "Прошлых недель: {{count}}",
+    // days before the start (Dec 16 2026): the button over the path, and the week strip's days before it
+    earlierAdd: "Добавить дни до старта",
+    earlierDays_one: "{{count}} день до старта",
+    earlierDays_few: "{{count}} дня до старта",
+    earlierDays_many: "{{count}} дней до старта",
+    earlierDays_other: "{{count}} дня до старта",
+    beforeStart: "до старта",
     chest: {
     openReward: "Открыть отчёт",
       ready: "Отчёт за неделю",
@@ -2513,6 +2520,20 @@ const ru: Translation = {
 
   day: {
     tapToChange: "Нажми, чтобы изменить ответ",
+    // a day before the start, walked from day to day (Dec 16 2026)
+    remember: "Ответь, что помнишь",
+    nextDay: "Следующий день",
+    dayBefore: "День раньше",
+  },
+  // Earlier days: the months before the start (Dec 16 2026)
+  earlier: {
+    title: "Дни до старта",
+    line: "Вели записи на бумаге? Нажми на день, чтобы добавить его.",
+    daysN_one: "день до старта",
+    daysN_few: "дня до старта",
+    daysN_many: "дней до старта",
+    daysN_other: "дня до старта",
+    yourStart: "Твой старт",
   },
   dailySession: {
     notSure: "Не знаю",

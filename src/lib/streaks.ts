@@ -1,4 +1,5 @@
 import { TrackerEntry } from "@/types/tracker";
+import { streakEntries } from "@/lib/earlierDays";
 
 // Local-date YYYY-MM-DD. See globalStreak.ts for the UTC-vs-local
 // rationale (same bug, same fix).
@@ -19,7 +20,8 @@ export const calculateStreak = (
   trackerId: string,
   entries: TrackerEntry[]
 ): StreakInfo => {
-  const trackerEntries = entries
+  // earlier days added later from paper stay out of a run (src/lib/earlierDays.ts, Dec 16 2026)
+  const trackerEntries = streakEntries(entries)
     .filter((e) => e.trackerId === trackerId)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 

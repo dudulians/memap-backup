@@ -297,6 +297,9 @@ export type AnalyticsEvent =
   | "fill_card_hidden"
   // "Why?" (Nov 10 2026): reasons saved (how many answers and chips, any words, from the path or Notes or the
   // calendar), or the step skipped (how many answers, from the sheet or the path's card)
+  // days before the start (Dec 16 2026): the Earlier days page or one such day opened, from the path's button or the
+  // week strip, with how many days before the start have answers (a count only)
+  | "earlier_days_opened"
   | "reasons_saved"
   | "reasons_skipped"
   // Nov 11 2026 (her "1 да"): the old users' way to the new look (the invite shown, again or not; "Not now";

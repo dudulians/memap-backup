@@ -1732,6 +1732,11 @@ const en = {
     priorDays_other: "{{count}} days with answers so far",
     earlierWeeks_one: "{{count}} earlier week",
     earlierWeeks_other: "{{count}} earlier weeks",
+    // days before the start (Dec 16 2026): the button over the path, and the week strip's days before it
+    earlierAdd: "Add earlier days",
+    earlierDays_one: "{{count}} day before your start",
+    earlierDays_other: "{{count}} days before your start",
+    beforeStart: "before your start",
     chest: {
     openReward: "Open your report",
       ready: "Your week report",
@@ -2225,6 +2230,18 @@ const en = {
 
   day: {
     tapToChange: "Tap to change an answer",
+    // a day before the start, walked from day to day (Dec 16 2026)
+    remember: "Answer what you remember",
+    nextDay: "Next day",
+    dayBefore: "Day before",
+  },
+  // Earlier days: the months before the start (Dec 16 2026)
+  earlier: {
+    title: "Earlier days",
+    line: "Kept notes on paper? Tap a day to add it.",
+    daysN_one: "day before your start",
+    daysN_other: "days before your start",
+    yourStart: "Your start",
   },
   dailySession: {
     notSure: "Not sure",

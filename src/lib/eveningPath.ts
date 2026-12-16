@@ -2,6 +2,7 @@
 // made of steps (src/lib/pathSteps.ts); the old "evening" rule stays here
 // because old evenings must keep counting.
 import { Tracker, TrackerEntry } from "@/types/tracker";
+import { streakDates } from "@/lib/earlierDays";
 
 export const isoDay = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -29,7 +30,8 @@ export const eveningDates = (trackers: Tracker[], entries: TrackerEntry[], today
 /** Consecutive evening dates ending today, or yesterday while tonight
  *  is still open, so the flame never disagrees with the path. */
 export const eveningStreak = (dates: string[], now = new Date()): number => {
-  const set = new Set(dates);
+  // a day before the start added later from paper never makes the run longer (src/lib/earlierDays.ts, Dec 16 2026)
+  const set = new Set(streakDates(dates));
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   if (!set.has(isoDay(d))) d.setDate(d.getDate() - 1);
   let n = 0;

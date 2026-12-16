@@ -32,8 +32,10 @@ import { TrackerDetails } from "./TrackerDetails";
 import { AddTrackerModal } from "./AddTrackerModal";
 import { DailySession } from "./DailySession";
 import { EveningPath } from "./EveningPath";
-import { DaySheet } from "./DaySheet";
-import { dayParts, extendPathStart, markTaskDone, pathModel, type Step, type TaskId } from "@/lib/pathSteps";
+import { DaySheet, type DayWalk } from "./DaySheet";
+import { EarlierDays } from "./EarlierDays";
+import { addDaysIso, dayParts, extendPathStart, markTaskDone, pathModel, pathStart, type Step, type TaskId } from "@/lib/pathSteps";
+import { earliestDay, noteEarlierDay } from "@/lib/earlierDays";
 import { haptics } from "@/lib/haptics";
 import { DateSelector } from "./DateSelector";
 import {
@@ -433,8 +435,16 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
   // disappears, threshold count decrements). Best-effort error
   // handling: a storage failure shows a plain line on Today but doesn't
   // block the UI which has already optimistically updated.
-  // One day's answers, changed one at a time (DaySheet): set, or clear with null.
-  const [dayOpen, setDayOpen] = useState<{ date: string; ids?: string[] } | null>(null);
+  // One day's answers, changed one at a time (DaySheet): set, or clear with null. A day before the start walks from day
+  // to day (walk), for a history kept on paper (Dec 16 2026).
+  const [dayOpen, setDayOpen] = useState<{ date: string; ids?: string[]; walk?: DayWalk } | null>(null);
+  // Earlier days: the page with the months before the start (Dec 16 2026)
+  const [earlierOpen, setEarlierOpen] = useState(false);
+  const openEarlyDay = (date: string) => {
+    const start = pathStart(isoLocal(new Date()));
+    // the way back reaches a year before the start; "Next day" walks up to the day before the start as it is now
+    setDayOpen({ date, walk: { from: earliestDay(start), last: addDaysIso(start, -1) } });
+  };
   // The day's answers sheet saves a tap after it is painted, as a transition (Dec 13 2026): quick taps build on the
   // last one even before the Today screen shows it, so none is lost
   const dayAnswersAhead = useRef<TrackerEntry[] | null>(null);
@@ -443,6 +453,9 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
   const setDayAnswer = async (trackerId: string, date: string, value: boolean | null) => {
     const base = dayAnswersAhead.current ?? entries;
     const old = base.find((e) => e.trackerId === trackerId && e.date === date);
+    // a day before the start: in the start's own week on a young path it joins week 1 (extendPathStart); earlier, it is
+    // an earlier day, kept out of the flame (src/lib/earlierDays.ts)
+    if (value !== null && !old) { extendPathStart(date); noteEarlierDay(date, base.some((e) => e.date === date)); }
     const rest = base.filter((e) => e !== old);
     const next = value === null ? rest : [...rest, { ...(old ?? { id: uuid(), trackerId, date }), value }];
     dayAnswersAhead.current = next;
@@ -479,6 +492,8 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
       try { await saveEntries(updatedEntries); setSaveFailed(false); }
       catch (err) { console.warn("[Today] save failed", err); setSaveFailed(true); }
     } else {
+      // a day before the start the path did not take in: an earlier day (src/lib/earlierDays.ts)
+      noteEarlierDay(selectedDate, entries.some((e) => e.date === selectedDate));
       const newEntry: TrackerEntry = {
         id: uuid(),
         trackerId,
@@ -1032,11 +1047,16 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
           setDailySessionOpen(true);
         }}
         onOpenDay={(date) => setDayOpen({ date })}
+        onEarlier={(date) => (date ? openEarlyDay(date) : setEarlierOpen(true))}
       />
       )}
 
+      <EarlierDays open={earlierOpen} onClose={() => setEarlierOpen(false)} start={pathStart(isoLocal(new Date()))} trackers={trackers} entries={entries}
+        onPick={openEarlyDay} />
+
       <DaySheet date={dayOpen?.date ?? null} ids={dayOpen?.ids} trackers={trackers} entries={entries}
-        onSet={setDayAnswer} onClose={() => setDayOpen(null)} />
+        onSet={setDayAnswer} onClose={() => setDayOpen(null)} walk={dayOpen?.walk}
+        onDay={(date) => setDayOpen((d) => (d ? { ...d, date } : d))} />
 
       {/* "Answer for yesterday" lives in tonight's bubble on the path now
           (Aurora step 2): a "Fill in Tuesday?" chip when one of the last

@@ -141,6 +141,7 @@ export const EveningPath = ({
   onFillDay,
   onOpenDay,
 }: {
+  onEarlier,
   trackers: Tracker[];
   entries: TrackerEntry[];
   /** Answer one step's questions (one topic); title names it in the deck;
@@ -156,6 +157,8 @@ export const EveningPath = ({
   /** Look at a past day. */
   onOpenDay: (date: string) => void;
 }) => {
+  /** Days before the start (Dec 16 2026): one day to fill in, or the page with the months before the start. */
+  onEarlier?: (date?: string) => void;
   const { t, i18n } = useTranslation();
 
   // Note days for the "Write a note" task; task records settle before the model. Words typed in "Why?" are kept
@@ -196,6 +199,12 @@ export const EveningPath = ({
     return pathModel(trackers, entries);
   }, [trackers, entries, noteDays, tick, playful]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // days with any answer before the start (an old user's old look, or a history from paper): the button over the path
+  // names them, as the Earlier days page does
+  const earlierCount = useMemo(() => {
+    const ids = new Set(trackers.filter((tr) => !tr.archived && tr.source !== "play").map((tr) => tr.id));
+    return new Set(entries.filter((e) => e.date < m.start && ids.has(e.trackerId)).map((e) => e.date)).size;
+  }, [trackers, entries, m.start]);
   const active = useMemo(() => { const today = isoLocal(new Date()); return trackers.filter((tr) => !tr.archived && tr.source !== "play" && askedOn(tr, today)); }, [trackers]);
   // low mood or no interest on 12 of the last 14 days: a doctor or therapist (when-to-act.md). Days she
   // answered are what count (answered-days rule, Nov 9 2026: at 3–4 evenings a week this card never came;
@@ -988,7 +997,7 @@ export const EveningPath = ({
   // partner); either answer ends it, and Settings can change it later. Not while the old-look card holds
   // the same spot (her first week after switching).
   // (Already off: nothing to keep, no question.)
-  const askPlayful = playful && !askGone && !heavyMood && !hardHome && !fromOld && m.todayCounted && m.totalDays >= PLAYFUL_ASK_AT && !playfulAsked();
+  const askPlayful = playful && !askGone && !heavyMood && !hardHome && !fromOld && m.todayCounted && m.ownDays >= PLAYFUL_ASK_AT && !playfulAsked();
   const answerPlayful = (on: boolean) => {
     haptics.tap();
     markPlayfulAsked();
@@ -1413,14 +1422,16 @@ export const EveningPath = ({
   // A fragment, so the week card's sticky range is all of Today.
   return (
     <>
-      {/* An old user's days before the path began: one chip, no empty weeks. */}
-      {m.prior > 0 && (
-        <div>
-          <div data-wheel>
-            <p className="surface mx-auto -mt-1 mb-2 w-fit rounded-full px-3.5 py-1.5 text-ms-small font-semibold text-muted-foreground">
-              {t("path.priorDays", { count: m.prior })}
-            </p>
-          </div>
+      {/* Days before the path began, one button and no empty weeks: an old user's days of the old look, or a history
+          kept on paper (her note, Dec 16 2026: new people should be able to fill in days before their start). It opens
+          the months before the start (EarlierDays). */}
+      <div>
+        <div data-wheel>
+          <button type="button" data-earlier-open onClick={() => { haptics.tap(); track("earlier_days_opened", { from: "path", days: earlierCount }); onEarlier?.(); }}
+            className="surface mx-auto -mt-1 mb-2 flex h-10 w-fit items-center gap-1.5 rounded-full px-4 text-ms-small font-semibold text-foreground">
+            {earlierCount > 0 ? <CalendarDays className="h-4 w-4 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} /> : <Plus className="h-4 w-4 text-[hsl(var(--coin-teal))]" strokeWidth={2.6} />}
+            {earlierCount > 0 ? t("path.earlierDays", { count: earlierCount }) : t("path.earlierAdd")}
+          </button>
         </div>
       )}
       {pastFrom > 0 && (
@@ -1448,7 +1459,7 @@ export const EveningPath = ({
           {m.streak}
         </span>,
         headerSlot,
-      )}
+      </div>
       {/* the day in view, said to VoiceOver only: on screen the week strip under the header shows it in its ball
           (her note, Dec 16 2026: "Today · Wed 16" written out over the strip looked heavy, the middle of the header
           is for "MeMap tracker" now, as on World and Notes) */}
@@ -1554,7 +1565,7 @@ export const EveningPath = ({
                     </span>
                   </button>
                 )}
-                {i === focus && avatar && !tipNow && orderTip && m.totalDays < 5 && (openLeft >= 2 || shortOnb) && (
+                {i === focus && avatar && !tipNow && orderTip && m.ownDays < 5 && (openLeft >= 2 || shortOnb) && (
                   <div className="malu-tip surface absolute z-[8] w-[270px] rounded-[18px] px-3.5 py-3 animate-fade-in" role="note"
                     style={{ left: Math.max(8, Math.min(f.x - 135, width - 278)), top: f.y - f.r - 86, transform: "translateY(-100%)" }}>{/* clear of the Start bubble (68px above the light, bobbing 4px): it covered "Start" (r65, Nov 9 2026) */}
                     <p className="text-ms-main font-bold leading-snug">{t(shortOnb ? "tips.stepsTitle" : "tips.anyOrderTitle")}</p>
@@ -1611,7 +1622,7 @@ export const EveningPath = ({
       {/* missed days: a calm card at the top, in sight like the cards above (the path scrolls to today's
           step), solid; a chip per day opens that evening's questions; "Not now" hides it until another
           day is missed. Not while another card holds the spot, or Malu's first tip is up. */}
-      {fillCardOn && !askPlayful && !(orderTip && m.totalDays < 5 && (openLeft >= 2 || shortOnb)) && (
+      {fillCardOn && !askPlayful && !(orderTip && m.ownDays < 5 && (openLeft >= 2 || shortOnb)) && (
         <div ref={fillCardRef} data-top-card className="fixed inset-x-0 z-30 mx-auto w-[92%] max-w-[420px]" style={{ top: `calc(env(safe-area-inset-top) + ${64 + stripH + (fromOld && oldLookShown && !touring && oldH ? oldH + 8 : 0)}px)` }}>
           <div data-fill-card role="group" aria-label={t("path.fillCard", { count: missedToFill.length })}
             className="surface relative rounded-[20px] !bg-background p-3.5 shadow-[0_14px_30px_-12px_rgba(16,42,56,0.35)] animate-fade-in">
@@ -1647,7 +1658,9 @@ export const EveningPath = ({
             const isToday = d === todayIso;
             const ahead = d > todayIso;
             const on = d === inView;
-            // Monday to Sunday (Dec 2026): a first week that began mid-week shows its earlier days faint, not to tap
+            // Monday to Sunday (Dec 2026): a first week that began mid-week has days before the start. Since Dec 16 2026
+            // (her note on 2.0.3: some kept a history on paper) they are not faint and open to be filled in: a plain
+            // date, no pencil (the pencil is a day of the path left empty), and a tap opens that day's questions
             const before = d < m.start && !done;
             // the weekday in full words' short form: «Пн, Пт, Сб» (Dec 9 2026, her note: «Ч, П, С, В… должны быть Пн,
             // Пт, Сб»), "Mon, Fri, Sat" (one letter left two T's and two S's)
@@ -1655,8 +1668,9 @@ export const EveningPath = ({
             const missed = !done && !isToday && !ahead && !before;
             const glow = done ? "shadow-[0_0_14px_5px_hsl(43_96%_58%/0.8)]" : "shadow-[0_0_14px_5px_rgba(255,255,255,0.95)]";
             return (
-              <button key={d} type="button" data-strip-cell={d} aria-label={dayTitle(d)} aria-current={on ? "date" : undefined} disabled={before} onClick={() => goToDay(d)}
-                className={cn("flex min-h-[52px] w-11 flex-col items-center justify-start gap-0.5 rounded-[14px]", before && "opacity-45")}>
+              <button key={d} type="button" data-strip-cell={d} data-strip-before={before ? "" : undefined} aria-label={before ? `${dayTitle(d)} · ${t("path.beforeStart")}` : dayTitle(d)} aria-current={on ? "date" : undefined}
+                onClick={() => { if (before) { haptics.tap(); track("earlier_days_opened", { from: "strip", days: earlierCount }); onEarlier?.(d); } else goToDay(d); }}
+                className="flex min-h-[52px] w-11 flex-col items-center justify-start gap-0.5 rounded-[14px]">
                 <span data-strip-name className={cn("text-ms-small font-bold leading-[18px]", isToday ? "text-[hsl(var(--coin-teal))]" : "text-foreground/60")}>{name}</span>
                 <span data-strip-date className={cn("relative grid h-8 w-8 place-items-center rounded-full text-ms-small font-extrabold tabular-nums transition-[transform,box-shadow] duration-300",
                   done ? "bg-[linear-gradient(180deg,#FFD866_0%,#F6B92B_100%)] text-white"
@@ -1695,6 +1709,8 @@ export const EveningPath = ({
 
       {grewNow && createPortal(
         <button type="button" onClick={() => { const island = grewNow; setGrewNow(null); window.dispatchEvent(new CustomEvent("memap-grow-moment", { detail: { island, stage: stageOf(evenings.get(island) ?? 0) } })); }}
+                    // before the start: a plain date at full strength, to tap (not the pale of days to come)
+                    : before ? "bg-white/75 text-foreground/75 dark:bg-white/15 dark:text-foreground/80"
           className="grew-toast fixed left-4 right-4 z-[40] flex items-center gap-3 rounded-[22px] bg-white p-3 pr-4 text-left shadow-[0_14px_34px_-14px_rgba(20,40,90,.55)] dark:bg-[hsl(var(--surface))]"
           style={{ bottom: "calc(7.5rem + env(safe-area-inset-bottom, 0px))" }}>
           {islandPic(grewNow, 78)}

@@ -18,6 +18,7 @@ import { grewToday } from "@/lib/globeArt";
 import { growSeen } from "@/lib/growMoment";
 import { getDoorState, isoLocal } from "@/lib/doors";
 import { eveningDates, eveningStreak } from "@/lib/eveningPath";
+import { streakDates } from "@/lib/earlierDays";
 import { litTrackers } from "@/lib/lighthouses";
 import { experimentOver, getExperiments, runningExperiments } from "@/lib/experiments";
 import { getHunches, hunchDoneToday, readyHunch } from "@/lib/hunches";
@@ -133,7 +134,7 @@ export interface PathWeek {
 export interface PathModel {
   /** the day the path began: in its first week the days before it aren't on the path (weeks run Monday to Sunday) */
   start: string;
-  /** counted days before the path started (an old user's history), folded into one chip */
+  /** counted days before the path started: an old user's history (earlier days added from paper are not in it) */
   prior: number;
   /** finished calendar weeks before this one, oldest first */
   pastWeeks: PathWeek[];
@@ -155,6 +156,9 @@ export interface PathModel {
   /** the last 7 days before today, on/after the path start, with no answered evening (oldest first) */
   missedDays: string[];
   totalDays: number;
+  /** answered evenings without the earlier days added later from paper (src/lib/earlierDays.ts): for what waits for
+   *  evenings lived with MeMap (the games question after the 10th, the first days' tips) */
+  ownDays: number;
   /** days in a row, ending today or yesterday */
   streak: number;
   steps: Step[];
@@ -506,13 +510,15 @@ export const addDaysIso = (iso: string, n: number) =>
 /** A past day she fills in counts on a young path (her note, Nov 6 2026: "дать
  *  возможность заполнять за прошлые дни"): a path that began in the last 7 days
  *  moves its start back to that day, so the day is an evening of week 1. An older
- *  path stays as it is (its weeks don't shift). */
+ *  path stays as it is (its weeks don't shift). Since Dec 16 2026 (days before the start can be filled in, from paper)
+ *  the start never moves past its own week's Monday: an earlier week's day is an earlier day (src/lib/earlierDays.ts),
+ *  so week 1 never turns into week 2 and no report appears for a week before the start. */
 export const extendPathStart = (date: string, now = new Date()) => {
   try {
     const today = isoLocal(now);
     const start = pathStart(today);
     const weekAgo = isoLocal(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7));
-    if (date < start && date >= weekAgo && start >= weekAgo) localStorage.setItem(START_KEY, date);
+    if (date < start && date >= weekAgo && start >= weekAgo && date >= mondayOf(start)) localStorage.setItem(START_KEY, date);
   } catch { /* the day is saved; it just won't count on the path */ }
 };
 
@@ -700,7 +706,9 @@ export const pathModel = (trackers: Tracker[], entries: TrackerEntry[], now = ne
   const firstEntry = entries.reduce<string | null>((min, e) => (min === null || e.date < min ? e.date : min), null);
   const start = pathStart(today, firstEntry);
   const days = all.filter((d) => d >= start);
-  const prior = all.length - days.length;
+  // an old user's history only: earlier days added from paper (src/lib/earlierDays.ts) leave a new person's first week
+  // their first ("Your first week's report")
+  const prior = streakDates(all).filter((d) => d < start).length;
   const todayCounted = days.includes(today);
   const counted = new Set(all);
   // Calendar weeks from the path start (her note, Nov 9 2026: one missed evening shifted everything —
@@ -976,6 +984,7 @@ export const pathModel = (trackers: Tracker[], entries: TrackerEntry[], now = ne
     quietWeek,
     missedDays,
     totalDays: all.length,
+    ownDays: streakDates(all).length,
     streak: eveningStreak(all, now),
     steps,
     current: steps.findIndex((s) => !s.done),

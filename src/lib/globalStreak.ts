@@ -1,4 +1,5 @@
 import { TrackerEntry } from "@/types/tracker";
+import { streakEntries } from "@/lib/earlierDays";
 
 // Local-date YYYY-MM-DD — matches how entries are written (the
 // rest of the app stores `e.date` in local time, not UTC). Using
@@ -33,9 +34,11 @@ export const calculateGlobalStreak = (
     };
   }
 
-  // Get unique dates (days when user was active)
+  // Get unique dates (days when user was active); earlier days added later from paper count as days, never in a run
+  // (src/lib/earlierDays.ts, Dec 16 2026)
+  const allDates = new Set(entries.map((e) => e.date));
   const uniqueDates = Array.from(
-    new Set(entries.map((e) => e.date))
+    new Set(streakEntries(entries).map((e) => e.date))
   ).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
 
   const today = new Date();
@@ -46,8 +49,11 @@ export const calculateGlobalStreak = (
   yesterday.setDate(yesterday.getDate() - 1);
   const yesterdayStr = localDateStr(yesterday);
 
+  // only earlier days so far: no run yet
+  if (uniqueDates.length === 0) return { currentStreak: 0, longestStreak: 0, lastActiveDate: null, totalActiveDays: allDates.size };
+
   const lastActiveDate = uniqueDates[0] || null;
-  const totalActiveDays = uniqueDates.length;
+  const totalActiveDays = allDates.size;
 
   // Calculate current streak
   let currentStreak = 0;

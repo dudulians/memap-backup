@@ -39,7 +39,7 @@ const seed = (p, lang, START, answered) => p.evaluate(async ({ lang, answered, S
 }, { lang, answered, START });
 const strip = (p) => p.$$eval("[data-week-strip] [data-strip-cell]", (els) => els.map((e) => {
   const dot = e.querySelector("[data-strip-date]") ?? e.querySelector("span");
-  return { d: e.getAttribute("data-strip-cell"), off: e.disabled, name: e.querySelector("[data-strip-name]")?.textContent.trim() ?? null, num: dot?.textContent.trim(), gold: /gradient/.test(getComputedStyle(dot).backgroundImage), on: e.getAttribute("aria-current") === "date" };
+  return { d: e.getAttribute("data-strip-cell"), off: e.disabled, before: e.hasAttribute("data-strip-before"), name: e.querySelector("[data-strip-name]")?.textContent.trim() ?? null, num: dot?.textContent.trim(), gold: /gradient/.test(getComputedStyle(dot).backgroundImage), on: e.getAttribute("aria-current") === "date" };
 }));
 const header = (p) => p.$eval("[data-strip-day-line]", (e) => e.textContent.trim()).catch(() => "");
 // a light of another week to the middle, as a finger would scroll (a wheel turn, then settle)
@@ -73,7 +73,7 @@ for (const lang of ["en", "ru"]) {
   const h = await header(p);
   ok(`${lang} F: scrolled back, the strip is last week (Nov 30 .. Dec 6)`, s[0]?.d === "2026-11-30" && s[6]?.d === "2026-12-06", s.map((x) => x.d));
   ok(`${lang} F: its dates 30, 1 .. 6`, s.map((x) => x.num).join() === "30,1,2,3,4,5,6", s.map((x) => x.num));
-  ok(`${lang} F: Dec 3, 4, 5 gold; Nov 30 – Dec 2 before the start, faint`, s[3].gold && s[4].gold && s[5].gold && !s[6].gold && s.slice(0, 3).every((x) => x.off) && s.slice(3).every((x) => !x.off), s);
+  ok(`${lang} F: Dec 3, 4, 5 gold; Nov 30 – Dec 2 before the start, to tap and fill in (v216: no longer faint)`, s[3].gold && s[4].gold && s[5].gold && !s[6].gold && s.slice(0, 3).every((x) => !x.off && x.before) && s.slice(3).every((x) => !x.off && !x.before), s);
   // (the path's middle sits a little above the screen's: the light in it is Friday or Saturday)
   const lit = s.findIndex((x) => x.on);
   ok(`${lang} F: the day in the middle is lit in the strip and named in the header`, (lit === 4 || lit === 5) && h.startsWith(`${s[lit]?.name} ${s[lit]?.num}`), { h, on: s.map((x) => x.on) });

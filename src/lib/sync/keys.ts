@@ -44,6 +44,9 @@ export const SYNC_KEYS: SyncKey[] = [
   // applies them a second time)
   { key: "memap_links_seen", kind: "set" },
   { key: "memap_rule_moves", kind: "set" },
+  // days before her start she filled in later, from paper or memory (src/lib/earlierDays.ts): kept out of the flame
+  // on every phone (the answers themselves are in memap_entries)
+  { key: "memap_earlier_days", kind: "set" },
   // when she started
   { key: "memap_path_start", kind: "earliest" },
   { key: "memap_onboarded_at", kind: "earliest" },
