@@ -6,7 +6,7 @@
 // the same for everything. One view only: the rolling globe is gone (her
 // note, Nov 2: two ways into the map were confusing).
 import { TipCard, tipSeen, tourCompleted, worldTourDue } from "./Tips";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ListChecks, Pencil, Plus, Share2 } from "lucide-react";
 import { art, artOf, stageOf, toNextStage } from "@/lib/globeArt";
@@ -44,10 +44,37 @@ import { IslandThings } from "./IslandThings";
 import { DaysOverview } from "./DaysOverview";
 import { SteadyCard } from "./SteadyCard";
 import { IslandQuestions } from "./IslandQuestions";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { BottomSheet, BottomSheetClose } from "@/components/ui/bottom-sheet";
+import { FullPage } from "@/components/ui/full-page";
+import { X } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { markGlowSeen } from "@/lib/glowHints";
 import { usePlayful } from "@/lib/playful";
+
+/** How the World's four parts open (Dec 16 2026 try, key memap_days_look): "sheet" as before, "page" a page of
+ *  its own from the right with the tab bar, "tall" a sheet up to the very top. */
+type PartLook = "sheet" | "page" | "tall";
+const partLook = (): PartLook => {
+  try { const v = localStorage.getItem("memap_days_look"); return v === "page" || v === "tall" ? v : "sheet"; } catch { return "sheet"; }
+};
+const PartShell = ({ look, open, onOpenChange, ariaTitle, sheetClass, backLabel, children }: {
+  look: PartLook; open: boolean; onOpenChange: (o: boolean) => void; ariaTitle: string; sheetClass: string; backLabel: string; children: ReactNode;
+}) => {
+  if (look === "page") return <FullPage open={open} onOpenChange={onOpenChange} ariaTitle={ariaTitle} backLabel={backLabel}>{children}</FullPage>;
+  if (look === "tall") return (
+    <BottomSheet open={open} onOpenChange={onOpenChange} ariaTitle={ariaTitle} hideHandle hideClose className="h-[100dvh] max-h-[100dvh] rounded-none">
+      <div className="flex min-h-0 flex-1 flex-col pt-safe-plus-2">
+        <BottomSheetClose asChild>
+          <button type="button" aria-label="Close" className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.5rem)] z-10 flex h-9 w-9 items-center justify-center rounded-full bg-background text-foreground shadow-[0_2px_10px_rgba(20,30,60,.14)]">
+            <X className="h-5 w-5" />
+          </button>
+        </BottomSheetClose>
+        {children}
+      </div>
+    </BottomSheet>
+  );
+  return <BottomSheet open={open} onOpenChange={onOpenChange} ariaTitle={ariaTitle} className={sheetClass}>{children}</BottomSheet>;
+};
 
 /** "linkchart": a link's own chart, opened from the link, shown in Links (not in My Days; her note, Nov 12 2026) */
 type Only = "overview" | "trends" | "signals" | "findings" | "linkchart";
@@ -353,6 +380,8 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
     return () => window.clearTimeout(id);
   }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
   const onlyTitle = (o: Only) => t(o === "findings" || o === "linkchart" ? "world4.links" : o === "signals" ? "world4.whenToAct" : "world4.myDays");
+  const [look] = useState(partLook);
+  const linkBack = () => !!backTo.current && (only === "overview" || only === "trends" || only === "linkchart");
 
   return (
     <div ref={boxRef} className="map-sea relative flex h-full flex-col overflow-hidden overscroll-contain" style={{ background: "transparent" }}>
@@ -394,7 +423,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
           </button>
         </div>
       )}
-      <BottomSheet open={helpsOpen} onOpenChange={(o) => { if (!o) { setHelpsOpen(false); setHelpsLit(null); } }} className="h-auto max-h-[88vh]" ariaTitle={t("world4.whatHelps")}>
+      <PartShell look={look} backLabel={t("map.title")} open={helpsOpen} onOpenChange={(o) => { if (!o) { setHelpsOpen(false); setHelpsLit(null); } }} sheetClass="h-auto max-h-[88vh]" ariaTitle={t("world4.whatHelps")}>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
           <div data-sheet-head className="sticky top-0 z-[5] -mx-4 bg-background px-4"><h2 className="pb-3 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("world4.whatHelps")}</h2></div>
           {!tourCompleted() && <TipCard id="block:helps" className="mb-3" title={t("world4.whatHelps")} line={t("tour.helps.line")} />}
@@ -402,7 +431,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
             onResult={(x) => { setHelpsOpen(false); window.setTimeout(() => setHelpsResult(x), 250); }}
             onPick={() => { setHelpsOpen(false); window.setTimeout(pickTest, 250); }} />
         </div>
-      </BottomSheet>
+      </PartShell>
       {/* an island's sheet only when the island is there (never an empty one) */}
       <BottomSheet open={!!island && loaded} onOpenChange={(o) => { if (!o) { setOpen(null); setPick(null); tripDone(); } }} className="h-[88vh]" ariaTitle={island ? islandName(t, island.id) : t("map.summary")}>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
@@ -443,12 +472,12 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
         </div>
       </BottomSheet>
       {/* Calendar / chart / lighthouses for everything, straight away. */}
-      <BottomSheet open={!!only} onOpenChange={(o) => { if (!o) { if ((only === "overview" || only === "trends" || only === "linkchart") && backToLink()) return; backTo.current = null; setOnly(null); setOnlyIds(null); tripDone(); } }} className="h-[88vh]"
+      <PartShell look={look} backLabel={linkBack() ? t("map.backToLink") : t("map.title")} open={!!only} onOpenChange={(o) => { if (!o) { if ((only === "overview" || only === "trends" || only === "linkchart") && backToLink()) return; backTo.current = null; setOnly(null); setOnlyIds(null); tripDone(); } }} sheetClass="h-[88vh]"
         ariaTitle={only ? onlyTitle(only) : ""}>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
           {/* the title, its tabs and the island chips stay on top while the list scrolls (her note, Nov 15 2026) */}
           <div data-sheet-head className="sticky top-0 z-[5] -mx-4 shrink-0 bg-background px-4">
-          {backTo.current && (only === "overview" || only === "trends" || only === "linkchart") && (
+          {look !== "page" && linkBack() && (
             <button type="button" data-back-to-link onClick={() => { haptics.tap(); backToLink(); }}
               className="-ml-1 mb-1 flex h-10 items-center gap-1 self-start pr-3 text-ms-main font-bold text-[hsl(var(--coin-teal))]">
               <ChevronLeft className="h-5 w-5" strokeWidth={2.6} />{t("map.backToLink")}
@@ -493,7 +522,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
               onTry={(x) => { backTo.current = null; setOnly(null); window.setTimeout(() => setTrying(x), 250); }} />
           )}
         </div>
-      </BottomSheet>
+      </PartShell>
       <BottomSheet open={shareOpen} onOpenChange={(o) => { if (!o) setShareOpen(false); }} className="h-auto" ariaTitle={t("map.share")}>
         <div data-share-sheet className="flex flex-col gap-2.5 px-4 pb-10">
           <h2 className="pb-1 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("map.share")}</h2>

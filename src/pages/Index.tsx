@@ -466,7 +466,7 @@ const Index = () => {
           {t("tour.worldReady")}
         </button>
       )}
-      <nav className="fixed bottom-0 left-0 right-0 z-10 pb-safe">
+      <nav data-tabbar className="fixed bottom-0 left-0 right-0 z-10 pb-safe">
         <div className="max-w-2xl mx-auto px-4">
           <div className="nav-floating grid grid-cols-3 overflow-hidden">
             {([
