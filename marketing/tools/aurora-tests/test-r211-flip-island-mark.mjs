@@ -121,11 +121,11 @@ const NAMES = ["My days", "Links", "When to act", "What helps"];
   await p.evaluate((id) => window.dispatchEvent(new CustomEvent("memap-open-thing", { detail: { id } })), id); await wait(p, 1400);
   s = await state(p);
   const island = s.title;
-  ok("island: a page of its own, whole screen, ‹ Your world, MeMap mark", s.pages === 1 && s.w === 390 && s.back === "Your world" && s.dots === 0 && s.brand?.text === "MeMap tracker" && s.navTop, s);
+  ok("island: a page of its own, whole screen, ‹ Your world, MeMap mark", s.pages === 1 && s.w === 390 && s.back === "Your world" && s.dots === 0 && s.brand?.text === "MeMap tracker" && !s.navTop, s);
   await p.screenshot({ path: `${D}/7-island.png` });
   await p.click("[data-full-page] [data-thing-row=days]"); await wait(p, 900);
   s = await state(p);
-  ok(`island → My days: over the island, ‹ ${island}`, s.pages === 2 && s.title === "My days" && s.back === island && s.dot === 0 && s.navTop, s);
+  ok(`island → My days: over the island, ‹ ${island}`, s.pages === 2 && s.title === "My days" && s.back === island && s.dot === 0 && !s.navTop, s);
   await p.screenshot({ path: `${D}/8-days-from-island.png` });
   await swipe(p, 330, 90); await wait(p, 650);
   ok("flip from there: Links, still ‹ island", (await state(p)).title === "Links" && (await state(p)).back === island);
@@ -139,10 +139,10 @@ const NAMES = ["My days", "Links", "When to act", "What helps"];
   await p.screenshot({ path: `${D}/8b-link-chart.png` });
   await p.click("[data-full-page]:last-of-type [data-page-back]"); await wait(p, 700);
   s = await state(p);
-  ok("back: the island again, tab bar still on top", s.pages === 1 && s.title === island && s.navTop && s.cls, s);
-  await p.click("[data-tour=tab-patterns]"); await wait(p, 700);
+  ok("back: the island again, the tab bar still away", s.pages === 1 && s.title === island && !s.navTop && s.cls, s);
+  await p.click("[data-full-page] [data-page-back]"); await wait(p, 700);
   s = await state(p);
-  ok("World tab again: the World, nothing left over", s.pages === 0 && !s.cls, s);
+  ok("back from the island: the World, the tab bar back, nothing left over", s.pages === 0 && !s.cls && s.navTop, s);
   await ctx.close();
 }
 // the longest way back: a link's chart ("‹ Back to the link"), and Russian from an island

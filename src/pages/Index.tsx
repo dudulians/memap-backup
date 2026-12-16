@@ -27,6 +27,7 @@ import { GrowMoment } from "@/components/GrowMoment";
 import { WorldBegun } from "@/components/WorldBegun";
 import { ShareWorld } from "@/components/ShareWorld";
 import { DoctorReport } from "@/components/DoctorReport";
+import { BrandMark } from "@/components/ui/brand-mark";
 import { getEntries } from "@/lib/storage";
 import { glows, markGlowSeen } from "@/lib/glowHints";
 
@@ -358,8 +359,10 @@ const Index = () => {
         {/* Today puts "Week N · k/7" here once its week card has rolled away;
             the title gives way (index.css). */}
         <div id="memap-header-center" className="pointer-events-none absolute inset-x-24 bottom-2.5 flex justify-center" />
-        {/* World has its own big title "Your world" (board 76 A): no second one above it */}
-        <h1 className={`text-ms-main font-bold text-center tracking-tight text-foreground${activeTab === "patterns" ? " invisible" : ""}`}>MeMap</h1>
+        {/* "MeMap tracker" with the app icon on every tab, World too (her ask, Dec 16 2026: a screenshot says how to
+            find the app); small and quiet, so it is no second title over "Your world" (board 76 A). On Today it
+            rises above the day line (index.css). */}
+        <h1 data-head-brand className="flex h-[1.6rem] items-center justify-center"><BrandMark /></h1>
         <button
           type="button"
           onClick={() => { haptics.soft(); toggleNight(); }}
@@ -480,8 +483,6 @@ const Index = () => {
                 data-coachmark={tab === "patterns" ? "patterns-tab" : undefined}
                 data-tour={`tab-${tab}`}
                 onClick={() => {
-                  // the open tab tapped again goes back to its start (a World page closes)
-                  if (tab === activeTab) window.dispatchEvent(new CustomEvent("memap-tab-again", { detail: { tab } }));
                   haptics.tap();
                   setTrip(null);
                   setActiveTab(tab);

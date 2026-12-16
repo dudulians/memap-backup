@@ -2,14 +2,14 @@
  * FullPage — a part of the World, or an island, as a page of its own (Dec 16 2026, her note on screenshots
  * for comments: My days in a sheet "кажется, как будто это какая-то не основная функция"; she picked the page).
  *
- * The page slides in from the right over the World and fills the screen; the tab bar stays on top of it,
- * so it reads as a place in the app, not a pop-up. "‹ Your world" on top goes back, and so do a swipe
- * from the left edge (the way back known from iPhone apps), Escape, and a tap on the World tab again.
+ * The page slides in from the right over the World and fills the whole screen: the tab bar steps down out of
+ * the way while any page is open (her note the same day: it is not needed there). "‹ Your world" on top goes
+ * back, and so do a swipe from the left edge (the way back known from iPhone apps) and Escape.
  * Short actions (a day, a note, sharing) stay sheets and open over the page.
  *
  * With `pager` the page is one of several (My days · Links · When to act · What helps, her ask the same day):
  * dots on top, and a sideways swipe anywhere on the page flips to the next or the previous one.
- * "MeMap tracker" with the app icon sits top right, so a screenshot says how to find the app (her ask the same day).
+ * "MeMap tracker" with the app icon sits top right (BrandMark), so a screenshot says how to find the app.
  *
  * Same open / onOpenChange as BottomSheet, so a sheet becomes a page by swapping the wrapper.
  */
@@ -18,7 +18,7 @@ import { createPortal } from "react-dom";
 import { ChevronLeft } from "lucide-react";
 import { haptics } from "@/lib/haptics";
 import { otherDialog } from "@/lib/spotlight";
-import mark from "@/assets/memap-mark.webp";
+import { BrandMark } from "@/components/ui/brand-mark";
 
 export interface Pager {
   index: number;
@@ -44,10 +44,7 @@ const SLIDE_MS = 320;
 const FLIP_MS = 170;
 /** how far from the left edge a finger may start the swipe back */
 const EDGE = 28;
-/** Index.tsx sends it when the tab already open is tapped again */
-export const TAB_AGAIN = "memap-tab-again";
-
-// pages can lie one over another (a part opened from an island): the tab bar stays on top while any is open
+// pages can lie one over another (a part opened from an island): the tab bar stays away while any is open
 let openPages = 0;
 const countOpen = (d: 1 | -1) => {
   openPages = Math.max(0, openPages + d);
@@ -111,7 +108,7 @@ export const FullPage = ({ open, onOpenChange, children, backLabel, ariaTitle, p
 
   React.useEffect(() => {
     if (!open) return;
-    // a day sheet (or another page) over this one takes Escape and the tab first; this page waits for its turn
+    // a day sheet (or another page) over this one takes Escape first; this page waits for its turn
     const onTop = () => !otherDialog(boxRef.current);
     const onKey = (e: KeyboardEvent) => {
       if (!onTop()) return;
@@ -119,13 +116,10 @@ export const FullPage = ({ open, onOpenChange, children, backLabel, ariaTitle, p
       const pg = pagerRef.current;
       if (pg && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) flip(pg.index + (e.key === "ArrowRight" ? 1 : -1));
     };
-    const onTab = (e: Event) => { if ((e as CustomEvent).detail?.tab === "patterns" && onTop()) { haptics.tap(); closeRef.current(false); } };
     window.addEventListener("keydown", onKey);
-    window.addEventListener(TAB_AGAIN, onTab);
     countOpen(1);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener(TAB_AGAIN, onTab);
       countOpen(-1);
     };
   }, [open, flip]);
@@ -219,11 +213,8 @@ export const FullPage = ({ open, onOpenChange, children, backLabel, ariaTitle, p
             ))}
           </div>
         ) : <span />}
-        {/* where the screenshot is from, in the words that find it: "MeMap" alone is not found in the App Store, "MeMap
-            tracker" is first in the US, UK, CA, AU, UAE and IN (checked Dec 14 2026); the same in every language */}
-        <span data-brand className="flex items-center gap-1.5 justify-self-end whitespace-nowrap text-ms-small font-bold tracking-tight text-muted-foreground">
-          <img src={mark} alt="" width={20} height={20} className="h-5 w-5 shrink-0 rounded-[6px]" />MeMap tracker
-        </span>
+        {/* where the screenshot is from, in the words that find it */}
+        <BrandMark className="justify-self-end" />
       </div>
       <div data-page-body className="flex min-h-0 flex-1 flex-col"
         style={{

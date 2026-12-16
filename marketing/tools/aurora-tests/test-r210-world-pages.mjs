@@ -1,6 +1,6 @@
 // r210: the World's four parts open as pages of their own (her pick A, Dec 16 2026).
-// Checks every part as a full page with "‹ Your world" and the tab bar on top; back button, edge swipe,
-// Escape, World tab again, Today tab; a day sheet over the page; taps and up-down scroll at the left edge;
+// Checks every part as a full page with "‹ Your world" and the tab bar out of the way (v213); back button, edge swipe,
+// Escape, the tab bar back after; a day sheet over the page; taps and up-down scroll at the left edge;
 // "Back to the link" from a link's chart. Shots in aurora-tests/work/r210/.
 // Run from marketing/tools with the wt-icloud dev server on 8087: node aurora-tests/test-r210-world-pages.mjs
 import { chromium } from "playwright-core";
@@ -61,7 +61,7 @@ const touch = async (p, pts) => {
     const s = await state(p);
     ok(`${name}: a page of its own, whole screen`, s.page && s.x === 0 && s.w === 390 && s.h === 844, s);
     ok(`${name}: "‹ Your world" on top, title ${name}`, s.back === "Your world" && s.title === name, s);
-    ok(`${name}: tab bar stays on top, no sheet`, s.tabBarOnTop && s.sheets === 0 && s.cls, s);
+    ok(`${name}: the tab bar steps away, no sheet`, !s.tabBarOnTop && s.sheets === 0 && s.cls, s);
     await p.screenshot({ path: `${D}/${sel}.png` });
     await back(p);
     const a = await state(p);
@@ -106,14 +106,16 @@ const touch = async (p, pts) => {
   await touch(p, [[200, 420], [240, 421], [300, 422], [370, 423]]); await wait(p, 500);
   ok("swipe: from the middle the page stays", (await state(p)).page);
 
-  // World tab again closes it; Escape closes it; Today tab closes it
-  await p.click("[data-tour=tab-patterns]"); await wait(p, 600);
-  ok("World tab tapped again: back to the World", !(await state(p)).page);
-  await tile(p, "links-card"); await p.keyboard.press("Escape"); await wait(p, 600);
-  ok("Escape: back to the World", !(await state(p)).page);
-  await tile(p, "actions"); await p.click("[data-tour=tab-cards]"); await wait(p, 900);
+  // the back button closes it and the tab bar comes back
+  await p.click("[data-page-back]"); await wait(p, 700);
+  ok("back button: the World again, the tab bar back", !(await state(p)).page && (await state(p)).tabBarOnTop);
+  // Escape closes it and the tab bar comes back; while a page is open the bottom of the screen is the page's
+  await tile(p, "links-card");
+  const bottom = await p.evaluate(() => { const el = document.elementFromPoint(195, innerHeight - 40); return { page: !!el?.closest("[data-full-page]"), nav: !!el?.closest("nav[data-tabbar]"), vis: getComputedStyle(document.querySelector("nav[data-tabbar]")).visibility }; });
+  ok("on a page the bottom of the screen is the page, the tab bar is hidden", bottom.page && !bottom.nav && bottom.vis === "hidden", bottom);
+  await p.keyboard.press("Escape"); await wait(p, 700);
   const s5 = await state(p);
-  ok("Today tab: the page is gone, tab bar back to normal", !s5.page && !s5.cls, s5);
+  ok("Escape: back to the World, the tab bar back", !s5.page && !s5.cls && s5.tabBarOnTop, s5);
 
   // a link's "See the days": the page says "‹ Back to the link", back returns to Links
   await p.click("[data-tour=tab-patterns]"); await wait(p, 2000);
@@ -133,7 +135,7 @@ for (const [theme, lang] of [["aurora", "en"], ["aurora-light", "ru"]]) {
   const { ctx, p } = await open({ theme, lang });
   await tile(p, "calendar");
   const s = await state(p);
-  ok(`${theme} ${lang}: My days page`, s.page && s.w === 390 && s.tabBarOnTop, s);
+  ok(`${theme} ${lang}: My days page, no tab bar`, s.page && s.w === 390 && !s.tabBarOnTop, s);
   await p.screenshot({ path: `${D}/calendar-${theme}-${lang}.png` });
   await ctx.close();
 }
