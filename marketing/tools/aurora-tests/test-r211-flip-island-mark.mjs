@@ -1,5 +1,5 @@
 // r211 (her asks, Dec 16 2026): the World's four parts flip like pages (dots + sideways swipe), an island opens as a
-// page of its own, and every page says "MeMap" with the app icon top right (screenshots show where they are from).
+// page of its own, and every page says "MeMap tracker" with the app icon top right (screenshots show where they are from).
 // Also: the question card's swipe changes the question (moved there from the month), chips and the chart keep their
 // own sideways moves, a part opened from an island lies over it and goes back to it.
 // Shots in aurora-tests/work/r211/. Run from marketing/tools with the wt-icloud dev server on 8087.
@@ -32,7 +32,9 @@ const open = async ({ theme = "aurora-light", lang = "en" } = {}) => {
   await p.click("[data-tour=tab-patterns]"); await wait(p, 2200);
   return { ctx, p };
 };
-const state = (p) => p.evaluate(() => {
+const unfit = [];
+const state = async (p) => { const r = await state0(p); if (r.fit && !r.fit.ok) unfit.push(r.fit); return r; };
+const state0 = (p) => p.evaluate(() => {
   const pages = [...document.querySelectorAll("[data-full-page]")];
   const pg = pages[pages.length - 1];
   const nav = document.querySelector("nav[data-tabbar]")?.getBoundingClientRect();
@@ -45,7 +47,12 @@ const state = (p) => p.evaluate(() => {
     dot: [...(pg?.querySelectorAll("[data-pager] [role=tab]") ?? [])].findIndex((x) => x.getAttribute("aria-selected") === "true"),
     dots: pg?.querySelectorAll("[data-pager] [role=tab]").length ?? 0,
     brand: brand ? { text: brand.textContent.trim(), right: Math.round(390 - br.right), top: Math.round(br.top), img: !!img && img.complete && img.naturalWidth > 0 } : null,
-    w: pg ? Math.round(pg.getBoundingClientRect().width) : null, navTop, cls: document.documentElement.classList.contains("has-full-page") };
+    w: pg ? Math.round(pg.getBoundingClientRect().width) : null, navTop, cls: document.documentElement.classList.contains("has-full-page"),
+    // the top row: the way back, the dots and "MeMap tracker" never overlap, and the mark is never cut
+    fit: pg ? (() => { const r = (q) => pg.querySelector(q)?.getBoundingClientRect(); const b = r("[data-page-back]"), d = r("[data-pager]"), m = r("[data-brand]");
+      const label = pg.querySelector("[data-page-back] span"); const brandEl = pg.querySelector("[data-brand]");
+      const gap1 = d ? d.left - b.right : m.left - b.right, gap2 = d ? m.left - d.right : 99;
+      return { ok: gap1 >= 0 && gap2 >= 0 && brandEl.scrollWidth <= brandEl.clientWidth + 1 && m.right <= 390, back: label?.textContent, cut: label ? label.scrollWidth > label.clientWidth + 1 : false, gap1: Math.round(gap1), gap2: Math.round(gap2), right: Math.round(m.right) }; })() : null };
 });
 const tile = async (p, sel) => { await p.click(`[data-world-tiles] [data-tour="${sel}"]`); await wait(p, 750); };
 const touch = async (p, pts) => {
@@ -64,7 +71,7 @@ const NAMES = ["My days", "Links", "When to act", "What helps"];
   await tile(p, "calendar");
   let s = await state(p);
   ok("My days: dots on top, the first one lit", s.dots === 4 && s.dot === 0 && s.title === "My days", s);
-  ok("My days: \"MeMap\" with the app icon top right", s.brand?.text === "MeMap" && s.brand.img && s.brand.right <= 24 && s.brand.top < 80, s.brand);
+  ok("My days: \"MeMap\" with the app icon top right", s.brand?.text === "MeMap tracker" && s.brand.img && s.brand.right <= 24 && s.brand.top < 80, s.brand);
   await p.screenshot({ path: `${D}/1-my-days.png` });
   // a swipe on the month (not the question card) flips the page now
   const q0 = await p.evaluate(() => document.querySelector("[data-full-page] [aria-expanded] span:not([aria-hidden=true])")?.textContent ?? "");
@@ -114,7 +121,7 @@ const NAMES = ["My days", "Links", "When to act", "What helps"];
   await p.evaluate((id) => window.dispatchEvent(new CustomEvent("memap-open-thing", { detail: { id } })), id); await wait(p, 1400);
   s = await state(p);
   const island = s.title;
-  ok("island: a page of its own, whole screen, ‹ Your world, MeMap mark", s.pages === 1 && s.w === 390 && s.back === "Your world" && s.dots === 0 && s.brand?.text === "MeMap" && s.navTop, s);
+  ok("island: a page of its own, whole screen, ‹ Your world, MeMap mark", s.pages === 1 && s.w === 390 && s.back === "Your world" && s.dots === 0 && s.brand?.text === "MeMap tracker" && s.navTop, s);
   await p.screenshot({ path: `${D}/7-island.png` });
   await p.click("[data-full-page] [data-thing-row=days]"); await wait(p, 900);
   s = await state(p);
@@ -138,6 +145,22 @@ const NAMES = ["My days", "Links", "When to act", "What helps"];
   ok("World tab again: the World, nothing left over", s.pages === 0 && !s.cls, s);
   await ctx.close();
 }
+// the longest way back: a link's chart ("‹ Back to the link"), and Russian from an island
+{
+  const { ctx, p } = await open({ lang: "ru" });
+  const ids = await p.evaluate(async () => (await (await import("/src/lib/storage.ts")).getTrackers()).slice(0, 2).map((t) => t.id));
+  await p.evaluate((ids) => window.dispatchEvent(new CustomEvent("memap-link-days", { detail: ids })), ids); await wait(p, 1600);
+  let s = await state(p);
+  ok("RU link chart: «‹ Назад к связи» and the mark fit", s.back === "Назад к связи" && s.fit?.ok && !s.fit.cut, s);
+  await p.click("[data-page-back]"); await wait(p, 600); await p.click("[data-page-back]"); await wait(p, 600);
+  const id = await p.evaluate(async () => (await (await import("/src/lib/storage.ts")).getTrackers()).find((t) => /Mind|mood|настро/i.test(JSON.stringify(t)))?.id ?? (await (await import("/src/lib/storage.ts")).getTrackers())[3].id);
+  await p.evaluate((id) => window.dispatchEvent(new CustomEvent("memap-open-thing", { detail: { id } })), id); await wait(p, 1400);
+  await p.click("[data-full-page] [data-thing-row=days]"); await wait(p, 900);
+  s = await state(p);
+  ok(`RU island → Мои дни: «‹ ${s.back}», dots and the mark fit`, s.dots === 4 && s.fit?.ok, s);
+  await p.screenshot({ path: `${D}/10-ru-from-island.png` });
+  await ctx.close();
+}
 // dark and Russian: the mark and the dots
 for (const [theme, lang, title] of [["aurora", "en", "My days"], ["aurora-light", "ru", "Мои дни"]]) {
   const { ctx, p } = await open({ theme, lang });
@@ -147,6 +170,7 @@ for (const [theme, lang, title] of [["aurora", "en", "My days"], ["aurora-light"
   await p.screenshot({ path: `${D}/9-${theme}-${lang}.png` });
   await ctx.close();
 }
+ok("the top row fits on every page seen", unfit.length === 0, unfit);
 ok("no page errors", errs.length === 0, errs);
 await b.close();
 console.log(fails ? `${fails} FAILED` : "all passed");

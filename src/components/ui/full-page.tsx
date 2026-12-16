@@ -9,7 +9,7 @@
  *
  * With `pager` the page is one of several (My days · Links · When to act · What helps, her ask the same day):
  * dots on top, and a sideways swipe anywhere on the page flips to the next or the previous one.
- * "MeMap" with the app icon sits top right, so a screenshot says where it is from (her ask the same day).
+ * "MeMap tracker" with the app icon sits top right, so a screenshot says how to find the app (her ask the same day).
  *
  * Same open / onOpenChange as BottomSheet, so a sheet becomes a page by swapping the wrapper.
  */
@@ -219,9 +219,10 @@ export const FullPage = ({ open, onOpenChange, children, backLabel, ariaTitle, p
             ))}
           </div>
         ) : <span />}
-        {/* where the screenshot is from */}
-        <span data-brand className="flex items-center gap-1.5 justify-self-end text-ms-small font-bold tracking-tight text-muted-foreground">
-          <img src={mark} alt="" width={20} height={20} className="h-5 w-5 rounded-[6px]" />MeMap
+        {/* where the screenshot is from, in the words that find it: "MeMap" alone is not found in the App Store, "MeMap
+            tracker" is first in the US, UK, CA, AU, UAE and IN (checked Dec 14 2026); the same in every language */}
+        <span data-brand className="flex items-center gap-1.5 justify-self-end whitespace-nowrap text-ms-small font-bold tracking-tight text-muted-foreground">
+          <img src={mark} alt="" width={20} height={20} className="h-5 w-5 shrink-0 rounded-[6px]" />MeMap tracker
         </span>
       </div>
       <div data-page-body className="flex min-h-0 flex-1 flex-col"
