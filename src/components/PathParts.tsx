@@ -14,6 +14,7 @@ import { haptics } from "@/lib/haptics";
 import { playTick } from "@/lib/feedback";
 import { DAYS_PER_WEEK, type ChestRecord } from "@/lib/pathSteps";
 import { isoDay } from "@/lib/eveningPath";
+import { formatDate } from "@/lib/dateFormat";
 
 // Lights wind down the middle, Duolingo-style (her note, Nov 4 2026): a share
 // of the width left (-) or right (+) of the centre, eight to a turn.
@@ -168,7 +169,7 @@ export const WeekStrip = ({
   const { t, i18n } = useTranslation();
   const lang = i18n.language?.startsWith("ru") ? "ru-RU" : "en-US";
   const dayName = (d: Date) => {
-    const w = d.toLocaleDateString(lang, { weekday: "long" });
+    const w = formatDate(d, lang, { weekday: "long" });
     return w.charAt(0).toUpperCase() + w.slice(1);
   };
   const first = kind === "past" && from && dates ? Math.max(0, dates.findIndex((d) => d >= from)) : 0;

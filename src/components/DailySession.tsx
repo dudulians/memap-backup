@@ -47,6 +47,7 @@ import { echoLine, factLine } from "@/lib/echo";
 import maluCheer from "@/assets/malu/malu-cheer.webp";
 import maluHeart from "@/assets/malu/malu-heart.webp";
 import { SHOW_MASCOT } from "@/lib/mascot";
+import { formatDate } from "@/lib/dateFormat";
 
 interface DailySessionProps {
   trackers: Tracker[];
@@ -1414,7 +1415,7 @@ export const DailySession = ({
                 ? t("dailySession.tonight")
                 : (() => {
                     // a weekday and date the way the rest of the app writes them (walks, Nov 14 2026: «Втр, 17 нояб.» beside «Вт 17»)
-                    const s = new Date(selectedDate + "T12:00:00").toLocaleDateString(getLanguage() === "ru" ? "ru-RU" : "en-US", { weekday: "short", day: "numeric", month: "short" });
+                    const s = formatDate(new Date(selectedDate + "T12:00:00"), getLanguage() === "ru" ? "ru-RU" : "en-US", { weekday: "short", day: "numeric", month: "short" });
                     return s.charAt(0).toUpperCase() + s.slice(1);
                   })()}
               {onDateChange && <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", showDates && "rotate-180")} strokeWidth={2.4} />}

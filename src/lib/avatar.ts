@@ -7,7 +7,8 @@
 // "No avatar" still works; any animal can be picked.
 const PICS = Object.entries(import.meta.glob("@/assets/avatars/*.webp", { eager: true, import: "default" }) as Record<string, string>)
   .map(([path, url]) => ({ id: path.split("/").pop()!.replace(".webp", ""), url }))
-  .sort((a, b) => a.id.localeCompare(b.id));
+  // her numbered order ("01_malu", "02_cat"…): a plain compare, no language rules needed at every start
+  .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
 /** "01_malu", "02_cat"… in her order, Malu first. */
 export const AVATARS = PICS;

@@ -16,6 +16,7 @@ import { mapPic } from "@/lib/islands";
 import { linkCount, linkHead, trackerLookup } from "@/lib/linkText";
 import { answerPhrase, cap } from "@/lib/answerPhrases";
 import { cardQuestion } from "@/lib/cardText";
+import { formatDate } from "@/lib/dateFormat";
 
 const SEEN_KEY = "memap_examples_seen";
 const seenList = (): string[] => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"); } catch { return []; } };
@@ -123,7 +124,7 @@ export const ExampleMonth = () => {
   const lang = i18n.language?.startsWith("ru") ? "ru-RU" : "en-US";
   const wd = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(MONDAY); d.setDate(MONDAY.getDate() + i);
-    const s = d.toLocaleDateString(lang, { weekday: lang === "ru-RU" ? "short" : "narrow" }).replace(".", "");
+    const s = formatDate(d, lang, { weekday: lang === "ru-RU" ? "short" : "narrow" }).replace(".", "");
     return s.slice(0, lang === "ru-RU" ? 2 : 1).toUpperCase();
   });
   return (

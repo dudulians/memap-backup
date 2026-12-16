@@ -31,7 +31,9 @@
  * import.meta.env.DEV → no init, all track() calls become console
  * logs. Keeps the production event feed clean from HMR-driven noise.
  */
-import mixpanel from "mixpanel-browser";
+// the core build: the package's default one carries the session recorder (rrweb), ~300 KB the phone parsed on every
+// start for something MeMap never turns on (startup profile, Dec 16 2026)
+import mixpanel from "mixpanel-browser/dist/mixpanel-core.cjs.js";
 import { Capacitor } from "@capacitor/core";
 import { useEffect } from "react";
 import { getUiMode } from "@/lib/uiMode";

@@ -19,6 +19,7 @@ import {
   Tooltip,
   CartesianGrid,
 } from "recharts";
+import { formatDate } from "@/lib/dateFormat";
 
 interface TrendChartProps {
   trackers: Tracker[];
@@ -138,9 +139,9 @@ const bucketSize = (range: TimeRange) => {
  * fits on a tiny mobile X-axis tick.
  */
 const bucketLabel = (range: TimeRange, date: Date, locale: string): string => {
-  if (range === "1y") return date.toLocaleDateString(locale, { month: "short" });
-  if (range === "7d") return date.toLocaleDateString(locale, { weekday: "short", day: "numeric" });
-  return date.toLocaleDateString(locale, { month: "short", day: "numeric" });
+  if (range === "1y") return formatDate(date, locale, { month: "short" });
+  if (range === "7d") return formatDate(date, locale, { weekday: "short", day: "numeric" });
+  return formatDate(date, locale, { month: "short", day: "numeric" });
 };
 
 /**
@@ -159,15 +160,15 @@ const bucketTooltipTitle = (
   isRu: boolean,
 ): string => {
   if (range === "1y") {
-    return bucketEnd.toLocaleDateString(locale, { month: "long", year: "numeric" });
+    return formatDate(bucketEnd, locale, { month: "long", year: "numeric" });
   }
   if (range === "7d") {
-    return bucketEnd.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "short" });
+    return formatDate(bucketEnd, locale, { weekday: "long", day: "numeric", month: "short" });
   }
   // Weekly (30d, 90d) — show explicit date range so user knows it
   // covers seven days, not one.
-  const start = bucketStart.toLocaleDateString(locale, { month: "short", day: "numeric" });
-  const end = bucketEnd.toLocaleDateString(locale, { month: "short", day: "numeric" });
+  const start = formatDate(bucketStart, locale, { month: "short", day: "numeric" });
+  const end = formatDate(bucketEnd, locale, { month: "short", day: "numeric" });
   return isRu ? `Неделя ${start} – ${end}` : `Week of ${start} – ${end}`;
 };
 

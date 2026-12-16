@@ -259,17 +259,9 @@ const Index = () => {
   const [showBackToTop, setShowBackToTop] = useState(false);
   // Today's picture scrolls with the path and continues the one behind the
   // header; once she scrolls, the header turns frosted over it.
+  // (its height was kept in a state nothing read: each change, the first one at every start among them, drew the whole
+  // app again; startup profile, Dec 16 2026)
   const headerRef = useRef<HTMLElement>(null);
-  const [headerH, setHeaderH] = useState(56);
-  useLayoutEffect(() => {
-    const el = headerRef.current;
-    if (!el) return;
-    const measure = () => setHeaderH(el.offsetHeight);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
   useEffect(() => {
     const el = mainRef.current;
     if (!el) return;

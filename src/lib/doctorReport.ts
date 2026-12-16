@@ -30,6 +30,7 @@ import { reasonLines } from "@/lib/reasons";
 import { ruleKeyOf } from "@/lib/rules";
 import planetDay from "@/assets/globe/planet-day.webp";
 import memapIcon from "@/assets/memap-icon-192.png";
+import { formatDate } from "@/lib/dateFormat";
 
 export type Audience = "doctor" | "therapist" | "coach" | "me";
 export type ReportKind = "short" | "full";
@@ -85,10 +86,10 @@ const ru = () => !!i18n.language?.startsWith("ru");
 const locale = () => (ru() ? "ru-RU" : "en-GB");
 const dayList = (n: number): string[] => Array.from({ length: n }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (n - 1 - i)); return isoLocal(d); });
 const date = (iso: string) => new Date(iso + "T00:00:00");
-const fmt = (iso: string, year = false) => date(iso).toLocaleDateString(locale(), { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}) });
+const fmt = (iso: string, year = false) => formatDate(date(iso), locale(), { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}) });
 /** "13 October – 9 November 2026" / «13 октября – 9 ноября 2026» (QA, Nov 8 2026: «13 окт. 2026 г. – 9 нояб. 2026 г.») */
 const span = (a: string, b: string): { from: string; to: string } => {
-  const dm = (iso: string) => date(iso).toLocaleDateString(locale(), { day: "numeric", month: "long" });
+  const dm = (iso: string) => formatDate(date(iso), locale(), { day: "numeric", month: "long" });
   const ya = date(a).getFullYear(), yb = date(b).getFullYear();
   return { from: ya === yb ? dm(a) : `${dm(a)} ${ya}`, to: `${dm(b)} ${yb}` };
 };
@@ -314,7 +315,7 @@ const statRow = (p: Pages, data: Data, q: Tracker, withDates: boolean) => {
   let dl: string[] = [];
   if (withDates && c.yes) {
     const byM = new Map<string, number[]>();
-    c.ans.filter((d) => c.v.get(d) === true).forEach((d) => { const k = date(d).toLocaleDateString(locale(), { month: "short" }).replace(".", ""); byM.set(k, [...(byM.get(k) ?? []), date(d).getDate()]); });
+    c.ans.filter((d) => c.v.get(d) === true).forEach((d) => { const k = formatDate(date(d), locale(), { month: "short" }).replace(".", ""); byM.set(k, [...(byM.get(k) ?? []), date(d).getDate()]); });
     g.font = `500 19px ${FONT}`;
     dl = wrap(g, `${i18n.t("report.yesOn")} ${[...byM].map(([mo, ds]) => `${mo} ${ds.join(", ")}`).join("; ")}`, SPAN - 26);
   }
@@ -356,12 +357,12 @@ const monthsOf = (days: string[]) => [...new Set(days.map((d) => d.slice(0, 7)))
 /** One month, Monday first, at (x, y), w wide. Returns its height. */
 const drawMonth = (g: CanvasRenderingContext2D, x: number, y: number, w: number, ym: { y: number; m: number }, mark: (iso: string) => Mark): number => {
   const cell = w / 7;
-  const name = new Date(ym.y, ym.m, 1).toLocaleDateString(locale(), { month: "long", year: "numeric" }).replace(" г.", "");
+  const name = formatDate(new Date(ym.y, ym.m, 1), locale(), { month: "long", year: "numeric" }).replace(" г.", "");
   g.font = `800 ${Math.round(Math.min(32, cell * 0.5))}px ${FONT}`; g.fillStyle = INK; g.textAlign = "left";
   g.fillText(name.charAt(0).toUpperCase() + name.slice(1), x, y + cell * 0.45);
   g.font = `600 ${Math.round(Math.min(21, cell * 0.32))}px ${FONT}`; g.fillStyle = SOFT; g.textAlign = "center";
   for (let i = 0; i < 7; i++) {
-    const wd = new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: "short" }).replace(".", "");
+    const wd = formatDate(new Date(2024, 0, 1 + i), locale(), { weekday: "short" }).replace(".", "");
     g.fillText(wd.slice(0, 2), x + cell * i + cell / 2, y + cell * 1.05);
   }
   const startDow = (new Date(ym.y, ym.m, 1).getDay() + 6) % 7;

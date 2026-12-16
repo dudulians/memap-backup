@@ -12,6 +12,7 @@ import { isoLocal } from "@/lib/doors";
 import { getNotes } from "@/lib/notes";
 import { chipsFor, markAsked, reasonKey, reasonLabel, reasonName, saveReasons } from "@/lib/reasons";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
+import { formatDate } from "@/lib/dateFormat";
 
 export type ReasonItem = { trackerId: string; date: string };
 
@@ -26,7 +27,7 @@ export const useReasonDay = () => {
     const d = new Date(iso + "T12:00:00");
     const ru = i18n.language?.startsWith("ru");
     // within the week its weekday, else the date too
-    const s = d.toLocaleDateString(ru ? "ru-RU" : "en-US", now.getTime() - d.getTime() < 6 * 864e5 ? { weekday: "long" } : { weekday: "long", day: "numeric", month: "long" });
+    const s = formatDate(d, ru ? "ru-RU" : "en-US", now.getTime() - d.getTime() < 6 * 864e5 ? { weekday: "long" } : { weekday: "long", day: "numeric", month: "long" });
     return s.charAt(0).toUpperCase() + s.slice(1);
   };
 };

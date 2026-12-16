@@ -25,6 +25,7 @@ import { islandHsl } from "@/lib/islandColors";
 import { art, artOf } from "@/lib/globeArt";
 import { islandDays } from "@/lib/growth";
 import { ExampleBox, standIn } from "./Examples";
+import { formatDate } from "@/lib/dateFormat";
 
 const WEEKS = 8;
 const LONG = 26;
@@ -120,7 +121,7 @@ export const Chart = ({ series, height, big = false, calm = false, at = null, on
   const y = (v: number) => padTop + (1 - v / MAX) * (height - padTop - padBottom);
   const id = useMemo(() => `c${Math.random().toString(36).slice(2, 8)}`, []);
   const lang = i18n.language?.startsWith("ru") ? "ru-RU" : "en-US";
-  const day = (d: Date) => d.toLocaleDateString(lang, { day: "numeric", month: "short" });
+  const day = (d: Date) => formatDate(d, lang, { day: "numeric", month: "short" });
   const read = (clientX: number) => {
     const el = ref.current;
     if (!el || !onAt) return;
@@ -338,7 +339,7 @@ export const ChartViews = ({ trackers, entries, focusIds, pair = false }: { trac
               <span className="text-ms-small font-medium text-muted-foreground">{t("charts.daysAWeekShort")}</span>
             ) : (
               <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 text-ms-small font-semibold">
-                <span className="text-muted-foreground">{t("charts.weekTo", { day: weekEnd(at, n).toLocaleDateString(i18n.language?.startsWith("ru") ? "ru-RU" : "en-US", { day: "numeric", month: "short" }) })}</span>
+                <span className="text-muted-foreground">{t("charts.weekTo", { day: formatDate(weekEnd(at, n), i18n.language?.startsWith("ru") ? "ru-RU" : "en-US", { day: "numeric", month: "short" }) })}</span>
                 {series.map((s, k) => (
                   <span key={k} className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full" style={{ background: `hsl(${s.color})` }} />{t("charts.days", { count: s.values[at] })}</span>
                 ))}

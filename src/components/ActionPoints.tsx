@@ -47,6 +47,7 @@ import { isPlayful } from "@/lib/playful";
 import { alreadyDoing } from "@/lib/alreadyDoing";
 import { ExampleRule, ExampleTest } from "./Examples";
 import { tryFromLines } from "@/lib/linkSeen";
+import { formatDate } from "@/lib/dateFormat";
 
 /** "I'll try": the week's test to start, for the screen that holds the sheets. */
 export interface TryAction { island: IslandId; plan: string; trackerId: string; k: number }
@@ -133,7 +134,7 @@ const countedSince = (tr: Tracker): string | null => {
   if (!tr.cycleStartDate) return null;
   const days = Math.round((new Date(isoLocal(new Date()) + "T12:00:00").getTime() - new Date(tr.cycleStartDate + "T12:00:00").getTime()) / 86_400_000);
   if (days >= tr.periodDays) return null;
-  return new Date(tr.cycleStartDate + "T12:00:00").toLocaleDateString(i18nInstance.language?.startsWith("ru") ? "ru-RU" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
+  return formatDate(new Date(tr.cycleStartDate + "T12:00:00"), i18nInstance.language?.startsWith("ru") ? "ru-RU" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
 };
 const RuleMeter = ({ k, n, period, hardYes, since, className }: { k: number; n: number; period: number; hardYes: boolean; since?: string | null; className?: string }) => {
   const { t } = useTranslation();
@@ -367,7 +368,7 @@ export const ActionPoints = ({ trackers, entries, onTry }: {
         // kept going after its two weeks: says so instead of "I'll try" (Nov 8 2026)
         const keptOne = ownTest ? null : keptExperiments().find((x) => x.from === tr.id);
         const blocked = ownTest && !experimentOver(ownTest) ? t("rules.testing", { k: experimentDay(ownTest), count: EXPERIMENT_DAYS }) : ownTest ? "done"
-          : keptOne?.reviewed ? t("experiment.keptSince", { date: new Date(keptOne.reviewed + "T12:00:00").toLocaleDateString(i18n.language, { day: "numeric", month: "long" }) }) : null;
+          : keptOne?.reviewed ? t("experiment.keptSince", { date: formatDate(new Date(keptOne.reviewed + "T12:00:00"), i18n.language, { day: "numeric", month: "long" }) }) : null;
         const once = planKindOf(tr) === "once";
         const opened = openCards.includes(tr.id);
         const hardYes = tr.problemWhen === "yes";
@@ -787,7 +788,7 @@ export const WhatHelps = ({ trackers, entries, onResult, onPick, focusId, onFocu
     onFocused?.();
   }, [focusId]); // eslint-disable-line react-hooks/exhaustive-deps
   const tried = [...finishedExperiments()].reverse();
-  const since = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString(i18n.language, { day: "numeric", month: "long" });
+  const since = (iso: string) => formatDate(new Date(iso + "T12:00:00"), i18n.language, { day: "numeric", month: "long" });
   // the history of what she did (her note, Nov 10 2026: "надо, чтоб человек где-то видел историю своих действий"):
   // one-time tasks and partner steps marked Done, newest first; the 2-week tests are above
   useEffect(() => { fillDoneFrom(trackers); }, [trackers]);

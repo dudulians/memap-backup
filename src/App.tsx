@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 // The pop-up toaster stays only for the old screens (src/classic); the new ones show
 // feedback in place (her note, Nov 10 2026: no technical pop-up windows).
 import { Toaster } from "@/components/ui/toaster";
@@ -7,7 +7,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
-import ClassicIndex from "./classic/ClassicIndex";
 import { getUiMode } from "@/lib/uiMode";
 import { UpgradeInvite } from "@/components/UpgradeInvite";
 import NotFound from "./pages/NotFound";
@@ -22,6 +21,10 @@ import { maybeRequestRating } from "@/lib/appRating";
 import { track, setUserProperty, unsetUserProperty, currentScreen, noteActive, registerProps, onbLabel } from "@/lib/analytics";
 import { getTheme } from "@/lib/theme";
 import { getLanguage } from "@/lib/i18n";
+
+// The old screens load only for those who still use them (src/lib/uiMode.ts): with them came the charts library, ~0.5 MB
+// of code every new-look start read for nothing (startup profile, Dec 16 2026). A change of look reloads the app.
+const ClassicIndex = lazy(() => import("./classic/ClassicIndex"));
 
 const queryClient = new QueryClient();
 
@@ -138,17 +141,20 @@ const App = () => {
     setUserProperty("theme", getTheme());
     setUserProperty("ui", getUiMode());
     setUserProperty("language", getLanguage());
-    // 2.0: where she is (counts and kinds only, never content)
-    void (async () => {
+    // 2.0: where she is (counts and kinds only, never content). Counted once the first screen is up, each count once:
+    // it worked out the whole path twice while Today was being drawn, a part of the lag at the start (startup profile,
+    // Dec 16 2026)
+    const whereShe = async () => {
       try {
         const [{ getTrackers, getEntries }, { countedDays, pathModel }, { buildIslands }] = await Promise.all([
           import("@/lib/storage"), import("@/lib/pathSteps"), import("@/lib/islands"),
         ]);
         const [trackers, entries] = await Promise.all([getTrackers(), getEntries()]);
-        setUserProperty("days_answered", countedDays(trackers, entries).length);
+        const daysAnswered = countedDays(trackers, entries).length, week = pathModel(trackers, entries).week + 1;
+        setUserProperty("days_answered", daysAnswered);
         setUserProperty("questions", trackers.filter((x) => !x.archived).length);
         setUserProperty("islands", buildIslands(trackers, entries).length);
-        setUserProperty("week", pathModel(trackers, entries).week + 1);
+        setUserProperty("week", week);
         // no topic names in statistics (her yes, Nov 10 2026: health topics are health data — the Flo case); the old
         // "topic" comes off the profile
         unsetUserProperty("topic");
@@ -156,9 +162,12 @@ const App = () => {
         // on every later event: the path's week and the day since she started (Nov 8 2026)
         const start = localStorage.getItem("memap_path_start") ?? localStorage.getItem("memap_first_open")?.slice(0, 10);
         const day = start ? Math.round((Date.now() - Date.parse(start + "T00:00:00")) / 86_400_000) + 1 : 1;
-        registerProps({ week: pathModel(trackers, entries).week + 1, day, days_answered: countedDays(trackers, entries).length });
+        registerProps({ week, day, days_answered: daysAnswered });
       } catch { /* best effort */ }
-    })();
+    };
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    if (idle) idle(() => void whereShe(), { timeout: 2000 });
+    else window.setTimeout(() => void whereShe(), 1200);
 
     // Returns from background. iOS keeps the WebView alive for hours,
     // so most "I opened MeMap again" moments never hit app_opened.
@@ -219,7 +228,7 @@ const App = () => {
               {/* Old users keep the 1.7.9 screens (src/lib/uiMode.ts) */}
               {/* Classic users get the invite to the new screens once (Aurora, plan §3.8),
                   drawn from here so src/classic stays untouched. */}
-              <Route path="/" element={getUiMode() === "classic" ? <><ClassicIndex /><UpgradeInvite /></> : <Index />} />
+              <Route path="/" element={getUiMode() === "classic" ? <Suspense fallback={null}><ClassicIndex /><UpgradeInvite /></Suspense> : <Index />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

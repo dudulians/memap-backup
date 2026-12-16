@@ -64,6 +64,7 @@ import { track, onbVariant, currentScreen } from "@/lib/analytics";
 import { markLinksSeen } from "@/lib/newLinks";
 import { pairOf } from "@/lib/findingForms";
 import { reopenLink } from "./FindingsView";
+import { formatDate } from "@/lib/dateFormat";
 
 const PATH_MAX = 440;
 type Rect = { x: number; y: number; w: number; h: number };
@@ -303,12 +304,20 @@ export const EveningPath = ({
   }, []);
 
   // Width of the path box: the screen minus its 16pt gutters.
+  // The first guess is the screen's own (the scroller's width less the gutters), and a measure that finds the same width
+  // sets nothing: on every phone but a 390pt one the 358 guess was wrong, and even the same number written again drew
+  // the whole path a second time at the start (startup profile, Dec 16 2026)
   const boxRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(358);
+  const [width, setWidth] = useState(() => {
+    const room = (document.querySelector("main")?.clientWidth || window.innerWidth) - 32;
+    return room > 200 ? Math.min(room, PATH_MAX) : 358;
+  });
+  const widthRef = useRef(width);
+  widthRef.current = width;
   useLayoutEffect(() => {
     const el = boxRef.current?.parentElement;
     if (!el) return;
-    const measure = () => setWidth(Math.min(el.clientWidth, PATH_MAX));
+    const measure = () => { const w = Math.min(el.clientWidth, PATH_MAX); if (w !== widthRef.current) setWidth(w); };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -433,10 +442,10 @@ export const EveningPath = ({
   const reportLabel = firstWeek ? t("path.firstReport") : t("path.weekReport");
   const lang = i18n.language?.startsWith("ru") ? "ru-RU" : "en-US";
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-  const dayTitle = (iso: string) => cap(new Date(iso + "T00:00:00").toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" }));
-  const weekdayName = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString(lang, { weekday: "long" });
+  const dayTitle = (iso: string) => cap(formatDate(new Date(iso + "T00:00:00"), lang, { weekday: "long", day: "numeric", month: "long" }));
+  const weekdayName = (iso: string) => formatDate(new Date(iso + "T00:00:00"), lang, { weekday: "long" });
   /** "Thu 6" / «Чт 6»: a missed day on its chip */
-  const shortDay = (iso: string) => { const d = new Date(iso + "T00:00:00"); return `${cap(d.toLocaleDateString(lang, { weekday: "short" }).replace(".", ""))} ${d.getDate()}`; };
+  const shortDay = (iso: string) => { const d = new Date(iso + "T00:00:00"); return `${cap(formatDate(d, lang, { weekday: "short" }).replace(".", ""))} ${d.getDate()}`; };
   const answersOn = (date: string) => {
     const ids = new Set(active.map((tr) => tr.id));
     return new Set(entries.filter((e) => e.date === date && ids.has(e.trackerId)).map((e) => e.trackerId)).size;
@@ -507,7 +516,7 @@ export const EveningPath = ({
     if (n.kind === "past") return { look: "done", icon: <Check className="h-6 w-6" strokeWidth={3} />, title: cap(weekdayName(n.date)) };
     if (n.kind === "missed") return { look: "empty", icon: <Pencil className="h-6 w-6" strokeWidth={2.4} />, title: cap(weekdayName(n.date)), sub: t("path.notFilled") };
     if (n.kind === "future") {
-      return { look: "locked", hue: DAY_AHEAD, icon: <MoonStar className="h-6 w-6" strokeWidth={2} />, title: n.offset === 1 ? t("path.tomorrow") : cap(addDays(new Date(), n.offset).toLocaleDateString(lang, { weekday: "long" })) };
+      return { look: "locked", hue: DAY_AHEAD, icon: <MoonStar className="h-6 w-6" strokeWidth={2} />, title: n.offset === 1 ? t("path.tomorrow") : cap(formatDate(addDays(new Date(), n.offset), lang, { weekday: "long" })) };
     }
     if (n.kind === "chest") {
       // one name with its week (Nov 15 2026): "Week 1 report", ready or in N evenings under it
@@ -703,6 +712,9 @@ export const EveningPath = ({
   openRef.current = open;
   // who is scrolling: her hand (taps; an open card closes) or the app (quiet)
   const modeRef = useRef<"hand" | "auto">("auto");
+  // she has touched Today since it opened: from then on the first moments' settling leaves the scroll to her and to
+  // the card she opened
+  const touchedRef = useRef(false);
   /** the middle of the room between the header and the tab bar, from the scroller's top */
   const mid = useRef(300);
   const frameRef = useRef<() => void>(() => undefined);
@@ -749,8 +761,9 @@ export const EveningPath = ({
     const main = document.querySelector("main");
     if (!main || !hasPath) return;
     measure(main); frameRef.current();
-    // her step comes to the middle of the room left under the card (unless she is scrolling)
-    if (!placedRef.current || modeRef.current === "hand") return;
+    // her step comes to the middle of the room left under the card (unless she is scrolling, or a step's card is open:
+    // the strip measured again as the fonts came in pulled an opened card back under the tabs)
+    if (!placedRef.current || modeRef.current === "hand" || openRef.current !== null) return;
     const at = toMiddle(focus);
     if (at && Math.abs(at.d) > 6) { modeRef.current = "auto"; at.main.scrollBy({ top: at.d, behavior: reduceQuery().matches ? "auto" : "smooth" }); }
   }, [fillCardShown, oldH, playH, oldLookShown, stripH]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -809,12 +822,14 @@ export const EveningPath = ({
     frameRef.current = frame;
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(frame); };
     const onResize = () => { measure(main); onScroll(); };
-    const byHand = () => { modeRef.current = "hand"; pinRef.current = null; };
-    const byKey = (e: KeyboardEvent) => { if (/^(Arrow|Page|Home$|End$| $)/.test(e.key)) { modeRef.current = "hand"; pinRef.current = null; } };
+    const byHand = () => { modeRef.current = "hand"; pinRef.current = null; touchedRef.current = true; };
+    const byKey = (e: KeyboardEvent) => { if (/^(Arrow|Page|Home$|End$| $)/.test(e.key)) { modeRef.current = "hand"; pinRef.current = null; touchedRef.current = true; } };
+    const touched = () => { touchedRef.current = true; };
     main.addEventListener("scroll", onScroll, { passive: true });
     main.addEventListener("touchstart", byHand, { passive: true });
     main.addEventListener("wheel", byHand, { passive: true });
     main.addEventListener("keydown", byKey);
+    main.addEventListener("pointerdown", touched, { passive: true });
     window.addEventListener("resize", onResize);
     measure(main);
     frame();
@@ -823,6 +838,7 @@ export const EveningPath = ({
       main.removeEventListener("touchstart", byHand);
       main.removeEventListener("wheel", byHand);
       main.removeEventListener("keydown", byKey);
+      main.removeEventListener("pointerdown", touched);
       window.removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
       frameRef.current = () => undefined;
@@ -836,7 +852,7 @@ export const EveningPath = ({
   useLayoutEffect(() => {
     if (!hasPath) return;
     const firstTime = !placedRef.current;
-    if (!firstTime && modeRef.current === "hand") return;
+    if (!firstTime && (modeRef.current === "hand" || openRef.current !== null)) return;
     queueMicrotask(() => {
       const box = boxRef.current, main = box?.closest("main");
       if (!box || !main) return;
@@ -850,8 +866,11 @@ export const EveningPath = ({
       // settle after this first placement and push her step below the middle, its card under the tabs
       // (her note, Nov 10 2026: "делает не посередине, а чуть ниже… перекрывает нижняя плашка").
       // For the first moments, until she scrolls herself, her step comes back to the middle.
+      // Once she has touched Today, or a step's card is open, it stops: it pulled the card she had just opened back under
+      // the tabs, the card's own lift undone (her note on 2.0.3, Dec 16 2026: on the first visit the card "doesn't move
+      // up to fit, a small scroll is needed"; later taps were fine, the settling over by then).
       const settle = () => {
-        if (modeRef.current === "hand") return;
+        if (modeRef.current === "hand" || touchedRef.current || openRef.current !== null) return;
         const b2 = boxRef.current;
         if (!b2) return;
         measure(main);
@@ -891,11 +910,24 @@ export const EveningPath = ({
       if (top - d < roomTop) d = top - roomTop;
       if (Math.abs(d) > 4) { modeRef.current = "auto"; main.scrollBy({ top: d, behavior: reduceQuery().matches ? "auto" : "smooth" }); }
     };
+    // the tap that opened it is not a scroll by hand: only a touch after this one leaves the card where she put it
+    // (the tap's own touch kept the second look below from ever running, so a card that grew a moment later stayed cut)
+    modeRef.current = "auto";
     // once drawn, and again once settled: its buttons and lines can come a moment later (her phone, Nov 15 2026: the
-    // card still stood half under the tabs now and then)
+    // card still stood half under the tabs now and then), and whenever its size changes in its first second (fonts
+    // still coming in on a cold start)
     const raf = requestAnimationFrame(place);
     const again = window.setTimeout(() => { if (modeRef.current !== "hand") place(); }, 420);
-    return () => { cancelAnimationFrame(raf); window.clearTimeout(again); };
+    const card = bubbleRef.current?.parentElement;
+    let lastH = -1;
+    const ro = card ? new ResizeObserver(() => {
+      const h = card.offsetHeight;
+      if (lastH >= 0 && Math.abs(h - lastH) > 2 && modeRef.current !== "hand") place();
+      lastH = h;
+    }) : null;
+    if (card) ro!.observe(card);
+    const roEnd = window.setTimeout(() => ro?.disconnect(), 1200);
+    return () => { cancelAnimationFrame(raf); window.clearTimeout(again); window.clearTimeout(roEnd); ro?.disconnect(); };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** How far a stop is from the middle of the screen. */
@@ -960,7 +992,7 @@ export const EveningPath = ({
   };
   // "Today · Sun 15", "Fri 13 · Not filled": short, the header's width (her note: less text)
   const stripLineOf = (inView: string) => {
-    const named = (iso: string) => `${cap(new Date(iso + "T00:00:00").toLocaleDateString(lang, { weekday: "short" }).replace(".", ""))} ${Number(iso.slice(8))}`;
+    const named = (iso: string) => `${cap(formatDate(new Date(iso + "T00:00:00"), lang, { weekday: "short" }).replace(".", ""))} ${Number(iso.slice(8))}`;
     if (inView === todayIso) return { day: t("path.stripToday", { day: named(todayIso) }), today: true, missed: false };
     return { day: named(inView), today: false, missed: inView < todayIso && !answeredAll.has(inView) };
   };
@@ -1664,7 +1696,7 @@ export const EveningPath = ({
             const before = d < m.start && !done;
             // the weekday in full words' short form: «Пн, Пт, Сб» (Dec 9 2026, her note: «Ч, П, С, В… должны быть Пн,
             // Пт, Сб»), "Mon, Fri, Sat" (one letter left two T's and two S's)
-            const name = cap(new Date(d + "T00:00:00").toLocaleDateString(lang, { weekday: "short" }).replace(".", ""));
+            const name = cap(formatDate(new Date(d + "T00:00:00"), lang, { weekday: "short" }).replace(".", ""));
             const missed = !done && !isToday && !ahead && !before;
             const glow = done ? "shadow-[0_0_14px_5px_hsl(43_96%_58%/0.8)]" : "shadow-[0_0_14px_5px_rgba(255,255,255,0.95)]";
             return (

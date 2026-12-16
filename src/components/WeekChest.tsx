@@ -31,6 +31,7 @@ import { getChests, rewardFor, saveChest, titleFor, type ChestRecord } from "@/l
 import { isoLocal } from "@/lib/doors";
 import { useCount } from "@/lib/spotlight";
 import { reasonLines } from "@/lib/reasons";
+import { formatDate } from "@/lib/dateFormat";
 
 // The report fills in live as each card lands (Nov 6 2026, from the hooks list:
 // "a live week report"): the numbers count up, the week's days pop in as dots, what
@@ -57,7 +58,7 @@ const DayDots = ({ days, hardWhen, dates, delay }: { days: (boolean | null)[]; h
       {days.map((v, i) => {
         const hard = v !== null && hardWhen !== null && v === (hardWhen === "yes");
         const bg = v === null ? "transparent" : hard ? "hsl(var(--strong))" : hardWhen === null ? (v ? "hsl(var(--data-a))" : "hsl(var(--foreground) / 0.18)") : "hsl(var(--balanced) / 0.85)";
-        const wd = new Date(dates[i] + "T12:00:00").toLocaleDateString(lang, { weekday: "short" }).replace(".", "").slice(0, 2);
+        const wd = formatDate(new Date(dates[i] + "T12:00:00"), lang, { weekday: "short" }).replace(".", "").slice(0, 2);
         return (
           <span key={i} className="flex w-7 flex-col items-center gap-1">
             <span className="tour-pop h-3.5 w-3.5 rounded-full" style={{ animationDelay: `${delay + i * 0.07}s`, background: bg, boxShadow: v === null ? "inset 0 0 0 1.5px hsl(var(--foreground) / 0.25)" : undefined }} />

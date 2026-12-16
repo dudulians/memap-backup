@@ -31,6 +31,7 @@ import { haptics } from "@/lib/haptics";
 import { isoLocal } from "@/lib/doors";
 import { last7Range } from "@/lib/weekRange";
 import { isPlayful, usePlayful } from "@/lib/playful";
+import { formatDate } from "@/lib/dateFormat";
 
 const WEATHER_PIC = { storm: "thunder_cloud", clouds: "partly_cloudy", sun: "sun" } as const;
 
@@ -253,7 +254,7 @@ export const IslandTreasures = ({ placed, facts, onAll }: { placed?: PlacedTreas
   const { t, i18n } = useTranslation();
   if (!placed?.length) return null;
   const kept = keptTreasures();
-  const when = (iso?: string) => (iso ? new Date(iso + "T12:00:00").toLocaleDateString(i18n.language, { day: "numeric", month: "long" }) : "");
+  const when = (iso?: string) => (iso ? formatDate(new Date(iso + "T12:00:00"), i18n.language, { day: "numeric", month: "long" }) : "");
   return (
     <div className="surface rounded-[20px] px-4 py-3.5">
       <p className="text-ms-small font-semibold uppercase tracking-[0.06em] text-muted-foreground">{t("items.here")}</p>
@@ -329,7 +330,7 @@ export const WorldStats = ({ islands, routes, trackers, entries, facts }: { isla
       )}
       {/* how long with MeMap; the week by island and the links are not repeated here (her note, Nov 14 2026: «тут и вот
           эти кружочки опять появляются понедельные. У нас линки опять. Тут же зачем-то»): they live in My days and Links */}
-      {withUs > 0 && <p className="pt-1 text-ms-main font-bold leading-snug">{t("map.withUs", { count: withUs, date: new Date(first + "T12:00:00").toLocaleDateString(i18n.language?.startsWith("ru") ? "ru-RU" : "en-US", { month: "long", day: "numeric" }) })}</p>}
+      {withUs > 0 && <p className="pt-1 text-ms-main font-bold leading-snug">{t("map.withUs", { count: withUs, date: formatDate(new Date(first + "T12:00:00"), i18n.language?.startsWith("ru") ? "ru-RU" : "en-US", { month: "long", day: "numeric" }) })}</p>}
     </div>
   );
 };

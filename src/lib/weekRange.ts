@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/dateFormat";
 // This calendar week as dates (her note, Nov 8 2026: "This week, since Monday" — "не очень понимаю"):
 // "Nov 2–8" / «2–8 ноября», across months "Oct 30 – Nov 5" / «30 октября – 5 ноября».
 export const weekRange = (lang: string, now = new Date()): string => {
@@ -12,10 +13,10 @@ export const dateRange = (lang: string, from: Date, to: Date): string => {
   const ru = lang.startsWith("ru");
   const same = from.getMonth() === to.getMonth();
   if (ru) {
-    const full = (d: Date) => d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+    const full = (d: Date) => formatDate(d, "ru-RU", { day: "numeric", month: "long" });
     return same ? `${from.getDate()}–${full(to)}` : `${full(from)} – ${full(to)}`;
   }
-  const short = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const short = (d: Date) => formatDate(d, "en-US", { month: "short", day: "numeric" });
   return same ? `${short(from)}–${to.getDate()}` : `${short(from)} – ${short(to)}`;
 };
 

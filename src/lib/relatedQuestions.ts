@@ -1800,25 +1800,37 @@ const TEMPLATE_KEYWORDS: Array<[string, string[]]> = [
  * custom tracker like "Завтрак был полезным" that doesn't trigger
  * any of our keyword stems).
  */
+// The answer for a title never changes (the templates are fixed once this file has loaded), so each title is looked up
+// once: the scan over every template ran thousands of times while Today first drew, the biggest part of the lag at the
+// start (startup profile, Dec 16 2026: ~1.5 s of 10 on a 4x slower CPU).
+let exactTitles: Map<string, string> | null = null;
+let keywordStems: [string, string[]][] | null = null;
+const titleMemo = new Map<string, string | null>();
 export const matchTemplateIdByTitle = (title: string): string | null => {
   const norm = title.trim().toLowerCase();
+  const known = titleMemo.get(norm);
+  if (known !== undefined) return known;
+  if (!exactTitles || !keywordStems) {
+    // the first template with that title wins, as the scan did
+    exactTitles = new Map();
+    for (const stream of LIFE_STREAMS) {
+      for (const tpl of stream.templates) {
+        for (const t of [tpl.title, tpl.titleRu, tpl.legacy?.title, tpl.legacy?.titleRu]) {
+          if (t == null) continue;
+          const k = t.toLowerCase();
+          if (!exactTitles.has(k)) exactTitles.set(k, tpl.id);
+        }
+      }
+    }
+    keywordStems = TEMPLATE_KEYWORDS.map(([id, stems]) => [id, stems.map((s) => s.toLowerCase())]);
+  }
 
   // 1) Exact match against any template's localised title.
-  for (const stream of LIFE_STREAMS) {
-    for (const tpl of stream.templates) {
-      if (tpl.title.toLowerCase() === norm) return tpl.id;
-      if (tpl.titleRu.toLowerCase() === norm) return tpl.id;
-      if (tpl.legacy?.title?.toLowerCase() === norm || tpl.legacy?.titleRu?.toLowerCase() === norm) return tpl.id;
-    }
-  }
-
   // 2) Keyword fallback — any keyword stem appears in the title?
   // First template wins (declaration order is intentional).
-  for (const [tplId, stems] of TEMPLATE_KEYWORDS) {
-    if (stems.some((stem) => norm.includes(stem.toLowerCase()))) return tplId;
-  }
-
-  return null;
+  const id = exactTitles.get(norm) ?? keywordStems.find(([, stems]) => stems.some((stem) => norm.includes(stem)))?.[0] ?? null;
+  titleMemo.set(norm, id);
+  return id;
 };
 
 /**
