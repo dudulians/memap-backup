@@ -466,7 +466,7 @@ const Index = () => {
           {t("tour.worldReady")}
         </button>
       )}
-      <nav className="fixed bottom-0 left-0 right-0 z-10 pb-safe">
+      <nav data-tabbar className="fixed bottom-0 left-0 right-0 z-10 pb-safe">
         <div className="max-w-2xl mx-auto px-4">
           <div className="nav-floating grid grid-cols-3 overflow-hidden">
             {([
@@ -480,6 +480,8 @@ const Index = () => {
                 data-coachmark={tab === "patterns" ? "patterns-tab" : undefined}
                 data-tour={`tab-${tab}`}
                 onClick={() => {
+                  // the open tab tapped again goes back to its start (a World page closes)
+                  if (tab === activeTab) window.dispatchEvent(new CustomEvent("memap-tab-again", { detail: { tab } }));
                   haptics.tap();
                   setTrip(null);
                   setActiveTab(tab);

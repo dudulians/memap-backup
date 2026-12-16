@@ -37,7 +37,6 @@ import { AnswerNow, GrowthLadder, IslandMore, IslandTreasures, IslandWeek, type 
 import { IslandAsOnGlobe } from "./IslandAsOnGlobe";
 import { PatternsTab } from "./PatternsTab";
 import { reopenLink } from "./FindingsView";
-import { ChevronLeft } from "lucide-react";
 import { IslandEditor } from "./IslandEditor";
 import { NewIslandSheet } from "./NewIslandSheet";
 import { IslandThings } from "./IslandThings";
@@ -45,6 +44,7 @@ import { DaysOverview } from "./DaysOverview";
 import { SteadyCard } from "./SteadyCard";
 import { IslandQuestions } from "./IslandQuestions";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { FullPage } from "@/components/ui/full-page";
 import { track } from "@/lib/analytics";
 import { markGlowSeen } from "@/lib/glowHints";
 import { usePlayful } from "@/lib/playful";
@@ -353,6 +353,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
     return () => window.clearTimeout(id);
   }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
   const onlyTitle = (o: Only) => t(o === "findings" || o === "linkchart" ? "world4.links" : o === "signals" ? "world4.whenToAct" : "world4.myDays");
+  const linkBack = () => !!backTo.current && (only === "overview" || only === "trends" || only === "linkchart");
 
   return (
     <div ref={boxRef} className="map-sea relative flex h-full flex-col overflow-hidden overscroll-contain" style={{ background: "transparent" }}>
@@ -394,7 +395,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
           </button>
         </div>
       )}
-      <BottomSheet open={helpsOpen} onOpenChange={(o) => { if (!o) { setHelpsOpen(false); setHelpsLit(null); } }} className="h-auto max-h-[88vh]" ariaTitle={t("world4.whatHelps")}>
+      <FullPage backLabel={t("map.title")} open={helpsOpen} onOpenChange={(o) => { if (!o) { setHelpsOpen(false); setHelpsLit(null); } }} ariaTitle={t("world4.whatHelps")}>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
           <div data-sheet-head className="sticky top-0 z-[5] -mx-4 bg-background px-4"><h2 className="pb-3 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("world4.whatHelps")}</h2></div>
           {!tourCompleted() && <TipCard id="block:helps" className="mb-3" title={t("world4.whatHelps")} line={t("tour.helps.line")} />}
@@ -402,7 +403,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
             onResult={(x) => { setHelpsOpen(false); window.setTimeout(() => setHelpsResult(x), 250); }}
             onPick={() => { setHelpsOpen(false); window.setTimeout(pickTest, 250); }} />
         </div>
-      </BottomSheet>
+      </FullPage>
       {/* an island's sheet only when the island is there (never an empty one) */}
       <BottomSheet open={!!island && loaded} onOpenChange={(o) => { if (!o) { setOpen(null); setPick(null); tripDone(); } }} className="h-[88vh]" ariaTitle={island ? islandName(t, island.id) : t("map.summary")}>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
@@ -443,17 +444,11 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
         </div>
       </BottomSheet>
       {/* Calendar / chart / lighthouses for everything, straight away. */}
-      <BottomSheet open={!!only} onOpenChange={(o) => { if (!o) { if ((only === "overview" || only === "trends" || only === "linkchart") && backToLink()) return; backTo.current = null; setOnly(null); setOnlyIds(null); tripDone(); } }} className="h-[88vh]"
+      <FullPage backLabel={linkBack() ? t("map.backToLink") : t("map.title")} open={!!only} onOpenChange={(o) => { if (!o) { if ((only === "overview" || only === "trends" || only === "linkchart") && backToLink()) return; backTo.current = null; setOnly(null); setOnlyIds(null); tripDone(); } }}
         ariaTitle={only ? onlyTitle(only) : ""}>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
           {/* the title, its tabs and the island chips stay on top while the list scrolls (her note, Nov 15 2026) */}
           <div data-sheet-head className="sticky top-0 z-[5] -mx-4 shrink-0 bg-background px-4">
-          {backTo.current && (only === "overview" || only === "trends" || only === "linkchart") && (
-            <button type="button" data-back-to-link onClick={() => { haptics.tap(); backToLink(); }}
-              className="-ml-1 mb-1 flex h-10 items-center gap-1 self-start pr-3 text-ms-main font-bold text-[hsl(var(--coin-teal))]">
-              <ChevronLeft className="h-5 w-5" strokeWidth={2.6} />{t("map.backToLink")}
-            </button>
-          )}
           {/* tighter top (her note, Nov 10 2026: the calendar didn't fit in My days) */}
           <h2 className="pb-1.5 pr-10 text-ms-title font-bold tracking-tight">{only && onlyTitle(only)}</h2>
           {/* My days holds both the calendar and the chart (her note, Nov 6 2026) */}
@@ -493,7 +488,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
               onTry={(x) => { backTo.current = null; setOnly(null); window.setTimeout(() => setTrying(x), 250); }} />
           )}
         </div>
-      </BottomSheet>
+      </FullPage>
       <BottomSheet open={shareOpen} onOpenChange={(o) => { if (!o) setShareOpen(false); }} className="h-auto" ariaTitle={t("map.share")}>
         <div data-share-sheet className="flex flex-col gap-2.5 px-4 pb-10">
           <h2 className="pb-1 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("map.share")}</h2>
