@@ -140,8 +140,8 @@ export const EveningPath = ({
   onOpenMap,
   onFillDay,
   onOpenDay,
-}: {
   onEarlier,
+}: {
   trackers: Tracker[];
   entries: TrackerEntry[];
   /** Answer one step's questions (one topic); title names it in the deck;
@@ -156,9 +156,9 @@ export const EveningPath = ({
   onFillDay: (date: string, redo?: boolean, ids?: string[]) => void;
   /** Look at a past day. */
   onOpenDay: (date: string) => void;
-}) => {
   /** Days before the start (Dec 16 2026): one day to fill in, or the page with the months before the start. */
   onEarlier?: (date?: string) => void;
+}) => {
   const { t, i18n } = useTranslation();
 
   // Note days for the "Write a note" task; task records settle before the model. Words typed in "Why?" are kept
@@ -198,13 +198,13 @@ export const EveningPath = ({
     syncTasks(trackers, noteDays, draft.week);
     return pathModel(trackers, entries);
   }, [trackers, entries, noteDays, tick, playful]); // eslint-disable-line react-hooks/exhaustive-deps
-
   // days with any answer before the start (an old user's old look, or a history from paper): the button over the path
   // names them, as the Earlier days page does
   const earlierCount = useMemo(() => {
     const ids = new Set(trackers.filter((tr) => !tr.archived && tr.source !== "play").map((tr) => tr.id));
     return new Set(entries.filter((e) => e.date < m.start && ids.has(e.trackerId)).map((e) => e.date)).size;
   }, [trackers, entries, m.start]);
+
   const active = useMemo(() => { const today = isoLocal(new Date()); return trackers.filter((tr) => !tr.archived && tr.source !== "play" && askedOn(tr, today)); }, [trackers]);
   // low mood or no interest on 12 of the last 14 days: a doctor or therapist (when-to-act.md). Days she
   // answered are what count (answered-days rule, Nov 9 2026: at 3–4 evenings a week this card never came;
@@ -1433,7 +1433,7 @@ export const EveningPath = ({
             {earlierCount > 0 ? t("path.earlierDays", { count: earlierCount }) : t("path.earlierAdd")}
           </button>
         </div>
-      )}
+      </div>
       {pastFrom > 0 && (
         <div>
           <div data-wheel>
@@ -1459,7 +1459,7 @@ export const EveningPath = ({
           {m.streak}
         </span>,
         headerSlot,
-      </div>
+      )}
       {/* the day in view, said to VoiceOver only: on screen the week strip under the header shows it in its ball
           (her note, Dec 16 2026: "Today · Wed 16" written out over the strip looked heavy, the middle of the header
           is for "MeMap tracker" now, as on World and Notes) */}
@@ -1677,6 +1677,8 @@ export const EveningPath = ({
                     : isToday ? "bg-[hsl(var(--coin-teal))] text-white"
                     : missed ? "bg-white/70 text-[hsl(205_46%_50%)] dark:bg-white/15 dark:text-[hsl(205_70%_80%)]"
                     : ahead ? "bg-white/40 text-foreground/55 dark:bg-white/10"
+                    // before the start: a plain date at full strength, to tap (not the pale of days to come)
+                    : before ? "bg-white/75 text-foreground/75 dark:bg-white/15 dark:text-foreground/80"
                     : "bg-white/55 text-foreground/50 dark:bg-white/15",
                   on && cn("scale-[1.15]", glow))}>
                   {Number(d.slice(8))}
@@ -1709,8 +1711,6 @@ export const EveningPath = ({
 
       {grewNow && createPortal(
         <button type="button" onClick={() => { const island = grewNow; setGrewNow(null); window.dispatchEvent(new CustomEvent("memap-grow-moment", { detail: { island, stage: stageOf(evenings.get(island) ?? 0) } })); }}
-                    // before the start: a plain date at full strength, to tap (not the pale of days to come)
-                    : before ? "bg-white/75 text-foreground/75 dark:bg-white/15 dark:text-foreground/80"
           className="grew-toast fixed left-4 right-4 z-[40] flex items-center gap-3 rounded-[22px] bg-white p-3 pr-4 text-left shadow-[0_14px_34px_-14px_rgba(20,40,90,.55)] dark:bg-[hsl(var(--surface))]"
           style={{ bottom: "calc(7.5rem + env(safe-area-inset-bottom, 0px))" }}>
           {islandPic(grewNow, 78)}
