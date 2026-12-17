@@ -738,7 +738,7 @@ const TestSheet = ({ test, trackers, entries, line, onClose, onStop }: { test: E
         <p className="mt-0.5 pr-10 text-ms-title font-bold leading-tight tracking-tight">{testNameOf(test.change)}</p>
         <p className="mt-1 text-ms-main font-bold" style={{ color: TEAL }}>{line}</p>
         {test.perWeek && <p className="mt-0.5 text-ms-main font-bold">{t("experiment.weekOf", { k: weekDone(test, entries), n: test.perWeek })}</p>}
-        <KindTag kind="question" extra={t("kind.everyEvening")} className="mt-5" />
+        <KindTag kind="question" extra={t(test.scope ? "kind.onThoseDays" : "kind.everyEvening")} className="mt-5" />
         <p className="mt-0.5 text-ms-main font-bold leading-snug">{tr ? cardQuestion(tr) : testQuestionOf(test.change)}</p>
         <div className="surface mt-5 flex items-center gap-3 rounded-[18px] px-4 py-3">
           <Bell className="h-5 w-5 shrink-0" strokeWidth={2.4} style={{ color: TEAL }} />

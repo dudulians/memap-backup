@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { CHOSEN_ONLY_IDS } from "@/lib/researchTemplates";
 import { templateIdOf } from "@/lib/answerPhrases";
-import { followUpNotNeeded, pathModel } from "@/lib/pathSteps";
+import { followUpNotNeeded, followUpsInPlace, pathModel } from "@/lib/pathSteps";
 import { getUiMode } from "@/lib/uiMode";
 import { SupportSheet } from "./SupportSheet";
 import { HOME_HARM_IDS, MOOD_SUPPORT_IDS } from "@/lib/supportLines";
@@ -39,8 +39,8 @@ import { islandDef, islandName, islandOf, mapPic } from "@/lib/islands";
 import { islandHsl } from "@/lib/islandColors";
 import { cardQuestion } from "@/lib/cardText";
 import { Flame, Clock, Moon } from "lucide-react";
-import { experimentOver, runningExperiments } from "@/lib/experiments";
-import { testTodayOf } from "@/lib/testWords";
+import { experimentOver, runningExperiments, setNoOccasion } from "@/lib/experiments";
+import { noOccasionLabel, testTodayOf } from "@/lib/testWords";
 import { maybeRequestRating } from "@/lib/appRating";
 import { getDoorState, getDoor, doorCounts, strongestContextFact, isoLocal } from "@/lib/doors";
 import { echoLine, factLine } from "@/lib/echo";
@@ -390,6 +390,9 @@ export const DailySession = ({
         };
       })
       .filter(q => includeAnswered || q.existingAnswer === undefined);
+    // a follow-up comes right after the question it waits on ("On period days: …" after "Period?", Dec 17 2026)
+    const order = followUpsInPlace(unansweredQuestions.map((q) => q.tracker.id), trackers);
+    unansweredQuestions.sort((a, b) => order.indexOf(a.tracker.id) - order.indexOf(b.tracker.id));
 
     // Auto-injected "new suggestion" cards have been removed. The user
     // gets new ideas only via:
@@ -531,6 +534,8 @@ export const DailySession = ({
 
 
   const currentQuestion = deck[currentIndex];
+  // a try that happens on some days only ("When the urge came, …?"): its answer for a day with nothing to do
+  const noneLabel = currentQuestion ? noOccasionLabel(currentQuestion.tracker) : null;
   const totalQuestions = deck.length;
 
   // Lock body scroll when session is active
@@ -583,9 +588,12 @@ export const DailySession = ({
     return () => window.clearTimeout(id);
   }, [whyLater]);
 
-  const handleAnswer = (value: boolean) => {
+  const handleAnswer = (value: boolean, noOccasion = false) => {
     if (isAnimatingRef.current || !currentQuestion || care) return;
     sessionVals.current.set(currentQuestion.tracker.id, value);
+    // a try's "nothing to do today" is saved as a "yes", as the old rule in its question counted it; a yes or a no
+    // takes that mark off the day again
+    if (noneLabel || noOccasion) setNoOccasion(currentQuestion.tracker.id, selectedDate, noOccasion);
     const why = value && !playMode && reasonAskedLater(currentQuestion.tracker, selectedDate, isoLocal(new Date()));
     const whyId = why ? reasonTemplate(currentQuestion.tracker) : null;
     setWhyLater(whyId ? { at: Date.now(), id: whyId } : null);
@@ -1617,19 +1625,27 @@ export const DailySession = ({
             <ArrowRight className="h-4 w-4" strokeWidth={2.4} />
           </button>
         </div>
+        {/* a try that happens on some days only: a day with nothing to do has its own answer (her note, Dec 17 2026:
+            the rule «Если не тянуло, отвечай «да»» inside the question read both ways) */}
+        {noneLabel && (
+          <button type="button" data-no-occasion onClick={() => handleAnswer(true, true)} disabled={isAnimating}
+            className="mt-3 h-11 w-full rounded-2xl bg-foreground/[0.05] text-ms-main font-semibold text-muted-foreground transition-colors disabled:opacity-60">
+            {noneLabel}
+          </button>
+        )}
         {whyLater && !care && !HOME_HARM_IDS.has(templateIdOf(currentQuestion.tracker) ?? "") && (
           <p key={whyLater.at} data-why-later role="status" className="mt-2.5 text-center text-ms-main font-semibold leading-snug text-muted-foreground animate-fade-in">{t("why.laterOne", { name: t(`why.one.${whyLater.id}`) })}</p>
         )}
         {carePopup}
         <div className="mt-1 flex justify-center">
-          <button
+          {!noneLabel && <button
             type="button"
             onClick={handleSkip}
             disabled={isAnimating}
             className="h-10 px-4 text-ms-main font-medium text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
           >
             {t("dailySession.notSure")}
-          </button>
+          </button>}
           {/* (the "Something worrying?" red-flag list was removed Nov 10 2026: MeMap is self-tracking, not medical
               triage — her content audit) */}
           {/* mood questions: a free line to talk to someone (safety round, Nov 7 2026) */}

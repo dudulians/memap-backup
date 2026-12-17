@@ -329,10 +329,10 @@ export const reminderPlan = async (
   // the two partner-harm questions never rotate onto the lock screen (Nov 9 2026)
   const allActive = (await getTrackers()).filter((t) => !t.archived);
   const activeTrackers = allActive.filter((t) => !HOME_HARM_IDS.has(matchTemplateIdByTitle(t.title) ?? ""));
-  // how many the evening really asks: no follow-ups (they come only after a "yes") and no Play cards
-  const { FOLLOW_UPS } = await import("@/lib/bodyTemplates");
-  const { templateIdOf } = await import("@/lib/answerPhrases");
-  const askedCount = allActive.filter((t) => t.source !== "play" && !FOLLOW_UPS[templateIdOf(t) ?? ""]).length || allActive.length;
+  // how many the evening really asks: no follow-ups (they come only after their question's answer: "Heavy flow?",
+  // a try for a link's days) and no Play cards
+  const { askedAfter } = await import("@/lib/pathSteps");
+  const askedCount = allActive.filter((t) => t.source !== "play" && !askedAfter(t, allActive)).length || allActive.length;
   // how close she is to the next things, for the new screens' reminders
   // the first reminder may say when the week's report comes, counted for the evening it fires (today's
   // slot may have passed: then it's tomorrow's count, Nov 10 2026); later ones don't (that count follows

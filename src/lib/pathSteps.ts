@@ -186,7 +186,10 @@ export interface QuestionGroup {
  *  first with the door question on top, then the biggest islands. Islands
  *  under 3 questions share one mixed step; 7 or fewer questions in all make
  *  a single step. */
-export const questionGroups = (trackers: Tracker[], opts: { together?: boolean; upTo?: number } = {}): QuestionGroup[] => {
+export const questionGroups = (trackers: Tracker[], opts: { together?: boolean; upTo?: number } = {}): QuestionGroup[] =>
+  followUpsWithParents(groupQuestions(trackers, opts), activeQuestions(trackers));
+
+const groupQuestions = (trackers: Tracker[], opts: { together?: boolean; upTo?: number } = {}): QuestionGroup[] => {
   const act = activeQuestions(trackers);
   const door = getDoorState();
   const byIsland = new Map<IslandId, Tracker[]>();
@@ -282,15 +285,18 @@ export const dayParts = (trackers: Tracker[], date: string): string[][] => {
 export const countedDays = (trackers: Tracker[], entries: TrackerEntry[], today = isoLocal(new Date())): string[] => {
   const groups = questionGroups(trackers);
   const ids = new Set(activeQuestions(trackers).map((t) => t.id));
-  const byDay = new Map<string, Set<string>>();
+  const byDay = new Map<string, Map<string, unknown>>();
   for (const e of entries) {
     if (!ids.has(e.trackerId) || e.date > today) continue;
-    if (!byDay.has(e.date)) byDay.set(e.date, new Set());
-    byDay.get(e.date)!.add(e.trackerId);
+    if (!byDay.has(e.date)) byDay.set(e.date, new Map());
+    byDay.get(e.date)!.set(e.trackerId, e.value);
   }
   const old = new Set(eveningDates(trackers, entries, today));
+  // a follow-up that wasn't needed that day ("On period days: …" on another day) is no gap in its step
+  const follow = new Set(trackers.filter((t) => askedAfter(t, trackers)).map((t) => t.id));
+  const done = (id: string, got: Map<string, unknown>) => got.has(id) || (follow.has(id) && followUpNotNeeded(trackers.find((t) => t.id === id)!, trackers, (p) => got.get(p)));
   return [...byDay.entries()]
-    .filter(([d, got]) => old.has(d) || (got.size >= Math.min(2, ids.size) && groups.some((g) => g.ids.every((id) => got.has(id)))))
+    .filter(([d, got]) => old.has(d) || (got.size >= Math.min(2, ids.size) && groups.some((g) => g.ids.every((id) => done(id, got)))))
     .map(([d]) => d)
     .sort();
 };
@@ -690,14 +696,56 @@ export const reportInOn = (trackers: Tracker[], entries: TrackerEntry[], day: Da
 
 // --- The model ----------------------------------------------------------------
 
-/** A follow-up question whose question wasn't answered "yes" that day: not asked, not counted. */
-export const followUpNotNeeded = (tr: Tracker, trackers: Tracker[], valueOf: (trackerId: string) => unknown): boolean => {
+/** The question a follow-up waits on, and the answer that brings it: "Heavy flow?" after a "yes" to "Period?", and a
+ *  try for a link's days ("On period days: drink about 2 litres") after that link's answer (her note, Dec 17 2026: the try
+ *  asked every evening «Сегодня был день, когда у тебя месячные? Если нет — отвечай «да». Если был: …» and a "yes" read
+ *  both ways; now it is asked only on those days, right after the question that says so, in plain words). */
+export const askedAfter = (tr: Tracker, trackers: Tracker[]): { parent: Tracker; yes: boolean } | null => {
   const id = templateIdOf(tr), pid = id ? FOLLOW_UPS[id] : undefined;
-  if (!pid) return false;
-  const parent = trackers.find((x) => !x.archived && templateIdOf(x) === pid);
-  if (!parent) return false;
-  const v = valueOf(parent.id);
-  return v !== undefined && v !== true;
+  if (pid) {
+    const parent = trackers.find((x) => !x.archived && templateIdOf(x) === pid);
+    return parent ? { parent, yes: true } : null;
+  }
+  if (!tr.id.endsWith("-test")) return null;
+  const scope = getExperiments().find((x) => x.trackerId === tr.id && x.scope)?.scope;
+  const parent = scope ? trackers.find((x) => !x.archived && x.id === scope.trackerId) : undefined;
+  return parent && scope ? { parent, yes: scope.yes } : null;
+};
+
+/** A follow-up whose question didn't get its answer that day: not asked, not counted. */
+export const followUpNotNeeded = (tr: Tracker, trackers: Tracker[], valueOf: (trackerId: string) => unknown): boolean => {
+  const a = askedAfter(tr, trackers);
+  if (!a) return false;
+  const v = valueOf(a.parent.id);
+  return v !== undefined && v !== a.yes;
+};
+
+/** Each follow-up right after the question it waits on (ids in their order; the rest stay where they are). */
+export const followUpsInPlace = (ids: string[], trackers: Tracker[]): string[] => {
+  const out = [...ids];
+  for (const id of ids) {
+    const tr = trackers.find((x) => x.id === id);
+    const a = tr ? askedAfter(tr, trackers) : null;
+    if (!a || !out.includes(a.parent.id)) continue;
+    out.splice(out.indexOf(id), 1);
+    out.splice(out.indexOf(a.parent.id) + 1, 0, id);
+  }
+  return out;
+};
+
+/** The steps with each follow-up moved into its question's step, right after it (a try for a link's days could sit on
+ *  another island's step, asked before the question that says whether today is such a day). */
+const followUpsWithParents = (groups: QuestionGroup[], trackers: Tracker[]): QuestionGroup[] => {
+  const pairs = trackers.map((t) => { const a = askedAfter(t, trackers); return a ? [t.id, a.parent.id] as const : null; }).filter((x): x is readonly [string, string] => !!x);
+  if (!pairs.length) return groups;
+  const gs = groups.map((g) => ({ ...g, ids: [...g.ids] }));
+  for (const [id, pid] of pairs) {
+    const to = gs.find((g) => g.ids.includes(pid));
+    if (!to || !gs.some((g) => g.ids.includes(id))) continue;
+    for (const g of gs) { const i = g.ids.indexOf(id); if (i >= 0) g.ids.splice(i, 1); }
+    to.ids.splice(to.ids.indexOf(pid) + 1, 0, id);
+  }
+  return gs.filter((g) => g.ids.length > 0);
 };
 
 export const pathModel = (trackers: Tracker[], entries: TrackerEntry[], now = new Date()): PathModel => {
@@ -784,7 +832,8 @@ export const pathModel = (trackers: Tracker[], entries: TrackerEntry[], now = ne
   const mergeState = readMerge(today);
   for (const id of addedIds) if (!mergeState.in.includes(id) && !mergeState.out.includes(id)) (mainStarted ? mergeState.out : mergeState.in).push(id);
   saveMerge(today, mergeState);
-  const ownStep = addedIds.filter((id) => !mergeState.in.includes(id));
+  // a follow-up added today (a try for a link's days) always joins its question's step, right after it (Dec 17 2026)
+  const ownStep = addedIds.filter((id) => !mergeState.in.includes(id) && !askedAfter(byId.get(id)!, trackers));
   const addedSet = new Set(ownStep);
   let leftToday = ownStep.filter((id) => !answeredToday.has(id)).length;
   for (const g of questionGroups(trackers.filter((t) => !addedSet.has(t.id)), { together: week === 0, upTo: ONE_STEP_UP_TO })) {

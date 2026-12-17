@@ -153,10 +153,13 @@ export const FindingsView = ({
   // links about the same thing sit on one card (Nov 13 2026, her note on the long "two things" sentences: «что это
   // за сочинения внизу?»): the strongest is the card's sentence, the others are short rows under it, "Also with it".
   // Grouped by what the sentence is about (the second answer), strongest first; the order of groups is the links' own.
+  // Since Dec 17 2026 every link is a card of its own (her note: «стресс — голова болит» showed under the Mind & mood
+  // filter but not in All, where it hid on the headache card behind "and 1 more link with it"); links about the same
+  // thing still stand next to each other, strongest first.
   const groups = useMemo(() => {
     const m = new Map<string, CorrelationResult[]>();
     findings.forEach((c, i) => { const r = routes[i]; const k = `${r.second}|${r.secondYes}`; const g = m.get(k); if (g) g.push(c); else m.set(k, [c]); });
-    return [...m.values()];
+    return [...m.values()].flat().map((c) => [c]);
   }, [findings, routes]);
   const notIt = useMemo(() => (focusIds ? [] : notItFindings(trackers, entries, (id) => { const f = findTemplate(id); return !!f && !f.template.quiet && !f.template.sensitive && !f.template.askOnly; }, pairs)), [trackers, entries, pairs, focusIds]);
   const [allShown, setAllShown] = useState(false);
@@ -220,13 +223,12 @@ export const FindingsView = ({
     );
   }
 
-  // eight cards, the rest under "More links" (every link worth showing is kept, her topics first); a card holds every
-  // link about its thing
+  // eight cards, the rest under "More links" (every link worth showing is kept, her topics first); one link a card
   const SHOWN = 8;
   // the strongest one first and large; then a chain, then the rest
   const shown = allShown ? groups : groups.slice(0, SHOWN);
   const card = (g: CorrelationResult[], hero: boolean, deck = false) => (
-    <GroupCard key={`${routeOf(g[0]).second}-${routeOf(g[0]).secondYes}`} links={g} hero={hero} of={of} entries={entries} tracked={tracked} deck={deck} open={hero && openFirst} />
+    <GroupCard key={pairOf(g[0])} links={g} hero={hero} of={of} entries={entries} tracked={tracked} deck={deck} open={hero && openFirst} />
   );
   // one finding on the screen, the next one peeks in, swipe sideways (her idea, Nov 13 2026: «может, это будут как
   // карточки, которые можно перелистывать? или список давать как опцию»); the list stays one tap away

@@ -38,6 +38,9 @@ export interface Experiment {
   link?: string;
   /** "HH:MM": a daily reminder until the try ends (board 65, Nov 6 2026) */
   remind?: string;
+  /** days answered with the try's own "nothing to do" answer ("No urge today"): saved as a "yes", as before; kept so
+   *  the day shows that answer again (Dec 17 2026) */
+  none?: string[];
   /** a weekly goal for the question itself ("3 workouts a week", Nov 8 2026): no new
    *  question, the test watches the one she has (trackerId) */
   same?: boolean;
@@ -376,6 +379,22 @@ export const currentExperiment = (): Experiment | null => getExperiments().find(
 /** Every test running now: one per island (Nov 7 2026: two changes for the same island at once and
  *  you couldn't tell which helped; different islands run side by side). */
 export const runningExperiments = (): Experiment[] => getExperiments().filter((x) => !x.reviewed);
+/** A try's "nothing to do today" answer ("No urge today", src/lib/testWords.ts noOccasionLabel) on that day, or not
+ *  (her note, Dec 17 2026: «Если нет — отвечай «да»… что это за вопрос?»: the rule is a button now). */
+export const setNoOccasion = (trackerId: string, date: string, on: boolean) => {
+  let changed = false;
+  const next = getExperiments().map((x) => {
+    if (x.trackerId !== trackerId || (x.none ?? []).includes(date) === on) return x;
+    changed = true;
+    const none = on ? [...(x.none ?? []), date].sort() : (x.none ?? []).filter((d) => d !== date);
+    const rest = { ...x };
+    delete rest.none;
+    return none.length ? { ...rest, none } : rest;
+  });
+  if (changed) save(next);
+};
+export const noOccasionOn = (trackerId: string, date: string): boolean =>
+  getExperiments().some((x) => x.trackerId === trackerId && (x.none ?? []).includes(date));
 /** A link's name for a try started from it: its two questions, in a fixed order. */
 export const linkKey = (a: string, b: string) => [a, b].sort().join("|");
 /** The try started from this link that is still running (the link's card shows it instead of "What to try"). */

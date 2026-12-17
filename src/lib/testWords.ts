@@ -59,6 +59,17 @@ export const testNameOf = (change: string): string => {
   return localizeTrackerAdvice(change.trim());
 };
 
+/** A try's answer for a day with nothing to do ("No urge today", "No nap today"): only for the steps that happen on
+ *  some days (their idea has `none`). It used to be a rule inside the question ("No urge today counts as yes. …",
+ *  «Если не тянуло, отвечай «да». …»; her note, Dec 17 2026: «что это за вопрос?»); it is a button now. */
+export const noOccasionLabel = (tr: Tracker): string | null => {
+  if (!tr.id.endsWith("-test")) return null;
+  const x = getExperiments().find((e) => e.trackerId === tr.id);
+  const k = ideaOf(x?.change ?? tr.title) ?? ideaOf(tr.title);
+  const key = k ? `experiment.idea.${k}.none` : null;
+  return key && i18n.exists(key) ? i18n.t(key) : null;
+};
+
 /** The evening question for a plan: the idea's own question; a weekly goal asks its own question
  *  ("Did you do a real workout?"); else "Did you do this: “…”?" */
 export const testQuestionOf = (change: string): string => {

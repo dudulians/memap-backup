@@ -17,6 +17,9 @@ import { getLanguage } from "@/lib/i18n";
 import { getNotes, type Note } from "@/lib/notes";
 import { haptics } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
+import { askedAfter, followUpNotNeeded, followUpsInPlace } from "@/lib/pathSteps";
+import { noOccasionOn, setNoOccasion } from "@/lib/experiments";
+import { noOccasionLabel } from "@/lib/testWords";
 
 /** an ISO day n days later (or earlier) */
 const shift = (iso: string, n: number) => {
@@ -58,17 +61,29 @@ export const DaySheet = ({ date, ids, trackers, entries, onSet, onClose, walk, o
   const [mine, setMine] = useState<Record<string, boolean>>({});
   useEffect(() => { setMine({}); }, [date]);
   const answer = (id: string) => (id in mine ? mine[id] : entries.find((e) => e.trackerId === id && e.date === date)?.value);
+  // a try's "nothing to do" that day ("No urge today"): saved as a "yes", shown as its own answer
+  const [noneMine, setNoneMine] = useState<Record<string, boolean>>({});
+  useEffect(() => { setNoneMine({}); }, [date]);
+  const isNone = (id: string) => (id in noneMine ? noneMine[id] : !!date && noOccasionOn(id, date));
+  // a follow-up right after its question, and only when that day's answer asks it ("On period days: …", Dec 17 2026)
+  const shownList = followUpsInPlace(list.map((tr) => tr.id), trackers).map((id) => list.find((tr) => tr.id === id)!)
+    .filter((tr) => !followUpNotNeeded(tr, trackers, (pid) => answer(pid)));
   // the same way the path names a day
   const title = date ? (() => {
     const s = new Date(date + "T00:00:00").toLocaleDateString(ru ? "ru-RU" : "en-US", { weekday: "long", day: "numeric", month: "long", year: walk && date.slice(0, 4) !== String(new Date().getFullYear()) ? "numeric" : undefined });
     return s.charAt(0).toUpperCase() + s.slice(1);
   })() : "";
-  const set = (id: string, v: boolean) => {
+  const set = (id: string, v: boolean, none = false) => {
     if (!date) return;
-    if (answer(id) === v) return;
+    if (answer(id) === v && isNone(id) === none) return;
     haptics.tap();
+    if (none || isNone(id)) { setNoneMine((m) => ({ ...m, [id]: none })); setNoOccasion(id, date, none); }
+    if (answer(id) === v) return;
+    // its follow-ups this answer no longer asks lose their answer for the day ("No" to "Period?" after "On period
+    // days: drank 2 litres?" was answered)
+    const drop = trackers.filter((tr) => { const a = askedAfter(tr, trackers); return a?.parent.id === id && a.yes !== v && answer(tr.id) !== undefined; }).map((tr) => tr.id);
     setMine((m) => ({ ...m, [id]: v }));
-    requestAnimationFrame(() => { window.setTimeout(() => { startTransition(() => { onSet(id, date, v); }); }, 0); });
+    requestAnimationFrame(() => { window.setTimeout(() => { startTransition(() => { onSet(id, date, v); drop.forEach((d) => { onSet(d, date, null); setNoOccasion(d, date, false); }); }); }, 0); });
   };
   const go = (to: string) => { haptics.tap(); onDay?.(to); };
   const canBack = !!walk && !!date && date > walk.from;
@@ -80,19 +95,28 @@ export const DaySheet = ({ date, ids, trackers, entries, onSet, onClose, walk, o
         <h2 className="pr-10 pt-1 text-ms-title font-bold tracking-tight">{title}</h2>
         <p data-day-line className="pb-3 text-ms-main font-semibold text-muted-foreground">{t(walk ? "day.remember" : "day.tapToChange")}</p>
         <div className="space-y-2.5">
-          {list.map((tr) => {
-            const v = answer(tr.id);
+          {shownList.map((tr) => {
+            const v = answer(tr.id), none = isNone(tr.id), noneText = noOccasionLabel(tr);
             return (
               <div key={tr.id} className="surface rounded-[20px] px-4 py-3">
                 <p className="text-ms-main font-semibold leading-snug">{cardQuestion(tr)}</p>
                 <div className="seg mt-2.5 w-full" role="group" aria-label={cardQuestion(tr)}>
                   {[true, false].map((val) => (
-                    <button key={String(val)} type="button" aria-pressed={v === val} onClick={() => set(tr.id, val)}
-                      className={cn("chip min-w-0 flex-1", v === val && "is-on")}>
+                    <button key={String(val)} type="button" aria-pressed={v === val && !none} onClick={() => set(tr.id, val)}
+                      className={cn("chip min-w-0 flex-1", v === val && !none && "is-on")}>
                       {val ? t("common.yes") : t("common.no")}
                     </button>
                   ))}
                 </div>
+                {/* a day with nothing to do: the same switch look as Yes / No, one wide choice under them */}
+                {noneText && (
+                  <div className="seg mt-2 w-full">
+                    <button type="button" data-no-occasion aria-pressed={none && v === true} onClick={() => set(tr.id, true, true)}
+                      className={cn("chip min-w-0 flex-1", none && v === true && "is-on")}>
+                      {noneText}
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })}

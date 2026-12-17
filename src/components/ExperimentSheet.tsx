@@ -94,7 +94,8 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
   const when = scopeQ ? answerClause(t, scopeQ, scopeYes, "cause") : "";
   const lowFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
   const scopedChange = (k: string) => t("experiment.onDays", { when, change: lowFirst(t(`experiment.idea.${k}.change`)) });
-  const scopedQ = (k: string) => t("experiment.onDaysQ", { when, q: t(`experiment.idea.${k}.q`) });
+  // asked only on those days, right after the question that says so (pathSteps askedAfter): the step's own question
+  const scopedQ = (k: string) => t(`experiment.idea.${k}.q`);
   const source = from ? trackers.find((x) => x.id === from.trackerId) : undefined;
   const goal = idea === PLAN && source ? goalOf(source) : null;
   const scopedIdea = idea && idea.startsWith(SCOPED) ? idea.slice(SCOPED.length) : null;
@@ -272,9 +273,9 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
             )}
             <div className="mt-auto pt-8">
               {question ? (
-                // what MeMap will ask every evening, before it starts
+                // what MeMap will ask every evening (a change on a link's days: only on those days), before it starts
                 <div className="mb-4 text-center">
-                  <KindTag kind="question" extra={t(night && !watch ? "kind.nextEvening" : !watch && !goal && startedAfterAnswers ? "kind.fromTomorrow" : "kind.everyEvening")} className="justify-center" />
+                  <KindTag kind="question" extra={t(scopedIdea && scopeQ ? "kind.onThoseDays" : night && !watch ? "kind.nextEvening" : !watch && !goal && startedAfterAnswers ? "kind.fromTomorrow" : "kind.everyEvening")} className="justify-center" />
                   <p className="mt-0.5 text-ms-main font-bold leading-snug">{question}</p>
                   {goal && <p className="mt-1 text-ms-main font-bold text-[hsl(var(--coin-teal))]">{t("experiment.goal", { count: goal })}</p>}
                   {bedHours && (
