@@ -401,7 +401,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
         <div className="absolute inset-0 z-0" data-tour="world">
           <PlanetGlobe sky={false} below quietHint={worldTip} islands={islands} routes={routes} avatar={avatarPic} lit={lit} main={mainIsland} days={dayCount} treasures={treasures} garden={garden} innerSigns={innerSigns} onOpen={setOpen}
             onLink={(a, b) => setLink(routes.find((r) => (r.a === a && r.b === b) || (r.a === b && r.b === a)) ?? null)}
-            paused={!!open || !!only || newOpen || !!editor || !!testFor || !!trying || !!linkTry || !!link || !!thing} onNewIsland={() => setNewOpen(true)} onShare={islands.some((i) => i.trackerIds.length > 0) ? () => setShareOpen(true) : undefined} />
+            paused={!!open || !!only || newOpen || !!editor || !!testFor || !!trying || !!linkTry || !!link || !!thing} onNewIsland={() => setNewOpen(true)} onNewQuestion={() => window.dispatchEvent(new CustomEvent("memap-add-question"))} onShare={islands.some((i) => i.trackerIds.length > 0) ? () => setShareOpen(true) : undefined} />
         </div>
       )}
 

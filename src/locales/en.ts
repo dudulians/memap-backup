@@ -1208,6 +1208,10 @@ const en = {
     shaping: "still taking shape",
   },
   map: {
+    // "+ Add" on the World: a question or an island (Dec 19 2026)
+    add: "Add",
+    addQuestion: "Question",
+    addIsland: "Island",
     share: "Share",
     shareReport: "PDF of your days to show someone",
     shareReportLine: "Your days, links and what you tried",

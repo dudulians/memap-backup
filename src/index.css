@@ -2686,6 +2686,11 @@ html.touring .glow-hint::after { display: none; }
 html.touring [data-world-ready], html.touring [data-today-next] { display: none; }
 /* the globe's own buttons (New island, + −, where am I, Share): see-through by day; by night the World tiles' own dark
    (her note, Nov 15 2026: the milky see-through ones looked out of place on the night globe) */
+.add-choice { opacity: 0; transform: translateY(8px) scale(.96); pointer-events: none; transition: opacity .16s ease-out, transform .2s cubic-bezier(.2, .8, .2, 1); }
+.add-choice.is-open { opacity: 1; transform: none; pointer-events: auto; }
+/* the choices stand over islands and their names: nearly solid, so the words read */
+html:not([data-theme="aurora"]) .add-choice.globe-btn { background: rgba(255, 255, 255, .94); }
+@media (prefers-reduced-motion: reduce) { .add-choice { transform: none; transition: opacity .12s linear; } }
 .globe-btn { background: rgba(255, 255, 255, .55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 18px -10px rgba(16, 42, 56, .45); }
 html[data-theme="aurora"] .globe-btn { background: hsl(var(--surface) / .9); border: 1px solid hsl(0 0% 100% / .08); box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .6); }
 html.touring .map-sea *, html.touring .path-box * { animation-play-state: paused !important; }

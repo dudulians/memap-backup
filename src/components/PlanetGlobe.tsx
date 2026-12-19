@@ -11,7 +11,7 @@
 // - calm motion: drag 1:1, a short glide, no spinning on its own.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CloudLightning, CloudSun, Link2, LocateFixed, Minus, Plus, Sun, Share2 } from "lucide-react";
+import { CloudLightning, CloudSun, Link2, LocateFixed, MessageCircleQuestion, Minus, Plus, Sun, Share2, TreePalm } from "lucide-react";
 import { Island, IslandId, Route, islandName, isNightMap, mapPic } from "@/lib/islands";
 import { haptics } from "@/lib/haptics";
 import { standAt, standsOn } from "@/lib/islandSpots";
@@ -144,7 +144,7 @@ void main(){
 const WEATHER_ICON = { storm: CloudLightning, clouds: CloudSun, sun: Sun } as const;
 const WEATHER_COLOR = { storm: "#7D8CC4", clouds: "#7D9CC8", sun: "#E8A93A" } as const;
 
-export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, treasures, garden, paused = false, sky = true, main = null, inner, innerSigns, below = false, decor = false, quietHint = false, labels, onShare, onOpen, onNewIsland, onLink, onInner }: {
+export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, treasures, garden, paused = false, sky = true, main = null, inner, innerSigns, below = false, decor = false, quietHint = false, labels, onShare, onOpen, onNewIsland, onNewQuestion, onLink, onInner }: {
   islands: Island[]; routes: Route[]; avatar?: string | null;
   /** another tip is on screen: the "turn me" line waits (Nov 8 2026) */
   quietHint?: boolean;
@@ -175,6 +175,8 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
   paused?: boolean;
   onOpen: (id: IslandId) => void;
   onNewIsland?: () => void;
+  /** "+ Add" → Question: the add-a-question sheet (with onNewIsland it is one button for both) */
+  onNewQuestion?: () => void;
   /** "Share": the report and the picture of the world */
   onShare?: () => void;
   /** a dotted route (or its sign) tapped: the link card */
@@ -200,6 +202,8 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
   const setHint = (v: boolean) => { setHintState(v); if (!v) { try { localStorage.setItem("memap_globe_turned", "1"); } catch { /* shows again */ } } };
   const [away, setAway] = useState(false);
   const [note, setNote] = useState(false);
+  // "+ Add" open: Question and Island stand above it
+  const [adding, setAdding] = useState(false);
   const [on, setOn] = useState<string | null>(null);
 
   // Her islands on a ring around the boat; linked pairs side by side, so their wake is short.
@@ -873,7 +877,31 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
       )}
       {/* a new island, always at hand (on the flat map it was a tile); half see-through, so it is quieter than the
           islands (her note, Nov 15 2026: «сейчас ярче остальных») */}
-      {onNewIsland && !decor && (
+      {/* one "+ Add" for both a question and an island (her idea, Dec 19 2026: adding a question had no place of its
+          own here, only "New island"); tapped, the two choices rise above it, a tap anywhere else folds them */}
+      {onNewIsland && onNewQuestion && !decor && (
+        <>
+          {adding && <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => setAdding(false)} className="absolute inset-0 z-[5] cursor-default" />}
+          <div className="absolute left-4 z-[6] flex flex-col items-start gap-2" style={{ bottom: "calc(7.5rem + env(safe-area-inset-bottom, 0px))" }}>
+            {([
+              { key: "question", icon: MessageCircleQuestion, label: t("map.addQuestion"), act: onNewQuestion },
+              { key: "island", icon: TreePalm, label: t("map.addIsland"), act: onNewIsland },
+            ] as const).map((c, i) => (
+              <button key={c.key} type="button" data-add-choice={c.key} tabIndex={adding ? 0 : -1} aria-hidden={!adding}
+                onClick={() => { haptics.tap(); setAdding(false); c.act(); }}
+                className={`add-choice flex h-12 items-center gap-2 rounded-full globe-btn pl-3.5 pr-5 text-ms-main font-bold text-foreground${adding ? " is-open" : ""}`}
+                style={{ transitionDelay: adding ? `${(1 - i) * 35}ms` : "0ms" }}>
+                <c.icon className="h-5 w-5 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />{c.label}
+              </button>
+            ))}
+            <button type="button" data-new-island aria-expanded={adding} onClick={() => { haptics.tap(); setAdding((v) => !v); }}
+              className="flex h-11 items-center gap-1.5 rounded-full globe-btn pl-3 pr-4 text-ms-main font-bold text-foreground/85">
+              <Plus className={`h-5 w-5 text-[hsl(var(--coin-teal))] transition-transform duration-200 ease-out${adding ? " rotate-45" : ""}`} strokeWidth={2.6} />{t("map.add")}
+            </button>
+          </div>
+        </>
+      )}
+      {onNewIsland && !onNewQuestion && !decor && (
         <div className="absolute left-4 z-[5] flex items-center gap-2" style={{ bottom: "calc(7.5rem + env(safe-area-inset-bottom, 0px))" }}>
           <button type="button" data-new-island onClick={() => { haptics.tap(); onNewIsland(); }}
             className="flex h-11 items-center gap-1.5 rounded-full globe-btn pl-3 pr-4 text-ms-main font-bold text-foreground/85">

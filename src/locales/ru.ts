@@ -1379,6 +1379,9 @@ const ru: Translation = {
     shaping: "мир складывается",
   },
   map: {
+    add: "Добавить",
+    addQuestion: "Вопрос",
+    addIsland: "Остров",
     share: "Поделиться",
     shareReport: "PDF твоих дней — показать кому-то",
     shareReportLine: "Твои дни, связи и что ты пробуешь",
