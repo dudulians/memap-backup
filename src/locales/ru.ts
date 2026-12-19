@@ -2247,7 +2247,7 @@ const ru: Translation = {
     emptyTitle: "Пока нет вопросов",
     emptyHint: "Добавь первый — и сможешь свайпать ответы за день за секунды.",
     addFirst: "Добавить первый вопрос",
-    addNew: "Новый вопрос",
+    addNew: "Добавить вопрос",
     myQuestions: "Мои вопросы",
     answerYesterday: "Ответить за вчера",
     answerTonight_one: "Ответить на {{count}} вопрос",

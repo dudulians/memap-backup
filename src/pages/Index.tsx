@@ -513,6 +513,7 @@ const Index = () => {
       <SettingsModal
         open={settingsModalOpen}
         onClose={() => setSettingsModalOpen(false)}
+        onAddQuestion={() => { setSettingsModalOpen(false); window.setTimeout(() => setAddModalOpen(true), 250); }}
         onStartTour={() => {
           setSettingsModalOpen(false);
           setTourOpen(true);

@@ -23,7 +23,7 @@ import {
   type DemoPackId,
 } from "@/lib/demoDataGenerator";
 import { Tracker, TrackerEntry } from "@/types/tracker";
-import { Trash2, Download, Volume2, HelpCircle, FileSpreadsheet, Upload, Lock, Sparkles, ChevronLeft, ChevronRight, Database, FlaskConical, Mail, FileText, Star, Check } from "lucide-react";
+import { Plus, Trash2, Download, Volume2, HelpCircle, FileSpreadsheet, Upload, Lock, Sparkles, ChevronLeft, ChevronRight, Database, FlaskConical, Mail, FileText, Star, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TimePickerField } from "@/components/TimePickerField";
 import { getTrackerIcon } from "@/lib/categoryHelpers";
@@ -57,6 +57,8 @@ interface SettingsModalProps {
   onStartTour?: () => void;
   /** Help → Show app tour: the tour of Today and World (not the onboarding) */
   onAppTour?: () => void;
+  /** My questions → Add a question: Settings closes and the add sheet opens */
+  onAddQuestion?: () => void;
 }
 
 interface SessionSettings {
@@ -120,7 +122,7 @@ const saveSessionSettings = (settings: SessionSettings) => {
   localStorage.setItem(SESSION_SETTINGS_KEY, JSON.stringify(settings));
 };
 
-export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: SettingsModalProps) => {
+export const SettingsModal = ({ open, onClose, onStartTour, onAppTour, onAddQuestion }: SettingsModalProps) => {
   useScreen("settings", open);
   const [notificationSettings, setNotificationSettings] = useState(getNotificationSettings());
   const [sessionSettings, setSessionSettings] = useState(getSessionSettings());
@@ -1076,6 +1078,11 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour }: Setting
                 carousel itself. */}
             {screen === "trackers" && (
               <div className="space-y-4">
+                {onAddQuestion && (
+                  <button type="button" onClick={() => { haptics.tap(); onAddQuestion(); }} className="raised-btn is-small w-full justify-center">
+                    <Plus className="h-5 w-5" strokeWidth={2.6} /> {t("today.addNew")}
+                  </button>
+                )}
                 {trackers.length > 0 ? (
                   <div className={card}>
                     {trackers.map((tracker) => (

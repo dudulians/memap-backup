@@ -8,7 +8,7 @@ import { useScreen } from "@/lib/analytics";
 import { TipCard } from "./Tips";
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, CircleUser, Compass, ListChecks, Settings, Share2, Stethoscope, type LucideProps } from "lucide-react";
+import { ChevronRight, CircleUser, Compass, ListChecks, Plus, Settings, Share2, Stethoscope, type LucideProps } from "lucide-react";
 import { HowItWorksSheet } from "@/components/HowItWorksSheet";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { AvatarPicker } from "@/components/AvatarPicker";
@@ -104,6 +104,9 @@ export const YouSheet = ({ open, onClose, onQuestions, onSettings, onAddQuestion
           {/* shrink-0: in the scrolling column an overflow-hidden box would squash to nothing */}
           <div className="surface shrink-0 overflow-hidden rounded-[20px]">
             <Row icon={ListChecks} label={data ? `${t("today.myQuestions")} · ${questions}` : t("today.myQuestions")} onClick={onQuestions} />
+            {/* adding a question without an island or a suggestion (her note, Dec 19 2026) */}
+            <div className="ml-[66px] h-px bg-foreground/[0.07]" />
+            <Row icon={Plus} label={t("today.addNew")} onClick={onAddQuestion} />
             {/* the report and "Share my world" moved to the World's Share button (Nov 13 2026: the avatar had become a
                 drawer for everything) */}
             <div className="ml-[66px] h-px bg-foreground/[0.07]" />

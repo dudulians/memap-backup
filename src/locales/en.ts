@@ -1976,7 +1976,7 @@ const en = {
     emptyTitle: "No questions yet",
     emptyHint: "Add your first question — then you'll be able to swipe through your day in seconds.",
     addFirst: "Add my first question",
-    addNew: "Add question",
+    addNew: "Add a question",
     myQuestions: "My questions",
     answerYesterday: "Answer for yesterday",
     answerTonight_one: "Answer tonight's question",

@@ -1165,23 +1165,23 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
               </button>
             )}
             {regularTrackers.length + playTrackers.length > 0 && (
-              <div className="flex items-center gap-3 pt-1">
-                <h2 className="flex-1 min-w-0 text-ms-title font-bold leading-tight tracking-tight">
+              <div className="space-y-4 pt-1">
+                <h2 className="text-ms-title font-bold leading-tight tracking-tight">
                   {t("today.myQuestions")} <span className="font-semibold text-muted-foreground tabular-nums">{regularTrackers.length + playTrackers.length}</span>
                 </h2>
-                {/* Adding stays visible without opening the list (phone
-                    testing: "couldn't see where to add a question"). */}
+                {/* Adding says its name in words, right under the title (her note, Dec 19 2026: a bare "+" did not read
+                    as "add a question"; the island and the suggestions were the only ways she found) */}
                 <button
                   type="button"
                   data-coachmark="add-button"
                   onClick={() => {
+                    haptics.tap();
                     markTrackerAdded();
                     setAddTrackerModalOpen(true);
                   }}
-                  aria-label={t("today.addNew")}
-                  className="raised-btn is-icon shrink-0"
+                  className="raised-btn is-small w-full justify-center"
                 >
-                  <Plus className="h-5 w-5" strokeWidth={2.6} />
+                  <Plus className="h-5 w-5" strokeWidth={2.6} /> {t("today.addNew")}
                 </button>
               </div>
             )}
