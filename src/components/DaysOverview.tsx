@@ -6,7 +6,7 @@
 // line runs as a wave), then settles on her real days. Tap opens the full
 // one. Reduce Motion: the real state at once.
 // Nov 3 2026 (her brief): about 12% more compact, less empty space.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Tracker, TrackerEntry } from "@/types/tracker";
 import { getDoorState, isoLocal } from "@/lib/doors";
@@ -45,6 +45,9 @@ const ease = (k: number) => 1 - Math.pow(1 - k, 3);
 
 /** The 4 parts of the app as a light row over the map (her pick, Nov 6 2026,
  *  board 76 A): My days (calendar + chart) · Links · When to act · What helps. */
+/** the words on the four tiles, to know when they changed */
+const spansText = (el: HTMLElement) => [...el.querySelectorAll("[data-tile-words]")].map((s) => s.textContent).join("|");
+
 export const DaysOverview = ({ trackers, entries, onOpen, links = 0, onHelps }: {
   trackers: Tracker[];
   entries: TrackerEntry[];
@@ -149,11 +152,40 @@ export const DaysOverview = ({ trackers, entries, onOpen, links = 0, onHelps }: 
   const glowOf = (p: GlowPart) => (glows(p, answered) ? " glow-hint" : "");
   const card = "surface flex min-w-0 flex-1 flex-col items-start rounded-[16px] px-2 pb-2 pt-1.5 text-left active:scale-[0.97] transition-transform";
   const open = (s: "overview" | "trends" | "signals" | "findings") => { haptics.tap(); markGlowSeen(s === "trends" ? "overview" : s); onOpen(s); };
-  const head = (k: string) => <span className="line-clamp-2 min-h-[30px] text-ms-small font-bold leading-[1.2]">{t(k)}</span>;
-  const sub = (s: string) => <span className="mt-0.5 line-clamp-3 w-full text-ms-small font-semibold leading-[1.2] text-muted-foreground [hyphens:auto]">{s}</span>;
+  // Four in a row, unless a word cannot fit a quarter of the row: then two by two, so every word stays whole (her note,
+  // Dec 19 2026: in Russian "действовать", "последние", "изменение" were cut on every iPhone but the largest)
+  const tilesRef = useRef<HTMLDivElement>(null);
+  const [two, setTwo] = useState(false);
+  const words = useRef("");
+  useLayoutEffect(() => {
+    const el = tilesRef.current;
+    if (!el) return;
+    const check = () => {
+      const ctx = document.createElement("canvas").getContext("2d");
+      const spans = [...el.querySelectorAll<HTMLElement>("[data-tile-words]")];
+      if (!ctx || !spans.length) return;
+      // a quarter of the row (px-4 on both sides, three 6px gaps), less the card's own 8px on each side
+      const inner = (el.clientWidth - 32 - 18) / 4 - 16;
+      let widest = 0;
+      for (const s of spans) {
+        const cs = getComputedStyle(s);
+        ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        for (const w of (s.textContent ?? "").split(/\s+/)) widest = Math.max(widest, ctx.measureText(w).width);
+      }
+      setTwo(widest > inner);
+    };
+    const now = spansText(el);
+    if (now !== words.current) { words.current = now; check(); }
+    void document.fonts?.ready.then(check);
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+  const head = (k: string) => <span data-tile-words className={cn("line-clamp-2 text-ms-small font-bold leading-[1.2]", !two && "min-h-[30px]")}>{t(k)}</span>;
+  const sub = (s: string) => <span data-tile-words className="mt-0.5 line-clamp-3 w-full text-ms-small font-semibold leading-[1.2] text-muted-foreground">{s}</span>;
 
   return (
-    <div data-world-tiles className="flex gap-1.5 px-4">
+    <div ref={tilesRef} data-world-tiles data-two={two || undefined} className={two ? "grid grid-cols-2 gap-1.5 px-4" : "flex gap-1.5 px-4"}>
       <button type="button" className={card + glowOf("overview")} onClick={() => open("overview")} data-tour="calendar">
         {head("world4.myDays")}
         <span className="mt-1 grid grid-cols-7 gap-[2.5px]" aria-hidden="true">

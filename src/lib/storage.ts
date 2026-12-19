@@ -561,6 +561,9 @@ const readList = <T,>(key: string): T[] => {
   }
 };
 
+/** The questions right now, without waiting: for words worked out while drawing (testWords scopedNameOf). */
+export const getTrackersNow = (): Tracker[] => readList<Tracker>(TRACKERS_KEY);
+
 export const getTrackers = (): Promise<Tracker[]> => {
   return Promise.resolve().then(() => readList<Tracker>(TRACKERS_KEY));
 };

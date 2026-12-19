@@ -2428,6 +2428,11 @@ const ru: Translation = {
     noMatchHint: "Ничего не нашлось. Попробуй другие слова или переключись на «Свой».",
     add: "Добавить",
     addAria: "Добавить {{title}}",
+    doneTitle: "Вопрос добавлен",
+    onIsland: "На острове: {{island}}",
+    inToday: "Придёт в «Сегодня» уже сегодня",
+    addedLine: "На острове: {{island}} · придёт в «Сегодня» уже сегодня",
+    seeOnIsland: "Показать на острове",
     scrollToTop: "Наверх",
 
     customHeader: "Создай свой вопрос",

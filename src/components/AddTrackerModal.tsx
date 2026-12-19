@@ -15,7 +15,8 @@ import {
   localizeGroupTitle,
   localizeTrackerTheme,
 } from "@/lib/trackerLocalize";
-import { asQuestion, templateQuestion } from "@/lib/cardText";
+import { asQuestion, cardQuestion, templateQuestion } from "@/lib/cardText";
+import { islandDef, islandName, islandOf, mapPic, type IslandId } from "@/lib/islands";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -26,7 +27,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getCategoryColor } from "@/lib/categoryHelpers";
 import { LIFE_STREAMS } from "@/lib/lifeStreams";
 import { matchTemplateIdByTitle } from "@/lib/relatedQuestions";
-import { Search, Plus, X, Check, ArrowUp, ArrowLeft, ChevronDown } from "lucide-react";
+import { Search, Plus, X, Check, ArrowUp, ArrowLeft, ChevronDown, CalendarDays } from "lucide-react";
 import { DuplicateTrackerDialog } from "./DuplicateTrackerDialog";
 import { uuid } from "@/lib/uuid";
 import { useTranslation } from "react-i18next";
@@ -170,7 +171,9 @@ export const AddTrackerModal = ({
   // second tap takes it back (her note: "должна иметь возможность обратно
   // отжать"). Which question each one made, to undo exactly that.
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
-  const addedMade = useRef(new Map<string, { id: string; restored: boolean }>());
+  const addedMade = useRef(new Map<string, { id: string; restored: boolean; island: IslandId }>());
+  // the question she wrote herself, just saved: the sheet says where it lives and when it is asked (Dec 19 2026)
+  const [done, setDone] = useState<Tracker | null>(null);
   // Library questions she already has: a quiet tick, never a duplicate window.
   const [existingIds, setExistingIds] = useState<Set<string>>(new Set());
   useEffect(() => {
@@ -230,6 +233,7 @@ export const AddTrackerModal = ({
       setMoreOpen(false);
       setAddedIds(new Set());
       addedMade.current.clear();
+      setDone(null);
       setTitleAutocompleteOpen(false);
       setQuestionAutocompleteOpen(false);
     }
@@ -431,7 +435,7 @@ export const AddTrackerModal = ({
         const all = await getTrackers();
         await saveTrackers(all.map((x) => (x.id === dup.tracker.id ? { ...x, archived: false } : x)));
         onTrackerAdded();
-        return { id: dup.tracker.id, restored: true };
+        return { id: dup.tracker.id, restored: true, island: islandOf(dup.tracker) };
       }
       setExistingIds((prev) => new Set(prev).add(template.id));
       return null;
@@ -454,7 +458,7 @@ export const AddTrackerModal = ({
     };
 
     await createTrackerDirectly(newTracker);
-    return { id: newTracker.id, restored: false };
+    return { id: newTracker.id, restored: false, island: islandOf(newTracker) };
   };
 
   /** Tap a library question: add it; tap again: take it back. */
@@ -573,9 +577,12 @@ export const AddTrackerModal = ({
     setWords({});
     setMoreOpen(false);
     onTrackerAdded();
-    // Custom-tracker creation is an explicit form submission, so close
-    // the modal afterwards. Template additions keep the modal open.
+    haptics.success();
+    setDone(newTracker);
+  };
+  const seeOnIsland = (island: IslandId) => {
     onClose();
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "patterns", island } })), 250);
   };
 
   const handleOpenExisting = () => {
@@ -590,6 +597,7 @@ export const AddTrackerModal = ({
     setDuplicateDialogOpen(false);
     if (pendingTracker) {
       await createTrackerDirectly(pendingTracker);
+      setDone(pendingTracker);
       setPendingTracker(null);
       setDuplicateTracker(null);
     }
@@ -694,6 +702,7 @@ export const AddTrackerModal = ({
           setPendingTracker(null);
           setDuplicateTracker(null);
           setDuplicateIsArchived(false);
+          onTrackerAdded();
           // Surface the restored tracker so caller can navigate.
           if (onNavigateToTracker) onNavigateToTracker(duplicateTracker);
           onClose();
@@ -736,13 +745,13 @@ export const AddTrackerModal = ({
           <div className="w-10 h-1.5 rounded-full bg-muted-foreground/30" />
         </div>
         <div className="flex items-center gap-2 px-5 pt-1 pb-3">
-          {mode === "custom" && (
+          {mode === "custom" && !done && (
             <Button variant="ghost" size="icon" onClick={() => setMode("templates")} className="-ml-2 rounded-full h-10 w-10" aria-label={t("common.back")}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
           )}
           <h2 className="flex-1 text-ms-title font-bold tracking-tight">
-            {mode === "custom" ? t("addTracker.ownTitle") : t("addTracker.title")}
+            {done ? t("addTracker.doneTitle") : mode === "custom" ? t("addTracker.ownTitle") : t("addTracker.title")}
           </h2>
           <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full h-10 w-10" aria-label={t("common.close")}>
             <X className="h-5 w-5" />
@@ -753,7 +762,36 @@ export const AddTrackerModal = ({
             horizontally would otherwise let the whole sheet pan sideways. */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto overflow-x-hidden px-5 pb-4 relative">
 
-        {mode === "templates" ? (
+        {done ? (() => {
+          const island = islandOf(done);
+          return (
+            <div data-add-done className="flex min-h-full flex-col gap-3 animate-fade-in">
+              <div className="flex items-center gap-3 pt-1">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--coin-teal))] text-white">
+                  <Check className="h-6 w-6" strokeWidth={2.8} />
+                </span>
+                <p className="min-w-0 flex-1 text-ms-lead font-bold leading-snug">{cardQuestion(done)}</p>
+              </div>
+              <div className="surface mt-2 overflow-hidden rounded-[20px]">
+                <div data-done-island className="flex items-center gap-3 px-4 py-3.5">
+                  <img src={mapPic("icon_" + islandDef(island).icon)} alt="" width={36} height={36} className="shrink-0" />
+                  <span className="text-ms-main font-semibold leading-snug">{t("addTracker.onIsland", { island: islandName(t, island) })}</span>
+                </div>
+                <div className="flex items-center gap-3 border-t border-foreground/[0.08] px-4 py-3.5">
+                  <span className="icon-dot h-9 w-9"><CalendarDays className="h-5 w-5" strokeWidth={2.2} /></span>
+                  <span className="text-ms-main font-semibold leading-snug">{t("addTracker.inToday")}</span>
+                </div>
+              </div>
+              <div className="flex-1" />
+              <div className="sticky bottom-0 -mx-5 space-y-2 bg-background px-5 pb-1 pt-3">
+                <Button type="button" onClick={() => seeOnIsland(island)} className="h-[54px] w-full rounded-full text-ms-main font-semibold">
+                  {t("addTracker.seeOnIsland")}
+                </Button>
+                <button type="button" onClick={onClose} className="quiet-btn min-h-12 w-full text-ms-main">{t("common.done")}</button>
+              </div>
+            </div>
+          );
+        })() : mode === "templates" ? (
           <div className="space-y-4">
             {/* Search: results replace the list below */}
             <div className="relative">
@@ -824,6 +862,11 @@ export const AddTrackerModal = ({
                         {templateQuestion(template)}
                         {existingIds.has(template.id) && (
                           <span className="block text-ms-small font-medium text-muted-foreground">{t("addTracker.alreadyHave")}</span>
+                        )}
+                        {addedIds.has(template.id) && !existingIds.has(template.id) && addedMade.current.get(template.id) && (
+                          <span data-added-line className="mt-1 block text-ms-small font-semibold leading-snug text-[hsl(var(--coin-teal))] animate-fade-in">
+                            {t("addTracker.addedLine", { island: islandName(t, addedMade.current.get(template.id)!.island) })}
+                          </span>
                         )}
                       </span>
                       <AddBadge added={addedIds.has(template.id) || existingIds.has(template.id)} locked={existingIds.has(template.id)} />
@@ -1043,9 +1086,10 @@ export const AddTrackerModal = ({
           setPendingTracker(null);
           setDuplicateTracker(null);
           setDuplicateIsArchived(false);
-          // Surface the restored tracker so caller can navigate.
-          if (onNavigateToTracker) onNavigateToTracker(duplicateTracker);
-          onClose();
+          onTrackerAdded();
+          // Surface the restored tracker so caller can navigate; else the sheet says where it is
+          if (onNavigateToTracker) { onNavigateToTracker(duplicateTracker); onClose(); }
+          else setDone({ ...duplicateTracker, archived: false });
           // no pop-up: the restored question opens (or is back in My questions)
         }}
       />

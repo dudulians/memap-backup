@@ -169,6 +169,9 @@ const Index = () => {
         }
         const from = tabRef.current;
         setTrip((e as CustomEvent).detail?.back && from !== tab ? { back: from, to: tab } : null);
+        // a question just added: "See it on the island" (AddTrackerModal)
+        const island = (e as CustomEvent).detail?.island as string | undefined;
+        if (tab === "patterns" && island) setMapIsland(island);
         setActiveTab(tab);
       }
     };

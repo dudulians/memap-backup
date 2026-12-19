@@ -117,7 +117,8 @@ export const cardQuestion = (tracker: Tracker): string => {
   // a 2-week test: its name as a whole question in today's language (Nov 8 2026: "In bed by 23:00?")
   // a try for a link's days started before Dec 17 2026 kept «Сегодня был день, когда …? Если нет — отвечай «да». Если
   // был: …»: it is asked only on those days now (pathSteps askedAfter), so the plain question is the part after the rule
-  if (tracker.id.endsWith("-test")) return (tracker.askAs ?? testQuestionOf(tracker.title)).replace(OLD_DAYS_RULE, "");
+  // its own question (a try on a link's days) was saved in the language of that day: said again in today's (Dec 19 2026)
+  if (tracker.id.endsWith("-test")) return tracker.askAs ? localizeTrackerQuestion(tracker.askAs.replace(OLD_DAYS_RULE, "")) : testQuestionOf(tracker.title).replace(OLD_DAYS_RULE, "");
   const shown = localizeTrackerQuestion(tracker.questionText, tracker.title);
   const id = matchTemplateIdByTitle(tracker.title);
   const short = id ? CARD_TEXT[id] : undefined;

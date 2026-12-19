@@ -129,6 +129,14 @@ void i18n
     returnNull: false,
   });
 
+// The page says its language: VoiceOver reads Russian with a Russian voice, and the browser knows how Russian words
+// break (index.html says "en" until this runs; Dec 19 2026 it said "en" in Russian too).
+const markLang = (lng?: string) => {
+  try { document.documentElement.lang = (lng || "en").slice(0, 2) === "ru" ? "ru" : "en"; } catch { /* no page */ }
+};
+i18n.on("languageChanged", markLang);
+markLang(i18n.language);
+
 export const getLanguage = (): SupportedLanguage => {
   const lng = (i18n.language || "en").slice(0, 2);
   return lng === "ru" ? "ru" : "en";

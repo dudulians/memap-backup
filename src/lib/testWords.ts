@@ -11,9 +11,10 @@ import i18n from "@/lib/i18n";
 import type { Tracker } from "@/types/tracker";
 import { LIFE_STREAMS } from "@/lib/lifeStreams";
 import { matchTemplateIdByTitle } from "@/lib/relatedQuestions";
-import { localizeTrackerAdvice } from "@/lib/trackerLocalize";
+import { localizeTrackerAdvice, setMadeTitleWords } from "@/lib/trackerLocalize";
+import { answerClause } from "@/lib/answerPhrases";
 import { BED_FROM_WAKE, IDEAS, OLD_IDEAS, PLAN_IDEAS, QUESTION_IDEAS, TOPIC_IDEAS, bedtimeFrom, getExperiments, replaceExperiments, type Experiment } from "@/lib/experiments";
-import { getTrackers, saveTrackers } from "@/lib/storage";
+import { getTrackers, getTrackersNow, saveTrackers } from "@/lib/storage";
 import { templateQuestion } from "@/lib/cardText";
 import { LEGACY_IDEA_NAMES } from "@/lib/ideaNames";
 
@@ -51,9 +52,43 @@ export const clockTime = (hhmm: string): string => {
 
 /** A test name in quotes of the language: «…» in Russian, “…” in English. */
 export const quotedTestName = (change: string): string => { const n = testNameOf(change); return i18n.language?.startsWith("ru") ? `«${n}»` : `“${n}”`; };
+/** "On days …: …" taken apart by that language's own pattern: [the days, the change], or null. */
+const splitScoped = (text: string, lng: string): [string, string] | null => {
+  const tpl = i18n.t("experiment.onDays", { lng, when: "\u0001", change: "\u0002" });
+  const a = tpl.indexOf("\u0001"), b = tpl.indexOf("\u0002");
+  if (a < 0 || b < a) return null;
+  const pre = tpl.slice(0, a), mid = tpl.slice(a + 1, b), post = tpl.slice(b + 1);
+  if (!text.startsWith(pre) || (post && !text.endsWith(post))) return null;
+  const rest = text.slice(pre.length, post ? text.length - post.length : undefined);
+  const i = rest.indexOf(mid);
+  return i > 0 ? [rest.slice(0, i), rest.slice(i + mid.length)] : null;
+};
+const lowFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/** A try on a link's days ("On days you have your period: put a warm pad on your belly") in today's words: the idea in
+ *  today's language, the days said again from the link's question (her note, Dec 19 2026: after a switch to English the
+ *  period try stayed in Russian, because its name was saved whole on the day it started). Its question's title is the
+ *  same name (cut at 120 letters), so both are found. */
+export const scopedNameOf = (text: string): string | null => {
+  if (!text) return null;
+  const x = getExperiments().find((e) => !!e.scope && (e.change === text || e.change.slice(0, 120) === text));
+  if (!x?.scope) return null;
+  for (const lng of ["en", "ru"]) {
+    const parts = splitScoped(x.change, lng);
+    if (!parts) continue;
+    const k = ideaKeys().find((key) => norm(lowFirst(i18n.t(`experiment.idea.${key}.change`, { lng }))) === norm(parts[1]));
+    const tr = getTrackersNow().find((q) => q.id === x.scope!.trackerId);
+    if (!k || !tr) return null;
+    return i18n.t("experiment.onDays", { when: answerClause(i18n.t, tr, x.scope.yes, "cause"), change: lowFirst(i18n.t(`experiment.idea.${k}.change`)) });
+  }
+  return null;
+};
+setMadeTitleWords(scopedNameOf);
+
 export const testNameOf = (change: string): string => {
   const k = ideaOf(change);
   if (k) return i18n.t(`experiment.idea.${k}.change`);
+  const scoped = scopedNameOf(change);
+  if (scoped) return scoped;
   const g = goalTemplateOf(change), tpl = g ? TEMPLATES.get(g) : undefined;
   if (tpl) return i18n.language?.startsWith("ru") ? tpl.adviceAboveThresholdRu ?? tpl.adviceAboveThreshold : tpl.adviceAboveThreshold;
   return localizeTrackerAdvice(change.trim());

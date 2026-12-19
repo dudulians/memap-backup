@@ -501,7 +501,14 @@ const ruNeutralTitles = (): Map<string, string> => {
   }
   return _ruNeutral;
 };
+/** Words the app put together and saved in the language of that day (a try on a link's days): said again in today's
+ *  language. Set by testWords.ts, which knows the tries (it imports this file, so it cannot be imported here). */
+let madeTitle: ((title: string) => string | null) | null = null;
+export const setMadeTitleWords = (fn: (title: string) => string | null) => { madeTitle = fn; };
+
 export const localizeTrackerTitle = (title: string): string => {
+  const made = madeTitle?.(title);
+  if (made) return made;
   const out = lookup(getMap().titles, title);
   if (getLanguage() !== "ru") return out;
   const raw = lookupRaw(getMap().titles, title);

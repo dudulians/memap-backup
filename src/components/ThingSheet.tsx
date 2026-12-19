@@ -14,6 +14,7 @@ import { litTrackers } from "@/lib/lighthouses";
 import { EXPERIMENT_DAYS, experimentDay, runningExperiments } from "@/lib/experiments";
 import { reasonLabel, reasonTally } from "@/lib/reasons";
 import { cardQuestion } from "@/lib/cardText";
+import { testNameOf } from "@/lib/testWords";
 import { cap } from "@/lib/answerPhrases";
 import { daysAgoIso } from "@/lib/doors";
 import { haptics } from "@/lib/haptics";
@@ -135,7 +136,7 @@ export const ThingSheet = ({ tracker, trackers, entries, onClose, onDays, onLink
               {icon(Sprout, true)}
               <span>
                 {part("world4.whatHelps", false, true)}
-                <span data-thing-trying className={l1}>{t("thing.trying", { what: data.trying.change })}</span>
+                <span data-thing-trying className={l1}>{t("thing.trying", { what: testNameOf(data.trying.change) })}</span>
                 <span className={l2}>{t("world4.testDay", { k: Math.min(experimentDay(data.trying), EXPERIMENT_DAYS), count: EXPERIMENT_DAYS })}</span>
               </span>
             </button>

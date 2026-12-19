@@ -2141,6 +2141,12 @@ const en = {
     noMatchHint: "No templates match your search. Try different keywords or switch to \"Create Custom\" tab.",
     add: "Add",
     addAria: "Add {{title}}",
+    // what happens to a question once added (her note, Dec 19 2026: she added one and nothing happened)
+    doneTitle: "Question added",
+    onIsland: "On the island: {{island}}",
+    inToday: "Asked in Today from today",
+    addedLine: "On the island: {{island}} · asked in Today from today",
+    seeOnIsland: "See it on the island",
     scrollToTop: "Scroll to top",
 
     customHeader: "Create your own question",
