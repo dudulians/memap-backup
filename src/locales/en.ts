@@ -1510,6 +1510,7 @@ const en = {
     devDataFailedTitle: "Generation failed",
     demoSectionTitle: "Demo data for screenshots",
     demoSectionDesc: "Generates 8 questions + 60 days of engineered answers around the chosen theme. Replaces all your current data.",
+    demoPack_year: "📅 A whole year",
     demoPack_work_home: "💼 Work & home",
     demoPack_migraine_cycle: "🌙 Migraine & cycle",
     demoPack_parenting: "🧸 Parenting",
@@ -2142,6 +2143,10 @@ const en = {
     add: "Add",
     addAria: "Add {{title}}",
     // what happens to a question once added (her note, Dec 19 2026: she added one and nothing happened)
+    fieldIsland: "Island",
+    answerNow: "Answer now",
+    answerNowMany: "Answer the {{count}} new ones now",
+    newOnes: "New questions",
     doneTitle: "Question added",
     onIsland: "On the island: {{island}}",
     inToday: "Asked in Today from today",

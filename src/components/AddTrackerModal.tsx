@@ -16,7 +16,8 @@ import {
   localizeTrackerTheme,
 } from "@/lib/trackerLocalize";
 import { asQuestion, cardQuestion, templateQuestion } from "@/lib/cardText";
-import { islandDef, islandName, islandOf, mapPic, type IslandId } from "@/lib/islands";
+import { ISLAND_DEFS, islandDef, islandName, islandOf, mapPic, type IslandId } from "@/lib/islands";
+import { getOwnIslands } from "@/lib/ownIslands";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -43,20 +44,13 @@ interface AddTrackerModalProps {
   onNavigateToTracker?: (tracker: Tracker) => void;
 }
 
-// Cluster id → underlying Tracker.category. Used by the Custom-tracker
-// form: when the user picks a Theme (cluster), we derive the structural
-// category for stats/colors automatically. Mapping picks the category
-// that BEST matches the dominant data type in each cluster.
-const CLUSTER_TO_CATEGORY: Record<string, Tracker["category"]> = {
-  partner: "Connections",
-  parenting: "Connections",
-  health: "Health",
-  habits: "Health",
-  state: "Emotions",
-  "big-decisions": "Voice",
-  "external-events": "Social",
-  expat: "Voice",
+// The island picked in "More settings" (her note, Dec 19 2026: the old library themes "Pet", "Elderly parent", "Inner
+// state" were offered there, not the islands of her World): its category, for colours and stats.
+const ISLAND_CATEGORY: Partial<Record<string, Tracker["category"]>> = {
+  me: "Emotions", love: "Connections", kids: "Connections", parents: "Connections", health: "Health", body: "Body", world: "Social",
 };
+/** Islands to pick from: "My own" first, then the built-in ones, then hers. */
+const ISLAND_ORDER: IslandId[] = ["mine", "me", "love", "kids", "health", "body", "work", "pet", "parents", "world"];
 
 /**
  * The "+" on a library row. It is only a picture now: the whole row is one
@@ -174,6 +168,8 @@ export const AddTrackerModal = ({
   const addedMade = useRef(new Map<string, { id: string; restored: boolean; island: IslandId }>());
   // the question she wrote herself, just saved: the sheet says where it lives and when it is asked (Dec 19 2026)
   const [done, setDone] = useState<Tracker | null>(null);
+  // the island she picked for her own question (else it goes where its words say: "My own" for her own words)
+  const [pickIsland, setPickIsland] = useState<IslandId | null>(null);
   // Library questions she already has: a quiet tick, never a duplicate window.
   const [existingIds, setExistingIds] = useState<Set<string>>(new Set());
   useEffect(() => {
@@ -234,6 +230,7 @@ export const AddTrackerModal = ({
       setAddedIds(new Set());
       addedMade.current.clear();
       setDone(null);
+      setPickIsland(null);
       setTitleAutocompleteOpen(false);
       setQuestionAutocompleteOpen(false);
     }
@@ -530,7 +527,7 @@ export const AddTrackerModal = ({
     if (!question) return;
     // The name defaults to the question without "?" (More settings can change it).
     const title = formData.title.trim() || question.replace(/[?？]+$/, "").slice(0, 60);
-    const data = { ...formData, title, questionText: question, words: cleanWords(words) };
+    const data = { ...formData, title, questionText: question, words: cleanWords(words), ...(pickIsland ? { island: pickIsland, category: ISLAND_CATEGORY[pickIsland] ?? "Curious" } : {}) };
 
     // Check for duplicates
     const dup = await checkForDuplicate(data.title, data.category);
@@ -576,9 +573,15 @@ export const AddTrackerModal = ({
     });
     setWords({});
     setMoreOpen(false);
+    setPickIsland(null);
     onTrackerAdded();
     haptics.success();
     setDone(newTracker);
+  };
+  /** Today's questions open with just these (her note, Dec 19 2026: she added one and did not see where to answer it). */
+  const answerNow = (ids: string[], title: string) => {
+    onClose();
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-answer-now", { detail: { ids, title } })), 250);
   };
   const seeOnIsland = (island: IslandId) => {
     onClose();
@@ -784,10 +787,10 @@ export const AddTrackerModal = ({
               </div>
               <div className="flex-1" />
               <div className="sticky bottom-0 -mx-5 space-y-2 bg-background px-5 pb-1 pt-3">
-                <Button type="button" onClick={() => seeOnIsland(island)} className="h-[54px] w-full rounded-full text-ms-main font-semibold">
-                  {t("addTracker.seeOnIsland")}
+                <Button type="button" data-answer-now onClick={() => answerNow([done.id], islandName(t, island))} className="h-[54px] w-full rounded-full text-ms-main font-semibold">
+                  {t("addTracker.answerNow")}
                 </Button>
-                <button type="button" onClick={onClose} className="quiet-btn min-h-12 w-full text-ms-main">{t("common.done")}</button>
+                <button type="button" onClick={() => seeOnIsland(island)} className="quiet-btn min-h-12 w-full text-ms-main">{t("addTracker.seeOnIsland")}</button>
               </div>
             </div>
           );
@@ -876,7 +879,13 @@ export const AddTrackerModal = ({
               );
             })()}
 
-            <div className="sticky bottom-0 -mx-5 px-5 pt-3 pb-1 bg-background/95 backdrop-blur-sm">
+            <div className="sticky bottom-0 -mx-5 space-y-2 px-5 pt-3 pb-1 bg-background/95 backdrop-blur-sm">
+              {addedMade.current.size > 0 && addedIds.size > 0 && (
+                <Button type="button" data-answer-now onClick={() => answerNow([...addedMade.current.values()].map((x) => x.id), t("addTracker.newOnes"))}
+                  className="h-[52px] w-full rounded-full text-ms-main font-semibold animate-fade-in">
+                  {addedIds.size > 1 ? t("addTracker.answerNowMany", { count: addedIds.size }) : t("addTracker.answerNow")}
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="outline"
@@ -1017,28 +1026,24 @@ export const AddTrackerModal = ({
                     )}
                   </div>
 
-                  {/* Theme (cluster): category is derived from it, and
-                      correlations use the cluster for softer verdicts. */}
+                  {/* the island it lives on (was the old library "Theme" list) */}
                   <div>
-                    <Label htmlFor="cluster">{t("addTracker.fieldTheme")}</Label>
-                    <Select
-                      value={formData.cluster ?? ""}
-                      onValueChange={(value) => {
-                        const derivedCategory = CLUSTER_TO_CATEGORY[value] ?? "Curious";
-                        setFormData({ ...formData, cluster: value, category: derivedCategory });
-                      }}
-                    >
-                      <SelectTrigger id="cluster" className="mt-1.5 h-12 rounded-xl text-ms-main">
-                        <SelectValue placeholder={t("addTracker.themePlaceholder")} />
-                      </SelectTrigger>
-                      <SelectContent className="bg-background z-50">
-                        {visibleGroups.map((group) => (
-                          <SelectItem key={group.id} value={group.id}>
-                            {localizeGroupTitle(group.title)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Label>{t("addTracker.fieldIsland")}</Label>
+                    <div data-island-pick className="mt-2 flex flex-wrap gap-2">
+                      {(() => {
+                        const auto = islandOf({ id: "pick", title: (formData.title || formData.questionText).trim(), cluster: formData.cluster, category: formData.category } as Tracker);
+                        const on = pickIsland ?? auto;
+                        const list = [...ISLAND_ORDER.filter((id) => id in ISLAND_DEFS), ...getOwnIslands().map((o) => o.id as IslandId)];
+                        if (!list.includes(on)) list.unshift(on);
+                        return list.map((id) => (
+                          <button key={id} type="button" aria-pressed={on === id} onClick={() => { haptics.tap(); setPickIsland(id); }}
+                            className={cn("surface inline-flex h-10 items-center gap-1.5 rounded-full pl-1 pr-3 text-ms-small font-semibold", on === id && "pick-on")}>
+                            <img src={mapPic("icon_" + islandDef(id).icon)} alt="" width={26} height={26} />
+                            {islandName(t, id)}
+                          </button>
+                        ));
+                      })()}
+                    </div>
                   </div>
 
                 </div>

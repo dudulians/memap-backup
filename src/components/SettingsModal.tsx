@@ -495,6 +495,8 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour, onAddQues
       // re-pull entries.
       await saveTrackers(result.newTrackers);
       await saveEntries(result.newEntries);
+      // a whole year: the path starts with its first day, so Today counts the year's weeks (not "days before your start")
+      if (result.pack === "year") { try { localStorage.setItem("memap_path_start", result.newTrackers[0]?.cycleStartDate ?? ""); } catch { /* path just starts today */ } }
       setTrackers(result.newTrackers);
       setOwnerNote(t("settings.demoDataGeneratedDesc", {
         trackers: result.trackerCount,

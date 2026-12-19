@@ -15,6 +15,9 @@ import { LIFE_STREAMS } from "@/lib/lifeStreams";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getDoorState } from "@/lib/doors";
+import { ISLAND_DEFS, islandDef, islandName, islandOf, mapPic, type IslandId } from "@/lib/islands";
+import { getOwnIslands } from "@/lib/ownIslands";
+import { haptics } from "@/lib/haptics";
 
 // Same mapping as AddTrackerModal — when user picks a Theme
 // (cluster), we derive the structural Tracker.category for stats
@@ -95,6 +98,7 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
   const [saving, setSaving] = useState(false);
   // Theme and advice fold under "More settings" (1.8.0).
   const [moreOpen, setMoreOpen] = useState(false);
+  const [island, setIsland] = useState<IslandId | null>(null);
 
   useEffect(() => {
     if (tracker) {
@@ -118,6 +122,7 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
         adviceAboveThreshold: localizeTrackerAdvice(tracker.adviceAboveThreshold),
       });
       setWords(tracker.words ?? {});
+      setIsland(null);
       setPeriodDaysRaw(String(tracker.periodDays));
       setThresholdRaw(String(tracker.threshold));
       setErrors({});
@@ -128,6 +133,7 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
 
   const handleSave = async () => {
     if (!tracker) return;
+    const moved = island && island !== islandOf(tracker) ? { island } : {};
     setSaveFailed(false);
 
     try {
@@ -150,6 +156,7 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
         ...validated,
         // a renamed library question may have short words of its own (Nov 14 2026)
         words: wordsIdOf({ ...tracker, ...validated } as Tracker) ? tracker.words : cleanWords(words),
+        ...moved,
       };
 
       await onSave(updatedTracker);
@@ -296,27 +303,23 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
           </button>
           {moreOpen && (
             <div className="mt-4 space-y-5 animate-fade-in">
-              {/* Theme (cluster): category is derived from it */}
-              <div className="space-y-1.5">
-                <Label htmlFor="cluster">{t("trackerSettings.categoryLabel")}</Label>
-                <Select
-                  value={formData.cluster ?? ""}
-                  onValueChange={(value) => {
-                    const derivedCategory = CLUSTER_TO_CATEGORY[value] ?? formData.category;
-                    setFormData({ ...formData, cluster: value, category: derivedCategory });
-                  }}
-                >
-                  <SelectTrigger id="cluster" className="h-12 rounded-xl text-ms-main bg-background">
-                    <SelectValue placeholder={t("addTracker.themePlaceholder")} />
-                  </SelectTrigger>
-                  <SelectContent className="bg-background z-50">
-                    {LIFE_STREAMS.map((stream) => (
-                      <SelectItem key={stream.id} value={stream.id}>
-                        {localizeGroupTitle(stream.title)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              {/* the island it lives on (her note, Dec 19 2026: this was the old library "Theme" list) */}
+              <div className="space-y-2">
+                <Label>{t("addTracker.fieldIsland")}</Label>
+                <div data-island-pick className="flex flex-wrap gap-2">
+                  {(() => {
+                    const on = island ?? (tracker ? islandOf(tracker) : "mine");
+                    const list: IslandId[] = [...(["mine", "me", "love", "kids", "health", "body", "work", "pet", "parents", "world"] as IslandId[]).filter((id) => id in ISLAND_DEFS), ...getOwnIslands().map((o) => o.id as IslandId)];
+                    if (!list.includes(on)) list.unshift(on);
+                    return list.map((id) => (
+                      <button key={id} type="button" aria-pressed={on === id} onClick={() => { haptics.tap(); setIsland(id); }}
+                        className={cn("surface inline-flex h-10 items-center gap-1.5 rounded-full pl-1 pr-3 text-ms-small font-semibold", on === id && "pick-on")}>
+                        <img src={mapPic("icon_" + islandDef(id).icon)} alt="" width={26} height={26} />
+                        {islandName(t, id)}
+                      </button>
+                    ));
+                  })()}
+                </div>
               </div>
 
               {!plain && <div className="space-y-1.5">

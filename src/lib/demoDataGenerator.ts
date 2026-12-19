@@ -33,6 +33,7 @@ import {
 } from "./trackerLocalize";
 import { uuid } from "./uuid";
 import { NOV_PACKS, type NovPack } from "./demoPacksNov";
+import { yearPack, YEAR_DAYS } from "@/lib/demoPackYear";
 import { getLanguage } from "./i18n";
 
 const NUM_DAYS = 60;
@@ -40,6 +41,7 @@ const FRESH_WINDOW = 21;
 
 export type DemoPackId =
   | NovPack["id"]
+  | "year"
   | "self-care"
   | "burnout"
   | "body"
@@ -60,6 +62,8 @@ interface DemoPack {
   // its correlations surface as 🌿 emerging (sharedDays < 15)
   // instead of 🌳 stable.
   script: () => Map<string, (boolean | undefined)[]>;
+  /** how many days the pack fills (60 unless said: "A whole year" fills 365) */
+  days?: number;
 }
 
 const buildTrackerFromTemplate = (tplId: string): Tracker | null => {
@@ -629,9 +633,12 @@ const PACKS: Record<DemoPackId, DemoPack> = {
   "behind-fight": packBehindFight,
   "relationship-reality": packRelationshipReality,
   showcase: packShowcase,
+  year: { id: "year", templateIds: yearPack.templateIds, own: yearPack.own, days: YEAR_DAYS, script: () => yearPack.script(YEAR_DAYS) },
 };
 
 export const DEMO_PACK_IDS: DemoPackId[] = [
+  // a whole year, every day filled in (her ask, Dec 19 2026: an ad like the paper year trackers)
+  "year",
   // the new ones first (her ask, Nov 12 2026: "на разные темы, чтоб можно было всё потестить")
   "work-home",
   "migraine-cycle",
@@ -689,8 +696,9 @@ export const generateDemoData = (packId: DemoPackId): DemoDataResult => {
   }
 
   // dates[0] = oldest, dates[N-1] = today.
+  const days = pack.days ?? NUM_DAYS;
   const dates: string[] = [];
-  for (let i = NUM_DAYS - 1; i >= 0; i--) dates.push(dateNDaysAgo(i));
+  for (let i = days - 1; i >= 0; i--) dates.push(dateNDaysAgo(i));
   const oldestDate = dates[0];
 
   const script = pack.script();
@@ -699,7 +707,7 @@ export const generateDemoData = (packId: DemoPackId): DemoDataResult => {
     const tracker = idToTracker.get(tplId);
     const series = script.get(tplId);
     if (!tracker || !series) continue;
-    for (let i = 0; i < NUM_DAYS; i++) {
+    for (let i = 0; i < days; i++) {
       const v = series[i];
       // `undefined` means "newcomer tracker — no entry generated
       // for this day". Used by the Showcase pack so one tracker
@@ -725,7 +733,7 @@ export const generateDemoData = (packId: DemoPackId): DemoDataResult => {
     newTrackers,
     newEntries: entries,
     trackerCount: newTrackers.length,
-    daysCount: NUM_DAYS,
+    daysCount: days,
     generatedCount: entries.length,
     pack: packId,
   };

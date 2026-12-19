@@ -263,6 +263,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
   const today = isoLocal(new Date());
   const isViewingToday = selectedDate === today;
 
+  const [answerAsk, setAnswerAsk] = useState(0);
   // "Answer now" on an island's sheet (Index stores which questions).
   useEffect(() => {
     if (view !== "today" || trackers.length === 0) return;
@@ -275,7 +276,13 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
     setStep({ ids: wanted.ids, title: wanted.title });
     setSelectedDate(isoLocal(new Date()));
     setDailySessionOpen(true);
-  }, [trackers.length]);
+  }, [trackers.length, answerAsk]);
+  // asked while Today is already on screen (a question just added: "Answer now", Dec 19 2026): Index stores it first
+  useEffect(() => {
+    const ask = () => window.setTimeout(() => setAnswerAsk((k) => k + 1), 60);
+    window.addEventListener("memap-answer-now", ask);
+    return () => window.removeEventListener("memap-answer-now", ask);
+  }, []);
 
   useEffect(() => {
     loadData();
