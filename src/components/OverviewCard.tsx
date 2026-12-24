@@ -201,7 +201,7 @@ export const OverviewCard = ({
         days.push({ dateStr, show: isSameMonth(cur, monthDate) && !isFuture(cur), status: !entry ? "untracked" : sig ? "significant" : "balanced" });
       }
       const label = format(monthDate, "LLL", { locale: dateLocale });
-      return { monthDate, label: label.charAt(0).toUpperCase() + label.slice(1), days };
+      return { monthDate, label: label.charAt(0).toUpperCase() + label.slice(1), days, count: days.filter((d) => d.show && d.status === "significant").length };
     });
   }, [today, entryMap, activeTracker, dateLocale]);
 
@@ -308,6 +308,8 @@ export const OverviewCard = ({
   // "2 days" and what they were, in the answer's own words (QA, Nov 8 2026: "2 migraines" over a headache
   // question, "14 days with Yes")
   const countLabel = t("overview.daysN", { count: monthCount });
+  const yearCount = yearData.reduce((n, m) => n + m.count, 0);
+  const yearLabel = t("overview.daysN", { count: yearCount });
   const countWhat = cap(answerPhrase(t, activeTracker, neutral || activeTracker.problemWhen === "yes"));
   const yesWord = cap(answerPhrase(t, activeTracker, activeTracker.problemWhen === "yes"));
   const noWord = cap(answerPhrase(t, activeTracker, activeTracker.problemWhen !== "yes"));
@@ -412,15 +414,21 @@ export const OverviewCard = ({
 
       {view === "year" && (
         <div className="animate-fade-in">
+          {/* the year's number, as on the month (Dec 25 2026), and each month's own beside its name */}
+          <p data-year-count className="mt-2 flex items-baseline gap-2.5">
+            <span className="text-ms-title leading-none font-bold tracking-tight tabular-nums">{yearCount}</span>
+            <span className="text-ms-main font-semibold">{yearLabel}</span>
+          </p>
+          <p className="mt-0.5 text-ms-main font-semibold leading-snug text-muted-foreground">{countWhat}</p>
           <div className="mt-3 grid grid-cols-3 gap-x-3 gap-y-4">
-            {yearData.map(({ monthDate, label, days }) => (
+            {yearData.map(({ monthDate, label, days, count }) => (
               <button
                 key={label + getYear(monthDate)}
                 type="button"
                 onClick={() => { haptics.tap(); setDisplayMonth(monthDate); setView("month"); }}
                 className="block self-start rounded-2xl p-1.5 text-left active:scale-[0.98] transition-transform"
               >
-                <span className="block text-center text-ms-main font-semibold">{label}</span>
+                <span className="flex items-baseline justify-between px-0.5 text-ms-main font-semibold"><span>{label}</span><span className="tabular-nums text-muted-foreground">{count}</span></span>
                 <span className="mt-1.5 grid grid-cols-7 gap-[2px]">
                   {days.map((d) => (
                     <span

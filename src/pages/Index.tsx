@@ -27,6 +27,7 @@ import { GrowMoment } from "@/components/GrowMoment";
 import { WorldBegun } from "@/components/WorldBegun";
 import { ShareWorld } from "@/components/ShareWorld";
 import { DoctorReport } from "@/components/DoctorReport";
+import { WrappedHost } from "@/components/WrappedHost";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { getEntries } from "@/lib/storage";
 import { glows, markGlowSeen } from "@/lib/glowHints";
@@ -447,6 +448,7 @@ const Index = () => {
       <WorldBegun />
       <ShareWorld />
       <DoctorReport />
+      <WrappedHost />
       {/* the World tab glows once there are answers: a small line over it says so (board F, her pick Nov 15 2026); under
           the tour's dim while a tour runs; gone once the World is opened */}
       {todayNext && activeTab !== "cards" && (
