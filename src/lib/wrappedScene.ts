@@ -150,7 +150,7 @@ export const createScene = (canvas: HTMLCanvasElement, wrap: Wrap, pics: SceneAr
     // as many lights as the link's days, the bright ones are the days it held
     link: (k, t) => {
       if (k >= linkN) return star(k, t, 0.25);
-      const R0 = Math.min(W * 0.27, H * 0.125), R1 = Math.min(W * 0.45, H * 0.2), per = Math.max(10, Math.ceil(linkN / 4)), rows = Math.ceil(linkN / per), row = Math.floor(k / per), inRow = Math.min(per, linkN - row * per);
+      const R0 = Math.min(W * 0.27, H * 0.125), R1 = Math.min(W * 0.45, H * 0.2), rows = linkN <= 24 ? 1 : linkN <= 80 ? 2 : 4, per = Math.ceil(linkN / rows), row = Math.floor(k / per), inRow = Math.min(per, linkN - row * per);
       const R = rows === 1 ? (R0 + R1) / 2 : mix(R0, R1, row / (rows - 1)), a = ((k % per) / inRow) * TAU + t * (row % 2 ? -0.07 : 0.07), on = k % linkN < linkK;
       return { x: W / 2 + Math.cos(a) * R, y: H * 0.7 + Math.sin(a) * R, r: (on ? 3.6 : 2.6) * (linkN < 40 ? 1.5 : 1), a: on ? 1 : 0.55, c: on ? HIT : WHITE, glow: on ? 1 : 0 };
     },

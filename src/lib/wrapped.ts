@@ -4,7 +4,7 @@
 import type { Tracker, TrackerEntry } from "@/types/tracker";
 import type { Note } from "@/lib/notes";
 import { noteQuestionIds } from "@/lib/notes";
-import { computeCorrelations, trackerPolarity } from "@/lib/correlations";
+import { computeCorrelations, linksWithin, trackerPolarity } from "@/lib/correlations";
 import { LINKS_TOP, isTestQuestion, linkOf, linkWorthShowing, rankLinks } from "@/lib/islands";
 import { matchTemplateIdByTitle } from "@/lib/relatedQuestions";
 import { HOME_HARM_IDS } from "@/lib/supportLines";
@@ -94,11 +94,11 @@ export const buildWrap = (q: Tracker, trackers: Tracker[], entries: TrackerEntry
     if (ws[0].n >= 5 && ws[0].n > ws[1].n && ws[0].n / ws[0].all >= 1.4 * (total / days.length)) weekday = { w: ws[0].w, n: ws[0].n };
   }
 
-  // the link the app already shows about this question, from this year's days; a proven one before an early one
+  // a link the app already shows about this question, in this year's numbers; the one where it is the result first
   const live = trackers.filter((x) => !x.archived && x.source !== "play");
-  const mine = rankLinks(computeCorrelations(live, entries.filter((e) => e.date.startsWith(`${year}-`)), LINKS_TOP).filter(linkWorthShowing))
+  const mine = rankLinks(linksWithin(computeCorrelations(live, entries, LINKS_TOP), entries.filter((e) => e.date.startsWith(`${year}-`))).filter(linkWorthShowing))
     .map(linkOf).filter((l) => l.first.id === q.id || l.second.id === q.id);
-  const link = mine.find((l) => l.second.id === q.id && !l.early) ?? mine.find((l) => !l.early) ?? mine[0] ?? null;
+  const link = mine.find((l) => l.second.id === q.id) ?? mine[0] ?? null;
 
   // a note about this question from one of the counted days; the month that stands out first, then the latest
   const on = new Set(hits.map((x) => x.date));
