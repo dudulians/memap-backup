@@ -12,6 +12,7 @@ import { islandEvenings, toNextStage } from "@/lib/globeArt";
 import { ITEMS, itemProgress, owned, worldFacts, type ItemId } from "@/lib/growth";
 import { LINKS_AT, countedDays, reportInOn } from "@/lib/pathSteps";
 import { isPlayful } from "@/lib/playful";
+import { FINDING_AT } from "@/lib/earlyFinding";
 
 /** Treasures that come with evenings (the others need something else done). */
 // no camera since Nov 11 2026 (her note: the lines kept promising it «через 40 дней»)
@@ -39,7 +40,9 @@ export const progressLines = (trackers: Tracker[], entries: TrackerEntry[], note
   // about 1 evening" on day 21 with nothing to show)
   if (routes.length === 0) {
     const days = countedDays(trackers, entries).length;
-    if (days < LINKS_AT) out.push({ left: LINKS_AT - days, text: t("notifications.firstLinks", { count: LINKS_AT - days }) });
+    // the first finding comes long before the first link (earlyFinding.ts)
+    if (days < FINDING_AT) out.push({ left: FINDING_AT - days, text: t("notifications.firstFinding", { count: FINDING_AT - days }) });
+    else if (days < LINKS_AT) out.push({ left: LINKS_AT - days, text: t("notifications.firstLinks", { count: LINKS_AT - days }) });
   }
   // links found: how many, never what (her note, Nov 6 2026: reminders can be beautiful too)
   else out.push({ left: 2, text: t("notifications.links", { count: routes.length }) });

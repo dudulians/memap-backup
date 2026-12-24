@@ -269,6 +269,9 @@ export type AnalyticsEvent =
   | "end_card_action" // what she chose on "Done for today"
   | "tour_started" | "tour_stop_viewed" | "tour_finished"
   | "first_link_seen" | "island_grew_seen" | "treasure_earned"
+  // Dec 24 2026: a finding on the screen, once each: stage (early or full), kind (count, guess or link), after how many
+  // answered days, on which day since the start, and where. Never what it says (earlyFinding.ts)
+  | "finding_shown"
   | "unload_played" | "hunch_made" | "note_saved" | "experiment_started"
   | "report_opened" | "island_opened" | "link_opened" | "map_view_changed"
   | "ui_switched" | "ui_kept_new" | "reminders_changed" | "world_shared"

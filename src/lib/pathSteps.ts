@@ -281,7 +281,10 @@ export const dayParts = (trackers: Tracker[], date: string): string[][] => {
 /** Days that count (ascending, up to today): a whole topic step answered
  *  with at least two answers that day (one answer logged in the moment
  *  isn't a day), or half of all questions (the old evening rule, so old
- *  days still count). */
+ *  days still count). A question added later never undoes the days before
+ *  it: they are counted by the questions that were there (Dec 24 2026: one
+ *  question for three days, a second one added, and "3 of 10 evenings"
+ *  fell to 0). */
 export const countedDays = (trackers: Tracker[], entries: TrackerEntry[], today = isoLocal(new Date())): string[] => {
   const groups = questionGroups(trackers);
   const ids = new Set(activeQuestions(trackers).map((t) => t.id));
@@ -294,9 +297,19 @@ export const countedDays = (trackers: Tracker[], entries: TrackerEntry[], today 
   const old = new Set(eveningDates(trackers, entries, today));
   // a follow-up that wasn't needed that day ("On period days: …" on another day) is no gap in its step
   const follow = new Set(trackers.filter((t) => askedAfter(t, trackers)).map((t) => t.id));
+  // since when each question is there: made that day, or answered for an earlier one
+  const made = new Map<string, string>(), answered = new Map<string, string>();
+  for (const t of trackers) if (ids.has(t.id) && t.createdAt) made.set(t.id, isoLocal(new Date(t.createdAt)));
+  for (const [d, got] of byDay) for (const id of got.keys()) if (d < (answered.get(id) ?? "9999")) answered.set(id, d);
+  const first = [...made.values()].sort()[0] ?? "";
+  const beforeTheRest = (d: string, got: Map<string, unknown>) => {
+    // one added in the evening, after that day's answers, isn't a gap in that day either
+    const there = [...ids].filter((id) => { const m = made.get(id) ?? ""; return m <= first ? m <= d || (answered.get(id) ?? "9999") <= d : m < d || (answered.get(id) ?? "9999") <= d; }).length;
+    return there < ids.size && got.size >= Math.min(2, there) && got.size * 2 >= there;
+  };
   const done = (id: string, got: Map<string, unknown>) => got.has(id) || (follow.has(id) && followUpNotNeeded(trackers.find((t) => t.id === id)!, trackers, (p) => got.get(p)));
   return [...byDay.entries()]
-    .filter(([d, got]) => old.has(d) || (got.size >= Math.min(2, ids.size) && groups.some((g) => g.ids.every((id) => done(id, got)))))
+    .filter(([d, got]) => old.has(d) || beforeTheRest(d, got) || (got.size >= Math.min(2, ids.size) && groups.some((g) => g.ids.every((id) => done(id, got)))))
     .map(([d]) => d)
     .sort();
 };

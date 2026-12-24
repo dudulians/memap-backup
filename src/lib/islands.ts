@@ -170,7 +170,8 @@ export interface Island {
 export interface Route { a: IslandId; b: IslandId; k: number; n: number; first: string; second: string; nextDay: boolean; firstYes: boolean; secondYes: boolean; other: { k: number; n: number }; /** the counted answer is a hard one (red), a good one (green), or neither */ secondHard: boolean | null;
   /** "mostly" / "almost only" on such days (findingForms.ts, her pick Nov 11 2026), or the plain form */ mostly?: Mostly | null;
   /** the same day, and the person has not said which comes first: no order is claimed ("Mostly the same days";
-   *  her pick, Nov 12 2026, linkOrder.ts) */ together?: boolean }
+   *  her pick, Nov 12 2026, linkOrder.ts) */ together?: boolean;
+  /** not yet a stable one (15 shared days and a firm difference; before that chance alone gives such links often): it says so everywhere it is counted (Dec 24 2026) */ early?: boolean }
 
 /** A pattern as she reads it. Together (phi > 0): "with A → B". Apart (phi < 0):
  *  the second is told by its hard answer, as a hard day is (WORLD-BIBLE): "without
@@ -220,7 +221,7 @@ export const linkOf = (c: CorrelationResult) => {
   const nextDay = c.lag !== 0;
   // "mostly on such days" when it passes her numbers (findingForms.ts); the plain form otherwise
   const mostly = mostlyOf({ first: first.id, second: second0.id, firstYes, secondYes, nextDay, k, n, other, secondHard }, first, second0);
-  return { first, second: second0, firstYes, secondYes, secondHard, nextDay, k, n, other, mostly, together };
+  return { first, second: second0, firstYes, secondYes, secondHard, nextDay, k, n, other, mostly, together, early: c.stage !== "stable" };
 };
 
 /** Worth showing as a link. Against intuition (a good thing before a hard one, a
@@ -368,7 +369,7 @@ export const buildRoutes = (trackers: Tracker[], entries: TrackerEntry[], island
     const key = [a, b].sort().join("|");
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ a, b, k: l.k, n: l.n, first: l.first.id, second: l.second.id, nextDay: l.nextDay, firstYes: l.firstYes, secondYes: l.secondYes, secondHard: l.secondHard, other: l.other, mostly: l.mostly, together: l.together });
+    out.push({ a, b, k: l.k, n: l.n, first: l.first.id, second: l.second.id, nextDay: l.nextDay, firstYes: l.firstYes, secondYes: l.secondYes, secondHard: l.secondHard, other: l.other, mostly: l.mostly, together: l.together, early: l.early });
   }
   // every pair of islands with a link gets its route (her note, Nov 14 2026: only some were drawn); a route's sheet lists
   // all the links of that pair; ten at most so the ball never turns into a web
@@ -393,7 +394,7 @@ export const buildInnerLinks = (trackers: Tracker[], entries: TrackerEntry[], is
     const a = where.get(c.trackerA.id), b = where.get(c.trackerB.id);
     if (!a || a !== b || out.has(a)) continue;
     const l = linkOf(c);
-    out.set(a, { a, b: a, k: l.k, n: l.n, first: l.first.id, second: l.second.id, nextDay: l.nextDay, firstYes: l.firstYes, secondYes: l.secondYes, secondHard: l.secondHard, other: l.other, mostly: l.mostly, together: l.together });
+    out.set(a, { a, b: a, k: l.k, n: l.n, first: l.first.id, second: l.second.id, nextDay: l.nextDay, firstYes: l.firstYes, secondYes: l.secondYes, secondHard: l.secondHard, other: l.other, mostly: l.mostly, together: l.together, early: l.early });
   }
   return out;
 };

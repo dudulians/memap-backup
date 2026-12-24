@@ -10,7 +10,7 @@ import { computeCorrelations, CorrelationResult } from "@/lib/correlations";
 import { isHardAnswer, isNeutralQuestion, isTestQuestion, islandName, islandOf, linkOf, linkWorthShowing, LINKS_TOP, mapPic, rankLinks, type IslandId, type Route } from "@/lib/islands";
 import { ArrowRight, Check, ChevronDown, ChevronRight, FlaskConical, Link2, Unlink } from "lucide-react";
 import { linkMark, linkSeen, linkSeenKey, markLinkSeen } from "@/lib/linkSeen";
-import { chainText, linkCount, linkHeadSegs, linkNumbers, linkOtherDays, linkTimes, trackerLookup, type Seg, type TrackerOf } from "@/lib/linkText";
+import { chainText, linkCount, linkEarly, linkHeadSegs, linkNumbers, linkOtherDays, linkTimes, trackerLookup, type Seg, type TrackerOf } from "@/lib/linkText";
 import { Chart, dayMarks, weekly, type Series } from "./ChartViews";
 import { art, artOf } from "@/lib/globeArt";
 import { LINK_ORDER_EVENT, getLinkOrder } from "@/lib/linkOrder";
@@ -25,8 +25,9 @@ import { answerPhrase, cap, templateIdOf, wordsIdOf } from "@/lib/answerPhrases"
 import { markCorrelationSeen } from "@/lib/appRating";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
-import { daysAgoIso, doorCounts, getDoor, getDoorState, strongestContextFact } from "@/lib/doors";
-import { factLine } from "@/lib/echo";
+import { daysAgoIso } from "@/lib/doors";
+import { goalText, markLinkShown, nextGoal } from "@/lib/earlyFinding";
+import { EarlyInLinks } from "./EarlyFinding";
 import { LINKS_AT, countedDays } from "@/lib/pathSteps";
 import { ExampleBox, standIn } from "./Examples";
 import { OwnWordsPrompt } from "./AnswerWordsFields";
@@ -177,8 +178,9 @@ export const FindingsView = ({
     if (findings.length > 0) {
       markCorrelationSeen();
       track("correlation_viewed", { count: findings.length });
+      markLinkShown("links", countedDays(trackers, entries).length, !!linkOf(findings[0]).early);
     }
-  }, [findings.length]);
+  }, [findings.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const of = trackerLookup(trackers);
 
@@ -186,18 +188,16 @@ export const FindingsView = ({
     // answered evenings, the same count as the push and the week-2 chip (persona walk, Nov 9 2026)
     const daysWithAnswers = countedDays(trackers, entries).length;
     const past = daysWithAnswers >= LINKS_AT;
-    const door = getDoorState();
-    const doorDef = door ? getDoor(door.id) : undefined;
-    const fact = door && trackers.some((tr) => tr.id === door.trackerId) ? strongestContextFact(door, trackers, entries) : null;
-    const counts = door && doorDef ? doorCounts(door, entries) : null;
+    // the early findings first (Dec 24 2026: until then the screen said "Nothing to show yet" for ten evenings), then
+    // what comes next and how far it is
+    const goal = nextGoal(trackers, entries);
     return (
       <div className="space-y-3 animate-fade-in">
-        <div className="rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] p-[18px]">
-          <p className="text-ms-small font-bold uppercase tracking-[0.14em] text-primary">{t("patterns.findEmptyLabel")}</p>
-          <p className="mt-2.5 text-ms-lead font-bold leading-tight tracking-tight">{t("patterns.findEmptyTitle")}</p>
-          <p className="mt-2 text-ms-main leading-snug text-muted-foreground">
-            {past ? t("path.next4.linksWait") : t("patterns.findEmptyBody", { count: LINKS_AT })}
-          </p>
+        <EarlyInLinks trackers={trackers} entries={entries} answeredDays={daysWithAnswers} />
+        <div data-links-next className="rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] p-[18px]">
+          <p className="text-ms-small font-bold uppercase tracking-[0.14em] text-primary">{t("early.next")}</p>
+          <p className="mt-2.5 text-ms-lead font-bold leading-tight tracking-tight">{goal ? goalText(t, goal) : t("path.next4.linksWait")}</p>
+          {goal?.kind === "finding" && <p className="mt-2 text-ms-main leading-snug text-muted-foreground">{t("early.thenLinks", { count: LINKS_AT })}</p>}
           {!past && <>
           <div className="mt-4 flex gap-1" aria-hidden="true">
             {Array.from({ length: LINKS_AT }, (_, i) => (
@@ -211,14 +211,6 @@ export const FindingsView = ({
         </div>
         {/* what a link will look like, marked as an example (her note, Nov 10 2026), built like the real card */}
         <ExampleLinkCard />
-        {fact && counts && (
-          <div className="rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.07] p-[18px]">
-            <p className="text-ms-small font-bold uppercase tracking-[0.14em] text-muted-foreground">{t("doors.echo.soFar")}</p>
-            {/* with its subject, as the week report says it (new-user walk, Nov 14 2026: "4 of 4 came on a stressful day.") */}
-            <p className="mt-2 text-ms-main leading-snug">{factLine(t, fact, doorDef ? t(`doors.${doorDef.id}.name`) : undefined)}</p>
-            <p className="mt-2 text-ms-small text-emerging">{t("doors.echo.early")}</p>
-          </div>
-        )}
       </div>
     );
   }
@@ -511,7 +503,7 @@ export const LinkCard = ({ c, hero, of, entries, tracked, startOpen, kicker, als
         <span className="flex items-start gap-2">
           <span data-link-sentence className={cn("-mx-1.5 min-w-0 flex-1 rounded-lg px-1.5 py-0.5 text-ms-main font-bold leading-snug tracking-tight transition-colors duration-700", lit && "bg-[hsl(var(--coin-teal)/0.16)]")}><Said segs={segs} /></span>
         </span>
-        <span data-link-times className="mt-1.5 block text-ms-small font-semibold text-muted-foreground">{cap(linkTimes(t, k, n))}{c.stage === "fresh" && <span data-link-fresh>{" · "}{t("link.lastWeeks")}</span>}{!open && also.length > 0 && <span data-link-also-count>{" · "}{t("link.alsoMore", { count: also.length })}</span>}</span>
+        <span data-link-times className="mt-1.5 block text-ms-small font-semibold text-muted-foreground">{cap(linkTimes(t, k, n))}{c.stage === "fresh" && <span data-link-fresh>{" · "}{t("link.lastWeeks")}</span>}{r.early && <span data-link-early>{" · "}{linkEarly(t, r)}</span>}{!open && also.length > 0 && <span data-link-also-count>{" · "}{t("link.alsoMore", { count: also.length })}</span>}</span>
       </button>
       {open && (
         <div className="px-[18px] pb-4 animate-fade-in">

@@ -17,7 +17,7 @@ import { haptics } from "@/lib/haptics";
 import { Link2, Sprout } from "lucide-react";
 import { currentExperiment, experimentDay, EXPERIMENT_DAYS, finishedExperiments, runningExperiments } from "@/lib/experiments";
 import { cn } from "@/lib/utils";
-import { countedDays, LINKS_AT } from "@/lib/pathSteps";
+import { goalText, hasEarly, nextGoal } from "@/lib/earlyFinding";
 import { smooth } from "./ChartViews";
 import { doneActions } from "@/lib/actionLog";
 import { glows, markGlowSeen, type GlowPart } from "@/lib/glowHints";
@@ -61,6 +61,8 @@ export const DaysOverview = ({ trackers, entries, onOpen, links = 0, onHelps }: 
   const doneN = doneActions().length;
   const { t } = useTranslation();
   const live = useMemo(() => trackers.filter((tr) => !tr.archived && tr.source !== "play"), [trackers]);
+  // on the Links tile until the first link: the early finding, or how far it is
+  const early = useMemo(() => links === 0 && hasEarly(trackers, entries), [links, trackers, entries]);
 
   // What a day was (Nov 6 2026, the colours turned red / green: "any hard answer"
   // made nearly every day red with many questions): her main question decides
@@ -205,7 +207,7 @@ export const DaysOverview = ({ trackers, entries, onOpen, links = 0, onHelps }: 
         </span>
         {/* whole words, no "0 · …" or "12 found" (QA, Nov 8 2026) */}
         {/* the same countdown as Today's header (walk, Nov 14 2026: "in about 2 evenings" there, "in 1–2 weeks" here) */}
-        {sub(links > 0 ? t("world4.found", { count: links }) : (() => { const left = LINKS_AT - countedDays(trackers, entries).length; return left > 0 ? t("path.next4.linksSoon", { count: left }) : t("path.next4.linksWait"); })())}
+        {sub(links > 0 ? t("world4.found", { count: links }) : early ? t("early.tile") : (() => { const goal = nextGoal(trackers, entries); return goal ? goalText(t, goal) : t("path.next4.linksWait"); })())}
       </button>
       <button type="button" className={card + glowOf("signals")} onClick={() => open("signals")} data-tour="actions">
         {head("world4.whenToAct")}

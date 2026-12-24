@@ -20,6 +20,8 @@ import { linkCount, linkHead } from "@/lib/linkText";
 import { firstLinkState, markFirstLinkSeen } from "@/lib/firstLink";
 import { findTarget, focusGlobe, frames, isleRects, later, otherDialog, touchedSince, union, wait } from "@/lib/spotlight";
 import { track } from "@/lib/analytics";
+import { markLinkShown } from "@/lib/earlyFinding";
+import { countedDays } from "@/lib/pathSteps";
 import { maybeRequestRating } from "@/lib/appRating";
 
 interface Shown { route: Route; titles: [string, string]; rect: DOMRect }
@@ -75,6 +77,7 @@ export const LinkMoment = () => {
       const byId = new Map(trackers.map((x) => [x.id, x]));
       const of = (id: string) => byId.get(id);
       setShown({ route, titles: [linkHead(t, route, of), linkCount(t, route)], rect: r });
+      markLinkShown("moment", countedDays(trackers, entries).length, !!route.early);
       await frames(2);
       // the light along the route, on the open globe (it is turned to them already)
       window.dispatchEvent(new CustomEvent("memap-route-light", { detail: { a: route.a, b: route.b, fresh: true, focus: false } }));

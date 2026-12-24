@@ -171,7 +171,7 @@ export const WeekChest = ({
       reward: rewardFor(week),
       insight,
       insightOther: route ? linkCount(t, route) : undefined,
-      insightEarly: !!c.insight && c.insight.n < 6,
+      insightEarly: !!c.insight && (c.insight.n < 6 || !!c.insight.early),
       // what the fights or headaches came with, by her own reasons (the "Why?" step, Nov 10 2026)
       reasons: reasonLines(t, trackers, entries, weekDates),
       title: titleFor(week),

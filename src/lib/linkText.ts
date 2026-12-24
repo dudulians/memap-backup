@@ -29,7 +29,7 @@ export const trackerLookup = (trackers: Tracker[]): TrackerOf => {
 };
 
 type Sides = Pick<Route, "first" | "second" | "firstYes" | "secondYes" | "nextDay" | "k" | "n"> & { mostly?: Route["mostly"]; together?: boolean; other?: { k: number; n: number } };
-type Counts = Pick<Route, "k" | "n"> & { other?: { k: number; n: number }; mostly?: Route["mostly"] };
+type Counts = Pick<Route, "k" | "n"> & { other?: { k: number; n: number }; mostly?: Route["mostly"]; early?: boolean };
 
 /** The link as a person would say it, with how often ("usually", "often": oftenWord). The sides are the
  *  answers that really went together (answerSentences.ts), the cause first. The same day says nothing about
@@ -133,12 +133,17 @@ export const linkOtherDays = (t: TFunction, r: Counts): string => {
   return calm ? t("link.otherDaysWord", { word: t(`link.calm.${calm}`), k: r.other.k, n: r.other.n }) : t("link.otherDays", { k: r.other.k, n: r.other.n });
 };
 
+/** "still early": the days behind the link are few, so it may yet turn out to be chance (Dec 24 2026: weak links looked
+ *  the same as proven ones). Empty for a proven one. */
+export const linkEarly = (t: TFunction, r: { early?: boolean }): string => (r.early ? t("link.early") : "");
+
 /** The count line under the headline: "11 of 17 times · on other days 4 of 20". Each part stays
  *  on one line (a narrow card broke it as "on other days 14 / of 45"); it wraps only at the dot. */
 export const linkCount = (t: TFunction, r: Counts): string => {
   const { k, n } = linkNumbers(r);
   // a line of its own: "Every time — 15 of 15 · …" starts with a capital (Nov 10 2026: "every time — …" in the list)
-  return [cap(linkTimes(t, k, n)), linkOtherDays(t, r)].filter(Boolean).map((x) => x.replace(/ /g, " ")).join(" · ");
+  // few days behind it yet: said in the same line (Dec 24 2026)
+  return [cap(linkTimes(t, k, n)), linkOtherDays(t, r), linkEarly(t, r)].filter(Boolean).map((x) => x.replace(/ /g, " ")).join(" · ");
 };
 
 // --- The key words lit (her pick on the prototype, Nov 12 2026) ---------------------------------------------------

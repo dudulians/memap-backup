@@ -12,6 +12,7 @@ import type { Tracker } from "@/types/tracker";
 import { S } from "@/lib/answerSentences";
 import { RU_TITLE, RU_TITLE_OLD } from "@/lib/ruNeutral";
 import { isLibraryWording } from "@/lib/cardText";
+import { pastClause } from "@/lib/pastClause";
 
 /** [EN yes, EN no, RU yes, RU no], lowercase (capitalised where a line starts). */
 const P: Record<string, [string, string, string, string]> = {
@@ -387,18 +388,30 @@ export const oftenWord = (t: TFunction, k: number, n: number): string => {
   return t(`link.adv${r >= 0.9 ? 0 : r >= 0.7 ? 1 : r >= 0.5 ? 2 : 3}`);
 };
 
+/** The clause as written, with its "~" and both readings ("cause|result"). */
+const rawClause = (t: TFunction, tr: Tracker, yes: boolean): string => {
+  const id = wordsIdOf(tr);
+  const own = yes ? tr.words?.yes : tr.words?.no;
+  if (own && !(id && S[id])) return t("link.wordsClause", { w: own });
+  if (id && S[id]) { const r = rowS(tr, id); return getLanguage() === "ru" ? (yes ? r[2] : r[3]) : yes ? r[0] : r[1]; }
+  return t("link.ownClause", { q: ownText(tr), a: t(yes ? "link.yes" : "link.no") });
+};
 /** An answer as a clause: the cause ("you sleep under 7 hours") or the result, with
  *  how often ("you usually get a migraine"). Her own question: "you answer “no” to …". */
 export const answerClause = (t: TFunction, tr: Tracker | undefined, yes: boolean, role: "cause" | "result", often = ""): string => {
   if (!tr) return "";
-  const id = wordsIdOf(tr);
-  const own = yes ? tr.words?.yes : tr.words?.no;
-  const s = own && !(id && S[id]) ? t("link.wordsClause", { w: own })
-    : id && S[id]
-    ? (() => { const r = rowS(tr, id); return getLanguage() === "ru" ? (yes ? r[2] : r[3]) : yes ? r[0] : r[1]; })()
-    : t("link.ownClause", { q: ownText(tr), a: t(yes ? "link.yes" : "link.no") });
+  const s = rawClause(t, tr, yes);
   const [cause, result] = s.includes("|") ? s.split("|") : [s, s];
   return (role === "cause" ? cause.replace("~", "") : withOften(result, often)).replace(/\s+/g, " ").trim();
+};
+/** The same clause about days that were ("you slept under 7 hours"), for the early finding: English only; the Russian
+ *  clause stays in the present, where it carries no gender (pastClause.ts). */
+export const answerPast = (t: TFunction, tr: Tracker | undefined, yes: boolean, role: "cause" | "result" = "result"): string => {
+  if (!tr) return "";
+  if (getLanguage() === "ru") return answerClause(t, tr, yes, role);
+  const s = rawClause(t, tr, yes);
+  const [cause, result] = s.includes("|") ? s.split("|") : [s, s];
+  return pastClause(role === "cause" && cause.includes("~") ? cause : result);
 };
 
 // "always" before a "no" says "never" (QA, Nov 12 2026: "you always don't meditate"): "you never meditate",

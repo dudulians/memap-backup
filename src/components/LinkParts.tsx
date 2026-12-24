@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { testNameOf } from "@/lib/testWords";
 import { BarChart3, Check, ChevronRight, FlaskConical, Plus } from "lucide-react";
 import { islandName, islandOf, type IslandId, type Route } from "@/lib/islands";
-import { linkNumbers, linkOtherDays, linkTimesBig, type TrackerOf } from "@/lib/linkText";
+import { linkEarly, linkNumbers, linkOtherDays, linkTimesBig, type TrackerOf } from "@/lib/linkText";
 import { getLinkOrder, setLinkOrder, LINK_ORDER_EVENT } from "@/lib/linkOrder";
 import { EXPERIMENT_DAYS, experimentDay, linkKey, tryOfLink } from "@/lib/experiments";
 import { art, artOf } from "@/lib/globeArt";
@@ -132,7 +132,7 @@ export const DayBars = ({ rows }: { rows: BarRow[] }) => {
 
 /** "13 of 15 times" large with a small "Chart" at its side, the dots (k of n, or the days in rows), and the other days
  *  in words. */
-export const LinkNumbers = ({ r, onChart, bars }: { r: Pick<Route, "k" | "n" | "other" | "mostly" | "secondHard">; onChart?: () => void; bars?: BarRow[] }) => {
+export const LinkNumbers = ({ r, onChart, bars }: { r: Pick<Route, "k" | "n" | "other" | "mostly" | "secondHard" | "early">; onChart?: () => void; bars?: BarRow[] }) => {
   const { t } = useTranslation();
   const { k, n } = linkNumbers(r);
   const other = linkOtherDays(t, r);
@@ -149,6 +149,7 @@ export const LinkNumbers = ({ r, onChart, bars }: { r: Pick<Route, "k" | "n" | "
       </div>
       {bars ? <DayBars rows={bars} /> : <LinkDots k={k} n={n} hard={r.secondHard} />}
       {other && <p data-link-other className="mt-2.5 text-ms-main font-bold leading-snug">{cap(other)}</p>}
+      {r.early && <p data-link-early className="mt-1 text-ms-main font-semibold leading-snug text-muted-foreground">{cap(linkEarly(t, r))}</p>}
     </div>
   );
 };

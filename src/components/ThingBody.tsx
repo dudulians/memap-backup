@@ -11,7 +11,7 @@ import { countedDays, LINKS_AT } from "@/lib/pathSteps";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
 import { computeCorrelations } from "@/lib/correlations";
 import { isHardAnswer, isNeutralQuestion, islandOf, linkOf, linkWorthShowing, LINKS_TOP, type IslandId, type Route } from "@/lib/islands";
-import { linkHeadSegs, linkNumbers, linkTimes, trackerLookup } from "@/lib/linkText";
+import { linkEarly, linkHeadSegs, linkNumbers, linkTimes, trackerLookup } from "@/lib/linkText";
 import { litTrackers } from "@/lib/lighthouses";
 import { EXPERIMENT_DAYS, experimentDay, experimentOver, runningExperiments } from "@/lib/experiments";
 import { ideaOf, testNameOf } from "@/lib/testWords";
@@ -128,7 +128,7 @@ export const ThingBody = ({ tracker: tr, trackers, entries, onDays, onLinks, onA
                 className={cn("flex w-full items-center justify-between gap-2 text-left", i > 0 ? "mt-2.5" : "mt-0.5")}>
                 <span>
                   <span className={cn("block leading-snug", i === 0 ? "text-ms-main font-bold" : "text-ms-main font-semibold")}>{linkHeadSegs(t, route, of).map((x) => x.text).join("")}</span>
-                  <span className={l2}>{cap(linkTimes(t, linkNumbers(route).k, linkNumbers(route).n))}</span>
+                  <span className={l2}>{cap(linkTimes(t, linkNumbers(route).k, linkNumbers(route).n))}{route.early && ` · ${linkEarly(t, route)}`}</span>
                 </span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={2.4} />
               </button>

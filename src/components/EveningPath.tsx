@@ -64,6 +64,7 @@ import { track, onbVariant, currentScreen } from "@/lib/analytics";
 import { markLinksSeen } from "@/lib/newLinks";
 import { pairOf } from "@/lib/findingForms";
 import { reopenLink } from "./FindingsView";
+import { goalText, hasEarly, nextGoal } from "@/lib/earlyFinding";
 import { formatDate } from "@/lib/dateFormat";
 
 const PATH_MAX = 440;
@@ -268,6 +269,8 @@ export const EveningPath = ({
   // links on her map (the World's dotted lines): "See your links" waits for the first one
   const world = useMemo(() => { const islands = buildIslands(trackers, entries); return { islands, routes: buildRoutes(trackers, entries, islands) }; }, [trackers, entries]);
   const hasLinks = world.routes.length > 0;
+  // what comes next: the first finding, then the first links (counted once per change, not on every scroll)
+  const goal = useMemo(() => nextGoal(trackers, entries), [trackers, entries]);
   // The next treasure (Nov 6 2026, her pick from the hooks): the one she's closest to,
   // said on "Done for today" with how far she is and what tomorrow brings — a reason
   // to come back. Ties go to the shorter way.
@@ -1010,6 +1013,8 @@ export const EveningPath = ({
   const weekNext = (() => {
     // answered evenings, the same count as the push and the Links screen
     const evenings = countedDays(trackers, entries).length;
+    // the first days have one goal: the first finding (Dec 24 2026), then the week's own
+    if (goal?.kind === "finding") return { text: goalText(t, goal), open: "findings" as null | "overview" | "findings" | "signals" | "world" };
     // week 1's chip opens My days (a chip that looks tappable is tappable)
     if (part === 0) {
       const text = m.weekComplete ? t("path.reportReady") : quietChest ? t("path.quietWeek") : chestHere && !m.reportIn ? t("path.weekReport") : t(firstWeek ? "path.next4.report" : "path.next4.reportN", { count: toGo });
@@ -1247,7 +1252,7 @@ export const EveningPath = ({
           {/* come back tomorrow, and what is waiting (her note, Nov 15 2026) */}
           {(() => {
             const evenings = countedDays(trackers, entries).length;
-            const why = evenings < LINKS_AT ? t("path.comeBackLinks", { count: LINKS_AT - evenings }) : (m.reportIn ?? 0) > 0 ? t("path.comeBackReport", { count: m.reportIn }) : t("path.comeBackDefault");
+            const why = goal?.kind === "finding" ? t("path.comeBackFinding", { count: goal.left }) : evenings < LINKS_AT ? t("path.comeBackLinks", { count: LINKS_AT - evenings }) : (m.reportIn ?? 0) > 0 ? t("path.comeBackReport", { count: m.reportIn }) : t("path.comeBackDefault");
             return (
               <div data-come-back className="mb-3 mt-1 flex items-center gap-3 rounded-[16px] bg-[hsl(var(--coin-teal)/0.1)] px-3.5 py-2.5">
                 <MoonStar className="h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />
@@ -1265,6 +1270,8 @@ export const EveningPath = ({
           {m.weekComplete && button(<><FileBarChart2 className={ic} strokeWidth={2.4} /> {t("path.openReport")}</>, go(openThisChest, "report"))}
           {button(<><Plus className={ic} strokeWidth={2.4} /> {t("path.exploreQuestions")}</>, go(() => onTask("ownQuestion"), "questions"), "plain")}
           {hasLinks && button(<><Link2 className={ic} strokeWidth={2.4} /> {t("path.seeLinks")}</>, go(onOpenMap, "links"), "plain")}
+          {/* the early finding stays one tap away after the Done card is gone */}
+          {!hasLinks && hasEarly(trackers, entries) && button(<><Lightbulb className={ic} strokeWidth={2.4} /> {t("early.see")}</>, go(() => window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "patterns", open: "all", section: "findings", back: true } })), "finding"), "plain")}
           {m.totalDays >= 7 && doorQ && button(<><CalendarDays className={ic} strokeWidth={2.4} /> {daysLabel}</>, go(() => {
             window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "patterns" } }));
             window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-open-days", { detail: { id: doorQ.id } })), 350);

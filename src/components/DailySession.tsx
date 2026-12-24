@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { CHOSEN_ONLY_IDS } from "@/lib/researchTemplates";
 import { templateIdOf } from "@/lib/answerPhrases";
-import { followUpNotNeeded, followUpsInPlace, pathModel } from "@/lib/pathSteps";
+import { countedDays, followUpNotNeeded, followUpsInPlace, pathModel } from "@/lib/pathSteps";
 import { getUiMode } from "@/lib/uiMode";
 import { SupportSheet } from "./SupportSheet";
 import { HOME_HARM_IDS, MOOD_SUPPORT_IDS } from "@/lib/supportLines";
 import { reasonAskedLater, reasonTemplate } from "@/lib/reasons";
+import { findingForDone, markFindingShown, nextGoal, type EarlyFinding, type NextGoal } from "@/lib/earlyFinding";
+import { EarlyFindingCard, GoalLine } from "./EarlyFinding";
 import { createPortal } from "react-dom";
 import { Tracker, TrackerEntry, askedOn } from "@/types/tracker";
 import { Button } from "@/components/ui/button";
@@ -444,6 +446,27 @@ export const DailySession = ({
     }).catch(() => { /* the plain line stays */ });
     return () => { live = false; };
   }, [completed]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The early finding (Dec 24 2026, her plan: something of one's own by the 3rd or 4th answered day, src/lib/earlyFinding.ts):
+  // told right after the answers that made it, on the Done card; until then the card says how far it is. Read fresh from
+  // storage, as the week above. Not between the parts of a day, and not on an evening when someone was hurt.
+  const [after, setAfter] = useState<{ finding: EarlyFinding | null; goal: NextGoal | null; days: number; trackers: Tracker[] } | null>(null);
+  const findingOn = useRef(false);
+  useEffect(() => {
+    if (!completed || playMode || autoComplete) return;
+    let live = true;
+    const none = { finding: null, goal: null, days: 0, trackers };
+    void Promise.all([getTrackers(), getEntries()]).then(([trs, ens]) => {
+      if (!live) return;
+      if (getUiMode() !== "new" || dayCount?.onNext || hurtTonight.current) { setAfter(none); return; }
+      const days = countedDays(trs, ens).length;
+      const finding = findingForDone(trs, ens);
+      if (finding) { findingOn.current = true; markFindingShown(finding, "done", days); }
+      // the goal once the day is done, not after each of its steps
+      const dayDone = selectedDate !== isoLocal(new Date()) || pathModel(trs, ens).leftToday === 0;
+      setAfter({ finding, goal: !finding && dayDone ? nextGoal(trs, ens) : null, days, trackers: trs });
+    }).catch(() => { if (live) setAfter(none); });
+    return () => { live = false; };
+  }, [completed]); // eslint-disable-line react-hooks/exhaustive-deps
   // Fire one success haptic + one analytics event when the round
   // transitions to "done", no matter which path triggered it (last
   // answer, last skip, disable-recs). Single source of truth for
@@ -461,7 +484,8 @@ export const DailySession = ({
     // echo card below just showed a fact. Delay so the done screen is
     // on screen first; maybeRequestRating does its own gating.
     const timer = window.setTimeout(() => {
-      void maybeRequestRating();
+      // never over a finding being read for the first time
+      if (!findingOn.current) void maybeRequestRating();
     }, 1500);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -896,12 +920,15 @@ export const DailySession = ({
   // yesterday in the morning, the old look's streak sheet with confetti came up)
   if (completed && (onlyIds || includeAnswered || getUiMode() === "new")) {
     return <>{createPortal(
-      <div className="bleed-x fixed inset-0 z-[60] flex flex-col items-center justify-center bg-background px-6 text-center animate-fade-in">
-        <span className="flex h-24 w-24 items-center justify-center rounded-full bg-[hsl(var(--coin-teal))] text-white shadow-[0_6px_0_hsl(var(--lip-teal))]">
-          <Check className="h-12 w-12" strokeWidth={3.2} />
+      <div data-done-card className="bleed-x fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-background px-6 text-center animate-fade-in">
+      <div className="m-auto flex w-full flex-col items-center pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] pt-[calc(env(safe-area-inset-top,0px)+1.5rem)]">
+        <span className={cn("flex items-center justify-center rounded-full bg-[hsl(var(--coin-teal))] text-white shadow-[0_6px_0_hsl(var(--lip-teal))]", after?.finding ? "h-16 w-16" : "h-24 w-24")}>
+          <Check className={after?.finding ? "h-8 w-8" : "h-12 w-12"} strokeWidth={3.2} />
         </span>
-        <p className="mt-6 text-ms-title font-bold tracking-tight">{dayCount?.onNext ? t("path.dayPartDone", { done: dayCount.done, total: dayCount.total }) : t("path.stepDone")}</p>
-        {!dayCount?.onNext && (
+        <p className={cn("text-ms-title font-bold tracking-tight", after?.finding ? "mt-4" : "mt-6")}>{dayCount?.onNext ? t("path.dayPartDone", { done: dayCount.done, total: dayCount.total }) : t("path.stepDone")}</p>
+        {after?.finding && <div className="mt-5 w-full max-w-sm animate-fade-in"><EarlyFindingCard f={after.finding} trackers={after.trackers} answeredDays={after.days} /></div>}
+        {/* the finding is what this evening gave: the line about saved answers makes room for it (a finished week still says so) */}
+        {!dayCount?.onNext && (!after?.finding || weekDone !== null) && (
           <p className="mt-1 text-ms-main font-medium text-muted-foreground">
             {weekDone !== null ? t(weekDone.first ? "path.weekSaved" : "path.weekSavedN", { n: weekDone.week + 1 }) : t("path.stepSaved", { count: answeredCount })}
           </p>
@@ -919,6 +946,7 @@ export const DailySession = ({
             ))}
           </div>
         )}
+        {after?.goal && <GoalLine goal={after.goal} className="mt-6 animate-fade-in" />}
         {dayCount?.onNext ? (
           <>
             {/* the day's next part, by swiping too (her note, Dec 13 2026) */}
@@ -932,6 +960,7 @@ export const DailySession = ({
             {t("path.continue")}
           </Pressable>
         )}
+      </div>
         <SupportSheet open={support} onClose={() => setSupport(false)} about={supportAbout} layer="z-[80]" />
       </div>,
       document.body,
