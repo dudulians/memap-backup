@@ -124,7 +124,7 @@ const Growth = ({ island }: { island: IslandId }) => {
  *  hers is. */
 const Links = ({ days, mine }: { days: number; mine?: { a: string; b: string; ia: IslandId; ib: IslandId } | null }) => {
   const { t } = useTranslation();
-  const k = useCount(4, 1050, 280);
+  const k = useCount(12, 1050, 95);
   const dots = Array.from({ length: 9 }, (_, i) => { const u = (i + 1) / 10; return { x: 62 + u * 158, y: 64 - Math.sin(u * Math.PI) * 26 }; });
   const isle = (name: string, label: string, left: boolean) => (
     <span className={cn("absolute bottom-0 flex w-[92px] flex-col items-center", left ? "left-0" : "right-0")}>
@@ -145,11 +145,11 @@ const Links = ({ days, mine }: { days: number; mine?: { a: string; b: string; ia
           {isle(mine ? artOf(mine.ia, 21) : "19_grassy_terraces", mine ? cap1(mine.a) : t("tour.links.a"), true)}
           {isle(mine ? artOf(mine.ib, 21) : "09_waterfall", mine ? cap1(mine.b) : t("tour.links.b"), false)}
           <span className="tour-pop absolute left-1/2 top-[2px] flex -translate-x-1/2 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-ms-small font-extrabold text-[hsl(var(--data-a))] shadow-sm dark:bg-[hsl(var(--surface))]" style={delay(1)}>
-            <Link2 className="h-3.5 w-3.5" strokeWidth={2.8} /><span className="tabular-nums">{t("tour.links.sample", { k: Math.max(1, k), n: 5 })}</span>
+            <Link2 className="h-3.5 w-3.5" strokeWidth={2.8} /><span className="tabular-nums">{t("tour.links.sample", { k: Math.max(1, k), n: 14 })}</span>
           </span>
         </div>
       </Box>
-      <Dots k={days} n={10} from={1.6} />
+      <Dots k={days} n={28} from={1.6} />
     </>
   );
 };
@@ -206,11 +206,11 @@ const StripLegend = () => {
     </div>
   );
 };
-/** "4 of 5 times", counting up under the link on the map. */
+/** "12 of 14 times", counting up under the link on the map. */
 const LinkCount = ({ from }: { from: number }) => {
   const { t } = useTranslation();
-  const k = useCount(4, from * 1000, 280);
-  return k > 0 ? <span className="tour-link-count">{t("tour.links.sample", { k, n: 5 })}</span> : null;
+  const k = useCount(12, from * 1000, 95);
+  return k > 0 ? <span className="tour-link-count">{t("tour.links.sample", { k, n: 14 })}</span> : null;
 };
 
 /** A month filling in, day by day: a real calendar, weekdays and dates (her

@@ -171,7 +171,7 @@ export interface Route { a: IslandId; b: IslandId; k: number; n: number; first: 
   /** "mostly" / "almost only" on such days (findingForms.ts, her pick Nov 11 2026), or the plain form */ mostly?: Mostly | null;
   /** the same day, and the person has not said which comes first: no order is claimed ("Mostly the same days";
    *  her pick, Nov 12 2026, linkOrder.ts) */ together?: boolean;
-  /** not yet a stable one (15 shared days and a firm difference; before that chance alone gives such links often): it says so everywhere it is counted (Dec 24 2026) */ early?: boolean }
+  /** proved (linkProof.ts), but on fewer than 15 shared days, so its numbers may still move: it says so everywhere it is counted (Dec 24 2026) */ early?: boolean }
 
 /** A pattern as she reads it. Together (phi > 0): "with A → B". Apart (phi < 0):
  *  the second is told by its hard answer, as a hard day is (WORLD-BIBLE): "without
@@ -224,10 +224,6 @@ export const linkOf = (c: CorrelationResult) => {
   return { first, second: second0, firstYes, secondYes, secondHard, nextDay, k, n, other, mostly, together, early: c.stage !== "stable" };
 };
 
-/** Worth showing as a link. Against intuition (a good thing before a hard one, a
- *  hard thing before a good one) only when it held many times: stable and
- *  p < 0.01. "Without" links only from the counted tiers (early and fresh count
- *  "both yes" only). */
 /** Links in the order that tells her most (persona walks, Nov 9 2026: "stress → overtime" led while
  *  "overtime → a short night" sat 6th): into her own topics first, then out of them, a next-day link
  *  before a same-day one; within that, the engine's own order (strength). */
@@ -248,6 +244,8 @@ export const LINK_MIN_SIDE = 5;
 /** How many links are kept (was 12, Nov 11 2026: with many questions a weaker link to her own topic dropped out
  *  behind strong ones between side questions; now every link worth showing stays, her topics first). */
 export const LINKS_TOP = 80;
+/** Worth showing as a link. That it isn't chance is decided before (linkProof.ts); here only what makes sense to tell.
+ *  Against intuition (a good thing before a hard one, a hard thing before a good one) only when it held many times. */
 export const linkWorthShowing = (c: CorrelationResult): boolean => {
   if (c.phi === 0) return false;
   // a 2-week test has its own result screen; as a link it read as a double negative
@@ -268,7 +266,6 @@ export const linkWorthShowing = (c: CorrelationResult): boolean => {
   // against intuition: only strong, and over twice the usual days (persona walk, Nov 9 2026: "when you're NOT
   // lonely with your partner, you always fight the next day — 6 of 6")
   if (correlationFrame(trackerPolarity(c.trackerA), trackerPolarity(c.trackerB), c.phi) === "unexpected") return c.stage === "stable" && isHighlySignificant(c.chiSquare) && l.n >= LINK_MIN_SIDE * 2;
-  if (c.phi < 0) return c.stage === "stable" || c.stage === "emerging";
   return true;
 };
 

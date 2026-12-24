@@ -31,10 +31,11 @@ export const DAYS_PER_WEEK = 7;
 /** A week's report needs this many answered evenings in its calendar week; with fewer it's "A quiet week."
  *  (her note, Nov 9 2026: "надо сделать так, чтоб людям было спокойно и хорошо в приложении"). */
 export const REPORT_MIN = 3;
-/** Answered evenings (countedDays) before the first links can show: 5 days with and 5 without
- *  (linkWorthShowing). One number for the push, the week-2 chip and the Links screen (persona walk,
+/** Answered evenings (countedDays) before the first links can show (was 10 until Dec 24 2026). A link has to be proved now
+ *  (linkProof.ts): before two weeks that hardly happens, a strong one takes three to four, so the words say links "can
+ *  come" then and promise no day. One number for the push, the week-2 chip and the Links screen (persona walk,
  *  Nov 9 2026: "10 of 14 days with answers" on Links while the push said "first links in about 1 evening"). */
-export const LINKS_AT = 10;
+export const LINKS_AT = 14;
 const MAX_PER_STEP = 7;
 /** Up to this many questions stay one step on the path. It was 10 (Nov 8 2026); 7 since Nov 14 2026, her note:
  *  «меня бесит 17 вопросов заполнять подряд.. надо делить в тудей». No step asks more than 7 in a row. */

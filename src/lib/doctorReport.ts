@@ -19,7 +19,7 @@ import type { Note } from "@/lib/notes";
 import { islandName, islandOf, isHardAnswer, isNeutralQuestion, isTestQuestion, linkOf, linkWorthShowing, LINKS_TOP, mapPicFor, rankLinks, type IslandId } from "@/lib/islands";
 import { linkCount, linkHead } from "@/lib/linkText";
 import { answerPhrase, templateIdOf } from "@/lib/answerPhrases";
-import { computeCorrelations, type CorrelationResult } from "@/lib/correlations";
+import { computeCorrelations, linksWithin, type CorrelationResult } from "@/lib/correlations";
 import { localizeTrackerAdvice, localizeTrackerTitle } from "@/lib/trackerLocalize";
 import { getDoorState, isoLocal } from "@/lib/doors";
 import { ASPECT, art, artOf, islandEvenings, stageOf } from "@/lib/globeArt";
@@ -191,7 +191,9 @@ const collect = (r: ReportInput): Data => {
   const answeredDays = new Set(inPeriod.filter((e) => ids.has(e.trackerId)).map((e) => e.date)).size;
   // links only between the questions that go in
   // every link worth showing (was the 6 strongest: her note, Nov 12 2026, "так у нас вроде для этого и есть полный репорт")
-  const pairs = rankLinks(computeCorrelations(qs, inPeriod.filter((e) => ids.has(e.trackerId)), LINKS_TOP).filter(linkWorthShowing));
+  // the same links as in the app (proved on every answer so far, linkProof.ts), in this period's own numbers (Dec 24 2026)
+  const mine = r.entries.filter((e) => ids.has(e.trackerId) && e.date <= last);
+  const pairs = rankLinks(linksWithin(computeCorrelations(qs, mine, LINKS_TOP), mine.filter((e) => e.date >= first)).filter(linkWorthShowing));
   return { days, first, last, qs, vals, answeredDays, pairs };
 };
 /** A link as the app says it (her note, Nov 9 2026: no "When you…" sentences): the headline, and its

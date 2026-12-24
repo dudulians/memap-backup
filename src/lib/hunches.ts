@@ -15,11 +15,16 @@ import type { LifeStreamTemplate } from "@/lib/lifeStreams";
 import { track } from "@/lib/analytics";
 import { HOME_HARM_IDS } from "@/lib/supportLines";
 import { askedIds } from "@/lib/nearTwins";
+import { fisher } from "@/lib/linkProof";
 
 const KEY = "memap_hunches";
 const DAY_KEY = "memap_hunch_day";
 /** Days with both answered before a hunch is checked. */
-export const HUNCH_DAYS = 10;
+export const HUNCH_DAYS = 14;
+/** "You were onto something!" only when chance alone would hardly give it (linkProof.ts): the guess was made before the
+ *  days it is checked on, so it is one comparison, the same day or the next. Until Dec 24 2026 a difference of 25 points
+ *  over 10 days was enough, and answers with nothing in common got it in 33 of 100 cases; now in 1 of 100. */
+const HUNCH_CHANCE = 0.01;
 
 export interface Hunch {
   id: string;
@@ -155,7 +160,7 @@ export const hunchResult = (h: Hunch, trackers: Tracker[], entries: TrackerEntry
   const useNext = gap(nd) > gap(same) + 0.1;
   const c = useNext ? nd : same;
   const ready = c.n + c.n0 >= HUNCH_DAYS && c.n >= 2 && c.n0 >= 2;
-  return { ...c, nextDay: useNext, ready, onto: ready && c.k >= 3 && gap(c) >= 0.25 };
+  return { ...c, nextDay: useNext, ready, onto: ready && c.k >= 3 && gap(c) >= 0.25 && fisher({ bothYes: c.k, aYesBNo: c.n - c.k, aNoBYes: c.k0, bothNo: c.n0 - c.k0 }, true) <= HUNCH_CHANCE };
 };
 
 /** A hunch made before Nov 9 2026 about a partner shouting or saying hurtful things: never shown. */

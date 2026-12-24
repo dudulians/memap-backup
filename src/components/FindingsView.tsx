@@ -52,7 +52,8 @@ const ExampleLinkCard = () => {
   const a = standIn("slept-enough"), b = standIn("felt-stressed");
   if (!a || !b) return null;
   const of = trackerLookup([a, b]);
-  const r = { first: a.id, second: b.id, firstYes: false, secondYes: true, nextDay: true, k: 4, n: 5, other: { k: 3, n: 20 } };
+  const r = { first: a.id, second: b.id, firstYes: false, secondYes: true, nextDay: true, k: 17, n: 21, other: { k: 2, n: 34 } };
+  // the counts above are counted from these days (Dec 24 2026: it said "4 of 5 times", which no link is shown for now)
   const week = (on: number[]) => Array.from({ length: 7 }, (_, d) => on.includes(d));
   const series: Series[] = [
     { color: PAIR_A, values: [1, 2, 3, 2, 3, 4, 3, 4], days: [[0], [1, 4], [0, 2, 5], [1, 3], [0, 2, 6], [1, 2, 4, 6], [0, 3, 5], [1, 2, 4, 6]].map(week), label: cap(answerPhrase(t, a, false)) },
@@ -66,7 +67,7 @@ const ExampleLinkCard = () => {
           <span className="min-w-0 flex-1 text-ms-small font-extrabold uppercase leading-snug tracking-[0.08em] text-muted-foreground">{[...new Set([islandOf(a), islandOf(b)])].map((x) => islandName(t, x)).join(" · ")}</span>
         </span>
         <span className="block text-ms-main font-bold leading-snug tracking-tight"><Said segs={linkHeadSegs(t, r, of)} /></span>
-        <span className="mt-1.5 block text-ms-small font-semibold text-muted-foreground">{cap(linkTimes(t, 4, 5))}</span>
+        <span className="mt-1.5 block text-ms-small font-semibold text-muted-foreground">{cap(linkTimes(t, r.k, r.n))}</span>
         <p className="mt-3 text-ms-small font-medium text-muted-foreground">{t("charts.daysAWeekShort")}</p>
         <Chart series={series} height={130} big calm />
       </div>
@@ -418,7 +419,6 @@ export const LinkCard = ({ c, hero, of, entries, tracked, startOpen, kicker, als
   const [open, setOpen] = useState(again.current || !!startOpen);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!again.current) return; reopen = null; box.current?.scrollIntoView({ block: "center" }); }, []);
-  const solid = c.stage === "emerging" || c.stage === "stable";
   const a = of(r.first), b = of(r.second);
   const segs = linkHeadSegs(t, r, of);
   const sentence = segs.map((x) => x.text).join("");
@@ -449,8 +449,8 @@ export const LinkCard = ({ c, hero, of, entries, tracked, startOpen, kicker, als
   // The opened card goes in short steps with Next, not one long sheet to scroll (her note, Nov 14 2026: «слишком
   // длинное полотно… давай всё-таки делать next: вопрос, сообщение, дальше to try»): what was found, then
   // "What comes first?" (same-day links only), then what to try. A card with a try running opens on its last step.
-  const asksOrder = c.lag === 0 && solid;
-  const steps: ("found" | "order" | "try")[] = ["found", ...(asksOrder ? ["order" as const] : []), ...(c.lag !== 0 || solid ? ["try" as const] : [])];
+  const asksOrder = c.lag === 0;
+  const steps: ("found" | "order" | "try")[] = ["found", ...(asksOrder ? ["order" as const] : []), "try"];
   const [, orderSaid] = useState(0);
   useEffect(() => { const on = () => orderSaid((v) => v + 1); window.addEventListener(LINK_ORDER_EVENT, on); return () => window.removeEventListener(LINK_ORDER_EVENT, on); }, []);
   const orderKnown = !asksOrder || (!!a && !!b && !!getLinkOrder(a.id, b.id));
@@ -503,7 +503,7 @@ export const LinkCard = ({ c, hero, of, entries, tracked, startOpen, kicker, als
         <span className="flex items-start gap-2">
           <span data-link-sentence className={cn("-mx-1.5 min-w-0 flex-1 rounded-lg px-1.5 py-0.5 text-ms-main font-bold leading-snug tracking-tight transition-colors duration-700", lit && "bg-[hsl(var(--coin-teal)/0.16)]")}><Said segs={segs} /></span>
         </span>
-        <span data-link-times className="mt-1.5 block text-ms-small font-semibold text-muted-foreground">{cap(linkTimes(t, k, n))}{c.stage === "fresh" && <span data-link-fresh>{" · "}{t("link.lastWeeks")}</span>}{r.early && <span data-link-early>{" · "}{linkEarly(t, r)}</span>}{!open && also.length > 0 && <span data-link-also-count>{" · "}{t("link.alsoMore", { count: also.length })}</span>}</span>
+        <span data-link-times className="mt-1.5 block text-ms-small font-semibold text-muted-foreground">{cap(linkTimes(t, k, n))}{r.early && <span data-link-early>{" · "}{linkEarly(t, r)}</span>}{!open && also.length > 0 && <span data-link-also-count>{" · "}{t("link.alsoMore", { count: also.length })}</span>}</span>
       </button>
       {open && (
         <div className="px-[18px] pb-4 animate-fade-in">
