@@ -1,11 +1,12 @@
 // The early finding (Dec 24 2026, her plan: people saw their first link on day 9-10, and most were gone by then).
-// A link needs ten answered days (islands.LINK_MIN_SIDE on each side); three or four days can't prove one. So before the
-// first link MeMap says only what is plainly true about these days, and says it is early:
+// A link has to be proved (linkProof.ts), and that takes weeks; three or four days can't prove one. So before the first link MeMap says only what is plainly true about these days, and says it is early:
 // - "count", from the 3rd answered day, one question is enough: "You felt drained after work on 2 of 3 days."
 // - "guess", from the 4th: two answers that fell on the same days every time, marked as possible chance: "Both days you
 //   had a headache, you slept under 7 hours." Only pairs from the app's own list of what may lead to what
 //   (relatedQuestions.ts), only with one of the person's own topics in them, and only while it held every time: with six
 //   questions a perfect match over four days comes up by chance in more than half of all cases (simulated Dec 24 2026).
+//   From ten days on it no longer has to hold every time, only clearly more often than on the other days, and those are
+//   counted beside it ("On other days: 2 of 9"): a real link has misses too, and proving it takes weeks (linkProof.ts).
 // Never a cause, never a medical conclusion, and never about a partner shouting or saying hurtful things.
 import type { TFunction } from "i18next";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
@@ -24,9 +25,14 @@ import { HOME_HARM_IDS, MOOD_SUPPORT_IDS } from "@/lib/supportLines";
 export const FINDING_AT = 3;
 export const GUESS_AT = 4;
 /** Past this many answered days the Done card has nothing early to say (and the links aren't worked out again there). */
-const EARLY_UNTIL = 21;
+const EARLY_UNTIL = 28;
 /** The days a count looks at, newest first. */
 const COUNT_DAYS = 10;
+/** The days a guess counts, the latest ones: as many as its dots show. */
+const GUESS_DAYS = 14;
+/** From this many days a guess may have misses: at least `side` days with the thing and without, on two of three of them
+ *  what comes with it, and on no more than one of three others. */
+const LEANS = { from: 10, side: 4, with: 2 / 3, other: 1 / 3 };
 /** Guesses shown before the first link: more would be a new coincidence every evening. */
 const MAX_GUESSES = 3;
 
@@ -39,7 +45,9 @@ export interface GuessFinding {
   dayBefore: boolean;
   /** on k of the n days with the thing */
   k: number; n: number;
-  /** still every time, and never on the other days */
+  /** and on the days without it */
+  other: { k: number; n: number };
+  /** still every time, and never on the other days; with ten days and more, clearly more often than on the others */
   holds: boolean;
   days: { date: string; target: boolean; suspect: boolean }[];
 }
@@ -113,15 +121,17 @@ const guessOf = (target: Tracker, suspect: Tracker, entries: TrackerEntry[]): Gu
   const suspectYes = suspect.problemWhen === "yes" || (idOf(suspect) === "saw-friends" && IN_COMPANY.has(idOf(target)));
   const dayBefore = ABOUT_THE_NIGHT.has(idOf(target)) && !ABOUT_THE_NIGHT.has(idOf(suspect));
   const a = answersOf(target.id, entries), b = answersOf(suspect.id, entries);
-  const days: GuessFinding["days"] = [];
+  const all: GuessFinding["days"] = [];
   for (const [date, v] of [...a].sort(([x], [y]) => (x < y ? -1 : 1))) {
     const s = b.get(dayBefore ? addDaysIso(date, -1) : date);
-    if (s !== undefined) days.push({ date, target: v === targetYes, suspect: s === suspectYes });
+    if (s !== undefined) all.push({ date, target: v === targetYes, suspect: s === suspectYes });
   }
-  const hard = days.filter((d) => d.target), k = hard.filter((d) => d.suspect).length;
-  const calm = days.filter((d) => !d.target);
-  const holds = days.length >= GUESS_AT && hard.length >= 2 && k === hard.length && calm.length >= 1 && !calm.some((d) => d.suspect);
-  return { kind: "guess", target: target.id, targetYes, suspect: suspect.id, suspectYes, dayBefore, k, n: hard.length, holds, days };
+  const days = all.slice(-GUESS_DAYS), hard = days.filter((d) => d.target), k = hard.filter((d) => d.suspect).length;
+  const calm = days.filter((d) => !d.target), ok = calm.filter((d) => d.suspect).length;
+  const every = days.length >= GUESS_AT && hard.length >= 2 && k === hard.length && calm.length >= 1 && ok === 0;
+  const leans = days.length >= LEANS.from && hard.length >= LEANS.side && calm.length >= LEANS.side && k >= hard.length * LEANS.with && ok <= calm.length * LEANS.other;
+  const holds = every || leans;
+  return { kind: "guess", target: target.id, targetYes, suspect: suspect.id, suspectYes, dayBefore, k, n: hard.length, other: { k: ok, n: calm.length }, holds, days };
 };
 const mayGuess = (x: Tracker) => !HOME_HARM_IDS.has(idOf(x)) && !isSensitiveTrackerTitle(x.title) && !isNeutralQuestion(x);
 
@@ -138,7 +148,7 @@ export const guessFinding = (trackers: Tracker[], entries: TrackerEntry[]): Gues
       const at = topics.indexOf(target.id), into = topics.indexOf(suspect.id);
       if (at < 0 && into < 0) return;
       const f = guessOf(target, suspect, entries);
-      if (f?.holds) found.push({ f, rank: (at === 0 ? 0 : at > 0 ? 1 : 2) * 100 - f.n * 10 + order / 10 });
+      if (f?.holds) found.push({ f, rank: (at === 0 ? 0 : at > 0 ? 1 : 2) * 1000 - (f.k / f.n - f.other.k / f.other.n) * 500 - f.n * 10 + order / 10 });
     });
   });
   return found.sort((a, b) => a.rank - b.rank)[0]?.f ?? null;
@@ -236,5 +246,7 @@ export const findingStatus = (t: TFunction, f: EarlyFinding, answeredDays: numbe
   if (f.kind === "count") return left > 0 ? t("early.countNext", { count: left }) : t("early.countOn");
   // it stopped holding: on one such day it was missing, or it turned up on another day
   if (!f.holds) return t(f.k < f.n ? "early.guessBroke" : "early.guessElse");
+  // it holds with misses: the other days are counted beside it
+  if (f.k < f.n || f.other.k > 0) return t("early.guessLeans", { k: f.other.k, n: f.other.n });
   return left > 0 ? t("early.guessNext", { count: left }) : t("early.guessOn");
 };

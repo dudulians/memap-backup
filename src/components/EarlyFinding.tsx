@@ -24,8 +24,8 @@ const DayDots = ({ dates, rows }: { dates: string[]; rows: { on: boolean[]; colo
   const { i18n } = useTranslation();
   const n = dates.length;
   const day = (iso: string) => { const w = cap(formatDate(new Date(`${iso}T00:00:00`), i18n.language, { weekday: "short" }).replace(".", "")); return n > 7 ? w.slice(0, 2) : w; };
-  // the first dot stands under the first letter of the sentence, not half a column in
-  const grid = { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, maxWidth: n * 52, marginLeft: -10 };
+  // the first dot stands under the first letter of the sentence, not half a column in (narrow columns: less to take back)
+  const grid = { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, maxWidth: n * 52, marginLeft: n > 7 ? `calc(9px - min(100% / ${n}, 52px) / 2)` : -10 };
   return (
     <div data-early-days className="mt-3.5">
       {rows.map((r, i) => (
@@ -36,8 +36,9 @@ const DayDots = ({ dates, rows }: { dates: string[]; rows: { on: boolean[]; colo
           </div>
         </div>
       ))}
+      {/* eleven days or more on the narrowest phones (320 px): one letter a day, two ran together */}
       <div className="mt-1.5 grid" style={grid} aria-hidden="true">
-        {dates.map((x) => <span key={x} className="text-center text-ms-small font-semibold text-muted-foreground">{day(x)}</span>)}
+        {dates.map((x) => <span key={x} className="text-center text-ms-small font-semibold text-muted-foreground">{n > 10 ? <>{day(x).slice(0, 1)}<span className="max-[359px]:hidden">{day(x).slice(1)}</span></> : day(x)}</span>)}
       </div>
     </div>
   );
