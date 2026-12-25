@@ -5,6 +5,7 @@ import Speech
 import AVFoundation
 import CloudKit
 import AdServices
+import StoreKit
 import FacebookCore
 
 // Meta (Facebook / Instagram) ads: the SDK tells Meta only that the app was installed and
@@ -679,5 +680,204 @@ public class MeMapAttributionPlugin: CAPPlugin, CAPBridgedPlugin {
 
             call.resolve(result)
         }.resume()
+    }
+}
+
+// MARK: - MeMap Plus plugin
+//
+// The subscription (her decisions, Dec 24-25 2026): one group with a year and a month, a free first month on both, set
+// in App Store Connect. StoreKit 2 straight from the system, no other company's code; grown from Fortune Ball's
+// one-purchase plugin. Nothing about anyone's days is here: the app only learns whether Plus is on, until when, the App
+// Store country (Plus is not sold in the EU) and which build this Apple account downloaded first (whoever had MeMap
+// before Plus keeps everything free). What is done with it: src/lib/plus.ts.
+// Same pattern as CoreHapticsPlugin above (class in this file, name injected into packageClassList by codemagic.yaml).
+
+@objc(MeMapPlusPlugin)
+public class MeMapPlusPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "MeMapPlusPlugin"
+    public let jsName = "MeMapPlus"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "products", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "purchase", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "manage", returnType: CAPPluginReturnPromise)
+    ]
+
+    /// The product ids created in App Store Connect; the same two in src/lib/plus.ts.
+    private static let ids = ["com.uliana.memap.plus.year", "com.uliana.memap.plus.month"]
+
+    private var updates: Task<Void, Never>?
+
+    public override func load() {
+        // A renewal, a refund, Ask to Buy: these come while the app is closed or open, not from its own button. Without
+        // this listener they are never finished and StoreKit keeps sending them again.
+        updates = Task.detached { [weak self] in
+            for await update in StoreKit.Transaction.updates {
+                if case .verified(let transaction) = update {
+                    await transaction.finish()
+                }
+                self?.notifyListeners("changed", data: [:])
+            }
+        }
+    }
+
+    deinit {
+        updates?.cancel()
+    }
+
+    private static func isFreeTime(_ transaction: StoreKit.Transaction) -> Bool {
+        if #available(iOS 17.2, *) {
+            return transaction.offer?.type == .introductory
+        }
+        return transaction.offerType == .introductory
+    }
+
+    private static func name(of unit: StoreKit.Product.SubscriptionPeriod.Unit) -> String {
+        switch unit {
+        case .day: return "day"
+        case .week: return "week"
+        case .month: return "month"
+        case .year: return "year"
+        @unknown default: return ""
+        }
+    }
+
+    /// Never rejects: with no answer from the App Store it says what the phone itself remembers.
+    @objc func status(_ call: CAPPluginCall) {
+        Task {
+            var result: [String: Any] = ["active": false]
+
+            // a subscription in its grace period is in this list too; an ended or refunded one is not
+            for await entitlement in StoreKit.Transaction.currentEntitlements {
+                guard case .verified(let transaction) = entitlement,
+                      Self.ids.contains(transaction.productID),
+                      transaction.revocationDate == nil else { continue }
+                result["active"] = true
+                result["id"] = transaction.productID
+                result["trial"] = Self.isFreeTime(transaction)
+                if let until = transaction.expirationDate {
+                    result["until"] = until.timeIntervalSince1970 * 1000
+                }
+                if let product = try? await StoreKit.Product.products(for: [transaction.productID]).first,
+                   let statuses = try? await product.subscription?.status {
+                    for status in statuses {
+                        if case .verified(let info) = status.renewalInfo {
+                            result["renews"] = info.willAutoRenew
+                        }
+                    }
+                }
+            }
+
+            if let storefront = await StoreKit.Storefront.current {
+                result["country"] = storefront.countryCode
+            }
+
+            if #available(iOS 16.0, *) {
+                if let shared = try? await StoreKit.AppTransaction.shared, case .verified(let app) = shared {
+                    result["sandbox"] = app.environment != .production
+                    result["firstBuild"] = app.originalAppVersion
+                }
+            } else {
+                result["sandbox"] = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+            }
+
+            call.resolve(result)
+        }
+    }
+
+    /// The prices as the App Store writes them for this person, and the free time they can still have.
+    @objc func products(_ call: CAPPluginCall) {
+        Task {
+            do {
+                var out: [[String: Any]] = []
+                for product in try await StoreKit.Product.products(for: Self.ids) {
+                    var item: [String: Any] = [
+                        "id": product.id,
+                        "price": product.displayPrice,
+                        "value": NSDecimalNumber(decimal: product.price).doubleValue
+                    ]
+                    if let subscription = product.subscription {
+                        if subscription.subscriptionPeriod.unit == .year {
+                            let month: Decimal = product.price / 12
+                            item["perMonth"] = month.formatted(product.priceFormatStyle)
+                        }
+                        if let offer = subscription.introductoryOffer, offer.paymentMode == .freeTrial {
+                            let canHaveIt = await subscription.isEligibleForIntroOffer
+                            if canHaveIt {
+                                item["trialUnit"] = Self.name(of: offer.period.unit)
+                                item["trialCount"] = offer.period.value
+                            }
+                        }
+                    }
+                    out.append(item)
+                }
+                call.resolve(["products": out])
+            } catch {
+                print("[MeMapPlus] products failed: \(error)")
+                call.reject("The App Store did not answer.")
+            }
+        }
+    }
+
+    @objc func purchase(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), Self.ids.contains(id) else {
+            call.reject("Unknown product.")
+            return
+        }
+        Task {
+            do {
+                guard let product = try await StoreKit.Product.products(for: [id]).first else {
+                    call.reject("The product is not available in this store.")
+                    return
+                }
+                switch try await product.purchase() {
+                case .success(let verification):
+                    if case .verified(let transaction) = verification {
+                        await transaction.finish()
+                        call.resolve(["done": true])
+                    } else {
+                        call.reject("The purchase could not be verified.")
+                    }
+                case .userCancelled:
+                    call.resolve(["done": false, "cancelled": true])
+                case .pending:
+                    // Ask to Buy, or a payment method that needs a step elsewhere
+                    call.resolve(["done": false, "pending": true])
+                @unknown default:
+                    call.resolve(["done": false])
+                }
+            } catch {
+                print("[MeMapPlus] purchase failed: \(error)")
+                call.reject("Purchase failed.")
+            }
+        }
+    }
+
+    /// The same Apple account on another phone.
+    @objc func restore(_ call: CAPPluginCall) {
+        Task {
+            try? await StoreKit.AppStore.sync()
+            call.resolve()
+        }
+    }
+
+    /// Apple's own page of this subscription, over the app: change it or cancel.
+    @objc func manage(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            if let scene = self.bridge?.viewController?.view.window?.windowScene {
+                do {
+                    try await StoreKit.AppStore.showManageSubscriptions(in: scene)
+                    call.resolve()
+                    return
+                } catch {
+                    print("[MeMapPlus] manage failed: \(error)")
+                }
+            }
+            if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
+                await UIApplication.shared.open(url)
+            }
+            call.resolve()
+        }
     }
 }

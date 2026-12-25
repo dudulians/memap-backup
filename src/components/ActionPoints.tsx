@@ -25,7 +25,7 @@ import { haptics } from "@/lib/haptics";
 import { Tracker, TrackerEntry } from "@/types/tracker";
 import { ruleCount, ruleState, ruleWindowDates, quietContext, type RuleState } from "@/lib/lighthouses";
 import { ruleKeyOf } from "@/lib/rules";
-import { isNeutralQuestion, isTestQuestion, islandName, islandOf, linkOf, linkWorthShowing, LINKS_TOP, mapPic, type IslandId } from "@/lib/islands";
+import { isNeutralQuestion, isTestQuestion, islandName, islandOf, linkOf, mapPic, shownLinks, type IslandId } from "@/lib/islands";
 import { computeCorrelations } from "@/lib/correlations";
 import { linkCount, linkHead, trackerLookup } from "@/lib/linkText";
 import { getDoorState, isoLocal } from "@/lib/doors";
@@ -46,6 +46,10 @@ import { SupportSheet } from "@/components/SupportSheet";
 import { isPlayful } from "@/lib/playful";
 import { alreadyDoing } from "@/lib/alreadyDoing";
 import { ExampleRule, ExampleTest } from "./Examples";
+import { PlusCard } from "./PlusHost";
+import { isFree } from "@/lib/plus";
+import { actOpen } from "@/lib/lighthouses";
+import { triesLocked } from "@/lib/experiments";
 import { tryFromLines } from "@/lib/linkSeen";
 import { formatDate } from "@/lib/dateFormat";
 
@@ -168,7 +172,7 @@ export const ActionPoints = ({ trackers, entries, onTry }: {
   // the cards opened to their details
   const [openCards, setOpenCards] = useState<string[]>([]);
   // her links, read the same way as the Links list: what comes before a lit question's hard answer
-  const links = useMemo(() => computeCorrelations(trackers.filter((x) => !x.archived && x.source !== "play"), entries, LINKS_TOP).filter(linkWorthShowing).map(linkOf), [trackers, entries]);
+  const links = useMemo(() => shownLinks(trackers, entries).map(linkOf), [trackers, entries]);
   const of = useMemo(() => trackerLookup(trackers), [trackers]);
   const linksInto = (tr: Tracker) => links.filter((l) => l.second.id === tr.id && l.secondHard === true && !isTestQuestion(l.first)).slice(0, 2);
   /** a link's first question, when it's that question's hard answer and it has a plan: a cause to test.
@@ -190,7 +194,7 @@ export const ActionPoints = ({ trackers, entries, onTry }: {
   const couplesOff = homeHarmLit(trackers, entries);
   const door = getDoorState();
   const rows = trackers
-    .filter((tr) => !tr.archived && tr.threshold > 0)
+    .filter((tr) => !tr.archived && tr.threshold > 0 && actOpen(tr))
     .map((tr) => { const st = ruleState(tr, entries); return { tr, k: st.k, st }; })
     .map((r) => ({ ...r, lit: r.k >= r.st.need && !quietContext(r.tr) }));
   const stateOf = new Map<string, RuleState>(rows.map((r) => [r.tr.id, r.st]));
@@ -314,6 +318,15 @@ export const ActionPoints = ({ trackers, entries, onTry }: {
     if (onTry) onTry(x); else setTrying(x);
   };
 
+  // the free version: only the signals about safety and health; the rest is in MeMap Plus
+  if (isFree() && lit.length === 0) {
+    return (
+      <div className="space-y-3.5 animate-fade-in">
+        <PlusCard from="act" title={t("plus.actCard")} />
+        <ExampleRule />
+      </div>
+    );
+  }
   if (rows.length === 0) {
     return (
       <div className="surface rounded-[22px] px-5 py-5 animate-fade-in">
@@ -581,6 +594,8 @@ export const ActionPoints = ({ trackers, entries, onTry }: {
         </>
       )}
 
+      {/* the other signals are in MeMap Plus; not beside a partner who shouted or said hurtful things */}
+      {isFree() && !lit.some((r) => HOME_HARM_IDS.has(templateIdOf(r.tr) ?? "")) && <PlusCard from="act" title={t("plus.actCard")} />}
       {current && sheet?.mode === "show" && (
         <ShowSheet key={current.tr.id} tracker={current.tr} k={current.k} st={current.st} entries={entries} name={cardQuestion(current.tr)} onClose={() => setSheet(null)}
           onTry={() => tryIt(current.tr, current.k)} onDid={(p) => setJustDone({ trackerId: current.tr.id, plan: p, home: false })} blocked={(() => { const o = tests.find((x) => x.from === current.tr.id && !experimentOver(x)); return o ? t("rules.testing", { k: experimentDay(o), count: EXPERIMENT_DAYS }) : null; })()} />
@@ -839,7 +854,7 @@ export const WhatHelps = ({ trackers, entries, onResult, onPick, focusId, onFocu
         </>
       )}
       <button type="button" onClick={() => { haptics.tap(); onPick(); }} className="raised-btn w-full justify-center gap-2">
-        <FlaskConical className="h-5 w-5" strokeWidth={2.4} /> {running.length > 0 ? t("experiment.trySomethingElse") : t("experiment.title")}
+        <FlaskConical className="h-5 w-5" strokeWidth={2.4} /> {running.length > 0 ? t("experiment.trySomethingElse") : t("experiment.title")}{triesLocked() && <span data-plus-lock className="rounded-full bg-white/25 px-2 py-0.5 text-ms-small font-extrabold">{t("plus.tag")}</span>}
       </button>
       {/* kept going first, under their own name; then the ones tried before */}
       {[["helps.keeping", tried.filter((x) => x.kept)], ["helps.tried", tried.filter((x) => !x.kept)]].filter(([, list]) => (list as Experiment[]).length > 0).map(([head, list]) => (

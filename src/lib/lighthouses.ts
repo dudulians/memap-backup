@@ -7,6 +7,7 @@ import { getDoorState, isoLocal } from "@/lib/doors";
 import { matchTemplateIdByTitle } from "@/lib/relatedQuestions";
 import { DOCTOR_RULE_IDS } from "@/lib/bodyTemplates";
 import { HOME_HARM_IDS } from "@/lib/supportLines";
+import { isFree } from "@/lib/plus";
 
 /** Onboarding-added questions that still light: the body ones (a doctor rule), harm at home,
  *  an older parent's falls or medicines, a pet that stops eating or limps. */
@@ -101,8 +102,12 @@ export const needOf = (threshold: number, periodDays: number, n: number, days: n
   return Math.min(threshold, Math.max(2, Math.ceil(threshold / 2), Math.ceil((threshold * n) / Math.max(1, days))));
 };
 
+/** When to act is in MeMap Plus; the signals about safety and health (a doctor rule, harm at home, a parent's falls or
+ *  medicines, a pet that stops eating) are open to everyone, always. */
+export const actOpen = (tracker: Tracker): boolean => !isFree() || ALWAYS_LIGHT.has(matchTemplateIdByTitle(tracker.title) ?? "");
+
 export const isLit = (tracker: Tracker, entries: TrackerEntry[]) => {
-  if (tracker.threshold <= 0 || quietContext(tracker)) return false;
+  if (tracker.threshold <= 0 || quietContext(tracker) || !actOpen(tracker)) return false;
   const s = ruleState(tracker, entries);
   return s.k >= s.need;
 };

@@ -29,6 +29,7 @@ import { getNotes } from "@/lib/notes";
 import { ITEMS, gardenTrees, growthOf, islandDays, owned, placeTreasures, syncTreasures, worldFacts, type ItemId } from "@/lib/growth";
 import { ExperimentSheet } from "./ExperimentSheet";
 import { WhatHelps, type TryAction } from "./ActionPoints";
+import { PlusTag, useFree } from "./PlusHost";
 import { avatarDeclined, avatarUrl, getAvatar } from "@/lib/avatar";
 import { islandOf } from "@/lib/islands";
 import { haptics } from "@/lib/haptics";
@@ -266,6 +267,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
   // every link worth showing, not only the ones drawn between islands
   // as many as the Links list has cards (Nov 14 2026: the tile said 9 beside 5 cards)
   const linkCount = useMemo(() => linkCardCount(trackers, entries), [trackers, entries]);
+  const free = useFree();
   // What helps opens its own sheet (Nov 8 2026: it opened a test's island, and an empty "Week summary"
   // when that island wasn't there)
   const [helpsOpen, setHelpsOpen] = useState(false);
@@ -529,7 +531,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
             </button>
           )}
           <button type="button" data-share="report" onClick={() => shareGo("memap-doctor-report")} className="surface flex min-h-[64px] w-full flex-col justify-center rounded-[20px] px-4 py-3 text-left active:scale-[0.99]">
-            <span className="text-ms-main font-bold leading-snug">{t("map.shareReport")}</span>
+            <span className="flex w-full items-center justify-between gap-2 text-ms-main font-bold leading-snug">{t("map.shareReport")}{free && <PlusTag />}</span>
             <span className="text-ms-small font-semibold text-muted-foreground">{t("map.shareReportLine")}</span>
           </button>
           <button type="button" data-share="picture" onClick={() => shareGo("memap-share-world", { from: "you" })} className="surface flex min-h-[64px] w-full flex-col justify-center rounded-[20px] px-4 py-3 text-left active:scale-[0.99]">

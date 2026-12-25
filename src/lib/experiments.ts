@@ -9,6 +9,7 @@ import { getTrackers, saveTrackers } from "@/lib/storage";
 import { getDoorState, isoLocal } from "@/lib/doors";
 import { isHardAnswer, isNeutralQuestion, isTestQuestion, islandOf } from "@/lib/islands";
 import { track } from "@/lib/analytics";
+import { isFree } from "@/lib/plus";
 import { HOME_HARM_IDS } from "@/lib/supportLines";
 import { matchTemplateIdByTitle } from "@/lib/relatedQuestions";
 
@@ -404,6 +405,8 @@ export const testOnIsland = (island: string): Experiment | null => runningExperi
 export const experimentDay = (x: Experiment, today = isoLocal(new Date())) => daysFrom(x.start, today) + 1;
 export const experimentOver = (x: Experiment, today = isoLocal(new Date())) => experimentDay(x, today) > EXPERIMENT_DAYS;
 /** Finished tests (looked at), the islands they grew a garden on. */
+/** The free version has the first try; the next ones are in MeMap Plus. What already runs goes on to its result. */
+export const triesLocked = (): boolean => isFree() && getExperiments().length > 0;
 export const finishedExperiments = () => getExperiments().filter((x) => !!x.reviewed);
 
 const sameChange = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();

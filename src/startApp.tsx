@@ -12,6 +12,7 @@ import { initSentry, sendInstallHeartbeat } from "./lib/sentry";
 // Init Mixpanel analytics. Anonymous, event-only, no PII. No-op in dev.
 import { initAnalytics } from "./lib/analytics";
 import { getUiMode } from "./lib/uiMode";
+import { bootPlus } from "./lib/plus";
 
 initSentry();
 // Fire a one-time INFO event on fresh install so the Sentry dashboard
@@ -20,6 +21,8 @@ initSentry();
 // (localStorage flag), no-op in dev.
 sendInstallHeartbeat();
 initAnalytics();
+// MeMap Plus: what this person has, asked from the App Store in the background
+bootPlus();
 // The new screens get their own bundled font (MeMap Sans, index.css);
 // classic keeps the one it shipped with.
 document.documentElement.setAttribute("data-ui", getUiMode());

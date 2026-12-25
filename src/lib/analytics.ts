@@ -237,6 +237,16 @@ export const unsetUserProperty = (key: string): void => {
 // Centralised event name registry — keeps autocomplete + typo-proofs
 // the rest of the codebase. Adding a new event = add to this union.
 export type AnalyticsEvent =
+  // MeMap Plus (src/lib/plus.ts): only the facts, never a price or a topic
+  | "plus_shown"
+  | "plus_choice"
+  | "plus_started"
+  | "plus_paid"
+  | "plus_cancelled"
+  | "plus_ended"
+  | "plus_reminder"
+  | "plus_soon"
+  | "plus_gift_shown"
   | "app_opened"
   | "onboarding_step_completed"
   | "onboarding_completed"

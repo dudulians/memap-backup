@@ -18,6 +18,7 @@ import { GrowthLadder } from "./IslandStats";
 import { PlanetGlobe } from "./PlanetGlobe";
 import { buildIslands, type Island } from "@/lib/islands";
 import { avatarUrl, DEFAULT_AVATAR, getAvatar } from "@/lib/avatar";
+import { offerPlusAtStart } from "@/lib/plus";
 
 // "lost": reminders were on, then notifications were turned off in iPhone Settings (always the blocked card)
 type Offer = "first" | "again" | "lost";
@@ -89,6 +90,8 @@ export const WorldBegun = () => {
       // variant C (Nov 8 2026): no "Your world has begun" and no tour — the reminder, then Today
       if (onbVariant() === "C") {
         track("world_begun", { saved: saved.length, short: true });
+        // the free month first (plus.ts), then the reminder
+        await offerPlusAtStart();
         if (!getNotificationSettings().enabled) setShown({ kind: "remind" });
         else window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "cards" } }));
         return;
@@ -138,7 +141,10 @@ export const WorldBegun = () => {
   }
   // her note, Nov 6 2026: after onboarding nothing showed Today and its steps. Every
   // ending goes on to Today and the tour of it, then the World ("Look around").
-  const closeAndTour = () => {
+  const closeAndTour = async () => {
+    // the free first month, right after onboarding (her decision, Dec 25 2026: «скачивали, сразу делали пробный период»);
+    // nothing is shown to whoever has everything open already
+    await offerPlusAtStart();
     window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "cards" } }));
     window.dispatchEvent(new CustomEvent("memap-start-tour", { detail: { part: "today" } }));
     window.setTimeout(close, 320);
@@ -172,7 +178,7 @@ export const WorldBegun = () => {
             <button type="button" onClick={() => {
               haptics.tap();
               // the reminder now waits for the end of the first evening (EveningPath, Nov 15 2026)
-              closeAndTour();
+              void closeAndTour();
             }}
               className="raised-btn mb-5 w-full justify-center">{t("onb7.showAround")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></button>
           </>
@@ -182,8 +188,8 @@ export const WorldBegun = () => {
             <h1 className="mt-6 text-center text-ms-title font-bold leading-tight tracking-tight">{t("onb7.waitTitle")}</h1>
             <p className="mt-2 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("onb7.waitLine")}</p>
             {getNotificationSettings().enabled
-              ? <><div className="min-h-6 flex-1" /><button type="button" onClick={() => { haptics.tap(); closeAndTour(); }} className="raised-btn mb-5 w-full justify-center">{t("onb7.showAround")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></button></>
-              : <Reminder inline onDone={closeAndTour} />}
+              ? <><div className="min-h-6 flex-1" /><button type="button" onClick={() => { haptics.tap(); void closeAndTour(); }} className="raised-btn mb-5 w-full justify-center">{t("onb7.showAround")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></button></>
+              : <Reminder inline onDone={() => void closeAndTour()} />}
           </>
         )}
         {shown.kind === "nothing" && (
@@ -193,7 +199,7 @@ export const WorldBegun = () => {
             <div className="min-h-6 flex-1" />
             <button type="button" onClick={() => { haptics.tap(); const d = shown; close(); window.dispatchEvent(new CustomEvent("memap-first-checkin", { detail: { date: d.date, ids: d.ids } })); }}
               className="mb-1 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("onb7.answerAgain")}</button>
-            <button type="button" onClick={() => { haptics.tap(); closeAndTour(); }} className="raised-btn mb-5 w-full justify-center">{t("onb7.showAround")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></button>
+            <button type="button" onClick={() => { haptics.tap(); void closeAndTour(); }} className="raised-btn mb-5 w-full justify-center">{t("onb7.showAround")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></button>
           </>
         )}
       </div>
@@ -202,7 +208,7 @@ export const WorldBegun = () => {
         <div className="bleed-x fixed inset-0 z-[95] flex items-end bg-[rgba(14,24,60,.32)] animate-fade-in" onClick={() => setSheet(false)}>
           <div className="sheet-wide w-full rounded-t-[28px] bg-white px-5 pb-safe pt-3 dark:bg-[hsl(var(--surface))]" onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-foreground/15" />
-            <Reminder onDone={() => { if (tourAfter.current) closeAndTour(); else setSheet(false); }} />
+            <Reminder onDone={() => { if (tourAfter.current) void closeAndTour(); else setSheet(false); }} />
           </div>
         </div>
       )}

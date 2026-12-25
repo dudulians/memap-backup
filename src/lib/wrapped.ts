@@ -5,7 +5,7 @@ import type { Tracker, TrackerEntry } from "@/types/tracker";
 import type { Note } from "@/lib/notes";
 import { noteQuestionIds } from "@/lib/notes";
 import { computeCorrelations, linksWithin, trackerPolarity } from "@/lib/correlations";
-import { LINKS_TOP, isTestQuestion, linkOf, linkWorthShowing, rankLinks } from "@/lib/islands";
+import { LINKS_TOP, isTestQuestion, linkOf, linkWorthShowing, openLinks, rankLinks } from "@/lib/islands";
 import { matchTemplateIdByTitle } from "@/lib/relatedQuestions";
 import { HOME_HARM_IDS } from "@/lib/supportLines";
 
@@ -96,7 +96,7 @@ export const buildWrap = (q: Tracker, trackers: Tracker[], entries: TrackerEntry
 
   // a link the app already shows about this question, in this year's numbers; the one where it is the result first
   const live = trackers.filter((x) => !x.archived && x.source !== "play");
-  const mine = rankLinks(linksWithin(computeCorrelations(live, entries, LINKS_TOP), entries.filter((e) => e.date.startsWith(`${year}-`))).filter(linkWorthShowing))
+  const mine = rankLinks(openLinks(linksWithin(computeCorrelations(live, entries, LINKS_TOP), entries.filter((e) => e.date.startsWith(`${year}-`))).filter(linkWorthShowing), false))
     .map(linkOf).filter((l) => l.first.id === q.id || l.second.id === q.id);
   const link = mine.find((l) => l.second.id === q.id) ?? mine[0] ?? null;
 

@@ -8,7 +8,7 @@ import { ChevronRight } from "lucide-react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
 import { computeCorrelations } from "@/lib/correlations";
-import { islandName, linkWorthShowing, LINKS_TOP, mapPic, type IslandId } from "@/lib/islands";
+import { islandName, mapPic, shownLinks, type IslandId } from "@/lib/islands";
 import { litTrackers } from "@/lib/lighthouses";
 import { runningExperiments } from "@/lib/experiments";
 import { cardQuestion } from "@/lib/cardText";
@@ -25,7 +25,7 @@ export const ThingsList = ({ open, islands, trackers, entries, onClose, onPick }
   const data = useMemo(() => {
     if (!open) return null;
     const live = trackers.filter((x) => !x.archived && x.source !== "play");
-    const links = computeCorrelations(live, entries, LINKS_TOP).filter(linkWorthShowing);
+    const links = shownLinks(live, entries);
     const nLinks = new Map<string, number>();
     links.forEach((c) => [c.trackerA.id, c.trackerB.id].forEach((id) => nLinks.set(id, (nLinks.get(id) ?? 0) + 1)));
     const lit = litTrackers(trackers, entries);

@@ -1,0 +1,357 @@
+// MeMap Plus on the screen (her decisions, Dec 24–25 2026; the rules are in src/lib/plus.ts). One host, five views:
+// - offer: the free first month, right after onboarding, and wherever a Plus part is tapped (memap-plus {from, done});
+// - open: it began; the reminder before the first payment is switched on here;
+// - gift: whoever had MeMap before Plus, once: everything stays free for them ("чтобы это подсветили сильно");
+// - soon: in the last days of the free month, once, with the way to cancel right there;
+// - ended: the free month or the subscription is over: what stays, and the way back.
+// The price Apple takes is always the largest number of its line, the free version is always one tap away.
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { Bell, Check, FileText, FlaskConical, Gift, Link2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { haptics } from "@/lib/haptics";
+import { track } from "@/lib/analytics";
+import { formatDate } from "@/lib/dateFormat";
+import { mapPic } from "@/lib/islands";
+import { whenClear } from "@/lib/spotlight";
+import { getNotificationSettings, plusReminderOn, requestNotificationPermissionDetailed, scheduleNotification } from "@/lib/notifications";
+import { buyPlus, isFree, managePlus, offerPlusAtStart, plusAccess, PLUS_ENDED, PLUS_EVENT, plusOffered, plusProducts, plusState, refreshPlus, REMIND_BEFORE, restorePlus, trialEnd, type PlusFrom, type PlusPlan, type PlusProduct, type PlusTrial } from "@/lib/plus";
+import planetDay from "@/assets/globe/planet-day.webp";
+import planetNight from "@/assets/globe/planet-night.webp";
+import maluWave from "@/assets/malu/malu-wave.webp";
+import maluCheer from "@/assets/malu/malu-cheer.webp";
+import maluHeart from "@/assets/malu/malu-heart.webp";
+
+type View = { kind: "offer"; from: PlusFrom } | { kind: "open" } | { kind: "gift" } | { kind: "soon" };
+
+const GIFT_SEEN = "memap_plus_gift_seen";
+const SOON_SEEN = "memap_plus_soon_seen";
+const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const put = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* shows again, harmless */ } };
+/** onboarding was done before this start of the app */
+const onboarded = get("memap_tour_seen") === "true";
+
+const openDoc = (page: "TERMS" | "PRIVACY_POLICY") => { haptics.tap(); window.open(`https://memap-tracker.netlify.app/${page}.html`, "_blank", "noopener,noreferrer"); };
+
+/** The planet with Malu in front of it. */
+const Hero = ({ malu, small }: { malu: string; small?: boolean }) => (
+  // on a short phone the small one makes room for the words
+  <div aria-hidden="true" className={cn("relative mx-auto shrink-0", small ? "h-[78px] w-[118px] [@media(max-height:820px)]:hidden" : "h-[196px] w-[240px]")}>
+    <img src={planetDay} alt="" className={cn("art-day absolute left-1/2 top-0 -translate-x-1/2 rounded-full object-cover", small ? "h-[73px] w-[73px]" : "h-[184px] w-[184px]")} />
+    <img src={planetNight} alt="" className={cn("art-night absolute left-1/2 top-0 -translate-x-1/2 rounded-full object-cover", small ? "h-[73px] w-[73px]" : "h-[184px] w-[184px]")} />
+    <img src={malu} alt="" className={cn("absolute bottom-0 object-contain", small ? "right-0 h-[57px] w-[57px]" : "right-0 h-[124px] w-[124px]")} />
+  </div>
+);
+
+const PARTS = ["links", "try", "act", "report"] as const;
+type Part = (typeof PARTS)[number];
+const partIcon = (p: Part) => {
+  const c = "h-5 w-5 text-[hsl(var(--coin-teal))]";
+  return p === "links" ? <Link2 className={c} strokeWidth={2.4} /> : p === "try" ? <FlaskConical className={c} strokeWidth={2.4} /> : p === "act" ? <img src={mapPic("lighthouse")} alt="" className="h-6 w-5 object-contain" /> : <FileText className={c} strokeWidth={2.4} />;
+};
+/** What Plus holds, the part just tapped first. */
+const Parts = ({ first }: { first?: PlusFrom }) => {
+  const { t } = useTranslation();
+  const list = [...PARTS].sort((a, b) => Number(b === first) - Number(a === first));
+  return (
+    <ul data-plus-parts className="mt-3.5 space-y-2">
+      {list.map((p) => (
+        <li key={p} className="flex items-center gap-3">
+          <span className="icon-dot h-9 w-9 shrink-0 [@media(max-height:880px)]:h-[30px] [@media(max-height:880px)]:w-[30px]">{partIcon(p)}</span>
+          <span className="min-w-0 text-ms-main font-bold leading-snug">{t(`plus.part.${p}`)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+const useDay = () => {
+  const { i18n } = useTranslation();
+  return (d: Date | number) => formatDate(new Date(d), i18n.language, { day: "numeric", month: "long" });
+};
+const daysBefore = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() - n); return x; };
+const trialDays = (tr: PlusTrial) => Math.round((trialEnd(tr).getTime() - Date.now()) / 86_400_000);
+
+/** Today → the reminder → the first payment, with their dates. */
+const Steps = ({ product }: { product: PlusProduct }) => {
+  const { t } = useTranslation();
+  const day = useDay();
+  if (!product.trial) return null;
+  const end = trialEnd(product.trial);
+  const rows: [string, string][] = [
+    [t("common.today"), t("plus.stepOpen")],
+    ...(trialDays(product.trial) > REMIND_BEFORE ? [[day(daysBefore(end, REMIND_BEFORE)), t("plus.stepRemind")] as [string, string]] : []),
+    [day(end), t("plus.stepPay", { price: product.price })],
+  ];
+  return (
+    <ol data-plus-steps className="surface mt-3.5 rounded-[20px] px-4 py-3">
+      {rows.map(([when, what], i) => (
+        <li key={when} className={cn("relative flex gap-3 pb-2.5 last:pb-0", i === 0 && "[@media(max-height:700px)]:hidden")}>
+          {i < rows.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-[4px] top-[15px] w-[2px] bg-foreground/15" />}
+          <span aria-hidden="true" className={cn("mt-[6px] h-2.5 w-2.5 shrink-0 rounded-full", i === 0 ? "bg-[hsl(var(--coin-teal))]" : "bg-foreground/25")} />
+          <span className="min-w-0 text-ms-main leading-snug"><b className="font-bold">{when}</b><span className="font-semibold text-muted-foreground"> · {what}</span></span>
+        </li>
+      ))}
+    </ol>
+  );
+};
+
+/** The whole-screen frame of every view: what it says scrolls, its buttons stay in view. */
+const Screen = ({ label, name, children, foot }: { label: string; name: string; children: ReactNode; foot: ReactNode }) => (
+  // "Everything is open" takes the offer's place at once: a fade would show the screen under both
+  <div data-plus={name} role="dialog" aria-modal="true" aria-label={label} className={cn("bleed-x fixed inset-0 z-[96] flex flex-col bg-background", name !== "open" && "animate-fade-in")}>
+    <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col pt-safe">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-3 pt-4 [@media(max-height:880px)]:pb-1 [@media(max-height:880px)]:pt-1.5"><div className="my-auto">{children}</div></div>
+      <div className="shrink-0 px-5 pb-safe pt-2">{foot}</div>
+    </div>
+  </div>
+);
+
+const Offer = ({ from, onClose, onOpened }: { from: PlusFrom; onClose: () => void; onOpened: () => void }) => {
+  const { t } = useTranslation();
+  const list = plusProducts();
+  const [plan, setPlan] = useState<PlusPlan>(list[0]?.plan ?? "year");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [, again] = useState(0);
+  const p = list.find((x) => x.plan === plan) ?? list[0];
+  const month = list.find((x) => x.plan === "month"), year = list.find((x) => x.plan === "year");
+  // never rounded up: 49.9% is said as 49%
+  const save = month && year ? Math.floor((1 - year.value / (month.value * 12)) * 100) : 0;
+  useEffect(() => { track("plus_shown", { from, trial: !!plusProducts().some((x) => x.trial) }); }, [from]);
+  // no internet when the screen opened: asked again
+  useEffect(() => { if (!plusProducts().length) void refreshPlus().then(() => again((n) => n + 1)); }, []);
+  const buy = async () => {
+    if (!p || busy) return;
+    haptics.tap(); setBusy(true); setNote(null);
+    track("plus_choice", { action: "start", plan: p.plan, from, trial: !!p.trial });
+    const r = await buyPlus(p.plan);
+    setBusy(false);
+    if (r === "done") { haptics.success(); onOpened(); return; }
+    track("plus_choice", { action: r, plan: p.plan, from });
+    if (r === "pending") setNote(t("plus.pending"));
+    if (r === "failed") setNote(t("plus.failed"));
+  };
+  const restore = async () => {
+    haptics.tap(); setBusy(true); setNote(null);
+    const ok = await restorePlus();
+    setBusy(false);
+    if (ok) onOpened(); else setNote(t("plus.noRestore"));
+  };
+  const close = () => { haptics.tap(); track("plus_choice", { action: "close", from }); onClose(); };
+  const ended = from === "ended";
+  const tr = p?.trial ?? null;
+  const per = (x: PlusProduct) => t(x.plan === "year" ? "plus.perYear" : "plus.perMonth", { price: x.price });
+  // Apple's rule for a subscription screen: how long it is free and what is paid after it, the price no smaller than the free time
+  const title = ended ? t("plus.endedTitle") : !tr ? t("plus.name") : tr.n === 1 ? t(`plus.title.${tr.unit}`, { price: per(p!) }) : t("plus.titleN", { len: t(`plus.len.${tr.unit}`, { count: tr.n }), price: per(p!) });
+  return (
+    <Screen name="offer" label={title}
+      foot={<>
+        {note && <p data-plus-note role="status" className="pb-2 text-center text-ms-main font-bold leading-snug">{note}</p>}
+        <button type="button" data-plus-buy disabled={!p || busy} onClick={() => void buy()} className="raised-btn w-full justify-center">
+          {busy ? t("plus.busy") : !p ? t("plus.busy") : !tr ? t("plus.buy") : tr.n === 1 && tr.unit === "month" ? t("plus.startMonth") : t("plus.startFree")}
+        </button>
+        {p && <p data-plus-terms className="mt-2.5 text-center text-ms-small font-semibold leading-snug text-muted-foreground [text-wrap:balance]">
+          {tr ? t("plus.then", { price: per(p) }) : t("plus.thenNoTrial", { price: per(p) })}
+        </p>}
+        <button type="button" data-plus-close onClick={close} disabled={busy} className="mt-1 h-11 w-full text-ms-main font-bold text-foreground">{t("plus.without")}</button>
+        <p className="flex items-center justify-center gap-5 pb-2 text-ms-small font-semibold text-muted-foreground">
+          <button type="button" onClick={() => openDoc("TERMS")} className="min-h-9">{t("plus.terms")}</button>
+          <button type="button" onClick={() => openDoc("PRIVACY_POLICY")} className="min-h-9">{t("plus.privacy")}</button>
+          <button type="button" data-plus-restore onClick={() => void restore()} disabled={busy} className="min-h-9">{t("plus.restore")}</button>
+        </p>
+      </>}>
+      <Hero malu={maluWave} small />
+      <h1 className="mt-2 text-center text-ms-title font-bold leading-tight tracking-tight [text-wrap:balance]">{title}</h1>
+      {ended && <p className="mt-2 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("plus.endedLine")}</p>}
+      <Parts first={from} />
+      {p && !ended && <Steps product={p} />}
+      {list.length > 0 && (
+        <div role="radiogroup" aria-label={t("plus.name")} className="mt-3 grid grid-cols-2 gap-2.5">
+          {list.map((x) => (
+            <button key={x.plan} type="button" role="radio" aria-checked={plan === x.plan} data-plus-plan={x.plan} disabled={busy}
+              onClick={() => { haptics.tap(); setPlan(x.plan); }}
+              className={cn("surface flex min-h-[82px] flex-col items-start justify-center rounded-[18px] px-3.5 py-2.5 text-left", plan === x.plan && "pick-on")}>
+              <span className="flex w-full items-center justify-between gap-1 text-ms-main font-bold leading-snug">{t(x.plan === "year" ? "plus.year" : "plus.month")}
+                {plan === x.plan && <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[hsl(var(--coin-teal))] text-white"><Check className="h-3.5 w-3.5" strokeWidth={3.2} /></span>}
+              </span>
+              <span className="text-ms-title font-bold leading-tight tabular-nums">{x.price}</span>
+              {x.plan === "year" && save > 0 && <span className="text-ms-small font-bold text-[hsl(var(--coin-teal))]">{t("plus.save", { n: save })}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </Screen>
+  );
+};
+
+/** It began. "Remind me" asks the phone for notifications only here, when the reason for them is on the screen. */
+const Opened = ({ onClose }: { onClose: () => void }) => {
+  const { t } = useTranslation();
+  const day = useDay();
+  const s = plusState();
+  const remindAt = s?.trial && s.until ? daysBefore(new Date(s.until), REMIND_BEFORE) : null;
+  const [ask, setAsk] = useState<boolean | null>(null);
+  useEffect(() => { void plusReminderOn().then((on) => setAsk(!on)); }, []);
+  const canAsk = !!remindAt && remindAt.getTime() > Date.now() && ask === true;
+  const remind = async () => {
+    haptics.tap();
+    let granted = false;
+    try { granted = (await requestNotificationPermissionDetailed()).granted; if (granted) await scheduleNotification(getNotificationSettings()); } catch { /* the card in the app still says it */ }
+    track("plus_reminder", { on: granted });
+    onClose();
+  };
+  return (
+    <Screen name="open" label={t("plus.openTitle")}
+      foot={canAsk
+        ? <><button type="button" data-plus-remind onClick={() => void remind()} className="raised-btn w-full justify-center"><Bell className="h-5 w-5" strokeWidth={2.4} />{t("plus.remindMe")}</button>
+          <button type="button" data-plus-go onClick={() => { haptics.tap(); onClose(); }} className="mb-2 mt-1 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("onb7.notNow")}</button></>
+        : <button type="button" data-plus-go onClick={() => { haptics.tap(); onClose(); }} className="raised-btn mb-5 w-full justify-center">{t("plus.go")}</button>}>
+      <Hero malu={maluCheer} />
+      <h1 className="mt-5 text-center text-ms-title font-bold leading-tight tracking-tight">{t("plus.openTitle")}</h1>
+      {s?.trial && s.until && <p className="mt-2 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("plus.openLine", { date: day(s.until) })}</p>}
+      {canAsk && remindAt && <p className="mt-1 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("plus.openRemind", { date: day(remindAt) })}</p>}
+    </Screen>
+  );
+};
+
+const GiftView = ({ onClose }: { onClose: () => void }) => {
+  const { t } = useTranslation();
+  return (
+    <Screen name="gift" label={t("plus.giftTitle")}
+      foot={<button type="button" data-plus-go onClick={() => { haptics.tap(); onClose(); }} className="raised-btn mb-5 w-full justify-center">{t("plus.giftGo")}</button>}>
+      <Hero malu={maluHeart} />
+      <p className="mx-auto mt-4 flex w-fit items-center gap-1.5 text-ms-small font-extrabold uppercase tracking-[0.1em] text-[hsl(var(--coin-teal))]"><Gift className="h-4 w-4" strokeWidth={2.6} />{t("plus.giftTag")}</p>
+      <h1 className="mt-1.5 text-center text-ms-title font-bold leading-tight tracking-tight">{t("plus.giftTitle")}</h1>
+      <p className="mt-2 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("plus.giftLine")}</p>
+      <ul className="surface mt-5 space-y-3 rounded-[22px] px-4 py-4">
+        {[...PARTS.map((p) => t(`plus.part.${p}`)), t("plus.giftPhone")].map((x) => (
+          <li key={x} className="flex items-start gap-3 text-ms-main font-bold leading-snug"><Check className="mt-0.5 h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={3} />{x}</li>
+        ))}
+      </ul>
+    </Screen>
+  );
+};
+
+/** The last days before the first payment: a sheet with both ways, neither hidden. */
+const Soon = ({ onClose }: { onClose: () => void }) => {
+  const { t } = useTranslation();
+  const day = useDay();
+  const s = plusState();
+  const price = s?.price ? t(s.plan === "month" ? "plus.perMonth" : "plus.perYear", { price: s.price }) : null;
+  const title = t("plus.soonTitle", { date: day(s?.until ?? Date.now()) });
+  return (
+    <div className="bleed-x fixed inset-0 z-[96] flex items-end bg-[rgba(14,24,60,.32)] animate-fade-in" onClick={onClose}>
+      <div data-plus="soon" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className="sheet-wide w-full rounded-t-[28px] bg-white px-5 pb-safe pt-3 dark:bg-[hsl(var(--surface))]">
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-foreground/15" />
+        <p className="text-ms-lead font-bold leading-tight">{title}</p>
+        <p className="mt-1 text-ms-main font-semibold leading-snug text-muted-foreground">{price ? t("plus.soonLine", { price }) : t("plus.soonLineNoPrice")}</p>
+        <button type="button" data-plus-go onClick={() => { haptics.tap(); track("plus_soon", { action: "keep" }); onClose(); }} className="raised-btn mt-4 w-full justify-center">{t("plus.keep")}</button>
+        <button type="button" data-plus-cancel onClick={() => { haptics.tap(); track("plus_soon", { action: "manage" }); onClose(); void managePlus(); }} className="mb-2 mt-1 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("plus.cancel")}</button>
+      </div>
+    </div>
+  );
+};
+
+/** The one view that should come by itself now, if any. */
+const dueNow = (): View | "start" | null => {
+  const s = plusState(), access = plusAccess();
+  if (!s || get("memap_tour_seen") !== "true") return null;
+  if (access === "gift" && s.sold && !get(GIFT_SEEN)) return { kind: "gift" };
+  if (access === "free") {
+    if (get(PLUS_ENDED)) return { kind: "offer", from: "ended" };
+    // onboarding ended without the App Store's answer: the offer comes at the next start
+    if (onboarded && !plusOffered()) return "start";
+  }
+  if (access === "plus" && s.trial && s.renews !== false && s.until && get(SOON_SEEN) !== String(s.until)) {
+    const from = daysBefore(new Date(s.until), REMIND_BEFORE).getTime();
+    if (Date.now() >= from && Date.now() < s.until) return { kind: "soon" };
+  }
+  return null;
+};
+
+export const PlusHost = () => {
+  const [view, setView] = useState<View | null>(null);
+  const done = useRef<(() => void) | null>(null);
+  const shown = useRef(false);
+  shown.current = !!view;
+
+  useEffect(() => {
+    const ask = (e: Event) => {
+      const d = (e as CustomEvent<{ from: PlusFrom; done: () => void }>).detail;
+      done.current?.();
+      done.current = d.done;
+      setView({ kind: "offer", from: d.from });
+    };
+    const gift = () => setView({ kind: "gift" });
+    window.addEventListener("memap-plus", ask);
+    window.addEventListener("memap-plus-gift", gift);
+    return () => { window.removeEventListener("memap-plus", ask); window.removeEventListener("memap-plus-gift", gift); };
+  }, []);
+
+  // what comes by itself waits for a clear, calm screen (never over onboarding, a sheet or another moment)
+  useEffect(() => {
+    let off: (() => void) | null = null;
+    const look = () => {
+      off?.(); off = null;
+      if (!dueNow()) return;
+      off = whenClear(() => {
+        off = null;
+        const v = dueNow();
+        if (!v || shown.current) return;
+        if (v === "start") { void offerPlusAtStart(); return; }
+        if (v.kind === "gift") { put(GIFT_SEEN, "1"); track("plus_gift_shown"); }
+        if (v.kind === "soon") { put(SOON_SEEN, String(plusState()?.until)); track("plus_soon", { action: "shown" }); }
+        if (v.kind === "offer") { try { localStorage.removeItem(PLUS_ENDED); } catch { /* shows again */ } }
+        setView(v);
+      }, 1500);
+    };
+    const changed = () => {
+      look();
+      // what is open changed: the screens read again, and the reminders are laid out again (App.tsx)
+      window.dispatchEvent(new Event("memap-settings-changed"));
+    };
+    look();
+    window.addEventListener(PLUS_EVENT, changed);
+    return () => { off?.(); window.removeEventListener(PLUS_EVENT, changed); };
+  }, []);
+
+  const close = useCallback(() => { setView(null); const d = done.current; done.current = null; d?.(); }, []);
+  useEffect(() => {
+    if (!view) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); close(); } };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, [view, close]);
+
+  if (!view) return null;
+  if (view.kind === "offer") return <Offer from={view.from} onClose={close} onOpened={() => setView({ kind: "open" })} />;
+  if (view.kind === "open") return <Opened onClose={close} />;
+  if (view.kind === "gift") return <GiftView onClose={close} />;
+  return <Soon onClose={close} />;
+};
+
+/** Where a Plus part would be: what it is, and the way to it. */
+export const PlusCard = ({ from, title }: { from: PlusFrom; title: string }) => {
+  const { t } = useTranslation();
+  const trial = plusProducts().some((x) => x.trial);
+  return (
+    <button type="button" data-plus-card={from} onClick={() => { haptics.tap(); window.dispatchEvent(new CustomEvent("memap-plus", { detail: { from, done: () => undefined } })); }}
+      className="surface flex w-full items-center gap-3 rounded-[22px] px-4 py-4 text-left active:scale-[0.99] transition-transform">
+      <span className="icon-dot h-11 w-11 shrink-0">{partIcon(from === "links" || from === "try" || from === "act" || from === "report" ? from : "links")}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-ms-main font-bold leading-snug">{title}</span>
+        <span className="mt-0.5 block text-ms-small font-bold text-[hsl(var(--coin-teal))]">{t(trial ? "plus.cardTrial" : "plus.cardOpen")}</span>
+      </span>
+      <PlusTag />
+    </button>
+  );
+};
+/** The small mark on what is in Plus. */
+export const PlusTag = () => { const { t } = useTranslation(); return <span className="shrink-0 rounded-full bg-[hsl(var(--coin-teal)/0.14)] px-2.5 py-1 text-ms-small font-extrabold text-[hsl(var(--coin-teal))]">{t("plus.tag")}</span>; };
+/** Is this person on the free version? Follows a purchase at once. */
+export const useFree = () => {
+  const [free, setFree] = useState(isFree);
+  useEffect(() => { const on = () => setFree(isFree()); window.addEventListener(PLUS_EVENT, on); return () => window.removeEventListener(PLUS_EVENT, on); }, []);
+  return free;
+};

@@ -119,8 +119,8 @@ workflows:
           # find the class via NSClassFromString at startup.
           IOS_CFG="$CM_BUILD_DIR/ios/App/App/capacitor.config.json"
           if [ -f "$IOS_CFG" ]; then
-            echo "==> Injecting CoreHapticsPlugin + SpeechDictationPlugin + A11yPlugin + ICloudSyncPlugin + MeMapAttributionPlugin into iOS packageClassList"
-            python3 -c "import json,sys; p='$IOS_CFG'; d=json.load(open(p)); l=d.setdefault('packageClassList', []); [l.append(c) for c in ('CoreHapticsPlugin', 'SpeechDictationPlugin', 'A11yPlugin', 'ICloudSyncPlugin', 'MeMapAttributionPlugin') if c not in l]; json.dump(d, open(p,'w'), indent=2)"
+            echo "==> Injecting CoreHapticsPlugin + SpeechDictationPlugin + A11yPlugin + ICloudSyncPlugin + MeMapAttributionPlugin + MeMapPlusPlugin into iOS packageClassList"
+            python3 -c "import json,sys; p='$IOS_CFG'; d=json.load(open(p)); l=d.setdefault('packageClassList', []); [l.append(c) for c in ('CoreHapticsPlugin', 'SpeechDictationPlugin', 'A11yPlugin', 'ICloudSyncPlugin', 'MeMapAttributionPlugin', 'MeMapPlusPlugin') if c not in l]; json.dump(d, open(p,'w'), indent=2)"
             echo "==> packageClassList after patch:"
             python3 -c "import json; print(json.load(open('$IOS_CFG')).get('packageClassList'))"
           fi
@@ -273,6 +273,13 @@ workflows:
           # `agvtool` writes this into Info.plist's CFBundleVersion.
           cd $CM_BUILD_DIR/ios/App
           BUILD_NUMBER=$(date +%s)
+          # MeMap Plus: whoever first downloaded a build older than PLUS_FIRST_BUILD keeps everything free for good.
+          # It is set by hand to the date of the first build with Plus; a date still ahead would give Plus away.
+          PLUS_FIRST=$(sed -nE 's/^export const PLUS_FIRST_BUILD = ([0-9_]+).*/\1/p' $CM_BUILD_DIR/src/lib/plus.ts | tr -d '_')
+          if [ -z "$PLUS_FIRST" ] || [ "$PLUS_FIRST" -gt "$BUILD_NUMBER" ]; then
+            echo "PLUS_FIRST_BUILD in src/lib/plus.ts is '$PLUS_FIRST', this build is $BUILD_NUMBER: set it to today first" >&2
+            exit 1
+          fi
           echo "==> Setting build number to $BUILD_NUMBER"
           agvtool new-version -all "$BUILD_NUMBER"
 

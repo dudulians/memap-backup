@@ -12,6 +12,7 @@ import { SettingsModal } from "@/components/SettingsModal";
 import { YouSheet } from "@/components/YouSheet";
 import { OnboardingTour, shouldShowTour } from "@/components/OnboardingTour";
 import { OldUserTour } from "@/components/OldUserTour";
+import { PlusHost } from "@/components/PlusHost";
 import { applyTheme, getTheme, isNight, toggleNight } from "@/lib/theme";
 import { haptics } from "@/lib/haptics";
 import planetDay from "@/assets/globe/planet-day.webp";
@@ -448,6 +449,7 @@ const Index = () => {
       <WorldBegun />
       <ShareWorld />
       <DoctorReport />
+      <PlusHost />
       <WrappedHost />
       {/* the World tab glows once there are answers: a small line over it says so (board F, her pick Nov 15 2026); under
           the tour's dim while a tour runs; gone once the World is opened */}

@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, FileText, Minus } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
+import { askPlus } from "@/lib/plus";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
@@ -45,7 +46,9 @@ export const DoctorReport = () => {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const go = async () => {
+    const go = async (e: Event) => {
+      // in MeMap Plus; always open from "Talk to someone" (SupportSheet)
+      if ((e as CustomEvent<{ from?: string }>).detail?.from !== "support" && !(await askPlus("report"))) return;
       const [trackers, entries, notes] = await Promise.all([getTrackers(), getEntries(), getNotes()]);
       setData({ trackers, entries, notes }); setOff(readOff()); setOpenIsles(new Set()); setOpen(true); setPreview(null);
     };

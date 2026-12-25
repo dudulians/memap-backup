@@ -9,7 +9,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { computeCorrelations } from "@/lib/correlations";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { islandName, islandOf, linkWorthShowing, LINKS_TOP, type Route } from "@/lib/islands";
+import { islandName, islandOf, shownLinks, type Route } from "@/lib/islands";
 import { linkHead, trackerLookup } from "@/lib/linkText";
 import { answerPhrase, cap } from "@/lib/answerPhrases";
 import { Tracker, TrackerEntry } from "@/types/tracker";
@@ -39,7 +39,7 @@ export const LinkSheet = ({ route, trackers, entries, days, onClose, onChart }: 
   const all = useMemo(() => {
     if (!r) return [];
     const pair = (c2: { trackerA: Tracker; trackerB: Tracker }) => { const A = islandOf(c2.trackerA), B = islandOf(c2.trackerB); return (A === r.a && B === r.b) || (A === r.b && B === r.a); };
-    const list = computeCorrelations(trackers.filter((x) => !x.archived && x.source !== "play"), entries, LINKS_TOP).filter(linkWorthShowing).filter(pair);
+    const list = shownLinks(trackers, entries).filter(pair);
     return c ? [c, ...list.filter((x) => !(x.trackerA.id === c.trackerA.id && x.trackerB.id === c.trackerB.id && x.lag === c.lag))] : list;
   }, [r, c, trackers, entries]);
   return (

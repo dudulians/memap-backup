@@ -38,6 +38,8 @@ import { AvatarPicker } from "@/components/AvatarPicker";
 import { switchToOld } from "@/components/UpgradeInvite";
 import { History } from "lucide-react";
 import { avatarUrl, getAvatar } from "@/lib/avatar";
+import { askPlus, managePlus, plusAccess, PLUS_AS_NEW, PLUS_EVENT, plusProducts, plusState, refreshPlus } from "@/lib/plus";
+import { formatDate } from "@/lib/dateFormat";
 import { track, useScreen, onbLabel, setOnbPreview, type OnbVariant } from "@/lib/analytics";
 import { markPlayfulAsked, setPlayful, usePlayful } from "@/lib/playful";
 import { APP_STORE_REVIEW_URL } from "@/lib/appRating";
@@ -419,6 +421,10 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour, onAddQues
       return false;
     }
   });
+  const [asNew, setAsNew] = useState(() => { try { return localStorage.getItem(PLUS_AS_NEW) === "1"; } catch { return false; } });
+  // Plus began, was cancelled or ended while Settings is open
+  const [, setPlusTick] = useState(0);
+  useEffect(() => { const on = () => setPlusTick((n) => n + 1); window.addEventListener(PLUS_EVENT, on); return () => window.removeEventListener(PLUS_EVENT, on); }, []);
   const [versionTapCount, setVersionTapCount] = useState(0);
   const versionTapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showDemoButtons = import.meta.env.DEV || demoUnlocked;
@@ -869,9 +875,28 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour, onAddQues
                             </button>
                           )
                   );
+                  // MeMap Plus: what this person has; nothing where it isn't sold (plus.ts)
+                  const plus = plusState(), access = plusAccess();
+                  const until = plus?.until ? formatDate(new Date(plus.until), currentLang, { day: "numeric", month: "long" }) : "";
+                  const plusValue = access === "gift" ? t("plus.rowGift") : access === "free" ? t(plusProducts().some((x) => x.trial) ? "plus.rowTry" : "plus.rowSee")
+                    : plus?.renews === false ? t("plus.rowUntil", { date: until }) : plus?.trial ? t("plus.rowTrial", { date: until }) : t("plus.rowOn");
+                  const plusRow = plus && (plus.sold || plus.active) && access !== "open" ? (
+                    <button type="button" data-plus-row={access} className={cn(row, "active:bg-muted/60 transition-colors")}
+                      onClick={() => {
+                        haptics.tap();
+                        if (access === "plus") { void managePlus(); return; }
+                        onClose();
+                        window.setTimeout(() => { if (access === "gift") window.dispatchEvent(new Event("memap-plus-gift")); else void askPlus("settings"); }, 320);
+                      }}>
+                      <span className="flex-1 text-ms-main font-medium">{t("plus.name")}</span>
+                      <span className="max-w-[60%] text-right text-ms-main font-semibold leading-snug text-[hsl(var(--coin-teal))]">{plusValue}</span>
+                      <ChevronRight className="h-5 w-5 text-muted-foreground/60 flex-shrink-0" />
+                    </button>
+                  ) : null;
                   return (
                     <>
                       <div className="settings-card rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.05] overflow-hidden divide-y divide-foreground/[0.08]">
+                        {plusRow}
                         {/* no avatar row (Nov 8 2026): the animal in You has its own "Change" */}
                         {cameFromOld && oldRow}
                         <div>
@@ -976,7 +1001,8 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour, onAddQues
                         {/* Back to the old screens, right here (her note, Nov 6 2026: ads bring
                             people to the old version; whoever tries the new one and doesn't
                             like it must find the way back without digging into "More"). */}
-                        {!cameFromOld && oldRow}
+                        {/* the old screens know nothing of Plus: not for whoever is on the free version (Dec 25 2026) */}
+                        {!cameFromOld && access !== "free" && oldRow}
                       </div>}
                     </>
                   );
@@ -1247,6 +1273,17 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour, onAddQues
                       ))}
                     </div>
                   </div>
+                )}
+                {/* owner tools only: see Plus as someone who has just come (works in TestFlight and the browser) */}
+                {showDemoButtons && (
+                  <label className="flex min-h-12 items-center gap-3 px-1 text-ms-main font-medium">
+                    <span className="flex-1">{t("plus.ownerAsNew")}</span>
+                    <Switch data-plus-as-new checked={asNew} onCheckedChange={(v) => {
+                      setAsNew(v);
+                      try { if (v) localStorage.setItem(PLUS_AS_NEW, "1"); else localStorage.removeItem(PLUS_AS_NEW); localStorage.removeItem("memap_plus_offered"); localStorage.removeItem("memap_plus_gift_seen"); } catch { /* ignore */ }
+                      void refreshPlus();
+                    }} />
+                  </label>
                 )}
                 {/* owner tools only: what the test / demo data did */}
                 {ownerNote && showDemoButtons && (

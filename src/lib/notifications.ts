@@ -15,6 +15,8 @@ import { isLit } from "@/lib/lighthouses";
 import { HOME_HARM_IDS } from "@/lib/supportLines";
 import { matchTemplateIdByTitle } from "@/lib/relatedQuestions";
 import { A11yNative } from "@/lib/colorBlind";
+import { plusState, REMIND_BEFORE } from "@/lib/plus";
+import { formatDate } from "@/lib/dateFormat";
 
 const NOTIFICATION_ENABLED_KEY = "memap_notification_enabled";
 const NOTIFICATION_TIME_KEY = "memap_notification_time";
@@ -461,7 +463,9 @@ export const scheduleNotification = async (
 
   // a try with its own reminder counts even when the evening one is off
   const tries = tryPlan(await getEntries().catch(() => []), new Set((await getTrackers().catch(() => [] as Tracker[])).filter((t) => HOME_HARM_IDS.has(matchTemplateIdByTitle(t.title) ?? "")).map((t) => t.id)));
-  if (!settings.enabled && tries.length === 0) return;
+  // the first payment after the free month (plus.ts): said ahead, and never a reason of its own to ask the phone
+  const plusPush = (await plusReminderOn()) ? plusPlan() : [];
+  if (!settings.enabled && tries.length === 0 && plusPush.length === 0) return;
 
   const granted = await requestNotificationPermission();
   if (!granted) return;
@@ -472,11 +476,25 @@ export const scheduleNotification = async (
     return;
   }
 
-  const notifications = [...(settings.enabled ? await reminderPlan(settings) : []), ...tries];
+  const notifications = [...(settings.enabled ? await reminderPlan(settings) : []), ...tries, ...plusPush];
 
   if (notifications.length > 0) {
     await LocalNotifications.schedule({ notifications });
   }
+};
+
+/** The phone lets MeMap send the reminder before the first payment. */
+export const plusReminderOn = async (): Promise<boolean> => { try { return (await phoneAllows()) === "granted"; } catch { return false; } };
+/** "The free month ends in 3 days", at noon; none when it won't be charged (cancelled) or the day has passed. */
+export const plusPlan = (): Push[] => {
+  const s = plusState();
+  if (!s?.active || !s.trial || s.renews === false || !s.until) return [];
+  const at = new Date(s.until); at.setDate(at.getDate() - REMIND_BEFORE); at.setHours(12, 0, 0, 0);
+  if (at.getTime() <= Date.now()) return [];
+  const price = s.price ? i18n.t(s.plan === "month" ? "plus.perMonth" : "plus.perYear", { price: s.price }) : "";
+  const date = formatDate(new Date(s.until), i18n.language, { day: "numeric", month: "long" });
+  return [{ id: TRY_ID_OFFSET + 1, title: i18n.t("plus.pushTitle", { count: REMIND_BEFORE }), body: price ? i18n.t("plus.pushBody", { date, price }) : i18n.t("plus.pushBodyNoPrice", { date }),
+    schedule: { at, allowWhileIdle: true }, extra: { kind: "plus" } }];
 };
 
 /** A test's push for day k (Nov 8 2026, her: "дурацкое уведомление… у нас есть возможность сделать

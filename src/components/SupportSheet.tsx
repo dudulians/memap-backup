@@ -14,7 +14,7 @@ import { HOME_HARM_IDS } from "@/lib/supportLines";
 export const SupportSheet = ({ open, onClose, about, layer }: { open: boolean; onClose: () => void; about?: string | null; layer?: string }) => {
   const { t } = useTranslation();
   const home = !!about && HOME_HARM_IDS.has(about);
-  const report = () => { onClose(); setTimeout(() => window.dispatchEvent(new CustomEvent("memap-doctor-report")), 320); };
+  const report = () => { onClose(); setTimeout(() => window.dispatchEvent(new CustomEvent("memap-doctor-report", { detail: { from: "support" } })), 320); };
   return (
     <BottomSheet open={open} onOpenChange={(o) => { if (!o) onClose(); }} className="h-[80vh]" layer={layer} ariaTitle={t("support.title")}>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-10">

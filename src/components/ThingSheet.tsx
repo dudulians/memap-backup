@@ -8,7 +8,7 @@ import { CalendarDays, ChevronRight, Lightbulb, Link2, Sprout } from "lucide-rea
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
 import { computeCorrelations } from "@/lib/correlations";
-import { isHardAnswer, isNeutralQuestion, islandName, islandOf, linkOf, linkWorthShowing, LINKS_TOP, type IslandId, type Route } from "@/lib/islands";
+import { isHardAnswer, isNeutralQuestion, islandName, islandOf, linkOf, shownLinks, type IslandId, type Route } from "@/lib/islands";
 import { linkEarly, linkHeadSegs, linkNumbers, linkTimes, trackerLookup } from "@/lib/linkText";
 import { litTrackers } from "@/lib/lighthouses";
 import { EXPERIMENT_DAYS, experimentDay, runningExperiments } from "@/lib/experiments";
@@ -38,7 +38,7 @@ export const ThingSheet = ({ tracker, trackers, entries, onClose, onDays, onLink
     const days = Array.from({ length: DAYS }, (_, i) => { const e = mine.get(daysAgoIso(DAYS - 1 - i)); return !e || typeof e.value !== "boolean" ? "none" : isHardAnswer(tr, e.value) ? "hard" : "calm"; });
     const neutral = isNeutralQuestion(tr);
     const yes = Array.from({ length: DAYS }, (_, i) => mine.get(daysAgoIso(DAYS - 1 - i))?.value === true).filter(Boolean).length;
-    const links = computeCorrelations(trackers.filter((x) => !x.archived && x.source !== "play"), entries, LINKS_TOP).filter(linkWorthShowing)
+    const links = shownLinks(trackers, entries)
       .filter((c) => c.trackerA.id === tr.id || c.trackerB.id === tr.id);
     const top = links[0];
     const routes: Route[] = links.map((c) => { const l = linkOf(c); return { ...l, a: "other", b: "other", first: l.first.id, second: l.second.id } as Route; });

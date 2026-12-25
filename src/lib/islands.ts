@@ -13,7 +13,8 @@ import { matchTemplateIdByTitle, RELATED_QUESTIONS } from "@/lib/relatedQuestion
 import { HOME_HARM_IDS } from "@/lib/supportLines";
 import { LIFE_STREAMS } from "@/lib/lifeStreams";
 import { getOwnIslands, LOOKS } from "@/lib/ownIslands";
-import { mostlyOf, type Mostly } from "@/lib/findingForms";
+import { mostlyOf, pairOf, type Mostly } from "@/lib/findingForms";
+import { isFree } from "@/lib/plus";
 
 const PICS = new Map(
   Object.entries(import.meta.glob("@/assets/map/*.webp", { eager: true, import: "default" }) as Record<string, string>)
@@ -352,13 +353,32 @@ export const buildIslands = (trackers: Tracker[], entries: TrackerEntry[]): Isla
   return list.map((x, i) => ({ ...x, slot: SLOTS[i % SLOTS.length] }));
 };
 
+/** Which link stays open in the free version (MeMap Plus, Dec 25 2026): the first one found, kept by its two questions. */
+const FREE_LINK = "memap_free_link";
+/** The links this person can open: all of them, or in the free version the first one found. If that one no longer holds,
+ *  the strongest one found now takes its place. `choose` off = only look (a list of one year or one island must not pick). */
+export const openLinks = (found: CorrelationResult[], choose = true): CorrelationResult[] => {
+  let mine: string | null = null;
+  try { mine = localStorage.getItem(FREE_LINK); } catch { /* chosen again */ }
+  if (choose && found.length > 0 && !found.some((c) => pairOf(c) === mine)) {
+    mine = pairOf(rankLinks(found)[0]);
+    try { localStorage.setItem(FREE_LINK, mine); } catch { /* chosen again next time */ }
+  }
+  return isFree() ? found.filter((c) => pairOf(c) === mine) : found;
+};
+/** Every link found in all the answers. */
+export const foundLinks = (trackers: Tracker[], entries: TrackerEntry[]): CorrelationResult[] =>
+  computeCorrelations(trackers.filter((x) => !x.archived && x.source !== "play"), entries, LINKS_TOP).filter(linkWorthShowing);
+/** The links to show: what every screen lists, draws and tells. */
+export const shownLinks = (trackers: Tracker[], entries: TrackerEntry[]): CorrelationResult[] => openLinks(foundLinks(trackers, entries));
+
 /** Sea routes: the strongest link found between questions on two different islands. */
 export const buildRoutes = (trackers: Tracker[], entries: TrackerEntry[], islands: Island[]): Route[] => {
   const where = new Map<string, IslandId>();
   for (const isl of islands) for (const id of isl.trackerIds) where.set(id, isl.id);
   const seen = new Set<string>();
   const out: Route[] = [];
-  for (const c of rankLinks(computeCorrelations(trackers, entries, LINKS_TOP).filter(linkWorthShowing))) {
+  for (const c of rankLinks(shownLinks(trackers, entries))) {
     const l = linkOf(c);
     // islands in reading order: the first question's island, then the second's
     const a = where.get(l.first.id), b = where.get(l.second.id);
@@ -379,15 +399,14 @@ export const buildRoutes = (trackers: Tracker[], entries: TrackerEntry[], island
  *  grouping as FindingsView. The World tile, the invite and the old users' tour say this number (Nov 14 2026: the tile
  *  said 9 beside a list of 5 cards and a globe showing 1). */
 export const linkCardCount = (trackers: Tracker[], entries: TrackerEntry[]): number =>
-  new Set(computeCorrelations(trackers.filter((x) => !x.archived && x.source !== "play"), entries, LINKS_TOP).filter(linkWorthShowing)
+  isFree() ? foundLinks(trackers, entries).length : new Set(foundLinks(trackers, entries)
     .map((c) => { const l = linkOf(c); return `${l.second.id}|${l.secondYes}`; })).size;
 
 export const buildInnerLinks = (trackers: Tracker[], entries: TrackerEntry[], islands: Island[]): Map<IslandId, Route> => {
   const where = new Map<string, IslandId>();
   for (const isl of islands) for (const id of isl.trackerIds) where.set(id, isl.id);
   const out = new Map<IslandId, Route>();
-  for (const c of computeCorrelations(trackers, entries, 24)) {
-    if (!linkWorthShowing(c)) continue;
+  for (const c of openLinks(computeCorrelations(trackers, entries, 24).filter(linkWorthShowing), false)) {
     const a = where.get(c.trackerA.id), b = where.get(c.trackerB.id);
     if (!a || a !== b || out.has(a)) continue;
     const l = linkOf(c);

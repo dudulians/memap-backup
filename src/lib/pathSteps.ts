@@ -8,7 +8,7 @@
 import { FOLLOW_UPS } from "./bodyTemplates";
 import { templateIdOf } from "./answerPhrases";
 import { Tracker, TrackerEntry, askedOn } from "@/types/tracker";
-import { buildIslands, buildRoutes, islandOf, linkWorthShowing, LINKS_TOP, type IslandId } from "@/lib/islands";
+import { buildIslands, buildRoutes, islandOf, shownLinks, type IslandId } from "@/lib/islands";
 import { computeCorrelations } from "@/lib/correlations";
 import { linkOf } from "@/lib/islands";
 import { pairOf } from "@/lib/findingForms";
@@ -960,7 +960,7 @@ export const pathModel = (trackers: Tracker[], entries: TrackerEntry[], now = ne
   }
   // Every link found after the first one: a "New link" step where the boat is; opened = done for today (newLinks.ts)
   if (!fl.route && !fl.seenToday && entries.length > 0) {
-    const found = computeCorrelations(trackers.filter((x) => !x.archived && x.source !== "play"), entries, LINKS_TOP).filter(linkWorthShowing);
+    const found = shownLinks(trackers, entries);
     const nl = newLinkState(found.map(pairOf));
     if (nl.fresh.length > 0 || nl.seenToday) {
       const c = found.find((x) => pairOf(x) === nl.fresh[0]);

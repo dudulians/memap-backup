@@ -44,7 +44,8 @@ import { UnloadGame } from "@/components/UnloadGame";
 import { currentExperiment, experimentDay, experimentOver, EXPERIMENT_DAYS, runningExperiments } from "@/lib/experiments";
 import { testNameOf } from "@/lib/testWords";
 import { computeCorrelations } from "@/lib/correlations";
-import { linkWorthShowing } from "@/lib/islands";
+import { foundLinks, shownLinks } from "@/lib/islands";
+import { isFree } from "@/lib/plus";
 import { litTrackers, needOf } from "@/lib/lighthouses";
 import { isHardAnswer, isNeutralQuestion, islandDef, islandName, islandOf, mapPicFor, type IslandId } from "@/lib/islands";
 import { art, artOf, islandEvenings, stageOf, toNextStage } from "@/lib/globeArt";
@@ -260,7 +261,7 @@ export const EveningPath = ({
   // box that stays every evening); the report itself stays in World → Share
   const reportDay = isoLocal(new Date());
   const reportDays = (): string[] => { try { const v = JSON.parse(localStorage.getItem(REPORT_TIP_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
-  const reportTipOn = m.totalDays >= 5 && !heavyMood && !fromOld && !newToday && (() => { const d = reportDays(); return d.includes(reportDay) || d.length < REPORT_TIP_EVENINGS; })();
+  const reportTipOn = m.totalDays >= 5 && !isFree() && !heavyMood && !fromOld && !newToday && (() => { const d = reportDays(); return d.includes(reportDay) || d.length < REPORT_TIP_EVENINGS; })();
   useEffect(() => {
     if (!reportTipOn) return;
     const d = reportDays();
@@ -1021,10 +1022,10 @@ export const EveningPath = ({
       return { text, open: "overview" as null | "overview" | "findings" | "signals" | "world" };
     }
     if (part === 1) {
-      const n = computeCorrelations(trackers.filter((x) => !x.archived && x.source !== "play"), entries, LINKS_TOP).filter(linkWorthShowing).length;
+      const n = foundLinks(trackers, entries).length;
       return n > 0 ? { text: t("path.next4.links", { count: n }), open: "findings" as const } : { text: evenings < LINKS_AT ? t("path.next4.linksSoon", { count: LINKS_AT - evenings }) : t("path.next4.linksWait"), open: null };
     }
-    if (part === 2) { const lit = litTrackers(trackers, entries).size; return { text: lit > 0 ? t("path.next4.lit", { count: lit }) : t("path.next4.rule"), open: "signals" as const }; }
+    if (part === 2 && !isFree()) { const lit = litTrackers(trackers, entries).size; return { text: lit > 0 ? t("path.next4.lit", { count: lit }) : t("path.next4.rule"), open: "signals" as const }; }
     const x = currentExperiment();
     return { text: x ? t("path.next4.trying", { change: testNameOf(x.change), k: Math.min(experimentDay(x), EXPERIMENT_DAYS), count: EXPERIMENT_DAYS }) : t("path.next4.try"), open: "world" as const };
   })();
@@ -1058,7 +1059,7 @@ export const EveningPath = ({
     else if (s.kind === "discover") window.dispatchEvent(new CustomEvent("memap-start-tour"));
     else if (s.id === "link:new") {
       // a link found after the first: it opens in Links (the first card open), and counts as seen
-      markLinksSeen(computeCorrelations(trackers.filter((x) => !x.archived && x.source !== "play"), entries, LINKS_TOP).filter(linkWorthShowing).map(pairOf));
+      markLinksSeen(shownLinks(trackers, entries).map(pairOf));
       if (s.trackerIds.length === 2) reopenLink(s.trackerIds);
       setTick((k) => k + 1);
       window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "patterns", open: "all", section: "findings", back: true } }));
@@ -1454,7 +1455,7 @@ export const EveningPath = ({
     { id: "avatar", line: t("tips.maluAvatar", { you: t("map.you") }), go: t("tips.maluAvatarGo"), act: () => { window.dispatchEvent(new CustomEvent("memap-pick-avatar")); } },
     { id: "question", line: t("tips.maluQuestion"), go: t("tips.maluQuestionGo"), act: () => window.dispatchEvent(new CustomEvent("memap-add-question")) },
     { id: "how", line: t("tips.maluHow"), go: t("tips.maluHowGo"), act: () => window.dispatchEvent(new CustomEvent("memap-open-how")) },
-    ...(m.totalDays >= 5 ? [{ id: "report", line: t("tips.maluReport"), go: t("tips.maluReportGo"), act: () => window.dispatchEvent(new CustomEvent("memap-doctor-report")) }] : []),
+    ...(m.totalDays >= 5 && !isFree() ? [{ id: "report", line: t("tips.maluReport"), go: t("tips.maluReportGo"), act: () => window.dispatchEvent(new CustomEvent("memap-doctor-report")) }] : []),
   ];
   const tipNow = maluTip === null ? null : maluTips[maluTip % maluTips.length];
 

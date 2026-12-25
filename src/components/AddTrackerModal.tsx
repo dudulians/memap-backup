@@ -36,6 +36,7 @@ import { cn } from "@/lib/utils";
 import { haptics } from "@/lib/haptics";
 import { RuleChips } from "@/components/RuleChips";
 import { ruleKeyOf } from "@/lib/rules";
+import { isFree } from "@/lib/plus";
 
 interface AddTrackerModalProps {
   open: boolean;
@@ -973,14 +974,14 @@ export const AddTrackerModal = ({
             </div>
 
             {/* When is it time to act, and her plan (the action point). */}
-            <RuleChips
+            {!isFree() && <RuleChips
               hard={formData.problemWhen === "yes"}
               value={ruleKeyOf(formData)}
               customLabel={t("rules.custom", { n: formData.threshold, count: formData.periodDays })}
               onChange={(_, rule) => setFormData({ ...formData, ...rule })}
               plan={formData.adviceAboveThreshold}
               onPlan={(s) => setFormData({ ...formData, adviceAboveThreshold: s })}
-            />
+            />}
 
             {/* More settings: the name and the theme. */}
             <div>

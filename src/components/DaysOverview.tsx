@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { goalText, hasEarly, nextGoal } from "@/lib/earlyFinding";
 import { smooth } from "./ChartViews";
 import { doneActions } from "@/lib/actionLog";
+import { isFree } from "@/lib/plus";
 import { glows, markGlowSeen, type GlowPart } from "@/lib/glowHints";
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -214,7 +215,7 @@ export const DaysOverview = ({ trackers, entries, onOpen, links = 0, onHelps }: 
         <span className="mt-1 flex h-[17px] items-center gap-1 text-ms-main font-bold tabular-nums">
           <img src={mapPic("lighthouse")} alt="" width={14} height={18} className={lit > 0 ? "drop-shadow-[0_0_6px_hsl(44_96%_60%/0.9)]" : "opacity-60 grayscale"} />{lit > 0 ? lit : null}
         </span>
-        {sub(lit > 0 ? t("world4.needYou", { count: lit }) : shaping ? t("world4.shaping") : rules > 0 ? t("world4.noneYet") : t("world4.setRule"))}
+        {sub(lit > 0 ? t("world4.needYou", { count: lit }) : isFree() ? t("plus.name") : shaping ? t("world4.shaping") : rules > 0 ? t("world4.noneYet") : t("world4.setRule"))}
       </button>
       <button type="button" className={card + glowOf("helps")} onClick={() => { haptics.tap(); markGlowSeen("helps"); onHelps?.(); }} data-tour="helps">
         {head("world4.whatHelps")}

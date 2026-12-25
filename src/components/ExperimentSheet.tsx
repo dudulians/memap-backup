@@ -9,7 +9,8 @@ import { answerClause, answerPhrase, cap } from "@/lib/answerPhrases";
 /** a change on the days of a link's first thing ("On days you have your period: …") */
 const SCOPED = "on:";
 import { KindTag } from "./KindTag";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { askPlus } from "@/lib/plus";
 import i18n from "@/lib/i18n";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -23,7 +24,7 @@ import { Tracker, TrackerEntry } from "@/types/tracker";
 import { buildIslands, islandName, mapPic, type IslandId } from "@/lib/islands";
 import { HOME_HARM_IDS } from "@/lib/supportLines";
 import { praiseFor, resultWords } from "@/lib/testResult";
-import { BED_FROM_WAKE, NIGHT_IDEAS, WATCH_IDEAS, answeredToday, beforeBed, bedtimeFrom, comparedBy, EXPERIMENT_DAYS, experimentDay, experimentResult, finishExperiment, ideasFor, overlapping, runningExperiments, setExperimentRemind, smartRemindTime, startExperiment, verdictOf, type Experiment } from "@/lib/experiments";
+import { BED_FROM_WAKE, NIGHT_IDEAS, WATCH_IDEAS, answeredToday, beforeBed, bedtimeFrom, comparedBy, EXPERIMENT_DAYS, experimentDay, experimentResult, finishExperiment, ideasFor, overlapping, runningExperiments, triesLocked, setExperimentRemind, smartRemindTime, startExperiment, verdictOf, type Experiment } from "@/lib/experiments";
 import { templateIdOf } from "@/lib/answerPhrases";
 import { getNotificationSettings, requestNotificationPermissionDetailed, scheduleNotification } from "@/lib/notifications";
 import { Bell } from "lucide-react";
@@ -41,7 +42,7 @@ import { maybeRequestRating } from "@/lib/appRating";
 
 const PLAN = "__plan";
 
-export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: startIsland, plan, from, link, linkIds, linkFirstYes, forId, onClose }: {
+interface ExperimentSheetProps {
   mode: "pick" | "result";
   experiment?: Experiment | null;
   trackers: Tracker[];
@@ -61,7 +62,24 @@ export const ExperimentSheet = ({ mode, experiment, trackers, entries, island: s
   /** opened from a question's page: that question's own changes only (her note, Nov 15 2026) */
   forId?: string;
   onClose: () => void;
-}) => {
+}
+
+/** Picking a try, or a try's result. The free version has the first try (experiments.ts triesLocked): the next one asks
+ *  about MeMap Plus first, wherever it was opened from; without it the sheet simply doesn't open. */
+export const ExperimentSheet = (props: ExperimentSheetProps) => {
+  const [locked, setLocked] = useState(() => props.mode === "pick" && triesLocked());
+  const close = useRef(props.onClose);
+  close.current = props.onClose;
+  useEffect(() => {
+    if (!locked) return;
+    let live = true;
+    void askPlus("try").then((ok) => { if (!live) return; if (ok) setLocked(false); else close.current(); });
+    return () => { live = false; };
+  }, [locked]);
+  return locked ? null : <TrySheet {...props} />;
+};
+
+const TrySheet = ({ mode, experiment, trackers, entries, island: startIsland, plan, from, link, linkIds, linkFirstYes, forId, onClose }: ExperimentSheetProps) => {
   useScreen(`test:${mode}`);
   const { t } = useTranslation();
   const islands = useMemo(() => buildIslands(trackers, entries).filter((i) => i.trackerIds.length > 0), [trackers, entries]);

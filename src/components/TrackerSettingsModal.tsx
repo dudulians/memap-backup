@@ -1,3 +1,4 @@
+import { isFree } from "@/lib/plus";
 import { useState, useEffect } from "react";
 import { AnswerWordsFields, cleanWords, type AnswerWords } from "./AnswerWordsFields";
 import { wordsIdOf } from "@/lib/answerPhrases";
@@ -249,7 +250,7 @@ export const TrackerSettingsModal = ({ open, onClose, tracker, onSave, plain = f
         </div>
 
         {/* The limit as one sentence: "[8] days with Yes in [30] days" */}
-        {!plain && <div>
+        {!plain && !isFree() && <div>
           <p className="text-ms-main font-semibold">{t("addTracker.limit")}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-ms-main">
             <Input

@@ -7,7 +7,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Tracker, TrackerEntry } from "@/types/tracker";
 import { computeCorrelations, CorrelationResult } from "@/lib/correlations";
-import { isHardAnswer, isNeutralQuestion, isTestQuestion, islandName, islandOf, linkOf, linkWorthShowing, LINKS_TOP, mapPic, rankLinks, type IslandId, type Route } from "@/lib/islands";
+import { PlusCard } from "@/components/PlusHost";
+import { isFree } from "@/lib/plus";
+import { isHardAnswer, isNeutralQuestion, isTestQuestion, islandName, islandOf, foundLinks, linkOf, mapPic, openLinks, rankLinks, shownLinks, type IslandId, type Route } from "@/lib/islands";
 import { ArrowRight, Check, ChevronDown, ChevronRight, FlaskConical, Link2, Unlink } from "lucide-react";
 import { linkMark, linkSeen, linkSeenKey, markLinkSeen } from "@/lib/linkSeen";
 import { chainText, linkCount, linkEarly, linkHeadSegs, linkNumbers, linkOtherDays, linkTimes, trackerLookup, type Seg, type TrackerOf } from "@/lib/linkText";
@@ -119,7 +121,7 @@ export const makeDaysWith = (entries: TrackerEntry[]): DaysWith => (trackerId, y
 };
 /** The link between these two questions as Links shows it (the same day, or the next day), if it is shown there. */
 export const findLink = (trackers: Tracker[], entries: TrackerEntry[], a: string, b: string, nextDay: boolean): CorrelationResult | null =>
-  computeCorrelations(trackers.filter((x) => !x.archived && x.source !== "play"), entries, LINKS_TOP).filter(linkWorthShowing)
+  shownLinks(trackers, entries)
     .find((c) => ((c.trackerA.id === a && c.trackerB.id === b) || (c.trackerA.id === b && c.trackerB.id === a)) && (c.lag !== 0) === nextDay) ?? null;
 
 export const FindingsView = ({
@@ -137,10 +139,13 @@ export const FindingsView = ({
   const { t } = useTranslation();
   // People who came in through a door care about that question first, so
   // pairs that include it lead; otherwise the engine's own order stands.
-  const { findings, pairs } = useMemo(() => {
-    const every = computeCorrelations(trackers.filter((x) => !x.archived && x.source !== "play"), entries, LINKS_TOP).filter(linkWorthShowing);
+  const { findings, pairs, locked, top } = useMemo(() => {
+    const found = foundLinks(trackers, entries);
+    const every = openLinks(found);
     const all = focusIds ? every.filter((c) => focusIds.includes(c.trackerA.id) || focusIds.includes(c.trackerB.id)) : every;
-    return { findings: rankLinks(all), pairs: new Set(every.map(pairOf)) };
+    return { findings: rankLinks(all), pairs: new Set(found.map(pairOf)), locked: focusIds ? 0 : found.length - every.length,
+      // the free version's one link may not be the strongest one found: then it doesn't say so
+      top: !isFree() || (found.length > 0 && every.length > 0 && pairOf(rankLinks(found)[0]) === pairOf(every[0])) };
   }, [trackers, entries, focusIds]);
   // the new kinds of findings, on the whole list only (her pick, Nov 11 2026; findingForms.ts): a chain and "two
   // things next to it" on top, "looks like it's something else" at the end
@@ -163,7 +168,7 @@ export const FindingsView = ({
     findings.forEach((c, i) => { const r = routes[i]; const k = `${r.second}|${r.secondYes}`; const g = m.get(k); if (g) g.push(c); else m.set(k, [c]); });
     return [...m.values()].flat().map((c) => [c]);
   }, [findings, routes]);
-  const notIt = useMemo(() => (focusIds ? [] : notItFindings(trackers, entries, (id) => { const f = findTemplate(id); return !!f && !f.template.quiet && !f.template.sensitive && !f.template.askOnly; }, pairs)), [trackers, entries, pairs, focusIds]);
+  const notIt = useMemo(() => (focusIds || isFree() ? [] : notItFindings(trackers, entries, (id) => { const f = findTemplate(id); return !!f && !f.template.quiet && !f.template.sensitive && !f.template.askOnly; }, pairs)), [trackers, entries, pairs, focusIds]);
   const [allShown, setAllShown] = useState(false);
   // cards one by one, or the list (remembered)
   const [view] = useState<"deck" | "list">(() => { try { return localStorage.getItem("memap_links_view") === "deck" ? "deck" : "list"; } catch { return "list"; } });
@@ -220,8 +225,8 @@ export const FindingsView = ({
   const SHOWN = 8;
   // the strongest one first and large; then a chain, then the rest
   const shown = allShown ? groups : groups.slice(0, SHOWN);
-  const card = (g: CorrelationResult[], hero: boolean, deck = false) => (
-    <GroupCard key={pairOf(g[0])} links={g} hero={hero} of={of} entries={entries} tracked={tracked} deck={deck} open={hero && openFirst} />
+  const card = (g: CorrelationResult[], first: boolean, deck = false) => (
+    <GroupCard key={pairOf(g[0])} links={g} hero={first && top} of={of} entries={entries} tracked={tracked} deck={deck} open={first && openFirst} />
   );
   // one finding on the screen, the next one peeks in, swipe sideways (her idea, Nov 13 2026: «может, это будут как
   // карточки, которые можно перелистывать? или список давать как опцию»); the list stays one tap away
@@ -242,6 +247,7 @@ export const FindingsView = ({
             {items.map((_, i) => <span key={i} className={cn("h-2 rounded-full transition-all", i === deckAt ? "w-5 bg-[hsl(var(--coin-teal))]" : "w-2 bg-foreground/15")} />)}
           </div>
         )}
+        {locked > 0 && <div className="mt-3"><PlusCard from="links" title={t("plus.moreLinks", { count: locked })} /></div>}
       </div>
     );
   }
@@ -256,6 +262,7 @@ export const FindingsView = ({
         </button>
       )}
       {notIt.map((x) => <NotItCard key={`notit-${x.outcome.id}`} x={x} />)}
+      {locked > 0 && <PlusCard from="links" title={t("plus.moreLinks", { count: locked })} />}
     </div>
   );
 };

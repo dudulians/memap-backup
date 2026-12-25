@@ -7,6 +7,7 @@
 // No iCloud on the phone, or iCloud off for MeMap: nothing changes in the app, Settings says so in one quiet line.
 // The merge rules live in engine.ts, the key lists in keys.ts.
 import { SYNC_KEY_SET } from "./keys";
+import { PLUS_KEEP_KEYS } from "../plus";
 import {
   applyRestoreOnly, isEmptyDevice, loadLedger, merge, observe, parseDoc, saveLedger,
   LEDGER_KEY, RESET_KEY, type Ledger, type Store,
@@ -222,7 +223,10 @@ export const resetEverywhere = (opts: { testDataOnly?: boolean } = {}) => {
   halted = true;
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
   const keepCloud = !!opts.testDataOnly && paused();
+  // that someone had MeMap before Plus stays true after a reset (lib/plus.ts)
+  const keep = PLUS_KEEP_KEYS.map((k) => [k, window.localStorage.getItem(k)] as const);
   window.localStorage.clear();
+  for (const [k, v] of keep) if (v !== null) { try { window.localStorage.setItem(k, v); } catch { /* fine */ } }
   if (!keepCloud) { try { window.localStorage.setItem(RESET_KEY, String(Date.now())); } catch { /* fine */ } }
 };
 

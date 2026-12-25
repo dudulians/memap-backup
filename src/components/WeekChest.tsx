@@ -74,6 +74,8 @@ import { answerPhrase, cap, templateIdOf } from "@/lib/answerPhrases";
 import { dateRange } from "@/lib/weekRange";
 import { track, useScreen } from "@/lib/analytics";
 import { usePlayful } from "@/lib/playful";
+import { isFree } from "@/lib/plus";
+import { PlusTag } from "@/components/PlusHost";
 
 export const WeekChest = ({
   week,
@@ -412,7 +414,7 @@ export const WeekChest = ({
                 {/* the PDF report of her days, to print or send (her note, Nov 14 2026: from the report on the steps) */}
                 <button type="button" data-chest-pdf onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-doctor-report")), 320); }}
                   className="quiet-btn mt-2 min-h-12 w-full justify-center gap-2 text-ms-main">
-                  <FileBarChart2 className="h-5 w-5" strokeWidth={2.4} /> {t("path.chest.pdf")}
+                  <FileBarChart2 className="h-5 w-5" strokeWidth={2.4} /> {t("path.chest.pdf")}{isFree() && <PlusTag />}
                 </button>
                 </>
               )}

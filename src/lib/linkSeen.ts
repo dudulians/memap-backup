@@ -5,7 +5,7 @@ import type { Tracker, TrackerEntry } from "@/types/tracker";
 import type { TFunction } from "i18next";
 import { computeCorrelations } from "./correlations";
 import { finishedExperiments, runningExperiments, type Experiment } from "./experiments";
-import { linkOf, linkWorthShowing, LINKS_TOP } from "./islands";
+import { linkOf, shownLinks } from "./islands";
 import { answerPhrase, cap } from "./answerPhrases";
 import { cardQuestion } from "./cardText";
 import { ideaTarget } from "./topicIdeas";
@@ -42,7 +42,7 @@ export const tryFromLines = (t: TFunction, xs: Experiment[], trackers: Tracker[]
   const out = new Map<string, string>();
   if (!xs.length) return out;
   const withLink = xs.some((x) => !!x.link);
-  const links = withLink ? computeCorrelations(trackers.filter((y) => !y.archived && y.source !== "play"), entries, LINKS_TOP).filter(linkWorthShowing) : [];
+  const links = withLink ? shownLinks(trackers, entries) : [];
   const q = (id: string) => trackers.find((y) => y.id === id);
   for (const x of xs) {
     if (x.link) {
