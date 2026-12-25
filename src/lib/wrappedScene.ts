@@ -72,7 +72,8 @@ const makePlanet = (src: string) => {
   };
 };
 
-export interface Scene { size: () => void; go: (card: WrapCard) => void; still: (canvas: HTMLCanvasElement, w: number, h: number, scale: number) => void; stop: () => void }
+type Room = [top: number, bottom: number] | null;
+export interface Scene { size: () => void; go: (card: WrapCard) => void; still: (canvas: HTMLCanvasElement, w: number, h: number, scale: number, room: Room) => void; /** the free place on the last card, for a month's calendar */ room: (r: Room) => void; stop: () => void }
 
 export const createScene = (canvas: HTMLCanvasElement, wrap: Wrap, pics: SceneArt, words: SceneWords, calm: boolean): Scene => {
   const main = canvas.getContext("2d")!;
@@ -121,6 +122,13 @@ export const createScene = (canvas: HTMLCanvasElement, wrap: Wrap, pics: SceneAr
   const first = N ? noon(days[0].date) - days[0].w : 0, weekOf = days.map((d) => Math.floor((Math.round(noon(d.date) - first)) / 7));
   const weeks = N ? weekOf[N - 1] + 1 : 1, short = weeks <= 14;
   const wk = () => { const s = Math.min((W - 72) / 7, (H * 0.36) / weeks, 46); return { s, x0: W / 2 - 3 * s, y0: H * 0.5 }; };
+  // a month keeps its calendar on the last card and on the picture to share, under the numbers, when there is place
+  let room: Room = null;
+  const endCal = () => {
+    if (wrap.period.length === 4 || !room) return null;
+    const s = Math.min((W - 72) / 7, (room[1] - room[0] - 24) / weeks, 38);
+    return s < 18 ? null : { s, x0: W / 2 - 3 * s, y0: (room[0] + room[1] + 24 - (weeks - 1) * s) / 2 };
+  };
   const linkN = Math.min(N, wrap.link?.n ?? 0), linkK = wrap.link ? Math.round((wrap.link.k / Math.max(1, wrap.link.n)) * linkN) : 0;
   const mTop = Math.max(1, wrap.month?.n ?? 1);
 
@@ -155,7 +163,11 @@ export const createScene = (canvas: HTMLCanvasElement, wrap: Wrap, pics: SceneAr
       return { x: W / 2 + Math.cos(a) * R, y: H * 0.7 + Math.sin(a) * R, r: (on ? 3.6 : 2.6) * (linkN < 40 ? 1.5 : 1), a: on ? 1 : 0.55, c: on ? HIT : WHITE, glow: on ? 1 : 0 };
     },
     note: (k, t) => (days[k].date === wrap.note?.date ? { x: W / 2, y: H * 0.6 + Math.sin(t * 1.2) * 5, r: Math.min(W * 0.03, H * 0.015), a: 1, c: HIT, glow: 2.5 } : star(k, t, 0.75)),
-    end: (k, t) => ring(k, t, W / 2, H * 0.185, Math.min(W * 0.17, H * 0.08)),
+    end: (k, t) => {
+      const q = endCal(), d = days[k];
+      if (q) return { x: q.x0 + d.w * q.s, y: q.y0 + weekOf[k] * q.s, r: q.s * (d.yes ? 0.36 : 0.24), a: d.yes ? 1 : 0.62, c: d.yes ? HIT : REST, glow: d.yes ? 0.6 : 0 };
+      return ring(k, t, W / 2, H * 0.185, Math.min(W * 0.17, H * 0.08));
+    },
   };
   type Ball = { x: number; y: number; R: number; a: number };
   const ballOf = (c: WrapCard): Ball | null =>
@@ -211,12 +223,14 @@ export const createScene = (canvas: HTMLCanvasElement, wrap: Wrap, pics: SceneAr
       const { s, x0, y0 } = wk();
       g.font = `700 14px ${FONT}`; words.weekdays.forEach((m, j) => g.fillText(m, x0 + j * s, y0 - s * 0.5 - 14));
     }
+    const q = c === "end" && endCal();
+    if (q) { g.font = `700 14px ${FONT}`; const tight = words.weekdays.some((m) => g.measureText(m).width > q.s - 5); words.weekdays.forEach((m, j) => g.fillText(tight ? m[0] : m, q.x0 + j * q.s, q.y0 - q.s * 0.5 - 12)); }
     if (c === "total" && !short) {
       const { s, x0, y0, step } = cal();
       g.font = `700 13px ${FONT}`; words.months.forEach((m, j) => g.fillText(m[0], x0 - 16, y0 + j * step));
       // days without an answer: a faint speck, neither a yes nor a no
       g.globalAlpha = a * 0.22;
-      for (let m = 0; m <= lastMonth; m++) for (let d = 1, n = new Date(wrap.year, m + 1, 0).getDate(); d <= n; d++) if (!seen.has(`${m}.${d}`) && (m < lastMonth || d <= days[N - 1].d)) { g.beginPath(); g.arc(x0 + (d - 1) * s, y0 + m * step, 1.2, 0, TAU); g.fill(); }
+      for (let m = 0; m <= lastMonth; m++) for (let d = 1, n = new Date(+wrap.period.slice(0, 4), m + 1, 0).getDate(); d <= n; d++) if (!seen.has(`${m}.${d}`) && (m < lastMonth || d <= days[N - 1].d)) { g.beginPath(); g.arc(x0 + (d - 1) * s, y0 + m * step, 1.2, 0, TAU); g.fill(); }
     }
     if (c === "month") words.months.forEach((m, j) => { const on = j === wrap.month?.m; g.globalAlpha = a * (on ? 1 : 0.8); g.font = `${on ? 800 : 600} 17px ${FONT}`; g.fillText(m[0], W / 2 + (j - 5.5) * ((W - 44) / 12), H * 0.87); });
     if (c === "weekday") words.weekdays.forEach((m, j) => { const on = j === wd, q = wdPos(j); g.globalAlpha = a * (on ? 1 : 0.85); g.font = `${on ? 800 : 600} ${on ? 22 : 16}px ${FONT}`; g.fillText(m, q[0], q[1] + (on ? W * 0.27 + 12 : H * 0.05)); });
@@ -231,7 +245,7 @@ export const createScene = (canvas: HTMLCanvasElement, wrap: Wrap, pics: SceneAr
   const paint = (t: number, dt: number) => {
     const e = (t - at) / DUR, E = ease(cl(e)), tb = ballOf(cur);
     ball = tb ? { x: mix(ballFrom.x, tb.x, E), y: mix(ballFrom.y, tb.y, E), R: mix(ballFrom.R, tb.R, E), a: mix(ballFrom.a, 1, E) } : { ...ballFrom, R: ballFrom.R * (1 - 0.4 * E), a: ballFrom.a * (1 - cl(e * 1.6)) };
-    (["total", "month", "streak", "weekday", "link", "note"] as WrapCard[]).forEach((c) => { shown[c] = cl((shown[c] ?? 0) + (c === cur && e > 0.55 ? dt * 2.2 : -dt * 5)); });
+    (["total", "month", "streak", "weekday", "link", "note", "end"] as WrapCard[]).forEach((c) => { shown[c] = cl((shown[c] ?? 0) + (c === cur && e > 0.55 ? dt * 2.2 : -dt * 5)); });
     now = days.map((_, k) => {
       const T = place[cur](k, calm ? 0 : t), f = from[k], u = ease(cl((e - rnd(k + 33) * 0.35) / 0.65)), b = Math.sin(u * Math.PI) * (rnd(k + 5) - 0.5) * 90;
       const dx = T.x - f.x, dy = T.y - f.y, L = Math.hypot(dx, dy) || 1, m = cl(L / 160);
@@ -251,7 +265,7 @@ export const createScene = (canvas: HTMLCanvasElement, wrap: Wrap, pics: SceneAr
       const q = wayAt(Math.max(0, run.n - 1)), w = Math.min(W * 0.2, H * 0.1), h = (w * BOAT.height) / BOAT.width, x = q[0] + (q[0] > W / 2 ? -1 : 1) * W * 0.17;
       g.save(); g.globalAlpha = s; halo(x, q[1] - h * 0.4, w * 0.95, "255,200,240"); g.translate(x, q[1] - H * 0.012 + Math.sin(t * 1.6) * 3); g.rotate(Math.sin(t * 1.1) * 0.035); g.drawImage(BOAT, -w / 2, -h, w, h); g.restore();
     }
-    (["total", "month", "weekday"] as WrapCard[]).forEach((c) => letters(c, shown[c] ?? 0));
+    (["total", "month", "weekday", "end"] as WrapCard[]).forEach((c) => letters(c, shown[c] ?? 0));
     g.globalAlpha = 1;
   };
   const frame = (ms: number) => {
@@ -277,14 +291,16 @@ export const createScene = (canvas: HTMLCanvasElement, wrap: Wrap, pics: SceneAr
       from = now.map((p) => ({ ...p })); ballFrom = { ...ball }; at = performance.now() / 1000; cur = card;
     },
     // the last card as a picture to share
-    still: (c, w, h, scale) => {
-      const keep = { g, W, H, now, ball, shown: { ...shown } }, t = performance.now() / 1000;
+    room: (r) => { room = r; },
+    still: (c, w, h, scale, free) => {
+      const keep = { g, W, H, room, now, ball, shown: { ...shown } }, t = performance.now() / 1000;
       const q = c.getContext("2d")!;
-      g = q; W = w; H = h; q.save(); q.scale(scale, scale);
+      g = q; W = w; H = h; room = free; q.save(); q.scale(scale, scale);
       for (const k of Object.keys(shown) as WrapCard[]) shown[k] = 0;
+      shown.end = 1;
       now = days.map((_, k) => place.end(k, t)); ball = ballOf("end")!;
       draw(t); q.restore();
-      ({ g, W, H, now, ball } = keep); Object.assign(shown, keep.shown); wayKey = "";
+      ({ g, W, H, room, now, ball } = keep); Object.assign(shown, keep.shown); wayKey = "";
     },
     stop: () => { stopped = true; cancelAnimationFrame(raf); planet.free(); },
   };

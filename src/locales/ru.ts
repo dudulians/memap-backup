@@ -3123,6 +3123,7 @@ const ru: Translation = {
     title: "Твой {{year}}",
     soFar: "Твой {{year}} на сегодня",
     line: "Твой год в огоньках",
+    lineMonth: "Твой месяц в огоньках",
     mine: "Мой {{year}}",
     answered: "Ответы есть за",
     days_one: "{{count}} день",
@@ -3151,6 +3152,7 @@ const ru: Translation = {
     share: "Поделиться",
     shareText: "Мой {{year}} в MeMap",
     other: "Другой вопрос",
+    when: "Год или месяц",
     next: "Дальше",
   },
   share: {

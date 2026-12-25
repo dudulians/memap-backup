@@ -22,7 +22,8 @@ import { linkHead, linkNumbers, trackerLookup } from "@/lib/linkText";
 import { track, useScreen } from "@/lib/analytics";
 import type { Note } from "@/lib/notes";
 import { shareCard } from "@/lib/shareCard";
-import { buildWrap, wrapQuestions, type Wrap } from "@/lib/wrapped";
+import { monthName, wrapName } from "@/lib/wrapName";
+import { buildWrap, wrapPeriods, wrapQuestions, type WrapPeriod } from "@/lib/wrapped";
 import { wrapPicture } from "@/lib/wrappedArt";
 import { createScene, type Scene, type WrapCard } from "@/lib/wrappedScene";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
@@ -56,21 +57,24 @@ const Count = ({ to, on, calm }: { to: number; on: boolean; calm: boolean }) => 
   return <span aria-label={String(to)}>{n}</span>;
 };
 
-interface Props { trackers: Tracker[]; entries: TrackerEntry[]; notes: Note[]; year: number; onClose: () => void }
+interface Props { trackers: Tracker[]; entries: TrackerEntry[]; notes: Note[]; start: WrapPeriod; onClose: () => void }
 
-const Wrapped = ({ trackers, entries, notes, year, onClose }: Props) => {
+const Wrapped = ({ trackers, entries, notes, start, onClose }: Props) => {
   const { t } = useTranslation();
   useScreen("wrapped");
   const locale = getLanguage() === "ru" ? ruLocale : undefined;
   const calm = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  const [year, setYear] = useState(start);
+  const periods = useMemo(() => wrapPeriods(trackers, entries), [trackers, entries]);
   const questions = useMemo(() => wrapQuestions(trackers, entries, year), [trackers, entries, year]);
   // her main question first, otherwise the one with the most answers
   const [qid, setQid] = useState(() => questions.find((x) => x.q.id === getDoorState()?.trackerId)?.q.id ?? questions[0]?.q.id);
-  const q = questions.find((x) => x.q.id === qid)?.q;
+  // another year or month may not have this question: then its fullest one, and the choice is kept for the way back
+  const q = (questions.find((x) => x.q.id === qid) ?? questions[0])?.q;
   const wrap = useMemo(() => (q ? buildWrap(q, trackers, entries, notes, year) : null), [q, trackers, entries, notes, year]);
   const cards = useMemo(() => (wrap ? ORDER.filter((c) => (c === "month" ? wrap.month : c === "streak" ? wrap.streak : c === "weekday" ? wrap.weekday : c === "link" ? wrap.link : c === "note" ? wrap.note : true)) : []), [wrap]);
   const [i, setI] = useState(0);
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState<false | "question" | "period">(false);
   const stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), scene = useRef<Scene | null>(null);
   const card = cards[Math.min(i, cards.length - 1)];
 
@@ -98,7 +102,17 @@ const Wrapped = ({ trackers, entries, notes, year, onClose }: Props) => {
     return () => { window.removeEventListener("resize", fitStage); s.stop(); scene.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a new question is a new scene; the rest follows from it
   }, [wrap, words, calm]);
-  useEffect(() => { if (card) scene.current?.go(card); }, [card, wrap]);
+  useEffect(() => {
+    // under the numbers of the last card, above its buttons
+    const place = () => {
+      const rows = stage.current?.querySelector<HTMLElement>(".rows"), foot = stage.current?.querySelector<HTMLElement>(".wrapped-foot");
+      scene.current?.room(rows && foot ? [rows.offsetTop + rows.offsetHeight + 14, foot.offsetTop - 14] : null);
+    };
+    place();
+    if (card) scene.current?.go(card);
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [card, wrap]);
 
   const go = useCallback((d: number) => {
     if (picking) return;
@@ -132,7 +146,10 @@ const Wrapped = ({ trackers, entries, notes, year, onClose }: Props) => {
   const month = wrap.month ? words.months[wrap.month.m] : "";
   const monthWhat = t(`wrapped.month_${wrap.polarity}`);
   const weekday = wrap.weekday ? t(`wrapped.weekdays.${wrap.weekday.w}`) : "";
-  const title = t(year === new Date().getFullYear() && new Date().getMonth() < 11 ? "wrapped.soFar" : "wrapped.title", { year });
+  const name = wrapName(year), today = format(new Date(), "yyyy-MM");
+  const title = t(year === today || (year === today.slice(0, 4) && !today.endsWith("-12")) ? "wrapped.soFar" : "wrapped.title", { year: name });
+  const pickTitle = picking === "period" ? t("wrapped.when") : t("wrapped.other");
+  const choosePeriod = (p: WrapPeriod) => { haptics.tap(); setYear(p); setI(0); setPicking(false); };
   const nums = link ? linkNumbers(link) : null;
   // a question typed by hand has no short name: the question itself
   const topic = q.words?.yes || wordsIdOf(q) ? cap(answerPhrase(t, q, true)) : ownText(q);
@@ -150,7 +167,7 @@ const Wrapped = ({ trackers, entries, notes, year, onClose }: Props) => {
     weekday: wrap.weekday && <><Word>{weekday}</Word><h2>{t("wrapped.weekdayMost")}</h2><p className="s" data-fit={fit(past(true))}>{hits(wrap.weekday.n)}</p></>,
     link: link && nums && <><Word>{t("wrapped.kOfN", nums)}</Word><h2 data-fit={linkHead(t, link, trackerLookup(trackers)).length > 95 ? "xs" : "sm"}>{linkHead(t, link, trackerLookup(trackers))}</h2></>,
     note: wrap.note && <><Word>{format(new Date(`${wrap.note.date}T12:00:00`), locale ? "d MMMM" : "MMMM d", { locale })}</Word><p className="s">{t("wrapped.noteThat")}</p><h2 data-fit={fit(wrap.note.text)}>{locale ? `«${wrap.note.text}»` : `“${wrap.note.text}”`}</h2></>,
-    end: <><div className="gap" /><Word title>{t("wrapped.mine", { year })}</Word><div className="rows">{rows.map(([a, b]) => <div key={a + b}><b>{a}</b><span data-fit={fit(b)}>{b}</span></div>)}</div></>,
+    end: <><div className="gap" /><Word title>{t("wrapped.mine", { year: name })}</Word><div className="rows">{rows.map(([a, b]) => <div key={a + b}><b>{a}</b><span data-fit={fit(b)}>{b}</span></div>)}</div></>,
   };
 
   const share = async () => {
@@ -162,18 +179,22 @@ const Wrapped = ({ trackers, entries, notes, year, onClose }: Props) => {
     const sky = g.createLinearGradient(200, 0, 880, 1920);
     ([["#17155A", 0], ["#3A2FA4", 0.38], ["#6B49CC", 0.68], ["#A76BDD", 0.9], ["#C99BEE", 1]] as const).forEach(([x, k]) => sky.addColorStop(k, x));
     g.fillStyle = sky; g.fillRect(0, 0, 1080, 1920);
-    scene.current?.still(c, 390, 693.3, 1080 / 390);
-    g.globalAlpha = 1; g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "alphabetic";
     const F = "'MeMap Sans', system-ui, sans-serif";
-    g.font = `800 112px ${F}`; g.fillText(t("wrapped.mine", { year }), 540, 690);
-    // each fact: the number, then its words on at most three lines
-    const wrapLines = (s: string) => { const out = [""]; for (const w of s.split(" ")) { const next = `${out[out.length - 1]} ${w}`.trim(); if (g.measureText(next).width > 900 && out[out.length - 1]) out.push(w); else out[out.length - 1] = next; } return out.slice(0, 3); };
-    g.font = `600 44px ${F}`;
-    const lines = rows.map(([, b]) => wrapLines(b)), tall = lines.reduce((a, l) => a + 96 + l.length * 54, 0), gap = Math.min(64, (1050 - tall) / rows.length);
-    let y = 760 + (1020 - tall - gap * (rows.length - 1)) / 2;
+    // each fact: the number, then its words on as many lines as they need (a long question of her own: smaller letters, never cut)
+    const wrapLines = (s: string) => { const out = [""]; for (const w of s.split(" ")) { const next = `${out[out.length - 1]} ${w}`.trim(); if (g.measureText(next).width > 900 && out[out.length - 1]) out.push(w); else out[out.length - 1] = next; } return out; };
+    let size = 44, lines: string[][] = [];
+    for (; size >= 30; size -= 4) { g.font = `600 ${size}px ${F}`; lines = rows.map(([, b]) => wrapLines(b)); if (lines.every((l) => l.length <= 3)) break; }
+    const step = Math.round(size * 1.23), tall = lines.reduce((a, l) => a + 96 + l.length * step, 0), gap = Math.min(64, (1050 - tall) / rows.length);
+    const block = tall + gap * (rows.length - 1), px = 390 / 1080, oneMonth = year.length > 4;
+    // a month: the numbers right under its name, then its calendar
+    let y = oneMonth ? 750 : 760 + (1020 - block) / 2;
+    scene.current?.still(c, 390, 693.3, 1080 / 390, oneMonth ? [(y + block + 40) * px, 1750 * px] : null);
+    g.globalAlpha = 1; g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+    const head = t("wrapped.mine", { year: name });
+    g.font = `800 112px ${F}`; g.font = `800 ${Math.min(112, Math.floor((112 * 940) / g.measureText(head).width))}px ${F}`; g.fillText(head, 540, 690);
     rows.forEach(([a], k) => {
       g.font = `800 92px ${F}`; g.fillText(a, 540, y + 78); y += 96;
-      g.font = `600 44px ${F}`; lines[k].forEach((l) => { y += 54; g.fillText(l, 540, y - 6); });
+      g.font = `600 ${size}px ${F}`; lines[k].forEach((l) => { y += step; g.fillText(l, 540, y - 6); });
       y += gap;
     });
     const im = new Image(); im.src = mark; await im.decode().catch(() => undefined);
@@ -181,7 +202,7 @@ const Wrapped = ({ trackers, entries, notes, year, onClose }: Props) => {
     const w = g.measureText(BRAND_WORDS).width, x = 540 - (w + 78) / 2;
     if (im.width) { g.save(); g.beginPath(); g.roundRect?.(x, 1794, 60, 60, 16); g.clip(); g.drawImage(im, x, 1794, 60, 60); g.restore(); }
     g.fillText(BRAND_WORDS, x + 78, 1840);
-    try { await shareCard(c.toDataURL("image/png"), `memap-${year}.png`, t("wrapped.shareText", { year })); } catch { /* cancelled */ }
+    try { await shareCard(c.toDataURL("image/png"), `memap-${year}.png`, t("wrapped.shareText", { year: name })); } catch { /* cancelled */ }
   };
 
   return createPortal(
@@ -189,12 +210,17 @@ const Wrapped = ({ trackers, entries, notes, year, onClose }: Props) => {
       <div ref={stage} className="wrapped-stage" onPointerDown={(e) => { down.current = (e.target as HTMLElement).closest("button") ? null : [e.clientX, e.clientY]; }} onPointerUp={up} onPointerCancel={() => { down.current = null; }}>
         {cards.map((c, k) => <div key={c} className="wrapped-sky" data-on={k === i || undefined} style={{ background: `linear-gradient(168deg,${SKY[c]})` }} />)}
         <canvas ref={canvas} aria-hidden="true" />
-        {cards.map((c, k) => <div key={`${q.id}-${c}`} className="wrapped-card" data-card={c} data-on={k === i || undefined} aria-hidden={k !== i}>{body[c]}</div>)}
+        {cards.map((c, k) => <div key={`${year}-${q.id}-${c}`} className="wrapped-card" data-card={c} data-on={k === i || undefined} aria-hidden={k !== i}>{body[c]}</div>)}
         <div className="wrapped-bars" aria-hidden="true">{cards.map((c, k) => <i key={c} data-on={k <= i || undefined} />)}</div>
         {card === "end" ? (
           <div className="wrapped-foot" key="foot">
             <button type="button" data-wrapped-share onClick={share} className="main"><Share2 className="h-5 w-5" strokeWidth={2.4} />{t("wrapped.share")}</button>
-            {questions.length > 1 && <button type="button" data-wrapped-other onClick={() => { haptics.tap(); setPicking(true); }}>{t("wrapped.other")}</button>}
+            {(questions.length > 1 || periods.years.length + periods.months.length > 1) && (
+              <div className="pair">
+                {questions.length > 1 && <button type="button" data-wrapped-other onClick={() => { haptics.tap(); setPicking("question"); }}>{t("wrapped.other")}</button>}
+                {periods.years.length + periods.months.length > 1 && <button type="button" data-wrapped-when onClick={() => { haptics.tap(); setPicking("period"); }}>{t("wrapped.when")}</button>}
+              </div>
+            )}
           </div>
         ) : (
           <div className="wrapped-mark"><img src={mark} alt="" />{BRAND_WORDS}</div>
@@ -202,11 +228,17 @@ const Wrapped = ({ trackers, entries, notes, year, onClose }: Props) => {
         {/* reaches a keyboard and a screen reader, which can't swipe */}
         <button type="button" className="sr-only" onClick={() => go(1)}>{t("wrapped.next")}</button>
         {picking && (
-          <div className="wrapped-pick" role="listbox" aria-label={t("wrapped.other")}>
-            <h2>{t("wrapped.other")}</h2>
-            {questions.map((x) => (
-              <button key={x.q.id} type="button" role="option" aria-selected={x.q.id === qid} onClick={() => { haptics.tap(); setQid(x.q.id); setI(0); setPicking(false); }}>
-                <span>{cardQuestion(x.q)}</span>{x.q.id === qid && <Check className="h-6 w-6 shrink-0" strokeWidth={3} />}
+          <div className="wrapped-pick" role="listbox" aria-label={pickTitle}>
+            <h2>{pickTitle}</h2>
+            {picking === "period" && [...new Set([...periods.years, ...periods.months.map((m) => m.slice(0, 4))])].sort().reverse().map((y) => (
+              <div key={y} className="when">
+                {periods.years.includes(y) ? <button type="button" role="option" className="y" aria-selected={y === year} onClick={() => choosePeriod(y)}>{y}</button> : <p className="y">{y}</p>}
+                {periods.months.filter((m) => m.startsWith(y)).map((m) => <button key={m} type="button" role="option" aria-selected={m === year} onClick={() => choosePeriod(m)}>{cap(monthName(m))}</button>)}
+              </div>
+            ))}
+            {picking === "question" && questions.map((x) => (
+              <button key={x.q.id} type="button" role="option" aria-selected={x.q.id === q.id} onClick={() => { haptics.tap(); setQid(x.q.id); setI(0); setPicking(false); }}>
+                <span>{cardQuestion(x.q)}</span>{x.q.id === q.id && <Check className="h-6 w-6 shrink-0" strokeWidth={3} />}
               </button>
             ))}
           </div>

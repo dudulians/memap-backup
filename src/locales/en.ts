@@ -2776,6 +2776,7 @@ const en = {
     title: "Your {{year}}",
     soFar: "Your {{year}} so far",
     line: "Your year in lights",
+    lineMonth: "Your month in lights",
     mine: "My {{year}}",
     answered: "You answered on",
     days_one: "{{count}} day",
@@ -2796,6 +2797,7 @@ const en = {
     share: "Share",
     shareText: "My {{year}} in MeMap",
     other: "Another question",
+    when: "Year or month",
     next: "Next",
   },
   share: {
