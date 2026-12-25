@@ -185,4 +185,12 @@ export const LEGACY_IDEA_NAMES: Record<string, { en?: string; ru?: string }> = {
   "threeLines__nov10": {"en":"Write 3 lines in the evening","ru":"Вечером писать 3 строчки"},
   "extraWalk__nov10": {"ru":"Гулять с питомцем лишний раз"},
   "regularMeals__nov10": {"ru":"Есть три раза в день в одно время"},
+  // the child's steps before they named the child (reworded after v184): a try saved in the old words is still that idea
+  "playTogether__v184": {"en":"Play together for 15 minutes","ru":"Играть вместе 15 минут"},
+  "warnFive__v184": {"en":"Give a 5-minute warning before switching activities","ru":"Предупреждать за 5 минут до смены занятия"},
+  "readTogether__v184": {"en":"Read together before bed","ru":"Читать вместе перед сном"},
+  "tableMeal__v184": {"en":"Have one meal together at the table, no screens","ru":"Один раз в день есть вместе за столом, без экранов"},
+  "kidMealTimes__v184": {"en":"Keep meals at set times, no snacks in between","ru":"Есть по расписанию, без перекусов в промежутках"},
+  "newFoodNext__v184": {"en":"Put one new food next to a familiar one","ru":"Класть одну новую еду рядом со знакомой"},
+  "washHands__v184": {"en":"Wash hands together after coming home","ru":"Мыть руки вместе после улицы"},
 };

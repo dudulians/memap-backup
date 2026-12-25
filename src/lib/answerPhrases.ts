@@ -404,6 +404,14 @@ export const answerClause = (t: TFunction, tr: Tracker | undefined, yes: boolean
   const [cause, result] = s.includes("|") ? s.split("|") : [s, s];
   return (role === "cause" ? cause.replace("~", "") : withOften(result, often)).replace(/\s+/g, " ").trim();
 };
+/** A library clause saved in one language ("у тебя месячные"), said in today's ("you have your period"); null when it is
+ *  no library clause. For words kept from a question that is no longer there (testWords.ts scopedNameOf, Dec 25 2026). */
+export const clauseAgain = (saved: string, yes: boolean): string | null => {
+  const cause = (s: string) => s.split("|")[0].replace("~", "").replace(/\s+/g, " ").trim();
+  const at = yes ? [0, 2] : [1, 3];
+  for (const r of [...Object.values(S), ...Object.values(S_OLD)]) if (at.some((i) => cause(r[i]) === saved.trim())) return cause(r[getLanguage() === "ru" ? at[1] : at[0]]);
+  return null;
+};
 /** The same clause about days that were ("you slept under 7 hours"), for the early finding: English only; the Russian
  *  clause stays in the present, where it carries no gender (pastClause.ts). */
 export const answerPast = (t: TFunction, tr: Tracker | undefined, yes: boolean, role: "cause" | "result" = "result"): string => {

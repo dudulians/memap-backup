@@ -12,7 +12,7 @@ import type { Tracker } from "@/types/tracker";
 import { LIFE_STREAMS } from "@/lib/lifeStreams";
 import { matchTemplateIdByTitle } from "@/lib/relatedQuestions";
 import { localizeTrackerAdvice, setMadeTitleWords } from "@/lib/trackerLocalize";
-import { answerClause } from "@/lib/answerPhrases";
+import { answerClause, clauseAgain } from "@/lib/answerPhrases";
 import { BED_FROM_WAKE, IDEAS, OLD_IDEAS, PLAN_IDEAS, QUESTION_IDEAS, TOPIC_IDEAS, bedtimeFrom, getExperiments, replaceExperiments, type Experiment } from "@/lib/experiments";
 import { getTrackers, getTrackersNow, saveTrackers } from "@/lib/storage";
 import { templateQuestion } from "@/lib/cardText";
@@ -75,10 +75,16 @@ export const scopedNameOf = (text: string): string | null => {
   for (const lng of ["en", "ru"]) {
     const parts = splitScoped(x.change, lng);
     if (!parts) continue;
-    const k = ideaKeys().find((key) => norm(lowFirst(i18n.t(`experiment.idea.${key}.change`, { lng }))) === norm(parts[1]));
+    const k = ideaOf(parts[1]); // also in the words the idea had before
     const tr = getTrackersNow().find((q) => q.id === x.scope!.trackerId);
-    if (!k || !tr) return null;
-    return i18n.t("experiment.onDays", { when: answerClause(i18n.t, tr, x.scope.yes, "cause"), change: lowFirst(i18n.t(`experiment.idea.${k}.change`)) });
+    if (!k) return null;
+    // the days: from the link's question, or, when it is no longer there, from the words saved with the try
+    const when = tr ? answerClause(i18n.t, tr, x.scope.yes, "cause") : clauseAgain(parts[0], x.scope.yes);
+    const change = i18n.t(`experiment.idea.${k}.change`);
+    if (when) return i18n.t("experiment.onDays", { when, change: lowFirst(change) });
+    // neither is known: the step alone, never one half in the other language (a phone, Dec 25 2026: "Your small step for
+    // today / «В дни, когда у тебя месячные: пить около 2 литров воды»")
+    return i18n.language?.startsWith(lng) ? null : change;
   }
   return null;
 };
