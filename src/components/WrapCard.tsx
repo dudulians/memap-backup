@@ -1,7 +1,9 @@
-// The door to "Your 2026" and "Your December": one purple card, the same in Share, under the week report and over the PDF.
+// The cards of the Reports sheet: "Your 2026" and "Your December" in purple, the PDF and the picture of the world in the
+// app's own light; each with its picture (her note, Dec 25 2026). The same cards stand under the week report.
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import planetDay from "@/assets/globe/planet-day.webp";
+import reportPages from "@/assets/report-pages.webp";
 import { wrapPeriods, wrapYear, type WrapPeriod } from "@/lib/wrapped";
 import { wrapName } from "@/lib/wrapName";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
@@ -21,4 +23,18 @@ export const WrapCard = ({ p, onClick }: { p: WrapPeriod; onClick: () => void })
       <span className="relative text-ms-small font-semibold">{t(p.length === 4 ? "wrapped.line" : "wrapped.lineMonth")}</span>
     </button>
   );
+};
+
+/** a light card of the same height, with a picture on the right; ball: the picture is the planet */
+export const PicCard = ({ name, pic, ball = false, title, line, onClick }: { name: string; pic: string; ball?: boolean; title: string; line: string; onClick: () => void }) => (
+  <button type="button" data-share={name} onClick={onClick} className="surface relative flex min-h-[96px] w-full flex-col justify-center overflow-hidden rounded-[20px] py-3 pl-4 pr-[112px] text-left active:scale-[0.99]">
+    <img src={pic} alt="" aria-hidden="true" className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${ball ? "-right-10 h-[136px] w-[136px] rounded-full object-cover shadow-[0_0_30px_4px_rgba(190,170,255,0.45)]" : "right-4 h-[84px] w-[84px] object-contain"}`} />
+    <span className="text-ms-main font-bold leading-snug">{title}</span>
+    <span className="text-ms-small font-semibold text-muted-foreground">{line}</span>
+  </button>
+);
+
+export const PdfCard = ({ onClick }: { onClick: () => void }) => {
+  const { t } = useTranslation();
+  return <PicCard name="report" pic={reportPages} title={t("map.shareReport")} line={t("map.shareReportLine")} onClick={onClick} />;
 };

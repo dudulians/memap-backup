@@ -1214,6 +1214,7 @@ const en = {
     addQuestion: "Question",
     addIsland: "Island",
     share: "Share",
+    reports: "Reports",
     shareReport: "PDF of your days to show someone",
     shareReportLine: "Your days, links and what you tried",
     sharePicture: "Picture of my world",
@@ -2649,6 +2650,17 @@ const en = {
   // 1.8.0 onboarding "doors" + Today hero + echo lines. Context copy is
   // keyed by library template id (see src/lib/doors.ts).
   report: {
+    page: {
+      of_one: "of {{count}} day",
+      of_other: "of {{count}} days",
+      halves: "First half: {{h1}}, second half: {{h2}}",
+      calm_one: "Longest stretch without: {{count}} day",
+      calm_other: "Longest stretch without: {{count}} days",
+      same: "Often on the same days",
+      sameAll: "More of what came on the same days",
+      all: "Every question, day by day",
+      kn: "{{k}} of {{n}}",
+    },
     calendars: "Calendars",
     title: "Report of my days",
     line: "A clear PDF of your days, to show whoever you choose.",

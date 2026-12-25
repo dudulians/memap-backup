@@ -22,7 +22,7 @@ import { art, artOf, islandEvenings, stageOf } from "@/lib/globeArt";
 import { getNotes } from "@/lib/notes";
 import { ITEMS, islandDays, itemProgress, lastWorld, nextMission, owned, placeTreasures, syncTreasures, worldFacts, type ItemId } from "@/lib/growth";
 import { ExperimentSheet } from "@/components/ExperimentSheet";
-import { WrapCard, openWrap, useWraps } from "@/components/WrapCard";
+import { PdfCard, WrapCard, openWrap, useWraps } from "@/components/WrapCard";
 import { avatarUrl, getAvatar } from "@/lib/avatar";
 import { getDoor, getDoorState } from "@/lib/doors";
 import { factLine } from "@/lib/echo";
@@ -418,10 +418,7 @@ export const WeekChest = ({
                   </div>
                 )}
                 {/* the PDF report of her days, to print or send (her note, Nov 14 2026: from the report on the steps) */}
-                <button type="button" data-chest-pdf onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-doctor-report")), 320); }}
-                  className="quiet-btn mt-2 min-h-12 w-full justify-center gap-2 text-ms-main">
-                  <FileBarChart2 className="h-5 w-5" strokeWidth={2.4} /> {t("path.chest.pdf")}
-                </button>
+                <div data-chest-pdf className="mt-2.5"><PdfCard onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-doctor-report")), 320); }} /></div>
                 </>
               )}
             </div>
