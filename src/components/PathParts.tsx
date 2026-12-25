@@ -4,6 +4,7 @@
 // label growing out of each node to the right, a calm dashed road, a white
 // week card with a progress bar. Since Nov 3 2026 her own day/night picture
 // is behind the path, and nothing is scattered on it (her note).
+import { weekWord } from "@/lib/freeVersion";
 import { useMemo, type ReactNode } from "react";
 import { art } from "@/lib/globeArt";
 import { mapPicFor } from "@/lib/islands";
@@ -204,9 +205,9 @@ export const WeekStrip = ({
           if (i === DAYS_PER_WEEK) {
             return (
               <div key={i} data-wheel data-cy={p.y} data-day={isoDay(day(DAYS_PER_WEEK - 1))} style={{ transformOrigin: `${p.x}px ${p.y}px` }}>
-                <LightLabel stop={p} text={t("path.weekNReport", { n: week + 1 })} dim={kind === "coming"} />
+                <LightLabel stop={p} text={weekWord(t, "path.weekNReport", { n: week + 1 })} dim={kind === "coming"} />
                 {/* gold = opened; a report not opened yet stays lit, not "done" (QA re-check, Nov 9 2026) */}
-                <PathNode stop={p} look={kind === "past" ? (chest ? "gold" : "todo") : "locked"} hue="var(--coin-gold)" label={t("path.weekNReport", { n: week + 1 })} onClick={kind === "past" ? onOpenChest : undefined}>
+                <PathNode stop={p} look={kind === "past" ? (chest ? "gold" : "todo") : "locked"} hue="var(--coin-gold)" label={weekWord(t, "path.weekNReport", { n: week + 1 })} onClick={kind === "past" ? onOpenChest : undefined}>
                   <FileBarChart2 className="h-7 w-7" strokeWidth={2.2} />
                 </PathNode>
               </div>

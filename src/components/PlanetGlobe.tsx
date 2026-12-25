@@ -254,7 +254,10 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
     const set = () => {
       const w = wrap.current, tiles = document.querySelector("[data-world-tiles]");
       if (!w || !tiles) return;
-      w.style.setProperty("--globe-top", `${Math.max(0, tiles.getBoundingClientRect().top - w.getBoundingClientRect().top)}px`);
+      const r = tiles.getBoundingClientRect(), top = w.getBoundingClientRect().top;
+      w.style.setProperty("--globe-top", `${Math.max(0, r.top - top)}px`);
+      // the "roll it" line stands under the tiles, in two rows (Russian) or one
+      w.style.setProperty("--globe-hint", `${Math.max(0, r.bottom - top) + 12}px`);
     };
     set(); const id = window.setTimeout(set, 600);
     window.addEventListener("resize", set);
@@ -851,7 +854,7 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
           </div>
         ))}
       </div>
-      {hint && !decor && !quietHint && <div className="planet-hint" style={below ? { bottom: "auto", top: "12.4rem" } : undefined}>{t("map.hint")}</div>}
+      {hint && !decor && !quietHint && <div className="planet-hint" style={below ? { bottom: "auto", top: "var(--globe-hint, 12.4rem)" } : undefined}>{t("map.hint")}</div>}
       {/* zoom in and out by hand too (pinch and the wheel still work), and under them the way back to where you are,
           as maps do it: one column, one width, centred, as pale as "New island" (her notes, Nov 15 2026) */}
       {!decor && (

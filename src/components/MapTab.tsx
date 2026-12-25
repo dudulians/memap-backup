@@ -526,7 +526,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
           {wrapReady && (
             <button type="button" data-share="wrapped" onClick={() => shareGo("memap-wrapped")} className="relative flex min-h-[104px] w-full flex-col justify-center overflow-hidden rounded-[20px] bg-[linear-gradient(115deg,#17155A,#4A35B0_45%,#8A56CF_78%,#C99BEE)] px-4 py-3 text-left text-white active:scale-[0.99]">
               <img src={planetDay} alt="" aria-hidden="true" className="pointer-events-none absolute -right-7 top-1/2 h-[136px] w-[136px] -translate-y-1/2 rounded-full object-cover shadow-[0_0_44px_8px_rgba(255,220,250,0.5),inset_-14px_-12px_30px_rgba(40,20,110,0.5)]" />
-              <span className="relative text-ms-title font-bold leading-tight">{t("wrapped.title", { year: wrapReady })}</span>
+              <span className="relative flex items-center gap-2.5 text-ms-title font-bold leading-tight">{t("wrapped.title", { year: wrapReady })}{free && <span data-year-plus className="rounded-full bg-white px-2.5 py-1 text-ms-small font-extrabold text-[#2B2470]">{t("plus.tag")}</span>}</span>
               <span className="relative text-ms-small font-semibold">{t("wrapped.line")}</span>
             </button>
           )}

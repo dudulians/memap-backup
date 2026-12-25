@@ -6,6 +6,7 @@
 // already answers, ones that become new questions, or her own idea. MeMap
 // checks each as she answers and shows them together when there are enough
 // days. First, checked hunches, if any are ready. Counts only, never a cause.
+import { roomForQuestions } from "@/lib/freeVersion";
 import { useScreen } from "@/lib/analytics";
 import { answerClause, answerPhrase, cap, templateIdOf } from "@/lib/answerPhrases";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -104,6 +105,7 @@ export const HunchGame = ({ trackers, entries, onClose }: { trackers: Tracker[];
       for (const s of picked) if (s.kind === "tracked") { ids.push(s.tracker.id); names.push(cap(answerPhrase(t, s.tracker, s.tracker.problemWhen === "yes"))); }
       // Ones she doesn't answer yet become questions, so MeMap can check them.
       const fresh = picked.filter((s): s is Extract<Suspect, { kind: "template" }> => s.kind === "template");
+      if (!(await roomForQuestions(fresh.length + (ownText ? 1 : 0)))) return;
       if (fresh.length > 0) {
         const made = await ensureTemplates(fresh.map((s) => s.template.id));
         made.forEach((id, i) => { ids.push(id); names.push(sName(fresh[i])); added.push(sName(fresh[i])); });

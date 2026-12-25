@@ -1,6 +1,7 @@
 // The early finding on the screen (src/lib/earlyFinding.ts): on the Done card the day it is found, and in Links until
 // the first link. The sentence first, its days as dots under it, then one line on when it can be checked. With a single
 // question nothing can ever be compared, so the card offers related questions to add, one tap each.
+import { addTemplates } from "@/lib/freeVersion";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Lightbulb, Plus, Repeat2 } from "lucide-react";
@@ -8,7 +9,6 @@ import type { Tracker, TrackerEntry } from "@/types/tracker";
 import { answerPhrase, cap } from "@/lib/answerPhrases";
 import { templateQuestion } from "@/lib/cardText";
 import { formatDate } from "@/lib/dateFormat";
-import { ensureTemplates } from "@/lib/doors";
 import { FINDING_AT, findingsForLinks, findingStatus, findingText, goalText, markFindingShown, type EarlyFinding, type NextGoal } from "@/lib/earlyFinding";
 import { haptics } from "@/lib/haptics";
 import { suspectsFor } from "@/lib/hunches";
@@ -76,7 +76,7 @@ export const EarlyFindingCard = ({ f, trackers, answeredDays }: { f: EarlyFindin
             const on = added.includes(tpl.id);
             return (
               <button key={tpl.id} type="button" data-early-add={tpl.id} disabled={on}
-                onClick={async () => { haptics.success(); setAdded((a) => [...a, tpl.id]); await ensureTemplates([tpl.id]); track("tracker_added", { source: "early_finding" }); window.dispatchEvent(new Event("memap-settings-changed")); }}
+                onClick={async () => { if (!(await addTemplates([tpl.id]))) return; haptics.success(); setAdded((a) => [...a, tpl.id]); track("tracker_added", { source: "early_finding" }); window.dispatchEvent(new Event("memap-settings-changed")); }}
                 className={cn("surface flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left", on && "pick-on")}>
                 <span className="min-w-0 flex-1 text-ms-main font-semibold leading-snug">{templateQuestion(tpl)}</span>
                 {on ? <Check className="h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={3} /> : <Plus className="h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.8} />}

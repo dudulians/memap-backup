@@ -6,14 +6,16 @@
 // - ended: the free month or the subscription is over: what stays, and the way back.
 // The price Apple takes is always the largest number of its line, the free version is always one tap away.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { Bell, Check, FileText, FlaskConical, Gift, Link2 } from "lucide-react";
+import { Bell, Check, CreditCard, FileText, FlaskConical, Gift, Link2, MessageCircleQuestion, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptics } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { formatDate } from "@/lib/dateFormat";
 import { mapPic } from "@/lib/islands";
 import { whenClear } from "@/lib/spotlight";
+import { FREE_QUESTIONS } from "@/lib/freeVersion";
 import { getNotificationSettings, plusReminderOn, requestNotificationPermissionDetailed, scheduleNotification } from "@/lib/notifications";
 import { buyPlus, isFree, managePlus, offerPlusAtStart, plusAccess, PLUS_ENDED, PLUS_EVENT, plusOffered, plusProducts, plusState, refreshPlus, REMIND_BEFORE, restorePlus, trialEnd, type PlusFrom, type PlusPlan, type PlusProduct, type PlusTrial } from "@/lib/plus";
 import planetDay from "@/assets/globe/planet-day.webp";
@@ -22,7 +24,7 @@ import maluWave from "@/assets/malu/malu-wave.webp";
 import maluCheer from "@/assets/malu/malu-cheer.webp";
 import maluHeart from "@/assets/malu/malu-heart.webp";
 
-type View = { kind: "offer"; from: PlusFrom } | { kind: "open" } | { kind: "gift" } | { kind: "soon" };
+type View = { kind: "offer"; from: PlusFrom; line?: string } | { kind: "open" } | { kind: "gift" } | { kind: "soon" };
 
 const GIFT_SEEN = "memap_plus_gift_seen";
 const SOON_SEEN = "memap_plus_soon_seen";
@@ -36,32 +38,52 @@ const openDoc = (page: "TERMS" | "PRIVACY_POLICY") => { haptics.tap(); window.op
 /** The planet with Malu in front of it. */
 const Hero = ({ malu, small }: { malu: string; small?: boolean }) => (
   // on a short phone the small one makes room for the words
-  <div aria-hidden="true" className={cn("relative mx-auto shrink-0", small ? "h-[78px] w-[118px] [@media(max-height:820px)]:hidden" : "h-[196px] w-[240px]")}>
+  <div aria-hidden="true" className={cn("relative mx-auto shrink-0", small ? "h-[78px] w-[118px] [@media(max-height:880px)]:hidden" : "h-[196px] w-[240px]")}>
     <img src={planetDay} alt="" className={cn("art-day absolute left-1/2 top-0 -translate-x-1/2 rounded-full object-cover", small ? "h-[73px] w-[73px]" : "h-[184px] w-[184px]")} />
     <img src={planetNight} alt="" className={cn("art-night absolute left-1/2 top-0 -translate-x-1/2 rounded-full object-cover", small ? "h-[73px] w-[73px]" : "h-[184px] w-[184px]")} />
     <img src={malu} alt="" className={cn("absolute bottom-0 object-contain", small ? "right-0 h-[57px] w-[57px]" : "right-0 h-[124px] w-[124px]")} />
   </div>
 );
 
-const PARTS = ["links", "try", "act", "report"] as const;
+const PARTS = ["links", "try", "act", "questions", "report", "year"] as const;
 type Part = (typeof PARTS)[number];
 const partIcon = (p: Part) => {
   const c = "h-5 w-5 text-[hsl(var(--coin-teal))]";
-  return p === "links" ? <Link2 className={c} strokeWidth={2.4} /> : p === "try" ? <FlaskConical className={c} strokeWidth={2.4} /> : p === "act" ? <img src={mapPic("lighthouse")} alt="" className="h-6 w-5 object-contain" /> : <FileText className={c} strokeWidth={2.4} />;
+  if (p === "act") return <img src={mapPic("lighthouse")} alt="" className="h-6 w-5 object-contain" />;
+  const Icon = p === "links" ? Link2 : p === "try" ? FlaskConical : p === "questions" ? MessageCircleQuestion : p === "year" ? Sparkles : FileText;
+  return <Icon className={c} strokeWidth={2.4} />;
 };
-/** What Plus holds, the part just tapped first. */
-const Parts = ({ first }: { first?: PlusFrom }) => {
+/** How much of a part the free version has; none said = not in it. */
+const FREE_HAS: Partial<Record<Part, number>> = { links: 1, try: 1, questions: FREE_QUESTIONS };
+/** Free and Plus side by side (her ask, Dec 25 2026: "показать прям человеку таблицу"), the part just tapped first. */
+const Compare = ({ first }: { first?: PlusFrom }) => {
   const { t } = useTranslation();
   const list = [...PARTS].sort((a, b) => Number(b === first) - Number(a === first));
+  const cell = "py-[7px] text-center align-middle [@media(max-height:830px)]:py-[4px] [@media(max-height:700px)]:py-[1px]";
   return (
-    <ul data-plus-parts className="mt-3.5 space-y-2">
-      {list.map((p) => (
-        <li key={p} className="flex items-center gap-3">
-          <span className="icon-dot h-9 w-9 shrink-0 [@media(max-height:880px)]:h-[30px] [@media(max-height:880px)]:w-[30px]">{partIcon(p)}</span>
-          <span className="min-w-0 text-ms-main font-bold leading-snug">{t(`plus.part.${p}`)}</span>
-        </li>
-      ))}
-    </ul>
+    <table data-plus-parts className="surface mt-3.5 w-full border-separate border-spacing-0 overflow-hidden rounded-[20px] [@media(max-height:830px)]:mt-2.5">
+      <thead>
+        <tr className="text-ms-small font-extrabold">
+          <td />
+          <th scope="col" className="whitespace-nowrap pb-0.5 pt-2.5 text-muted-foreground [@media(max-height:830px)]:pt-1.5">{t("plus.colFree")}</th>
+          <th scope="col" className="bg-[hsl(var(--coin-teal)/0.12)] px-1 pb-0.5 pt-2.5 text-[hsl(var(--coin-teal))] [@media(max-height:830px)]:pt-1.5">{t("plus.tag")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {list.map((p) => (
+          <tr key={p} data-part={p} className="text-ms-main font-bold leading-tight">
+            <th scope="row" className={cn(cell, "pl-3 pr-0 !text-left font-bold")}>
+              <span className="flex min-h-[26px] items-center gap-2 [@media(max-height:700px)]:min-h-6"><span aria-hidden="true" className="grid w-5 shrink-0 place-items-center">{partIcon(p)}</span>{t(`plus.row.${p}`)}</span>
+            </th>
+            <td className={cn(cell, "w-[68px] tabular-nums text-muted-foreground")}>{FREE_HAS[p] ?? <span aria-label={t("plus.notIn")}>–</span>}</td>
+            <td className={cn(cell, "w-[56px] bg-[hsl(var(--coin-teal)/0.12)]")}>
+              {FREE_HAS[p] ? t("plus.all") : <Check role="img" aria-label={t("plus.isIn")} className="mx-auto h-5 w-5 text-[hsl(var(--coin-teal))]" strokeWidth={3.4} />}
+            </td>
+          </tr>
+        ))}
+        <tr aria-hidden="true"><td className="h-1.5 [@media(max-height:700px)]:h-1" /><td /><td className="bg-[hsl(var(--coin-teal)/0.12)]" /></tr>
+      </tbody>
+    </table>
   );
 };
 
@@ -72,27 +94,18 @@ const useDay = () => {
 const daysBefore = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() - n); return x; };
 const trialDays = (tr: PlusTrial) => Math.round((trialEnd(tr).getTime() - Date.now()) / 86_400_000);
 
-/** Today → the reminder → the first payment, with their dates. */
+/** The reminder and the first payment, with their dates. */
 const Steps = ({ product }: { product: PlusProduct }) => {
   const { t } = useTranslation();
   const day = useDay();
   if (!product.trial) return null;
   const end = trialEnd(product.trial);
-  const rows: [string, string][] = [
-    [t("common.today"), t("plus.stepOpen")],
-    ...(trialDays(product.trial) > REMIND_BEFORE ? [[day(daysBefore(end, REMIND_BEFORE)), t("plus.stepRemind")] as [string, string]] : []),
-    [day(end), t("plus.stepPay", { price: product.price })],
-  ];
+  const remind = trialDays(product.trial) > REMIND_BEFORE;
   return (
-    <ol data-plus-steps className="surface mt-3.5 rounded-[20px] px-4 py-3">
-      {rows.map(([when, what], i) => (
-        <li key={when} className={cn("relative flex gap-3 pb-2.5 last:pb-0", i === 0 && "[@media(max-height:700px)]:hidden")}>
-          {i < rows.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-[4px] top-[15px] w-[2px] bg-foreground/15" />}
-          <span aria-hidden="true" className={cn("mt-[6px] h-2.5 w-2.5 shrink-0 rounded-full", i === 0 ? "bg-[hsl(var(--coin-teal))]" : "bg-foreground/25")} />
-          <span className="min-w-0 text-ms-main leading-snug"><b className="font-bold">{when}</b><span className="font-semibold text-muted-foreground"> · {what}</span></span>
-        </li>
-      ))}
-    </ol>
+    <ul data-plus-steps className="mt-3 space-y-0.5 px-1 [@media(max-height:830px)]:mt-2">
+      {remind && <li className="flex items-center [@media(max-height:700px)]:hidden gap-2.5 text-ms-main leading-snug"><Bell className="h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} /><span className="min-w-0"><b className="font-bold">{day(daysBefore(end, REMIND_BEFORE))}</b><span className="font-semibold text-muted-foreground"> · {t("plus.stepRemind")}</span></span></li>}
+      <li className="flex items-center gap-2.5 text-ms-main leading-snug"><CreditCard className="h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} /><span className="min-w-0"><b className="font-bold">{day(end)}</b><span className="font-semibold text-muted-foreground"> · {t("plus.stepPay", { price: product.price })}</span></span></li>
+    </ul>
   );
 };
 
@@ -107,7 +120,7 @@ const Screen = ({ label, name, children, foot }: { label: string; name: string; 
   </div>
 );
 
-const Offer = ({ from, onClose, onOpened }: { from: PlusFrom; onClose: () => void; onOpened: () => void }) => {
+const Offer = ({ from, line, onClose, onOpened }: { from: PlusFrom; line?: string; onClose: () => void; onOpened: () => void }) => {
   const { t } = useTranslation();
   const list = plusProducts();
   const [plan, setPlan] = useState<PlusPlan>(list[0]?.plan ?? "year");
@@ -164,14 +177,15 @@ const Offer = ({ from, onClose, onOpened }: { from: PlusFrom; onClose: () => voi
       <Hero malu={maluWave} small />
       <h1 className="mt-2 text-center text-ms-title font-bold leading-tight tracking-tight [text-wrap:balance]">{title}</h1>
       {ended && <p className="mt-2 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("plus.endedLine")}</p>}
-      <Parts first={from} />
-      {p && !ended && <Steps product={p} />}
+      {line && !ended && <p data-plus-why className="mt-1.5 text-center text-ms-main font-semibold leading-snug text-muted-foreground [text-wrap:balance]">{line}</p>}
+      <Compare first={from} />
+      {p && !ended && !line && <Steps product={p} />}
       {list.length > 0 && (
-        <div role="radiogroup" aria-label={t("plus.name")} className="mt-3 grid grid-cols-2 gap-2.5">
+        <div role="radiogroup" aria-label={t("plus.name")} className="mt-3 grid grid-cols-2 gap-2.5 [@media(max-height:700px)]:mt-2">
           {list.map((x) => (
             <button key={x.plan} type="button" role="radio" aria-checked={plan === x.plan} data-plus-plan={x.plan} disabled={busy}
               onClick={() => { haptics.tap(); setPlan(x.plan); }}
-              className={cn("surface flex min-h-[82px] flex-col items-start justify-center rounded-[18px] px-3.5 py-2.5 text-left", plan === x.plan && "pick-on")}>
+              className={cn("surface flex min-h-[82px] flex-col items-start justify-center rounded-[18px] px-3.5 py-2.5 text-left [@media(max-height:700px)]:py-1.5", plan === x.plan && "pick-on")}>
               <span className="flex w-full items-center justify-between gap-1 text-ms-main font-bold leading-snug">{t(x.plan === "year" ? "plus.year" : "plus.month")}
                 {plan === x.plan && <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[hsl(var(--coin-teal))] text-white"><Check className="h-3.5 w-3.5" strokeWidth={3.2} /></span>}
               </span>
@@ -224,7 +238,7 @@ const GiftView = ({ onClose }: { onClose: () => void }) => {
       <p className="mx-auto mt-4 flex w-fit items-center gap-1.5 text-ms-small font-extrabold uppercase tracking-[0.1em] text-[hsl(var(--coin-teal))]"><Gift className="h-4 w-4" strokeWidth={2.6} />{t("plus.giftTag")}</p>
       <h1 className="mt-1.5 text-center text-ms-title font-bold leading-tight tracking-tight">{t("plus.giftTitle")}</h1>
       <p className="mt-2 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("plus.giftLine")}</p>
-      <ul className="surface mt-5 space-y-3 rounded-[22px] px-4 py-4">
+      <ul className="surface mt-4 space-y-2.5 rounded-[22px] px-4 py-3.5">
         {[...PARTS.map((p) => t(`plus.part.${p}`)), t("plus.giftPhone")].map((x) => (
           <li key={x} className="flex items-start gap-3 text-ms-main font-bold leading-snug"><Check className="mt-0.5 h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={3} />{x}</li>
         ))}
@@ -278,10 +292,10 @@ export const PlusHost = () => {
 
   useEffect(() => {
     const ask = (e: Event) => {
-      const d = (e as CustomEvent<{ from: PlusFrom; done: () => void }>).detail;
+      const d = (e as CustomEvent<{ from: PlusFrom; line?: string; done: () => void }>).detail;
       done.current?.();
       done.current = d.done;
-      setView({ kind: "offer", from: d.from });
+      setView({ kind: "offer", from: d.from, line: d.line });
     };
     const gift = () => setView({ kind: "gift" });
     window.addEventListener("memap-plus", ask);
@@ -325,20 +339,27 @@ export const PlusHost = () => {
   }, [view, close]);
 
   if (!view) return null;
-  if (view.kind === "offer") return <Offer from={view.from} onClose={close} onOpened={() => setView({ kind: "open" })} />;
-  if (view.kind === "open") return <Opened onClose={close} />;
-  if (view.kind === "gift") return <GiftView onClose={close} />;
-  return <Soon onClose={close} />;
+  // It opens over sheets too (Settings, a new island): an open sheet switches taps off for the whole page and closes at a
+  // tap outside itself, so this one stands beside the page, takes its own taps and keeps them (Dec 25 2026).
+  return createPortal(
+    <div className="pointer-events-auto" onPointerDown={(e) => e.stopPropagation()}>
+      {view.kind === "offer" ? <Offer from={view.from} line={view.line} onClose={close} onOpened={() => setView({ kind: "open" })} />
+        : view.kind === "open" ? <Opened onClose={close} />
+        : view.kind === "gift" ? <GiftView onClose={close} />
+        : <Soon onClose={close} />}
+    </div>,
+    document.body,
+  );
 };
 
 /** Where a Plus part would be: what it is, and the way to it. */
-export const PlusCard = ({ from, title }: { from: PlusFrom; title: string }) => {
+export const PlusCard = ({ from, title, line }: { from: PlusFrom; title: string; line?: string }) => {
   const { t } = useTranslation();
   const trial = plusProducts().some((x) => x.trial);
   return (
-    <button type="button" data-plus-card={from} onClick={() => { haptics.tap(); window.dispatchEvent(new CustomEvent("memap-plus", { detail: { from, done: () => undefined } })); }}
+    <button type="button" data-plus-card={from} onClick={() => { haptics.tap(); window.dispatchEvent(new CustomEvent("memap-plus", { detail: { from, line, done: () => undefined } })); }}
       className="surface flex w-full items-center gap-3 rounded-[22px] px-4 py-4 text-left active:scale-[0.99] transition-transform">
-      <span className="icon-dot h-11 w-11 shrink-0">{partIcon(from === "links" || from === "try" || from === "act" || from === "report" ? from : "links")}</span>
+      <span className="icon-dot h-11 w-11 shrink-0">{partIcon((PARTS as readonly string[]).includes(from) ? from as Part : "links")}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-ms-main font-bold leading-snug">{title}</span>
         <span className="mt-0.5 block text-ms-small font-bold text-[hsl(var(--coin-teal))]">{t(trial ? "plus.cardTrial" : "plus.cardOpen")}</span>

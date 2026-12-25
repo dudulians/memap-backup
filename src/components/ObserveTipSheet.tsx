@@ -1,4 +1,5 @@
 // "Worth watching": today's tip, the question it would add, and one button that adds the question (Nov 8 2026).
+import { addTemplates } from "@/lib/freeVersion";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BookOpen, Check } from "lucide-react";
@@ -6,7 +7,7 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Pressable } from "@/components/ui/pressable";
 import { OBSERVE_TIPS } from "@/lib/observeTipsData";
 import { markTip } from "@/lib/observeTips";
-import { ensureTemplates, findTemplate } from "@/lib/doors";
+import { findTemplate } from "@/lib/doors";
 import { cardQuestion, templateQuestion } from "@/lib/cardText";
 import { localizeTrackerQuestion } from "@/lib/trackerLocalize";
 import { haptics } from "@/lib/haptics";
@@ -25,9 +26,8 @@ export const ObserveTipSheet = ({ id, because, onClose }: { id: string | null; b
   const question = f ? localizeTrackerQuestion(templateQuestion(f.template)) : "";
   const close = () => { setAdded(false); onClose(); };
   const add = async () => {
-    if (!tip) return;
+    if (!tip || !(await addTemplates([tip.templateId]))) return;
     haptics.success?.();
-    await ensureTemplates([tip.templateId]);
     markTip(tip.id, "added");
     track("observe_tip_added"); // which tip names a topic: not sent (Nov 10 2026)
     setAdded(true);

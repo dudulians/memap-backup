@@ -9,6 +9,7 @@
 // непонятно", "often · as usual — что это?"): the island says its week in
 // one plain sentence; Calendar / Chart / Action points open the Map's own
 // sheets filtered to it; growth is one line.
+import { weekWord } from "@/lib/freeVersion";
 import { useTranslation } from "react-i18next";
 import { Tracker, TrackerEntry } from "@/types/tracker";
 import { islandName, mapPic, mapPicFor, type Island, type IslandId, type Route } from "@/lib/islands";
@@ -305,7 +306,7 @@ export const WorldStats = ({ islands, routes, trackers, entries, facts }: { isla
       <div className="flex gap-3">
         <Tile n={days.length} label={t("map.daysCounted", { count: days.length })} />
         {playful && <Tile n={eveningStreak(days)} label={t("map.inARow")} />}
-        <Tile n={chests} label={t("map.chests", { count: chests })} />
+        <Tile n={chests} label={weekWord(t, "map.chests", { count: chests })} />
       </div>
       {/* Her special items: earned ones in colour, the rest with how far along. */}
       {facts && playful && (

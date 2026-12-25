@@ -306,6 +306,16 @@ export const findTemplate = (
   return null;
 };
 
+/** Her question made from this library one, by any of its names; `archived` is always said (undefined = false). */
+export const trackerOfTemplate = (trackers: Tracker[], templateId: string): (Tracker & { archived: boolean }) | null => {
+  const found = findTemplate(templateId);
+  if (!found) return null;
+  const { template } = found;
+  const names = [localizeTrackerTitleRaw(template.title), ...(template.legacy?.title ? [localizeTrackerTitleRaw(template.legacy.title)] : []), template.legacy?.titleRu ?? ""].filter(Boolean).map((x) => x.trim().toLowerCase());
+  const tr = trackers.find((x) => names.includes(x.title.trim().toLowerCase()));
+  return tr ? { ...tr, archived: !!tr.archived } : null;
+};
+
 /**
  * Make sure a tracker exists for each library template id and return
  * the ids in the same order. A tracker the user already has (same

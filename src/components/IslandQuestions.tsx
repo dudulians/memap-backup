@@ -18,7 +18,7 @@ import { addQuestionToIsland, removeQuestion, setTrackerIsland } from "@/lib/own
 import { cardQuestion, templateQuestion } from "@/lib/cardText";
 import { Pressable } from "@/components/ui/pressable";
 import { hasTemplate, topicTemplates } from "@/components/NewIslandSheet";
-import { ensureTemplates } from "@/lib/doors";
+import { addTemplates, roomForQuestions } from "@/lib/freeVersion";
 import { localizeTrackerQuestion } from "@/lib/trackerLocalize";
 import { RuleChips } from "@/components/RuleChips";
 import { RULES, type RuleKey } from "@/lib/rules";
@@ -55,6 +55,7 @@ export const IslandQuestions = ({ island, islands, trackers, onPick, current }: 
   const add = async () => {
     if (!text.trim()) return;
     if (hard === null) { setAsk(true); haptics.tap(); return; }
+    if (!(await roomForQuestions())) return;
     haptics.success();
     await addQuestionToIsland(text, island.id, hard, RULES[rule], plan);
     try { localStorage.setItem(GUIDE_KEY, "true"); } catch { /* shows again, harmless */ }
@@ -180,7 +181,7 @@ export const IslandQuestions = ({ island, islands, trackers, onPick, current }: 
           </button>
           {ideasOpen && ideas.map((tpl) => (
             <button key={tpl.id} type="button"
-              onClick={async () => { haptics.pop(0.35); await ensureTemplates([tpl.id]); window.dispatchEvent(new Event("memap-settings-changed")); }}
+              onClick={async () => { haptics.pop(0.35); if (await addTemplates([tpl.id])) window.dispatchEvent(new Event("memap-settings-changed")); }}
               className="surface flex w-full items-center gap-3 rounded-[18px] px-4 py-3 text-left animate-fade-in">
               <span className="min-w-0 flex-1 text-ms-main font-semibold leading-snug">{templateQuestion(tpl)}</span>
               <span className="icon-dot h-8 w-8"><Plus className="h-4 w-4" strokeWidth={2.6} /></span>

@@ -1,3 +1,4 @@
+import { roomForQuestions } from "@/lib/freeVersion";
 import { useState, useEffect, useRef } from "react";
 import { isColorBlind, setColorBlind } from "@/lib/colorBlind";
 import { useTranslation } from "react-i18next";
@@ -387,6 +388,7 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour, onAddQues
   };
 
   const handleToggleTrackerActive = async (trackerId: string) => {
+    if (trackers.find((x) => x.id === trackerId)?.archived && !(await roomForQuestions())) return;
     const updatedTrackers = trackers.map(t =>
       t.id === trackerId ? { ...t, archived: !t.archived } : t
     );

@@ -2,6 +2,7 @@
 // the sheet she liked when a link was found: the sentence, "13 of 15 times", the dots; then "What comes first?" and
 // what else to watch; the chart only as a small link at the side). Used by the Links list (FindingsView) and the
 // globe's link sheet (LinkSheet).
+import { addTemplates } from "@/lib/freeVersion";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { testNameOf } from "@/lib/testWords";
@@ -13,7 +14,7 @@ import { EXPERIMENT_DAYS, experimentDay, linkKey, tryOfLink } from "@/lib/experi
 import { art, artOf } from "@/lib/globeArt";
 import { RELATED_QUESTIONS } from "@/lib/relatedQuestions";
 import { answerPhrase, cap, templateIdOf } from "@/lib/answerPhrases";
-import { daysAgoIso, ensureTemplates, findTemplate } from "@/lib/doors";
+import { daysAgoIso, findTemplate } from "@/lib/doors";
 import { templateQuestion } from "@/lib/cardText";
 import { haptics } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
@@ -184,12 +185,11 @@ export const OrderAsk = ({ r, of, tracked, readsNow }: { r: Pick<Route, "first" 
   // the list stays as it was when "Not sure" was picked: an added question keeps its row, ticked
   const watch = chosen === "unsure" ? [...new Set([...watchKept, ...watchFor(a, b, tracked)])].slice(0, Math.max(2, watchKept.length)) : [];
   const addWatch = async (id: string) => {
-    if (added.includes(id)) return;
+    if (added.includes(id) || !(await addTemplates([id]))) return;
     haptics.success();
     setWatchKept((k) => (k.includes(id) ? k : [...k, ...watch.filter((x) => !k.includes(x))]));
     setAdded((x) => [...x, id]);
     track("notit_watch_added");
-    await ensureTemplates([id]);
   };
   const watchList = watch.length > 0 && (
     <div data-watch-list className="mt-4">

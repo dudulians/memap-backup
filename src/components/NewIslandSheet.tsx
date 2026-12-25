@@ -3,6 +3,7 @@
 // и вопросы"). First the topics not on her map yet (Work, Pet, Parents…)
 // and "My own topic"; then that topic's questions to tick, the starter ones
 // ticked already. The new island appears with them.
+import { addTemplates } from "@/lib/freeVersion";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronLeft, ChevronRight, Plus } from "lucide-react";
@@ -11,7 +12,6 @@ import { haptics } from "@/lib/haptics";
 import { Tracker } from "@/types/tracker";
 import { LIFE_STREAMS, type LifeStreamTemplate } from "@/lib/lifeStreams";
 import { ISLAND_DEFS, islandName, mapPic, WORK_TEMPLATES, type BuiltinIsland, type Island, type IslandId } from "@/lib/islands";
-import { ensureTemplates } from "@/lib/doors";
 import { localizeTrackerQuestion, localizeTrackerTitleRaw } from "@/lib/trackerLocalize";
 import { templateQuestion } from "@/lib/cardText";
 import { askedIds } from "@/lib/nearTwins";
@@ -94,8 +94,8 @@ export const NewIslandSheet = ({
   const add = async () => {
     if (!topic || picked.size === 0 || busy) return;
     setBusy(true);
+    if (!(await addTemplates([...picked]))) { setBusy(false); return; }
     haptics.success();
-    await ensureTemplates([...picked]);
     window.dispatchEvent(new Event("memap-settings-changed"));
     onCreated(topic);
   };

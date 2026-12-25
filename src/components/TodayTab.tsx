@@ -1,3 +1,4 @@
+import { roomForQuestions } from "@/lib/freeVersion";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { isoLocal } from "@/lib/doors";
 import { useTranslation } from "react-i18next";
@@ -566,6 +567,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
   };
 
   const restoreFromArchive = async (id: string) => {
+    if (!(await roomForQuestions())) return;
     const all = await getTrackers();
     const restored = all.map((t) => (t.id === id ? { ...t, archived: false } : t));
     await saveVisibleTrackers(restored);

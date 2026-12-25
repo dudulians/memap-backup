@@ -14,6 +14,7 @@
 // to do starts it at once; only a done step or day asks first (change
 // answers). The note step opens the note sheet right here.
 // Plan: marketing/aurora-light-ux/MASTERPIECE-PLAN.md (top notes).
+import { weekWord } from "@/lib/freeVersion";
 import { ObserveTipSheet } from "@/components/ObserveTipSheet";
 import { OBSERVE_TIPS } from "@/lib/observeTipsData";
 import { TipCard, markTip as markTipSeen, maluPic, tipSeen, todayTourOver } from "./Tips";
@@ -443,7 +444,7 @@ export const EveningPath = ({
   const playWord = playful ? t("game.play") : t("hunch.check");
   // someone with days from before the new look isn't on a "first week" (persona walk, Nov 9 2026)
   const firstWeek = m.week === 0 && m.prior === 0;
-  const reportLabel = firstWeek ? t("path.firstReport") : t("path.weekReport");
+  const reportLabel = isFree() ? t("path.weekNReportFree", { n: m.week + 1 }) : firstWeek ? t("path.firstReport") : t("path.weekReport");
   const lang = i18n.language?.startsWith("ru") ? "ru-RU" : "en-US";
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const dayTitle = (iso: string) => cap(formatDate(new Date(iso + "T00:00:00"), lang, { weekday: "long", day: "numeric", month: "long" }));
@@ -491,7 +492,7 @@ export const EveningPath = ({
     if (s.kind === "discover") return t("tour.step");
     if (s.id === "link:new") return t("firstLink.newStep");
     if (s.kind === "link") return t("firstLink.step");
-    if (s.kind === "report") return t("path.weekNReport", { n: Math.max(1, m.week) });
+    if (s.kind === "report") return weekWord(t, "path.weekNReport", { n: Math.max(1, m.week) });
     if (s.kind === "tip") { const k = tipTopic(s.tipId); return k ? t("tipDay.stepAbout", { topic: t(`tipDay.topic.${k}`) }) : t("tipDay.step"); }
     if (s.kind === "why") { const w = whyOf(s); return w ? t(`why.stepOf.${w}`) : t("why.step"); }
     if (s.added) return t("path.newQuestion", { count: s.trackerIds.length });
@@ -524,13 +525,13 @@ export const EveningPath = ({
     }
     if (n.kind === "chest") {
       // one name with its week (Nov 15 2026): "Week 1 report", ready or in N evenings under it
-      const wr = t("path.weekNReport", { n: m.week + 1 });
+      const wr = weekWord(t, "path.weekNReport", { n: m.week + 1 });
       if (quietChest) return { look: "locked", icon: null, title: t("path.quietWeekN", { n: m.week + 1 }) };
       // gold only once it's been opened: gold is what's done (her note, Nov 10 2026: "Report ready сразу жёлтая — это
       // путает, жёлтые я вообще не хочу открывать"); ready and not opened looks like a step to do
       if (chestHere) return { look: "gold", icon: <FileBarChart2 className="h-7 w-7" strokeWidth={2.2} />, title: wr };
       return m.weekComplete
-        ? { look: currentNode < 0 ? "current" : "todo", hue: "var(--coin-teal)", icon: <FileBarChart2 className="h-7 w-7" strokeWidth={2.2} />, title: wr, sub: t("path.reportReadySub"), action: currentNode < 0 ? t("path.openReport") : undefined }
+        ? { look: currentNode < 0 ? "current" : "todo", hue: "var(--coin-teal)", icon: <FileBarChart2 className="h-7 w-7" strokeWidth={2.2} />, title: wr, sub: weekWord(t, "path.reportReadySub"), action: currentNode < 0 ? t("path.openReport") : undefined }
         : { look: "locked", hue: "var(--coin-gold)", icon: <FileBarChart2 className="h-7 w-7" strokeWidth={2.2} />, title: wr, sub: m.reportIn ? t("path.reportIn", { count: m.reportIn }) : undefined };
     }
     if (n.kind === "end") {
@@ -1018,7 +1019,7 @@ export const EveningPath = ({
     if (goal?.kind === "finding") return { text: goalText(t, goal), open: "findings" as null | "overview" | "findings" | "signals" | "world" };
     // week 1's chip opens My days (a chip that looks tappable is tappable)
     if (part === 0) {
-      const text = m.weekComplete ? t("path.reportReady") : quietChest ? t("path.quietWeek") : chestHere && !m.reportIn ? t("path.weekReport") : t(firstWeek ? "path.next4.report" : "path.next4.reportN", { count: toGo });
+      const text = m.weekComplete ? weekWord(t, "path.reportReady") : quietChest ? t("path.quietWeek") : chestHere && !m.reportIn ? weekWord(t, "path.weekReport") : weekWord(t, firstWeek ? "path.next4.report" : "path.next4.reportN", { count: toGo });
       return { text, open: "overview" as null | "overview" | "findings" | "signals" | "world" };
     }
     if (part === 1) {
@@ -1225,7 +1226,7 @@ export const EveningPath = ({
     if (n.kind === "chest") {
       return m.weekComplete ? (
         <>
-          {head(t("path.reportReady"))}
+          {head(weekWord(t, "path.reportReady"))}
           {/* teal like any step to do: gold is for what's done (Nov 10 2026) */}
           {button(t("path.openReport"), () => { setOpen(null); openThisChest(); })}
         </>
@@ -1253,7 +1254,7 @@ export const EveningPath = ({
           {/* come back tomorrow, and what is waiting (her note, Nov 15 2026) */}
           {(() => {
             const evenings = countedDays(trackers, entries).length;
-            const why = goal?.kind === "finding" ? t("path.comeBackFinding", { count: goal.left }) : evenings < LINKS_AT ? t("path.comeBackLinks", { count: LINKS_AT - evenings }) : (m.reportIn ?? 0) > 0 ? t("path.comeBackReport", { count: m.reportIn }) : t("path.comeBackDefault");
+            const why = goal?.kind === "finding" ? t("path.comeBackFinding", { count: goal.left }) : evenings < LINKS_AT ? t("path.comeBackLinks", { count: LINKS_AT - evenings }) : (m.reportIn ?? 0) > 0 ? weekWord(t, "path.comeBackReport", { count: m.reportIn }) : t("path.comeBackDefault");
             return (
               <div data-come-back className="mb-3 mt-1 flex items-center gap-3 rounded-[16px] bg-[hsl(var(--coin-teal)/0.1)] px-3.5 py-2.5">
                 <MoonStar className="h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />
@@ -1317,7 +1318,7 @@ export const EveningPath = ({
     if (s.kind === "report") {
       return (
         <>
-          {head(stepName(s), s.done ? t("path.done") : t("path.lastReportLine"))}
+          {head(stepName(s), s.done ? t("path.done") : weekWord(t, "path.lastReportLine"))}
           {button(t("path.openReport"), () => startStep(s), s.done ? "plain" : "teal")}
         </>
       );

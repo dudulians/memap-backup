@@ -1,8 +1,9 @@
 /**
  * MeMap Plus (her decisions, Dec 24–25 2026): a subscription with a free first month offered right after onboarding.
  *
- * WHAT IS FREE FOR EVERYONE: the evening questions, all days, the early finding, the first link, the first try in What
- * helps, the week report, backup and iCloud. PLUS: every other link, more tries, When to act, "A report of your days".
+ * WHAT IS FREE FOR EVERYONE: the evening with 5 questions (src/lib/freeVersion.ts), all days, the early finding, the
+ * first link, the first try in What helps, backup and iCloud. PLUS: every other link, more tries, When to act, as many
+ * questions as wanted, the reports (the week's, the PDF of the days) and the year ("отчеты врапы тоже платно будет").
  *
  * WHO NEVER PAYS:
  * - whoever had MeMap before Plus ("пусть им всегда будет бесплатно"). Known in three ways, any one is enough: MeMap had
@@ -282,11 +283,11 @@ export const REMIND_BEFORE = 3;
 // --- the Plus screen (src/components/PlusHost.tsx) ------------------------------
 
 /** Where the screen was opened from. */
-export type PlusFrom = "start" | "links" | "try" | "act" | "report" | "settings" | "ended";
-/** Shows the Plus screen; true when this person has everything open after it. */
-export const askPlus = (from: PlusFrom): Promise<boolean> => new Promise((resolve) => {
+export type PlusFrom = "start" | "links" | "try" | "act" | "questions" | "report" | "year" | "settings" | "ended";
+/** Shows the Plus screen, with a line of why under its title if there is one; true when this person has everything open after it. */
+export const askPlus = (from: PlusFrom, line?: string): Promise<boolean> => new Promise((resolve) => {
   if (!isFree()) { resolve(true); return; }
-  window.dispatchEvent(new CustomEvent("memap-plus", { detail: { from, done: () => resolve(!isFree()) } }));
+  window.dispatchEvent(new CustomEvent("memap-plus", { detail: { from, line, done: () => resolve(!isFree()) } }));
 });
 
 const OFFERED = "memap_plus_offered";

@@ -1,3 +1,4 @@
+import { weekWord } from "@/lib/freeVersion";
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { CHOSEN_ONLY_IDS } from "@/lib/researchTemplates";
 import { templateIdOf } from "@/lib/answerPhrases";
@@ -930,7 +931,7 @@ export const DailySession = ({
         {/* the finding is what this evening gave: the line about saved answers makes room for it (a finished week still says so) */}
         {!dayCount?.onNext && (!after?.finding || weekDone !== null) && (
           <p className="mt-1 text-ms-main font-medium text-muted-foreground">
-            {weekDone !== null ? t(weekDone.first ? "path.weekSaved" : "path.weekSavedN", { n: weekDone.week + 1 }) : t("path.stepSaved", { count: answeredCount })}
+            {weekDone !== null ? weekWord(t, weekDone.first ? "path.weekSaved" : "path.weekSavedN", { n: weekDone.week + 1 }) : t("path.stepSaved", { count: answeredCount })}
           </p>
         )}
         {/* a fight or a headache this sitting: the reasons can come later, on the path ("Why?") */}

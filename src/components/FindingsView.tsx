@@ -3,6 +3,7 @@
 // two strips of the last 14 days so you can see it, and "Holds up · 6 of
 // 8" instead of phi, co-occurrences and stage badges. Canvas "MeMap:
 // новая версия", page 6, "Как надо: паттерны начинаются с находки".
+import { addTemplates } from "@/lib/freeVersion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Tracker, TrackerEntry } from "@/types/tracker";
@@ -21,7 +22,7 @@ import { haptics } from "@/lib/haptics";
 import { islandDays } from "@/lib/growth";
 import { answerClause } from "@/lib/answerPhrases";
 import { chainOf, notItFindings, pairOf, type NotIt } from "@/lib/findingForms";
-import { ensureTemplates, findTemplate } from "@/lib/doors";
+import { findTemplate } from "@/lib/doors";
 import { cardQuestion, templateQuestion } from "@/lib/cardText";
 import { answerPhrase, cap, templateIdOf, wordsIdOf } from "@/lib/answerPhrases";
 import { markCorrelationSeen } from "@/lib/appRating";
@@ -311,7 +312,7 @@ const NotItCard = ({ x }: { x: NotIt }) => {
           <p className="text-ms-small font-bold text-foreground">{t("link.notItWatch")}</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {x.watch.map((id) => { const f = findTemplate(id); return f ? (
-              <button key={id} type="button" data-watch={id} onClick={async () => { track("notit_watch_added"); await ensureTemplates([id]); }}
+              <button key={id} type="button" data-watch={id} onClick={async () => { if (await addTemplates([id])) track("notit_watch_added"); }}
                 className="rounded-full bg-[hsl(var(--coin-teal)/0.12)] px-3 py-1.5 text-ms-small font-bold text-foreground">+ {templateQuestion(f.template)}</button>
             ) : null; })}
           </div>

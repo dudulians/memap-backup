@@ -1,3 +1,5 @@
+import { askedNow, FREE_QUESTIONS, questionsLine, roomForQuestions } from "@/lib/freeVersion";
+import { PlusCard, useFree } from "@/components/PlusHost";
 import { useState, useRef, useEffect } from "react";
 import { writesAboutHomeHarm } from "@/lib/supportLines";
 import { AnswerWordsFields, cleanWords, type AnswerWords } from "./AnswerWordsFields";
@@ -173,6 +175,11 @@ export const AddTrackerModal = ({
   const [pickIsland, setPickIsland] = useState<IslandId | null>(null);
   // Library questions she already has: a quiet tick, never a duplicate window.
   const [existingIds, setExistingIds] = useState<Set<string>>(new Set());
+  // the free version is full: said at the top, before anything is typed (Dec 25 2026)
+  const free = useFree();
+  const [activeCount, setActiveCount] = useState(0);
+  const full = free && activeCount >= FREE_QUESTIONS;
+  useEffect(() => { if (open && free) void getTrackers().then((ts) => setActiveCount(askedNow(ts))); }, [open, free, addedIds]);
   useEffect(() => {
     if (!open) return;
     getTrackers().then((ts) => setExistingIds(new Set(ts.filter((x) => !x.archived).map((x) => matchTemplateIdByTitle(x.title)).filter((x): x is string => !!x))));
@@ -476,9 +483,11 @@ export const AddTrackerModal = ({
       const all = await getTrackers();
       // Made just now, so no answers yet: it simply goes (a restored one goes back to the archive).
       await saveTrackers(made.restored ? all.map((x) => (x.id === made.id ? { ...x, archived: true } : x)) : all.filter((x) => x.id !== made.id));
+      setActiveCount((n) => n - 1);
       onTrackerAdded();
       return;
     }
+    if (!(await roomForQuestions())) return;
     haptics.pop(0.35);
     const res = await handleTemplateSelect(template);
     if (res) {
@@ -548,6 +557,7 @@ export const AddTrackerModal = ({
       return;
     }
 
+    if (!(await roomForQuestions())) return;
     // No duplicate - create directly
     const newTracker: Tracker = {
       ...data,
@@ -599,7 +609,7 @@ export const AddTrackerModal = ({
 
   const handleCreateAnyway = async () => {
     setDuplicateDialogOpen(false);
-    if (pendingTracker) {
+    if (pendingTracker && (await roomForQuestions())) {
       await createTrackerDirectly(pendingTracker);
       setDone(pendingTracker);
       setPendingTracker(null);
@@ -696,7 +706,7 @@ export const AddTrackerModal = ({
         onOpenExisting={handleOpenExisting}
         onCreateAnyway={handleCreateAnyway}
         onRestoreFromArchive={async () => {
-          if (!duplicateTracker) return;
+          if (!duplicateTracker || !(await roomForQuestions())) return;
           const all = await getTrackers();
           const restored = all.map((t) =>
             t.id === duplicateTracker.id ? { ...t, archived: false } : t,
@@ -797,6 +807,7 @@ export const AddTrackerModal = ({
           );
         })() : mode === "templates" ? (
           <div className="space-y-4">
+            {full && <PlusCard from="questions" title={t("plus.questionsCard", { count: FREE_QUESTIONS })} line={questionsLine(activeCount)} />}
             {/* Search: results replace the list below */}
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
@@ -1082,7 +1093,7 @@ export const AddTrackerModal = ({
         onOpenExisting={handleOpenExisting}
         onCreateAnyway={handleCreateAnyway}
         onRestoreFromArchive={async () => {
-          if (!duplicateTracker) return;
+          if (!duplicateTracker || !(await roomForQuestions())) return;
           const all = await getTrackers();
           const restored = all.map((t) =>
             t.id === duplicateTracker.id ? { ...t, archived: false } : t,

@@ -74,8 +74,8 @@ import { answerPhrase, cap, templateIdOf } from "@/lib/answerPhrases";
 import { dateRange } from "@/lib/weekRange";
 import { track, useScreen } from "@/lib/analytics";
 import { usePlayful } from "@/lib/playful";
-import { isFree } from "@/lib/plus";
-import { PlusTag } from "@/components/PlusHost";
+import { PlusCard, useFree } from "@/components/PlusHost";
+import { weekWord } from "@/lib/freeVersion";
 
 export const WeekChest = ({
   week,
@@ -101,6 +101,8 @@ export const WeekChest = ({
   const [testOpen, setTestOpen] = useState(false);
   // "Games and rewards" (Nov 9 2026): off keeps the insight, the numbers, what grew and the mission
   const playful = usePlayful();
+  // the free version: what grew, the mission and the rewards; the week in numbers is in Plus (her decision, Dec 25 2026)
+  const free = useFree();
 
   const label = (s: ChestStat) => {
     if (s.door) {
@@ -115,7 +117,7 @@ export const WeekChest = ({
   };
 
   const open = async () => {
-    track("report_opened", { week: week + 1 });
+    track("report_opened", { week: week + 1, ...(free ? { locked: true } : {}) });
     haptics.soft();
     preloadSounds("sparkle", "thump");
     // Her world now, to say what grew since the last chest.
@@ -242,7 +244,7 @@ export const WeekChest = ({
     // 1. The insight: the strongest link so far, else the door's early clue,
     //    else her topic's count.
     const main = r.lines.find((l) => l.main);
-    out.push(
+    if (!free) out.push(
       <div className="surface rounded-[22px] px-5 py-4 text-left">
         {kicker(<Lightbulb className="h-4 w-4 text-[hsl(var(--coin-gold))]" strokeWidth={2.4} />, t("path.chest.insight"))}
         <p className="mt-2 text-ms-lead font-bold leading-snug">
@@ -255,7 +257,7 @@ export const WeekChest = ({
     // 2. The week in numbers, with the days it counted when opened (a report opened before calendar weeks,
     // Nov 9 2026, counted other days: it reopens with plain dots and no dates rather than wrong ones).
     const dates = r.legacy ? [] : r.dates ?? [];
-    out.push(
+    if (!free) out.push(
       <div className="surface rounded-[22px] px-5 py-4 text-left">
         {kicker(null, dates.length ? `${t("path.chest.inNumbers")} · ${dateRange(i18n.language ?? "en", new Date(dates[0] + "T12:00:00"), new Date(dates[dates.length - 1] + "T12:00:00"))}` : t("path.chest.inNumbers"))}
         {r.lines.length === 0 && <p className="mt-2 text-ms-main font-semibold">{t("path.chest.calm")}</p>}
@@ -374,7 +376,7 @@ export const WeekChest = ({
           <>
             <div className="flex flex-1 flex-col items-center justify-center">
               <span aria-hidden="true" className="report-badge"><FileBarChart2 className="h-14 w-14" strokeWidth={2} /></span>
-              <p className="mt-6 text-ms-title font-bold tracking-tight">{t("path.chest.ready")}</p>
+              <p className="mt-6 text-ms-title font-bold tracking-tight">{weekWord(t, "path.chest.ready")}</p>
               <p className="mt-1 text-ms-main font-medium text-muted-foreground">{t("path.weekN", { n: week + 1 })}</p>
             </div>
             {/* teal, not gold: gold is for what is done (her note, Nov 10 2026) */}
@@ -384,11 +386,12 @@ export const WeekChest = ({
           </>
         ) : (
           <>
-            <span aria-hidden="true" className="report-badge is-small mt-1"><FileBarChart2 className="h-9 w-9" strokeWidth={2} /></span>
+            <span aria-hidden="true" className="report-badge is-small mt-1 shrink-0"><FileBarChart2 className="h-9 w-9" strokeWidth={2} /></span>
             <p className="mt-2 text-ms-title font-bold tracking-tight">{t("path.chest.mapOfWeek")}</p>
             {cards(rec).slice(0, shown).map((card, i) => (
               <div key={i} className="chest-card mt-4 w-full max-w-sm" style={{ animationDelay: `${i * 140}ms` }}>{card}</div>
             ))}
+            {free && <div className="chest-card mt-4 w-full max-w-sm" style={{ animationDelay: "420ms" }}><PlusCard from="report" title={t("path.chest.inNumbers")} /></div>}
             <div className="mt-6 w-full max-w-sm">
               {shown < cards(rec).length ? (
                 <Pressable tone="teal" haptic="none" onClick={() => {
@@ -412,10 +415,10 @@ export const WeekChest = ({
                   <Share2 className="h-5 w-5" strokeWidth={2.4} /> {t("share.button")}
                 </button>
                 {/* the PDF report of her days, to print or send (her note, Nov 14 2026: from the report on the steps) */}
-                <button type="button" data-chest-pdf onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-doctor-report")), 320); }}
+                {!free && <button type="button" data-chest-pdf onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-doctor-report")), 320); }}
                   className="quiet-btn mt-2 min-h-12 w-full justify-center gap-2 text-ms-main">
-                  <FileBarChart2 className="h-5 w-5" strokeWidth={2.4} /> {t("path.chest.pdf")}{isFree() && <PlusTag />}
-                </button>
+                  <FileBarChart2 className="h-5 w-5" strokeWidth={2.4} /> {t("path.chest.pdf")}
+                </button>}
                 </>
               )}
             </div>

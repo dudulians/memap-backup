@@ -5,6 +5,7 @@
 // Each count is how many evenings are LEFT from where she is now, so a reminder stays
 // true until she answers again — and answering reschedules them all
 // (notifications.ts). Nothing private: islands and treasures, never her questions.
+import { weekWord } from "@/lib/freeVersion";
 import i18n from "@/lib/i18n";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
 import { buildIslands, buildRoutes, islandName, type IslandId } from "@/lib/islands";
@@ -61,7 +62,7 @@ export const progressLines = (trackers: Tracker[], entries: TrackerEntry[], note
   // (opts.at): a reminder tomorrow never tells today's count or a week that has ended (Nov 10 2026).
   if (opts.weekReport !== false) {
     const reportIn = reportInOn(trackers, entries, opts.at ?? new Date());
-    if (reportIn) out.push({ left: reportIn, text: t("notifications.report", { count: reportIn }) });
+    if (reportIn) out.push({ left: reportIn, text: weekWord(t, "notifications.report", { count: reportIn }) });
   }
 
   out.sort((a, b) => a.left - b.left);
