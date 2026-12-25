@@ -17,7 +17,8 @@ import { growSeen } from "@/lib/growMoment";
 import { whenClear } from "@/lib/spotlight";
 import { grewToday } from "@/lib/globeArt";
 import { buildInnerLinks, buildIslands, buildRoutes, IslandId, islandName, isOwnIsland, linkCardCount, linkWorthShowing, LINKS_TOP, mapPic, type Route } from "@/lib/islands";
-import { wrapQuestions, wrapYear } from "@/lib/wrapped";
+import { wrapPeriods, wrapYear } from "@/lib/wrapped";
+import { wrapName } from "@/lib/wrapName";
 import planetDay from "@/assets/globe/planet-day.webp";
 import { computeCorrelations } from "@/lib/correlations";
 import { currentExperiment, experimentOver, runningExperiments, type Experiment } from "@/lib/experiments";
@@ -344,7 +345,8 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
   // "Share" on the World: the PDF report or the picture (both moved here from the avatar, Nov 13 2026)
   const [shareOpen, setShareOpen] = useState(false);
   // "Your 2026" next to the report (Dec 25 2026): there once a question has two weeks of answers
-  const wrapReady = useMemo(() => { if (!shareOpen) return 0; const y = wrapYear(entries); return wrapQuestions(trackers, entries, y).length ? y : 0; }, [shareOpen, trackers, entries]);
+  // and the newest month with enough answers; every other year and month is chosen inside
+  const wraps = useMemo(() => { if (!shareOpen) return []; const { years, months } = wrapPeriods(trackers, entries); return [wrapYear(years), months[0]].filter((p): p is string => !!p); }, [shareOpen, trackers, entries]);
   const shareGo = (name: string, detail?: unknown) => { haptics.tap(); setShareOpen(false); window.setTimeout(() => window.dispatchEvent(new CustomEvent(name, { detail })), 280); };
   const pickTest = () => {
     const first = mainIsland && islands.some((i) => i.id === mainIsland) ? mainIsland : islands.find((i) => i.trackerIds.length > 0)?.id;
@@ -523,13 +525,13 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
       <BottomSheet open={shareOpen} onOpenChange={(o) => { if (!o) setShareOpen(false); }} className="h-auto" ariaTitle={t("map.share")}>
         <div data-share-sheet className="flex flex-col gap-2.5 px-4 pb-10">
           <h2 className="pb-1 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("map.share")}</h2>
-          {wrapReady && (
-            <button type="button" data-share="wrapped" onClick={() => shareGo("memap-wrapped")} className="relative flex min-h-[104px] w-full flex-col justify-center overflow-hidden rounded-[20px] bg-[linear-gradient(115deg,#17155A,#4A35B0_45%,#8A56CF_78%,#C99BEE)] px-4 py-3 text-left text-white active:scale-[0.99]">
+          {wraps.map((p) => (
+            <button key={p} type="button" data-share={p.length === 4 ? "wrapped" : "wrapped-month"} onClick={() => shareGo("memap-wrapped", p)} className="relative flex min-h-[96px] w-full flex-col justify-center overflow-hidden rounded-[20px] bg-[linear-gradient(115deg,#17155A,#4A35B0_45%,#8A56CF_78%,#C99BEE)] px-4 py-3 text-left text-white active:scale-[0.99]">
               <img src={planetDay} alt="" aria-hidden="true" className="pointer-events-none absolute -right-7 top-1/2 h-[136px] w-[136px] -translate-y-1/2 rounded-full object-cover shadow-[0_0_44px_8px_rgba(255,220,250,0.5),inset_-14px_-12px_30px_rgba(40,20,110,0.5)]" />
-              <span className="relative flex items-center gap-2.5 text-ms-title font-bold leading-tight">{t("wrapped.title", { year: wrapReady })}{free && <span data-year-plus className="rounded-full bg-white px-2.5 py-1 text-ms-small font-extrabold text-[#2B2470]">{t("plus.tag")}</span>}</span>
-              <span className="relative text-ms-small font-semibold">{t("wrapped.line")}</span>
+              <span className="relative flex items-center gap-2.5 text-ms-title font-bold leading-tight">{t("wrapped.title", { year: wrapName(p) })}{free && <span data-year-plus className="rounded-full bg-white px-2.5 py-1 text-ms-small font-extrabold text-[#2B2470]">{t("plus.tag")}</span>}</span>
+              <span className="relative text-ms-small font-semibold">{t(p.length === 4 ? "wrapped.line" : "wrapped.lineMonth")}</span>
             </button>
-          )}
+          ))}
           <button type="button" data-share="report" onClick={() => shareGo("memap-doctor-report")} className="surface flex min-h-[64px] w-full flex-col justify-center rounded-[20px] px-4 py-3 text-left active:scale-[0.99]">
             <span className="flex w-full items-center justify-between gap-2 text-ms-main font-bold leading-snug">{t("map.shareReport")}{free && <PlusTag />}</span>
             <span className="text-ms-small font-semibold text-muted-foreground">{t("map.shareReportLine")}</span>

@@ -21,7 +21,7 @@
 .wrapped-card .low { position: absolute; left: 24px; right: 24px; bottom: calc(var(--bottom) + var(--h) * 11); }
 .wrapped-card .low b { display: block; font-size: 1.5em; font-weight: 800; }
 .wrapped-card .gap { height: calc(var(--h) * 18); }
-.wrapped-card .rows { margin-top: calc(var(--h) * 1.6); display: grid; gap: calc(var(--h) * 1.9); }
+.wrapped-card .rows { margin-top: calc(var(--h) * 1.6); display: grid; gap: calc(var(--h) * 1.5); }
 .wrapped-card .rows b { display: block; font-weight: 800; font-size: min(calc(var(--w) * 11), calc(var(--h) * 5.2)); line-height: 1.05; }
 .wrapped-card .rows span { display: block; font-weight: 600; font-size: min(calc(var(--w) * 5.1), calc(var(--h) * 2.6)); line-height: 1.25; }
 .wrapped-card .rows span[data-fit="xs"] { font-size: min(calc(var(--w) * 4), calc(var(--h) * 2)); }
@@ -38,5 +38,11 @@
 .wrapped-pick { position: absolute; inset: 0; overflow-y: auto; touch-action: pan-y; padding: calc(var(--top) + 76px) 24px calc(var(--bottom) + 32px); background: linear-gradient(168deg,#17155A,#3A2FA4 45%,#6B49CC); animation: wrapped-in .25s ease-out; }
 .wrapped-pick h2 { font-size: 28px; font-weight: 800; letter-spacing: -.03em; margin-bottom: 14px; }
 .wrapped-pick button { display: flex; width: 100%; min-height: 60px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; text-align: left; font-size: 20px; font-weight: 700; line-height: 1.25; }
+.wrapped-foot .pair { display: flex; }
+.wrapped-foot .pair button { flex: 1; white-space: nowrap; }
+.wrapped-pick .when { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 0; margin: 0 -14px 22px; }
+.wrapped-pick .when > * { min-height: 48px; justify-content: center; padding: 0 4px; border-radius: 999px; font-size: 17px; }
+.wrapped-pick .when .y { grid-column: 1 / -1; justify-self: start; width: auto; padding: 0 14px; font-size: 28px; font-weight: 800; line-height: 48px; }
+.wrapped-pick .when [aria-selected="true"] { background: #fff; color: #3a2fa4; }
 .wrapped button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .wrapped-card > * { transform: none; } .wrapped-card[data-on] > * { transition-duration: .2s; transition-delay: 0s; } }

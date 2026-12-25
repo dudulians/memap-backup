@@ -14,8 +14,10 @@ export const WRAP_AT = 14;
 
 export type WrapLink = ReturnType<typeof linkOf>;
 export interface WrapDay { date: string; m: number; d: number; /** 0 = Monday */ w: number; yes: boolean }
+/** What a recap looks back at: a year ("2026") or a month ("2026-11"). */
+export type WrapPeriod = string;
 export interface Wrap {
-  year: number;
+  period: WrapPeriod;
   q: Tracker;
   polarity: "good" | "bad" | "neutral";
   /** answered days, oldest first */
@@ -34,14 +36,31 @@ export interface Wrap {
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const nextIso = (s: string) => { const d = new Date(`${s}T12:00:00`); d.setDate(d.getDate() + 1); return iso(d); };
 
-/** The year to look back at: this one, and in January still the last one when it has enough days. */
-export const wrapYear = (entries: TrackerEntry[], now = new Date()): number => {
-  const y = now.getFullYear();
-  if (now.getMonth() > 0) return y;
-  return new Set(entries.filter((e) => e.date.startsWith(`${y - 1}-`)).map((e) => e.date)).size >= WRAP_AT ? y - 1 : y;
+/** Questions that can be in a recap at all. A partner shouting or saying hurtful things is never a festive picture. */
+const fitsWrap = (q: Tracker) => !q.archived && q.source !== "play" && !isTestQuestion(q) && !HOME_HARM_IDS.has(matchTemplateIdByTitle(q.title) ?? "");
+/** Enough answers; and "0 days" is worth a picture only when the thing is a hard one. */
+const enough = (q: Tracker, answered: number, total: number) => answered >= WRAP_AT && (total > 0 || trackerPolarity(q) === "bad");
+
+/** Every year and month with a question to show, the newest first (her ask, Dec 25 2026: any year later, and a month). */
+export const wrapPeriods = (trackers: Tracker[], entries: TrackerEntry[]): { years: WrapPeriod[]; months: WrapPeriod[] } => {
+  const byId = new Map(trackers.filter(fitsWrap).map((q) => [q.id, q]));
+  const day = new Map<string, { q: Tracker; date: string; yes: boolean }>();
+  for (const e of entries) { const q = byId.get(e.trackerId); if (q && typeof e.value === "boolean") day.set(`${q.id}|${e.date}`, { q, date: e.date, yes: e.value }); }
+  const n = new Map<string, { q: Tracker; p: WrapPeriod; answered: number; total: number }>();
+  for (const { q, date, yes } of day.values()) for (const p of [date.slice(0, 4), date.slice(0, 7)]) {
+    const k = `${q.id}|${p}`, x = n.get(k) ?? { q, p, answered: 0, total: 0 };
+    x.answered++; if (yes) x.total++;
+    n.set(k, x);
+  }
+  const all = [...new Set([...n.values()].filter((x) => enough(x.q, x.answered, x.total)).map((x) => x.p))].sort().reverse();
+  return { years: all.filter((p) => p.length === 4), months: all.filter((p) => p.length === 7) };
 };
 
-const daysOf = (q: Tracker, entries: TrackerEntry[], year: number): WrapDay[] => {
+/** The year offered first: the newest one, and in January still the last one. */
+export const wrapYear = (years: WrapPeriod[], now = new Date()): WrapPeriod | undefined =>
+  (now.getMonth() === 0 ? years.find((y) => +y < now.getFullYear()) : undefined) ?? years[0];
+
+const daysOf = (q: Tracker, entries: TrackerEntry[], year: WrapPeriod): WrapDay[] => {
   const by = new Map<string, boolean>();
   for (const e of entries) if (e.trackerId === q.id && typeof e.value === "boolean" && e.date.startsWith(`${year}-`)) by.set(e.date, e.value);
   return [...by].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, yes]) => {
@@ -50,17 +69,15 @@ const daysOf = (q: Tracker, entries: TrackerEntry[], year: number): WrapDay[] =>
   });
 };
 
-/** Her questions with a year to show, the fullest first. A partner shouting or saying hurtful things is never a
- *  festive picture. */
-export const wrapQuestions = (trackers: Tracker[], entries: TrackerEntry[], year: number): { q: Tracker; total: number; answered: number }[] =>
+/** Her questions with something to show for a year or a month, the fullest first. */
+export const wrapQuestions = (trackers: Tracker[], entries: TrackerEntry[], year: WrapPeriod): { q: Tracker; total: number; answered: number }[] =>
   trackers
-    .filter((q) => !q.archived && q.source !== "play" && !isTestQuestion(q) && !HOME_HARM_IDS.has(matchTemplateIdByTitle(q.title) ?? ""))
+    .filter(fitsWrap)
     .map((q) => { const ds = daysOf(q, entries, year); return { q, answered: ds.length, total: ds.filter((x) => x.yes).length }; })
-    // "0 days" is worth a picture only when the thing is a hard one
-    .filter((x) => x.answered >= WRAP_AT && (x.total > 0 || trackerPolarity(x.q) === "bad"))
+    .filter((x) => enough(x.q, x.answered, x.total))
     .sort((a, b) => b.answered - a.answered);
 
-export const buildWrap = (q: Tracker, trackers: Tracker[], entries: TrackerEntry[], notes: Note[], year: number): Wrap => {
+export const buildWrap = (q: Tracker, trackers: Tracker[], entries: TrackerEntry[], notes: Note[], year: WrapPeriod): Wrap => {
   const days = daysOf(q, entries, year), polarity = trackerPolarity(q);
   const hits = days.filter((x) => x.yes), total = hits.length;
 
@@ -104,7 +121,7 @@ export const buildWrap = (q: Tracker, trackers: Tracker[], entries: TrackerEntry
   const on = new Set(hits.map((x) => x.date));
   const said = notes.filter((n) => !n.reasonFor && on.has(n.date) && noteQuestionIds(n).includes(q.id) && n.text.trim().length > 2 && n.text.trim().length <= 110)
     .sort((a, b) => (month ? Number(+b.date.slice(5, 7) - 1 === month.m) - Number(+a.date.slice(5, 7) - 1 === month.m) : 0) || (a.date < b.date ? 1 : -1));
-  return { year, q, polarity, days, total, month, streak, weekday, link, note: said[0] ? { date: said[0].date, text: said[0].text.trim() } : null };
+  return { period: year, q, polarity, days, total, month, streak, weekday, link, note: said[0] ? { date: said[0].date, text: said[0].text.trim() } : null };
 };
 
 /** Such days per month (the Year calendar's numbers). */
