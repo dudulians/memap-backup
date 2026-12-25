@@ -10,6 +10,7 @@ import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { WrapCard, openWrap, useWraps } from "@/components/WrapCard";
 import { cn } from "@/lib/utils";
 import { haptics } from "@/lib/haptics";
 import { track, useScreen } from "@/lib/analytics";
@@ -28,6 +29,7 @@ const OFF_KEY = "memap_report_off";
 const readOff = (): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem(OFF_KEY) ?? "[]") as string[]); } catch { return new Set(); } };
 const saveOff = (s: Set<string>) => { try { localStorage.setItem(OFF_KEY, JSON.stringify([...s])); } catch { /* not kept */ } };
 
+const NONE: never[] = [];
 export const DoctorReport = () => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -53,6 +55,7 @@ export const DoctorReport = () => {
     return () => window.removeEventListener("memap-doctor-report", go);
   }, []);
 
+  const wraps = useWraps(data?.trackers ?? NONE, data?.entries ?? NONE);
   // her questions with answers in the period, island by island, the reader's islands first
   const groups = useMemo(() => (data ? reportQuestions(data.trackers, data.entries, days, audience) : []), [data, days, audience]);
   const allIds = useMemo(() => groups.flatMap((g) => g.qs.map((x) => x.q.id)), [groups]);
@@ -110,6 +113,8 @@ export const DoctorReport = () => {
       <div className="flex-1 overflow-y-auto px-5 pb-8">
         <h2 className="pr-10 text-ms-title font-bold leading-tight tracking-tight">{t("report.title")}</h2>
         <p className="mt-1 text-ms-main font-semibold text-muted-foreground">{t(audience === "me" ? "report.lineMe" : "report.line")}</p>
+        {/* the beautiful one, for herself and to repost */}
+        {wraps.length > 0 && <div data-report-wrap className="mt-4"><WrapCard p={wraps[0]} onClick={() => { haptics.tap(); setOpen(false); window.setTimeout(() => openWrap(wraps[0]), 320); }} /></div>}
 
         {/* who it's for: the title, the islands first, the look */}
         <p className={head}>{t("report.who")}</p>

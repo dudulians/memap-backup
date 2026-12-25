@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { CloudLightning, CloudSun, Link2, LocateFixed, MessageCircleQuestion, Minus, Plus, Sun, Share2, TreePalm } from "lucide-react";
 import { Island, IslandId, Route, islandName, isNightMap, mapPic } from "@/lib/islands";
 import { haptics } from "@/lib/haptics";
+import { wrapName } from "@/lib/wrapName";
 import { standAt, standsOn } from "@/lib/islandSpots";
 import { playBloop } from "@/lib/feedback";
 import { isPlayful } from "@/lib/playful";
@@ -144,7 +145,7 @@ void main(){
 const WEATHER_ICON = { storm: CloudLightning, clouds: CloudSun, sun: Sun } as const;
 const WEATHER_COLOR = { storm: "#7D8CC4", clouds: "#7D9CC8", sun: "#E8A93A" } as const;
 
-export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, treasures, garden, paused = false, sky = true, main = null, inner, innerSigns, below = false, decor = false, quietHint = false, labels, onShare, onOpen, onNewIsland, onNewQuestion, onLink, onInner }: {
+export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, treasures, garden, paused = false, sky = true, main = null, inner, innerSigns, below = false, decor = false, quietHint = false, labels, onShare, recap, onRecap, onOpen, onNewIsland, onNewQuestion, onLink, onInner }: {
   islands: Island[]; routes: Route[]; avatar?: string | null;
   /** another tip is on screen: the "turn me" line waits (Nov 8 2026) */
   quietHint?: boolean;
@@ -179,6 +180,9 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
   onNewQuestion?: () => void;
   /** "Share": the report and the picture of the world */
   onShare?: () => void;
+  /** "Your 2026" in words over "+ Add": behind the Share sign alone it was not found (her note, Dec 25 2026) */
+  recap?: string;
+  onRecap?: () => void;
   /** a dotted route (or its sign) tapped: the link card */
   onLink?: (a: IslandId, b: IslandId) => void;
 }) => {
@@ -254,7 +258,9 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
     const set = () => {
       const w = wrap.current, tiles = document.querySelector("[data-world-tiles]");
       if (!w || !tiles) return;
-      w.style.setProperty("--globe-top", `${Math.max(0, tiles.getBoundingClientRect().top - w.getBoundingClientRect().top)}px`);
+      const box = tiles.getBoundingClientRect(), top = w.getBoundingClientRect().top;
+      w.style.setProperty("--globe-top", `${Math.max(0, box.top - top)}px`);
+      w.style.setProperty("--tiles-end", `${box.bottom - top}px`); // the hint stays under them, two rows of tiles or one
     };
     set(); const id = window.setTimeout(set, 600);
     window.addEventListener("resize", set);
@@ -851,7 +857,7 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
           </div>
         ))}
       </div>
-      {hint && !decor && !quietHint && <div className="planet-hint" style={below ? { bottom: "auto", top: "12.4rem" } : undefined}>{t("map.hint")}</div>}
+      {hint && !decor && !quietHint && <div className="planet-hint" style={below ? { bottom: "auto", top: "max(12.4rem, calc(var(--tiles-end, 0px) + 0.75rem))" } : undefined}>{t("map.hint")}</div>}
       {/* zoom in and out by hand too (pinch and the wheel still work), and under them the way back to where you are,
           as maps do it: one column, one width, centred, as pale as "New island" (her notes, Nov 15 2026) */}
       {!decor && (
@@ -894,6 +900,12 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
                 <c.icon className="h-5 w-5 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />{c.label}
               </button>
             ))}
+            {recap && onRecap && (
+              <button type="button" data-world-wrap onClick={() => { haptics.tap(); setAdding(false); onRecap(); }}
+                className="flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(115deg,#17155A,#4A35B0_60%,#8A56CF)] pl-2 pr-4 text-ms-main font-bold text-white shadow-[0_8px_20px_-10px_rgba(23,21,90,0.7)] active:scale-[0.98]">
+                <img src={planetDay} alt="" aria-hidden="true" className="h-7 w-7 rounded-full object-cover shadow-[0_0_12px_2px_rgba(255,220,250,0.55)]" />{t("wrapped.title", { year: wrapName(recap) })}
+              </button>
+            )}
             <button type="button" data-new-island aria-expanded={adding} onClick={() => { haptics.tap(); setAdding((v) => !v); }}
               className="flex h-11 items-center gap-1.5 rounded-full globe-btn pl-3 pr-4 text-ms-main font-bold text-foreground/85">
               <Plus className={`h-5 w-5 text-[hsl(var(--coin-teal))] transition-transform duration-200 ease-out${adding ? " rotate-45" : ""}`} strokeWidth={2.6} />{t("map.add")}
