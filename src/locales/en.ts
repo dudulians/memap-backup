@@ -2842,8 +2842,10 @@ const en = {
     startFree: "Start for free",
     buy: "Get MeMap Plus",
     busy: "One moment…",
-    then: "Then {{price}}. Cancel any time",
-    thenNoTrial: "{{price}}. Cancel any time",
+    // Apple 3.1.2 and the US renewal laws: right by the button, that it renews by itself. One row in any currency:
+    // the price stands in the title, the dates and the plan above; with no free month it stands here
+    then: "Renews automatically. Cancel any time",
+    thenNoTrial: "{{price}}, renews automatically. Cancel any time",
     without: "Continue without Plus",
     terms: "Terms",
     privacy: "Privacy",

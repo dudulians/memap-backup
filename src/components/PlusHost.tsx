@@ -39,7 +39,7 @@ const openDoc = (page: "TERMS" | "PRIVACY_POLICY") => { haptics.tap(); window.op
 /** The planet with Malu in front of it. */
 const HERO = {
   // on a short phone the small one makes room for the words
-  small: { box: "h-[78px] w-[118px] [@media(max-height:880px)]:hidden", ball: "h-[73px] w-[73px]", malu: "h-[57px] w-[57px]" },
+  small: { box: "h-[78px] w-[118px] [@media(max-height:925px)]:hidden", ball: "h-[73px] w-[73px]", malu: "h-[57px] w-[57px]" },
   middle: { box: "h-[128px] w-[176px] [@media(max-height:780px)]:h-[86px] [@media(max-height:700px)]:hidden", ball: "h-[120px] w-[120px] [@media(max-height:780px)]:h-[82px] [@media(max-height:780px)]:w-[82px]", malu: "h-[88px] w-[88px] [@media(max-height:780px)]:h-[62px] [@media(max-height:780px)]:w-[62px]" },
   large: { box: "h-[196px] w-[240px]", ball: "h-[184px] w-[184px]", malu: "h-[124px] w-[124px]" },
 };
@@ -67,7 +67,7 @@ const Compare = ({ first, tight }: { first?: PlusFrom; /** smaller words on the 
   const list = [...PARTS].sort((a, b) => Number(b === first) - Number(a === first));
   // each column has its own band, so that both read as columns: the free one paler (her note, Dec 26 2026)
   const freeBand = "bg-[hsl(var(--coin-teal)/0.07)]", plusBand = "bg-[hsl(var(--coin-teal)/0.18)]";
-  const cell = "py-[7px] text-center align-middle [@media(max-height:830px)]:py-[4px] [@media(max-height:700px)]:py-[1px]";
+  const cell = "py-[7px] text-center align-middle [@media(min-height:831px)_and_(max-height:960px)]:py-[5px] [@media(max-height:830px)]:py-[4px] [@media(max-height:700px)]:py-[1px]";
   return (
     <table data-plus-parts className="surface mt-3.5 w-full border-separate border-spacing-0 overflow-hidden rounded-[20px] [@media(max-height:830px)]:mt-2.5">
       <thead>
@@ -176,14 +176,16 @@ const Offer = ({ from, line, onClose, onOpened }: { from: PlusFrom; line?: strin
           {tr ? t("plus.then", { price: per(p) }) : t("plus.thenNoTrial", { price: per(p) })}
         </p>}
         <button type="button" data-plus-close onClick={close} disabled={busy} className="mt-1 h-11 w-full text-ms-main font-bold text-foreground">{t("plus.without")}</button>
-        <p className="flex items-center justify-center gap-5 pb-2 text-ms-small font-semibold text-muted-foreground">
+        <p className="flex items-center justify-center gap-5 pb-2 [@media(max-height:700px)]:pb-0.5 text-ms-small font-semibold text-muted-foreground">
           <button type="button" onClick={() => openDoc("TERMS")} className="min-h-9">{t("plus.terms")}</button>
           <button type="button" onClick={() => openDoc("PRIVACY_POLICY")} className="min-h-9">{t("plus.privacy")}</button>
           <button type="button" data-plus-restore onClick={() => void restore()} disabled={busy} className="min-h-9">{t("plus.restore")}</button>
         </p>
       </>}>
       <Hero malu={maluWave} size="small" />
-      <h1 className="mt-2 text-center text-ms-title font-bold leading-tight tracking-tight [text-wrap:balance]">{title}</h1>
+      {/* Apple: the subscription's own name stands on the screen that sells it */}
+      {title !== t("plus.name") && <p data-plus-name className="mt-1 text-center text-ms-small font-extrabold leading-tight text-[hsl(var(--coin-teal))] [@media(max-height:700px)]:mt-0">{t("plus.name")}</p>}
+      <h1 className="mt-1 text-center text-ms-title font-bold leading-tight tracking-tight [text-wrap:balance] [@media(max-height:700px)]:mt-0">{title}</h1>
       {ended && <p className="mt-2 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("plus.endedLine")}</p>}
       {line && !ended && <p data-plus-why className="mt-1.5 text-center text-ms-main font-semibold leading-snug text-muted-foreground [text-wrap:balance]">{line}</p>}
       <Compare first={from} />

@@ -15,6 +15,9 @@ import FacebookCore
 //   false in Info.plist, and again here);
 // - no screen titles or screen layouts (FBSDKAutoLogMetaDataEnabled /
 //   FBSDKAutoLogProductImprovementEnabled false), no custom events: nothing about anyone's days;
+// - no purchases: with automatic logging on, the SDK watches StoreKit and sends every MeMap Plus purchase with its price
+//   by itself (it is on for our app on Meta's side too, checked Dec 26 2026). The privacy policy says "installed" and
+//   "opened" only, so automatic logging is off, in Info.plist as well, and those two are sent by hand (activateApp);
 // - SDK 18.0.3, pinned in codemagic.yaml: 18.1.0-19.0.1 ship an arm64e slice that can stop
 //   the app launching on iOS 17/18 after an App Store update (facebook-ios-sdk #3997).
 // Starts only when Info.plist holds a real client token, so a build without one sends nothing.
@@ -23,8 +26,12 @@ enum MeMapMeta {
         guard let token = Bundle.main.object(forInfoDictionaryKey: "FacebookClientToken") as? String,
               token.count > 8, !token.hasPrefix("FILL") else { return }
         Settings.shared.isAdvertiserIDCollectionEnabled = false
-        Settings.shared.isAutoLogAppEventsEnabled = true
+        Settings.shared.isAutoLogAppEventsEnabled = false
         _ = ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
+        // the install (once) and each opening
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            AppEvents.shared.activateApp()
+        }
     }
 }
 

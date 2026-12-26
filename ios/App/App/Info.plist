@@ -78,7 +78,7 @@
 	<key>FacebookDisplayName</key>
 	<string>MeMap</string>
 	<key>FacebookAutoLogAppEventsEnabled</key>
-	<true/>
+	<false/>
 	<key>FacebookAdvertiserIDCollectionEnabled</key>
 	<false/>
 	<key>FBSDKAutoLogMetaDataEnabled</key>
