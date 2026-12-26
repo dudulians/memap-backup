@@ -1,14 +1,15 @@
 // MeMap Plus on the screen (her decisions, Dec 24–25 2026; the rules are in src/lib/plus.ts). One host, five views:
 // - offer: the free first month, right after onboarding, and wherever a Plus part is tapped (memap-plus {from, done});
 // - open: it began; the reminder before the first payment is switched on here;
-// - gift: whoever had MeMap before Plus, once: everything stays free for them ("чтобы это подсветили сильно");
+// - gift: whoever had MeMap before Plus, once: the same table, Plus is free for them for life ("чтобы это подсветили сильно"),
+//   and it belongs to their Apple Account (her words, Dec 26 2026);
 // - soon: in the last days of the free month, once, with the way to cancel right there;
 // - ended: the free month or the subscription is over: what stays, and the way back.
 // The price Apple takes is always the largest number of its line, the free version is always one tap away.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { Bell, Check, CreditCard, FileText, FlaskConical, Gift, Link2, MessageCircleQuestion, Sparkles } from "lucide-react";
+import { Bell, Check, CreditCard, FileText, FlaskConical, Gift, Link2, MessageCircleQuestion, Smartphone, Sparkles, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptics } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
@@ -36,12 +37,17 @@ const onboarded = get("memap_tour_seen") === "true";
 const openDoc = (page: "TERMS" | "PRIVACY_POLICY") => { haptics.tap(); window.open(`https://memap-tracker.netlify.app/${page}.html`, "_blank", "noopener,noreferrer"); };
 
 /** The planet with Malu in front of it. */
-const Hero = ({ malu, small }: { malu: string; small?: boolean }) => (
+const HERO = {
   // on a short phone the small one makes room for the words
-  <div aria-hidden="true" className={cn("relative mx-auto shrink-0", small ? "h-[78px] w-[118px] [@media(max-height:880px)]:hidden" : "h-[196px] w-[240px]")}>
-    <img src={planetDay} alt="" className={cn("art-day absolute left-1/2 top-0 -translate-x-1/2 rounded-full object-cover", small ? "h-[73px] w-[73px]" : "h-[184px] w-[184px]")} />
-    <img src={planetNight} alt="" className={cn("art-night absolute left-1/2 top-0 -translate-x-1/2 rounded-full object-cover", small ? "h-[73px] w-[73px]" : "h-[184px] w-[184px]")} />
-    <img src={malu} alt="" className={cn("absolute bottom-0 object-contain", small ? "right-0 h-[57px] w-[57px]" : "right-0 h-[124px] w-[124px]")} />
+  small: { box: "h-[78px] w-[118px] [@media(max-height:880px)]:hidden", ball: "h-[73px] w-[73px]", malu: "h-[57px] w-[57px]" },
+  middle: { box: "h-[128px] w-[176px] [@media(max-height:780px)]:h-[86px] [@media(max-height:700px)]:hidden", ball: "h-[120px] w-[120px] [@media(max-height:780px)]:h-[82px] [@media(max-height:780px)]:w-[82px]", malu: "h-[88px] w-[88px] [@media(max-height:780px)]:h-[62px] [@media(max-height:780px)]:w-[62px]" },
+  large: { box: "h-[196px] w-[240px]", ball: "h-[184px] w-[184px]", malu: "h-[124px] w-[124px]" },
+};
+const Hero = ({ malu, size = "large" }: { malu: string; size?: keyof typeof HERO }) => (
+  <div aria-hidden="true" className={cn("relative mx-auto shrink-0", HERO[size].box)}>
+    <img src={planetDay} alt="" className={cn("art-day absolute left-1/2 top-0 -translate-x-1/2 rounded-full object-cover", HERO[size].ball)} />
+    <img src={planetNight} alt="" className={cn("art-night absolute left-1/2 top-0 -translate-x-1/2 rounded-full object-cover", HERO[size].ball)} />
+    <img src={malu} alt="" className={cn("absolute bottom-0 right-0 object-contain", HERO[size].malu)} />
   </div>
 );
 
@@ -56,7 +62,7 @@ const partIcon = (p: Part) => {
 /** How much of a part the free version has; none said = not in it. */
 const FREE_HAS: Partial<Record<Part, number>> = { links: 1, try: 1, questions: FREE_QUESTIONS };
 /** Free and Plus side by side (her ask, Dec 25 2026: "показать прям человеку таблицу"), the part just tapped first. */
-const Compare = ({ first }: { first?: PlusFrom }) => {
+const Compare = ({ first, tight }: { first?: PlusFrom; /** smaller words on the smallest phones, where more stands under the table */ tight?: boolean }) => {
   const { t } = useTranslation();
   const list = [...PARTS].sort((a, b) => Number(b === first) - Number(a === first));
   const cell = "py-[7px] text-center align-middle [@media(max-height:830px)]:py-[4px] [@media(max-height:700px)]:py-[1px]";
@@ -71,7 +77,7 @@ const Compare = ({ first }: { first?: PlusFrom }) => {
       </thead>
       <tbody>
         {list.map((p) => (
-          <tr key={p} data-part={p} className="text-ms-main font-bold leading-tight">
+          <tr key={p} data-part={p} className={cn("text-ms-main font-bold leading-tight", tight && "[@media(max-height:600px)]:text-ms-small")}>
             <th scope="row" className={cn(cell, "pl-3 pr-0 !text-left font-bold")}>
               <span className="flex min-h-[26px] items-center gap-2 [@media(max-height:700px)]:min-h-6"><span aria-hidden="true" className="grid w-5 shrink-0 place-items-center">{partIcon(p)}</span>{t(`plus.row.${p}`)}</span>
             </th>
@@ -174,7 +180,7 @@ const Offer = ({ from, line, onClose, onOpened }: { from: PlusFrom; line?: strin
           <button type="button" data-plus-restore onClick={() => void restore()} disabled={busy} className="min-h-9">{t("plus.restore")}</button>
         </p>
       </>}>
-      <Hero malu={maluWave} small />
+      <Hero malu={maluWave} size="small" />
       <h1 className="mt-2 text-center text-ms-title font-bold leading-tight tracking-tight [text-wrap:balance]">{title}</h1>
       {ended && <p className="mt-2 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("plus.endedLine")}</p>}
       {line && !ended && <p data-plus-why className="mt-1.5 text-center text-ms-main font-semibold leading-snug text-muted-foreground [text-wrap:balance]">{line}</p>}
@@ -234,14 +240,14 @@ const GiftView = ({ onClose }: { onClose: () => void }) => {
   return (
     <Screen name="gift" label={t("plus.giftTitle")}
       foot={<button type="button" data-plus-go onClick={() => { haptics.tap(); onClose(); }} className="raised-btn mb-5 w-full justify-center">{t("plus.giftGo")}</button>}>
-      <Hero malu={maluHeart} />
-      <p className="mx-auto mt-4 flex w-fit items-center gap-1.5 text-ms-small font-extrabold uppercase tracking-[0.1em] text-[hsl(var(--coin-teal))]"><Gift className="h-4 w-4" strokeWidth={2.6} />{t("plus.giftTag")}</p>
-      <h1 className="mt-1.5 text-center text-ms-title font-bold leading-tight tracking-tight">{t("plus.giftTitle")}</h1>
-      <p className="mt-2 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("plus.giftLine")}</p>
-      <ul className="surface mt-4 space-y-2.5 rounded-[22px] px-4 py-3.5">
-        {[...PARTS.map((p) => t(`plus.part.${p}`)), t("plus.giftPhone")].map((x) => (
-          <li key={x} className="flex items-start gap-3 text-ms-main font-bold leading-snug"><Check className="mt-0.5 h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={3} />{x}</li>
-        ))}
+      <Hero malu={maluHeart} size="middle" />
+      <p className="mx-auto mt-2.5 flex w-fit items-center [@media(max-height:600px)]:hidden gap-1.5 text-ms-small font-extrabold uppercase tracking-[0.1em] text-[hsl(var(--coin-teal))]"><Gift className="h-4 w-4" strokeWidth={2.6} />{t("plus.giftTag")}</p>
+      <h1 className="mt-1.5 text-center text-ms-title font-bold leading-tight tracking-tight [text-wrap:balance] [@media(max-height:600px)]:text-ms-lead">{t("plus.giftTitle")}</h1>
+      <p className="mt-1.5 text-center text-ms-main font-semibold leading-snug text-muted-foreground [text-wrap:balance] [@media(max-height:600px)]:text-ms-small">{t("plus.giftLine")}</p>
+      <Compare tight />
+      <ul data-plus-account className="mt-3 space-y-1.5 text-ms-main font-bold leading-snug [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:space-y-0.5 [@media(max-height:600px)]:text-ms-small">
+        <li className="flex items-start gap-2"><Smartphone className="mt-px h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} /><span className="min-w-0 [text-wrap:balance]">{t("plus.giftPhone")}</span></li>
+        <li className="flex items-start gap-2"><UserRound className="mt-px h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} /><span className="min-w-0 [text-wrap:balance]">{t("plus.giftOther")}</span></li>
       </ul>
     </Screen>
   );
