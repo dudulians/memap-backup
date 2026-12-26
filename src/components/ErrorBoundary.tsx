@@ -1,5 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from "react";
 import * as Sentry from "@sentry/capacitor";
+import { sendsNothing } from "@/lib/ageSignal";
 import { Capacitor } from "@capacitor/core";
 import { APP_VERSION } from "@/lib/analytics";
 
@@ -84,6 +85,7 @@ export class ErrorBoundary extends Component<Props, State> {
   componentDidCatch(error: Error, info: ErrorInfo) {
     // eslint-disable-next-line no-console
     console.error("[ErrorBoundary] render crash:", error, info?.componentStack);
+    if (sendsNothing()) return; // no crash report for this person, so no report number in the letter either
     try {
       const eventId = Sentry.captureException(error, {
         tags: { boundary: this.props.variant ?? "screen", area: this.props.area ?? "app" },

@@ -27,6 +27,7 @@
 import * as Sentry from "@sentry/capacitor";
 import { Capacitor } from "@capacitor/core";
 import * as SentryReact from "@sentry/react";
+import { holdForAnswer, sendsNothing, whenMaySend } from "@/lib/ageSignal";
 
 /**
  * Initialise Sentry. Call once on app boot, BEFORE any React render so
@@ -35,12 +36,18 @@ import * as SentryReact from "@sentry/react";
  * In dev (import.meta.env.DEV) we skip init entirely — local errors
  * already show in the console with full stack traces, and we don't
  * want Hot Module Reload churn to spam the production error feed.
+ *
+ * Starts when the app may send (ageSignal.ts): at once for almost everyone, never for someone under 18 where a law
+ * makes the app ask Apple about the age.
  */
 export const initSentry = (): void => {
   if (import.meta.env.DEV) return;
   // only the real app on a phone, not test builds opened on the computer (Nov 8 2026)
   if (!Capacitor.isNativePlatform()) return;
+  whenMaySend(startSentry, () => { void Sentry.close(); });
+};
 
+const startSentry = (): void => {
   try {
     Sentry.init(
       {
@@ -107,6 +114,7 @@ export const captureError = (
     console.error("[would-report]", error, context);
     return;
   }
+  if (sendsNothing() || holdForAnswer(() => captureError(error, context))) return;
   try {
     Sentry.captureException(error, { extra: context });
   } catch {
@@ -132,6 +140,7 @@ export const captureError = (
 const SENTRY_INSTALL_VERIFIED_KEY = "memap_sentry_install_verified";
 export const sendInstallHeartbeat = (): void => {
   if (import.meta.env.DEV) return;
+  if (sendsNothing() || holdForAnswer(sendInstallHeartbeat)) return;
   try {
     if (localStorage.getItem(SENTRY_INSTALL_VERIFIED_KEY)) return;
     Sentry.captureMessage("App installation verified", "info");

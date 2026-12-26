@@ -38,6 +38,7 @@ import { Capacitor } from "@capacitor/core";
 import { useEffect } from "react";
 import { getUiMode } from "@/lib/uiMode";
 import { adProps, resolveAdSource, savedAdSource } from "@/lib/attribution";
+import { holdForAnswer, whenMaySend } from "@/lib/ageSignal";
 
 /** The version people run (keep with iOS MARKETING_VERSION). */
 export const APP_VERSION = "2.1.0";
@@ -118,6 +119,19 @@ export const initAnalytics = (): void => {
   // Only the real app on a phone (Nov 8 2026: our own test builds opened on the computer,
   // http://127.0.0.1:4180 and file:///…, showed up in Mixpanel as dozens of users "(not set)")
   if (!Capacitor.isNativePlatform()) return;
+  // at once for almost everyone; never for someone under 18 where a law makes the app ask Apple (ageSignal.ts)
+  whenMaySend(startMixpanel, stopMixpanel);
+};
+
+/** Apple has just said this person is under 18: nothing more is sent, not even what was waiting to go, and the random
+ *  number is deleted. */
+const stopMixpanel = (): void => {
+  if (!initialised) return;
+  initialised = false;
+  try { mixpanel.opt_out_tracking({ delete_user: false }); } catch { /* nothing is sent anyway */ }
+};
+
+const startMixpanel = (): void => {
   if (initialised) return;
 
   try {
@@ -153,6 +167,8 @@ export const initAnalytics = (): void => {
       // (1.8.0 had turned it off with `ip: false`, which would have lost the country in 2.0.)
       ip: true,
     });
+    // stopped once on this phone, and now an adult
+    if (mixpanel.has_opted_out_tracking()) mixpanel.clear_opt_in_out_tracking();
     initialised = true;
     // on every event (her note, Nov 8 2026: "чтобы не путались со старыми пользователями"): the version,
     // old or new, the phone's language and region setting, where she heard about us when she said
@@ -198,6 +214,7 @@ export const track = (
     console.log("[analytics:would-track]", event, props);
     return;
   }
+  if (holdForAnswer(() => track(event, props))) return;
   if (!initialised) return;
   try {
     if (closing) mixpanel.track(event, props, { transport: "sendBeacon", send_immediately: true });
@@ -220,6 +237,7 @@ export const setUserProperty = (
     console.log("[analytics:would-set]", key, value);
     return;
   }
+  if (holdForAnswer(() => setUserProperty(key, value))) return;
   if (!initialised) return;
   try {
     mixpanel.people.set({ [key]: value });
@@ -230,7 +248,7 @@ export const setUserProperty = (
 
 /** Take a property off the profile (the old "topic", Nov 10 2026). */
 export const unsetUserProperty = (key: string): void => {
-  if (import.meta.env.DEV || !initialised) return;
+  if (import.meta.env.DEV || holdForAnswer(() => unsetUserProperty(key)) || !initialised) return;
   try { mixpanel.people.unset(key); } catch { /* best effort */ }
 };
 
@@ -342,13 +360,13 @@ export type AnalyticsEvent =
 export const setSource = (source: string) => {
   try { localStorage.setItem("memap_source", source); } catch { /* asked again next time */ }
   track("source_answered", { source });
-  if (import.meta.env.DEV || !initialised) return;
-  try { mixpanel.register({ source }); } catch { /* best effort */ }
+  if (!import.meta.env.DEV) registerProps({ source });
 };
 
 /** Put these on every later event (the week, the day since she started). */
 export const registerProps = (props: Record<string, string | number | boolean>) => {
   if (import.meta.env.DEV) { console.log("[analytics:would-register]", props); return; }
+  if (holdForAnswer(() => registerProps(props))) return;
   if (!initialised) return;
   try { mixpanel.register(props); } catch { /* best effort */ }
 };
