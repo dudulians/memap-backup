@@ -2886,7 +2886,17 @@ const en = {
     rowTrial: "Free until {{date}}",
     rowUntil: "Until {{date}}",
     rowOn: "On",
-    rowManage: "Manage subscription",
+    // a subscriber's own screen
+    mineTrial: "Free until {{date}}",
+    mineUntil: "Plus until {{date}}",
+    mineRenews: "Renews on {{date}}",
+    mineAfter: "Then you have the free version",
+    minePlan: "Your plan",
+    mineFrom: "From {{date}}",
+    toYear: "Switch to a year",
+    toMonth: "Switch to a month",
+    toPrice: "{{price}} from {{date}}",
+    cancelSub: "Cancel subscription",
     ownerAsNew: "Plus as a new person",
   },
   wrapped: {

@@ -39,7 +39,7 @@ import { AvatarPicker } from "@/components/AvatarPicker";
 import { switchToOld } from "@/components/UpgradeInvite";
 import { History } from "lucide-react";
 import { avatarUrl, getAvatar } from "@/lib/avatar";
-import { askPlus, managePlus, plusAccess, PLUS_AS_NEW, PLUS_EVENT, plusProducts, plusState, refreshPlus } from "@/lib/plus";
+import { askPlus, plusAccess, PLUS_AS_NEW, PLUS_EVENT, plusProducts, plusState, refreshPlus, showMyPlus } from "@/lib/plus";
 import { formatDate } from "@/lib/dateFormat";
 import { track, useScreen, onbLabel, setOnbPreview, type OnbVariant } from "@/lib/analytics";
 import { markPlayfulAsked, setPlayful, usePlayful } from "@/lib/playful";
@@ -879,30 +879,21 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour, onAddQues
                   );
                   // MeMap Plus: what this person has; nothing where it isn't sold (plus.ts)
                   const plus = plusState(), access = plusAccess();
-                  const until = plus?.until ? formatDate(new Date(plus.until), currentLang, { day: "numeric", month: "long" }) : "";
+                  const until = plus?.until ? formatDate(new Date(plus.until), currentLang, { day: "numeric", month: "short" }) : ""; // short: the row stays one line
                   const plusValue = access === "gift" ? t("plus.rowGift") : access === "free" ? t(plusProducts().some((x) => x.trial) ? "plus.rowTry" : "plus.rowSee")
                     : plus?.renews === false ? t("plus.rowUntil", { date: until }) : plus?.trial ? t("plus.rowTrial", { date: until }) : t("plus.rowOn");
-                  // a subscriber: what they have, and the usual "Manage subscription" under it (Apple's own window: only Apple can change or cancel it)
-                  const plusRow = !plus || !(plus.sold || plus.active) || access === "open" ? null : access === "plus" ? (
-                    <>
-                      <div data-plus-row={access} className={row}>
-                        <span className="flex-1 text-ms-main font-medium">{t("plus.name")}</span>
-                        <span className="max-w-[64%] text-right text-ms-main font-semibold leading-snug text-[hsl(var(--coin-teal))]">{plusValue}</span>
-                      </div>
-                      <button type="button" data-plus-manage className={cn(row, "active:bg-muted/60 transition-colors")} onClick={() => { haptics.tap(); void managePlus(); }}>
-                        <span className="flex-1 text-ms-main font-medium">{t("plus.rowManage")}</span>
-                        <ChevronRight className="h-5 w-5 text-muted-foreground/60 flex-shrink-0" />
-                      </button>
-                    </>
-                  ) : (
+                  // one row for everyone: a subscriber gets their plan, both prices and the way to cancel (her note, Dec 26 2026:
+                  // straight into Apple's window felt odd), whoever has not tried it the offer with its dates
+                  const plusRow = !plus || !(plus.sold || plus.active) || access === "open" ? null : (
                     <button type="button" data-plus-row={access} className={cn(row, "active:bg-muted/60 transition-colors")}
                       onClick={() => {
                         haptics.tap();
+                        if (access === "plus") { showMyPlus(); return; } // over Settings: closing it comes back here
                         onClose();
                         window.setTimeout(() => { if (access === "gift") window.dispatchEvent(new Event("memap-plus-gift")); else void askPlus("settings"); }, 320);
                       }}>
-                      <span className="flex-1 text-ms-main font-medium">{t("plus.name")}</span>
-                      <span className="max-w-[60%] text-right text-ms-main font-semibold leading-snug text-[hsl(var(--coin-teal))]">{plusValue}</span>
+                      <span className="flex-1 whitespace-nowrap text-ms-main font-medium">{t("plus.name")}</span>
+                      <span className="text-right text-ms-main font-semibold leading-snug text-[hsl(var(--coin-teal))]">{plusValue}</span>
                       <ChevronRight className="h-5 w-5 text-muted-foreground/60 flex-shrink-0" />
                     </button>
                   );

@@ -1,6 +1,8 @@
-// MeMap Plus on the screen (her decisions, Dec 24–25 2026; the rules are in src/lib/plus.ts). One host, five views:
+// MeMap Plus on the screen (her decisions, Dec 24–25 2026; the rules are in src/lib/plus.ts). One host, six views:
 // - offer: the free first month, right after onboarding, and wherever a Plus part is tapped (memap-plus {from, done});
 // - open: it began; the reminder before the first payment is switched on here;
+// - mine: what a subscriber has: their plan, both prices, the same table, another plan and the way to cancel (her ask,
+//   Dec 26 2026, as other apps do it); only Apple can cancel, so its own window comes after the tap;
 // - gift: whoever had MeMap before Plus, once: the same table, Plus is free for them for life ("чтобы это подсветили сильно"),
 //   and it belongs to their Apple Account (her words, Dec 26 2026);
 // - soon: in the last days of the free month, once, with the way to cancel right there;
@@ -9,7 +11,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { Bell, Check, CreditCard, FileText, FlaskConical, Gift, Link2, MessageCircleQuestion, Smartphone, Sparkles, UserRound } from "lucide-react";
+import { Bell, Check, CreditCard, FileText, FlaskConical, Gift, Link2, MessageCircleQuestion, Smartphone, Sparkles, UserRound, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptics } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
@@ -25,7 +27,7 @@ import maluWave from "@/assets/malu/malu-wave.webp";
 import maluCheer from "@/assets/malu/malu-cheer.webp";
 import maluHeart from "@/assets/malu/malu-heart.webp";
 
-type View = { kind: "offer"; from: PlusFrom; line?: string } | { kind: "open" } | { kind: "gift" } | { kind: "soon" };
+type View = { kind: "offer"; from: PlusFrom; line?: string } | { kind: "open" } | { kind: "mine" } | { kind: "gift" } | { kind: "soon" };
 
 const GIFT_SEEN = "memap_plus_gift_seen";
 const SOON_SEEN = "memap_plus_soon_seen";
@@ -40,6 +42,7 @@ const openDoc = (page: "TERMS" | "PRIVACY_POLICY") => { haptics.tap(); window.op
 const HERO = {
   // on a short phone the small one makes room for the words
   small: { box: "h-[78px] w-[118px] [@media(max-height:925px)]:hidden", ball: "h-[73px] w-[73px]", malu: "h-[57px] w-[57px]" },
+  mine: { box: "h-[78px] w-[118px] [@media(max-height:830px)]:hidden", ball: "h-[73px] w-[73px]", malu: "h-[57px] w-[57px]" },
   middle: { box: "h-[128px] w-[176px] [@media(max-height:780px)]:h-[86px] [@media(max-height:700px)]:hidden", ball: "h-[120px] w-[120px] [@media(max-height:780px)]:h-[82px] [@media(max-height:780px)]:w-[82px]", malu: "h-[88px] w-[88px] [@media(max-height:780px)]:h-[62px] [@media(max-height:780px)]:w-[62px]" },
   large: { box: "h-[196px] w-[240px]", ball: "h-[184px] w-[184px]", malu: "h-[124px] w-[124px]" },
 };
@@ -103,30 +106,70 @@ const daysBefore = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.
 const trialDays = (tr: PlusTrial) => Math.round((trialEnd(tr).getTime() - Date.now()) / 86_400_000);
 
 /** The reminder and the first payment, with their dates. */
-const Steps = ({ product }: { product: PlusProduct }) => {
+const Steps = ({ end, price, remind }: { end: Date; price: string; remind: boolean }) => {
   const { t } = useTranslation();
   const day = useDay();
-  if (!product.trial) return null;
-  const end = trialEnd(product.trial);
-  const remind = trialDays(product.trial) > REMIND_BEFORE;
   return (
     <ul data-plus-steps className="mt-3 space-y-0.5 px-1 [@media(max-height:830px)]:mt-2">
       {remind && <li className="flex items-center [@media(max-height:700px)]:hidden gap-2.5 text-ms-main leading-snug"><Bell className="h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} /><span className="min-w-0"><b className="font-bold">{day(daysBefore(end, REMIND_BEFORE))}</b><span className="font-semibold text-muted-foreground"> · {t("plus.stepRemind")}</span></span></li>}
-      <li className="flex items-center gap-2.5 text-ms-main leading-snug"><CreditCard className="h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} /><span className="min-w-0"><b className="font-bold">{day(end)}</b><span className="font-semibold text-muted-foreground"> · {t("plus.stepPay", { price: product.price })}</span></span></li>
+      <li className="flex items-center gap-2.5 text-ms-main leading-snug"><CreditCard className="h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} /><span className="min-w-0"><b className="font-bold">{day(end)}</b><span className="font-semibold text-muted-foreground"> · {t("plus.stepPay", { price })}</span></span></li>
     </ul>
   );
 };
 
+const Docs = ({ children }: { children?: ReactNode }) => {
+  const { t } = useTranslation();
+  return (
+    <p className="flex items-center justify-center gap-5 pb-2 [@media(max-height:700px)]:pb-0.5 text-ms-small font-semibold text-muted-foreground">
+      <button type="button" onClick={() => openDoc("TERMS")} className="min-h-9">{t("plus.terms")}</button>
+      <button type="button" onClick={() => openDoc("PRIVACY_POLICY")} className="min-h-9">{t("plus.privacy")}</button>
+      {children}
+    </p>
+  );
+};
+
 /** The whole-screen frame of every view: what it says scrolls, its buttons stay in view. */
-const Screen = ({ label, name, children, foot }: { label: string; name: string; children: ReactNode; foot: ReactNode }) => (
+const Screen = ({ label, name, children, foot, onX }: { label: string; name: string; children: ReactNode; foot: ReactNode; /** a cross in the corner, where no button below closes the screen */ onX?: () => void }) => {
+  const { t } = useTranslation();
+  return (
   // "Everything is open" takes the offer's place at once: a fade would show the screen under both
   <div data-plus={name} role="dialog" aria-modal="true" aria-label={label} className={cn("bleed-x fixed inset-0 z-[96] flex flex-col bg-background", name !== "open" && "animate-fade-in")}>
-    <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col pt-safe">
+    <div className="relative mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col pt-safe">
+      {onX && <div className="relative z-10 h-0"><button type="button" data-plus-x aria-label={t("common.close")} onClick={() => { haptics.tap(); onX(); }} className="absolute right-3 top-1.5 grid h-11 w-11 place-items-center rounded-full text-foreground"><X className="h-6 w-6" strokeWidth={2.2} /></button></div>}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-3 pt-4 [@media(max-height:880px)]:pb-1 [@media(max-height:880px)]:pt-1.5"><div className="my-auto">{children}</div></div>
       <div className="shrink-0 px-5 pb-safe pt-2">{foot}</div>
     </div>
   </div>
-);
+  );
+};
+
+/** The year and the month side by side; under each price one short word: how much less, "Your plan", or when it begins. */
+const Plans = ({ list, plan, onPick, busy, under }: { list: PlusProduct[]; plan: PlusPlan; onPick: (p: PlusPlan) => void; busy?: boolean; under?: (p: PlusPlan) => string | undefined }) => {
+  const { t } = useTranslation();
+  const month = list.find((x) => x.plan === "month"), year = list.find((x) => x.plan === "year");
+  // never rounded up: 49.9% is said as 49%
+  const save = month && year ? Math.floor((1 - year.value / (month.value * 12)) * 100) : 0;
+  return (
+    <div role="radiogroup" aria-label={t("plus.name")} className="mt-3 grid grid-cols-2 gap-2.5 [@media(max-height:700px)]:mt-2">
+      {list.map((x) => {
+        const word = under?.(x.plan) ?? (x.plan === "year" && save > 0 ? t("plus.save", { n: save }) : undefined);
+        return (
+          <button key={x.plan} type="button" role="radio" aria-checked={plan === x.plan} data-plus-plan={x.plan} disabled={busy}
+            onClick={() => { haptics.tap(); onPick(x.plan); }}
+            className={cn("surface flex min-h-[82px] flex-col items-start justify-center rounded-[18px] px-3.5 py-2.5 text-left [@media(max-height:700px)]:py-1.5", plan === x.plan && "pick-on")}>
+            <span className="flex w-full items-center justify-between gap-1 text-ms-main font-bold leading-snug">{t(x.plan === "year" ? "plus.year" : "plus.month")}
+              {plan === x.plan && <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[hsl(var(--coin-teal))] text-white"><Check className="h-3.5 w-3.5" strokeWidth={3.2} /></span>}
+            </span>
+            <span className="text-ms-title font-bold leading-tight tabular-nums">{x.price}</span>
+            {word && <span className="text-ms-small font-bold text-[hsl(var(--coin-teal))]">{word}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+const usePer = () => { const { t } = useTranslation(); return (plan: PlusPlan, price: string) => t(plan === "year" ? "plus.perYear" : "plus.perMonth", { price }); };
 
 const Offer = ({ from, line, onClose, onOpened }: { from: PlusFrom; line?: string; onClose: () => void; onOpened: () => void }) => {
   const { t } = useTranslation();
@@ -136,9 +179,6 @@ const Offer = ({ from, line, onClose, onOpened }: { from: PlusFrom; line?: strin
   const [note, setNote] = useState<string | null>(null);
   const [, again] = useState(0);
   const p = list.find((x) => x.plan === plan) ?? list[0];
-  const month = list.find((x) => x.plan === "month"), year = list.find((x) => x.plan === "year");
-  // never rounded up: 49.9% is said as 49%
-  const save = month && year ? Math.floor((1 - year.value / (month.value * 12)) * 100) : 0;
   useEffect(() => { track("plus_shown", { from, trial: !!plusProducts().some((x) => x.trial) }); }, [from]);
   // no internet when the screen opened: asked again
   useEffect(() => { if (!plusProducts().length) void refreshPlus().then(() => again((n) => n + 1)); }, []);
@@ -162,7 +202,7 @@ const Offer = ({ from, line, onClose, onOpened }: { from: PlusFrom; line?: strin
   const close = () => { haptics.tap(); track("plus_choice", { action: "close", from }); onClose(); };
   const ended = from === "ended";
   const tr = p?.trial ?? null;
-  const per = (x: PlusProduct) => t(x.plan === "year" ? "plus.perYear" : "plus.perMonth", { price: x.price });
+  const perOf = usePer(), per = (x: PlusProduct) => perOf(x.plan, x.price);
   // Apple's rule for a subscription screen: how long it is free and what is paid after it, the price no smaller than the free time
   const title = ended ? t("plus.endedTitle") : !tr ? t("plus.name") : tr.n === 1 ? t(`plus.title.${tr.unit}`, { price: per(p!) }) : t("plus.titleN", { len: t(`plus.len.${tr.unit}`, { count: tr.n }), price: per(p!) });
   return (
@@ -176,11 +216,7 @@ const Offer = ({ from, line, onClose, onOpened }: { from: PlusFrom; line?: strin
           {tr ? t("plus.then", { price: per(p) }) : t("plus.thenNoTrial", { price: per(p) })}
         </p>}
         <button type="button" data-plus-close onClick={close} disabled={busy} className="mt-1 h-11 w-full text-ms-main font-bold text-foreground">{t("plus.without")}</button>
-        <p className="flex items-center justify-center gap-5 pb-2 [@media(max-height:700px)]:pb-0.5 text-ms-small font-semibold text-muted-foreground">
-          <button type="button" onClick={() => openDoc("TERMS")} className="min-h-9">{t("plus.terms")}</button>
-          <button type="button" onClick={() => openDoc("PRIVACY_POLICY")} className="min-h-9">{t("plus.privacy")}</button>
-          <button type="button" data-plus-restore onClick={() => void restore()} disabled={busy} className="min-h-9">{t("plus.restore")}</button>
-        </p>
+        <Docs><button type="button" data-plus-restore onClick={() => void restore()} disabled={busy} className="min-h-9">{t("plus.restore")}</button></Docs>
       </>}>
       <Hero malu={maluWave} size="small" />
       {/* Apple: the subscription's own name stands on the screen that sells it */}
@@ -189,22 +225,77 @@ const Offer = ({ from, line, onClose, onOpened }: { from: PlusFrom; line?: strin
       {ended && <p className="mt-2 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("plus.endedLine")}</p>}
       {line && !ended && <p data-plus-why className="mt-1.5 text-center text-ms-main font-semibold leading-snug text-muted-foreground [text-wrap:balance]">{line}</p>}
       <Compare first={from} />
-      {p && !ended && !line && <Steps product={p} />}
-      {list.length > 0 && (
-        <div role="radiogroup" aria-label={t("plus.name")} className="mt-3 grid grid-cols-2 gap-2.5 [@media(max-height:700px)]:mt-2">
-          {list.map((x) => (
-            <button key={x.plan} type="button" role="radio" aria-checked={plan === x.plan} data-plus-plan={x.plan} disabled={busy}
-              onClick={() => { haptics.tap(); setPlan(x.plan); }}
-              className={cn("surface flex min-h-[82px] flex-col items-start justify-center rounded-[18px] px-3.5 py-2.5 text-left [@media(max-height:700px)]:py-1.5", plan === x.plan && "pick-on")}>
-              <span className="flex w-full items-center justify-between gap-1 text-ms-main font-bold leading-snug">{t(x.plan === "year" ? "plus.year" : "plus.month")}
-                {plan === x.plan && <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[hsl(var(--coin-teal))] text-white"><Check className="h-3.5 w-3.5" strokeWidth={3.2} /></span>}
-              </span>
-              <span className="text-ms-title font-bold leading-tight tabular-nums">{x.price}</span>
-              {x.plan === "year" && save > 0 && <span className="text-ms-small font-bold text-[hsl(var(--coin-teal))]">{t("plus.save", { n: save })}</span>}
-            </button>
-          ))}
+      {p?.trial && !ended && !line && <Steps end={trialEnd(p.trial)} price={p.price} remind={trialDays(p.trial) > REMIND_BEFORE} />}
+      {list.length > 0 && <Plans list={list} plan={plan} onPick={setPlan} busy={busy} />}
+    </Screen>
+  );
+};
+
+/** What a subscriber has. Another plan is bought here, in Apple's sheet; it takes over when the time already open ends. */
+const Mine = ({ onClose }: { onClose: () => void }) => {
+  const { t } = useTranslation();
+  const day = useDay(), per = usePer();
+  const [, again] = useState(0);
+  const s = plusState(), list = plusProducts();
+  // just switched, and the App Store hasn't said it back yet
+  const [asked, setAsked] = useState<PlusPlan | null>(null);
+  const off = s?.renews === false;
+  const next = off ? undefined : s?.next ?? (asked && asked !== s?.plan ? asked : undefined);
+  const coming = next ?? s?.plan ?? "year";
+  const [plan, setPlan] = useState<PlusPlan>(coming);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [reminds, setReminds] = useState(false);
+  useEffect(() => { setPlan(coming); }, [coming]);
+  useEffect(() => {
+    void plusReminderOn().then(setReminds);
+    void refreshPlus().then(() => again((n) => n + 1)); // it may have been changed in the phone's own Settings
+    const on = () => { if (plusAccess() !== "plus") onClose(); else again((n) => n + 1); };
+    window.addEventListener(PLUS_EVENT, on);
+    return () => window.removeEventListener(PLUS_EVENT, on);
+  }, [onClose]);
+  if (!s) return null;
+  const until = s.until ?? Date.now(), date = day(until);
+  const price = (p: PlusPlan) => list.find((x) => x.plan === p)?.price ?? (p === coming ? s.price : undefined);
+  const other = plan !== coming && !!price(plan);
+  const manage = async (action: string) => { haptics.tap(); track("plus_choice", { action, plan: s.plan ?? "", from: "mine" }); setNote(null); setAsked(null); await managePlus(); again((n) => n + 1); };
+  const change = async () => {
+    if (busy) return;
+    // back to the plan that is still running: it is already theirs, so there is nothing to buy; the choice is in Apple's window
+    if (plan === s.plan) { void manage("back"); return; }
+    haptics.tap(); setBusy(true); setNote(null);
+    track("plus_choice", { action: "switch", plan, from: "mine" });
+    const r = await buyPlus(plan);
+    setBusy(false);
+    if (r === "done") { haptics.success(); setAsked(plan); }
+    if (r === "pending") setNote(t("plus.pending"));
+    if (r === "failed") setNote(t("plus.failed"));
+  };
+  const title = off ? t("plus.mineUntil", { date }) : s.trial ? t("plus.mineTrial", { date }) : t("plus.mineRenews", { date });
+  const pay = price(coming);
+  const remindDay = daysBefore(new Date(until), REMIND_BEFORE).getTime();
+  return (
+    <Screen name="mine" label={t("plus.name")} onX={onClose}
+      foot={<>
+        {note && <p data-plus-note role="status" className="pb-2 text-center text-ms-main font-bold leading-snug">{note}</p>}
+        {/* its place is kept, so that nothing jumps when another plan is picked */}
+        <div className="min-h-[90px] [@media(max-height:600px)]:min-h-0">
+        {other ? <>
+          <button type="button" data-plus-switch disabled={busy} onClick={() => void change()} className="raised-btn w-full justify-center">{busy ? t("plus.busy") : t(plan === "year" ? "plus.toYear" : "plus.toMonth")}</button>
+          <p data-plus-terms className="mt-2.5 text-center text-ms-small font-semibold leading-snug text-muted-foreground">{t("plus.toPrice", { price: per(plan, price(plan)!), date })}</p>
+        </> : off && <button type="button" data-plus-keep onClick={() => void manage("keep")} className="raised-btn w-full justify-center">{t("plus.keep")}</button>}
         </div>
-      )}
+        {!off && <button type="button" data-plus-cancel onClick={() => void manage("manage")} disabled={busy} className="mt-1 h-11 w-full text-ms-main font-bold text-foreground">{t("plus.cancelSub")}</button>}
+        <Docs />
+      </>}>
+      <Hero malu={maluHeart} size="mine" />
+      <p data-plus-name className="mt-1 text-center text-ms-small font-extrabold leading-tight text-[hsl(var(--coin-teal))] [@media(max-height:700px)]:mt-0 [@media(max-height:600px)]:pt-7">{t("plus.name")}</p>
+      <h1 className="mt-1 text-center text-ms-title font-bold leading-tight tracking-tight [text-wrap:balance] [@media(max-height:700px)]:mt-0 [@media(max-height:700px)]:text-ms-lead">{title}</h1>
+      {off ? <p data-plus-after className="mt-1.5 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{t("plus.mineAfter")}</p>
+        : !s.trial && pay && <p data-plus-after className="mt-1.5 text-center text-ms-main font-semibold leading-snug text-muted-foreground">{per(coming, pay)}</p>}
+      <Compare />
+      {!off && s.trial && pay && <Steps end={new Date(until)} price={pay} remind={reminds && remindDay > Date.now()} />}
+      {list.length > 0 && <Plans list={list} plan={plan} onPick={(p) => { setNote(null); setPlan(p); }} busy={busy} under={(p) => (p === s.plan ? t("plus.minePlan") : p === next ? t("plus.mineFrom", { date }) : undefined)} />}
     </Screen>
   );
 };
@@ -262,7 +353,7 @@ const Soon = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation();
   const day = useDay();
   const s = plusState();
-  const price = s?.price ? t(s.plan === "month" ? "plus.perMonth" : "plus.perYear", { price: s.price }) : null;
+  const price = s?.price ? t((s.next ?? s.plan) === "month" ? "plus.perMonth" : "plus.perYear", { price: s.price }) : null;
   const title = t("plus.soonTitle", { date: day(s?.until ?? Date.now()) });
   return (
     <div className="bleed-x fixed inset-0 z-[96] flex items-end bg-[rgba(14,24,60,.32)] animate-fade-in" onClick={onClose}>
@@ -316,8 +407,10 @@ export const PlusHost = () => {
     };
     const gift = () => setView({ kind: "gift" });
     window.addEventListener("memap-plus", ask);
+    const mine = () => { if (plusAccess() === "plus") setView({ kind: "mine" }); };
     window.addEventListener("memap-plus-gift", gift);
-    return () => { window.removeEventListener("memap-plus", ask); window.removeEventListener("memap-plus-gift", gift); };
+    window.addEventListener("memap-plus-mine", mine);
+    return () => { window.removeEventListener("memap-plus-mine", mine); window.removeEventListener("memap-plus", ask); window.removeEventListener("memap-plus-gift", gift); };
   }, []);
 
   // what comes by itself waits for a clear, calm screen (never over onboarding, a sheet or another moment)
@@ -361,6 +454,7 @@ export const PlusHost = () => {
     <div className="pointer-events-auto" onPointerDown={(e) => e.stopPropagation()}>
       {view.kind === "offer" ? <Offer from={view.from} line={view.line} onClose={close} onOpened={() => { settle(view); setView({ kind: "open" }); }} />
         : view.kind === "open" ? <Opened onClose={close} />
+        : view.kind === "mine" ? <Mine onClose={close} />
         : view.kind === "gift" ? <GiftView onClose={close} />
         : <Soon onClose={close} />}
     </div>,

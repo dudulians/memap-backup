@@ -491,7 +491,7 @@ export const plusPlan = (): Push[] => {
   if (!s?.active || !s.trial || s.renews === false || !s.until) return [];
   const at = new Date(s.until); at.setDate(at.getDate() - REMIND_BEFORE); at.setHours(12, 0, 0, 0);
   if (at.getTime() <= Date.now()) return [];
-  const price = s.price ? i18n.t(s.plan === "month" ? "plus.perMonth" : "plus.perYear", { price: s.price }) : "";
+  const price = s.price ? i18n.t((s.next ?? s.plan) === "month" ? "plus.perMonth" : "plus.perYear", { price: s.price }) : "";
   const date = formatDate(new Date(s.until), i18n.language, { day: "numeric", month: "long" });
   return [{ id: TRY_ID_OFFSET + 1, title: i18n.t("plus.pushTitle", { count: REMIND_BEFORE }), body: price ? i18n.t("plus.pushBody", { date, price }) : i18n.t("plus.pushBodyNoPrice", { date }),
     schedule: { at, allowWhileIdle: true }, extra: { kind: "plus" } }];

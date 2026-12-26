@@ -914,6 +914,8 @@ public class MeMapPlusPlugin: CAPPlugin, CAPBridgedPlugin {
                     for status in statuses {
                         if case .verified(let info) = status.renewalInfo {
                             result["renews"] = info.willAutoRenew
+                            // another plan picked in the app or in Apple's window: it takes over when this time ends
+                            if let next = info.autoRenewPreference { result["next"] = next }
                         }
                     }
                 }

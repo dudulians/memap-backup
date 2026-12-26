@@ -53,6 +53,8 @@ interface NativeStatus {
   /** ms */
   until?: number;
   renews?: boolean;
+  /** the product it goes on with after "until", when another plan was picked */
+  next?: string;
   /** the App Store country, three letters */
   country?: string;
   /** the build this Apple account downloaded first; only from the real App Store */
@@ -80,7 +82,9 @@ export interface PlusState {
   trial?: boolean;
   until?: number;
   renews?: boolean;
-  /** what it costs after the free time, as the App Store writes it */
+  /** the other plan, when it takes over after "until" */
+  next?: PlusPlan;
+  /** what is paid after "until", as the App Store writes it */
   price?: string;
   sandbox?: boolean;
 }
@@ -159,6 +163,8 @@ const web: PlusPlugin = {
     if (m?.buy === "fail") throw new Error("mock");
     if (!m || m.buy === "cancel") return { done: false, cancelled: true };
     if (m.buy === "pending") return { done: false, pending: true };
+    // the other plan takes over when the time already open ends, as in the App Store
+    if (m.status?.active) { set(PLUS_MOCK, JSON.stringify({ ...m, status: { ...m.status, renews: true, next: id } })); return { done: true }; }
     const p = (m.products ?? MOCK_PRODUCTS).find((x) => x.id === id);
     const until = new Date(); until.setMonth(until.getMonth() + 1);
     set(PLUS_MOCK, JSON.stringify({ ...m, status: { ...m.status, active: true, id, trial: !!p?.trialUnit, until: until.getTime(), renews: true } }));
@@ -208,12 +214,13 @@ export const refreshPlus = (): Promise<PlusState | null> => {
         }).filter((p): p is PlusProduct => !!p).sort((a, b) => (a.plan === b.plan ? 0 : a.plan === "year" ? -1 : 1));
       }
       const eu = !!s.country && EU.has(s.country);
+      const plan = planOf(s.id), next = s.renews !== false && planOf(s.next) !== plan ? planOf(s.next) : undefined;
       const now: PlusState = {
         // no answer about the products (no internet): as it was
         sold: eu ? false : list ? products.length > 0 : was?.sold ?? false,
         gift: hadBefore(s),
         active: !!s.active,
-        ...(s.active ? { plan: planOf(s.id), trial: !!s.trial, until: s.until, renews: s.renews !== false, price: products.find((p) => p.plan === planOf(s.id))?.price ?? was?.price } : {}),
+        ...(s.active ? { plan, trial: !!s.trial, until: s.until, renews: s.renews !== false, ...(next ? { next } : {}), price: products.find((p) => p.plan === (next ?? plan))?.price ?? was?.price } : {}),
         ...(s.sandbox ? { sandbox: true } : {}),
       };
       set(KEY, JSON.stringify(now));
@@ -289,6 +296,9 @@ export const askPlus = (from: PlusFrom, line?: string): Promise<boolean> => new 
   if (!isFree()) { resolve(true); return; }
   window.dispatchEvent(new CustomEvent("memap-plus", { detail: { from, line, done: () => resolve(!isFree()) } }));
 });
+
+/** A subscriber's own screen: what they have, both plans and the way to cancel. */
+export const showMyPlus = () => { window.dispatchEvent(new Event("memap-plus-mine")); };
 
 const OFFERED = "memap_plus_offered";
 /** The offer at the end of onboarding, once. Waits a moment for the App Store; with no answer it comes at the next
