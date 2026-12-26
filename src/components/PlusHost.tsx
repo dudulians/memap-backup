@@ -65,14 +65,16 @@ const FREE_HAS: Partial<Record<Part, number>> = { links: 1, try: 1, questions: F
 const Compare = ({ first, tight }: { first?: PlusFrom; /** smaller words on the smallest phones, where more stands under the table */ tight?: boolean }) => {
   const { t } = useTranslation();
   const list = [...PARTS].sort((a, b) => Number(b === first) - Number(a === first));
+  // each column has its own band, so that both read as columns: the free one paler (her note, Dec 26 2026)
+  const freeBand = "bg-[hsl(var(--coin-teal)/0.07)]", plusBand = "bg-[hsl(var(--coin-teal)/0.18)]";
   const cell = "py-[7px] text-center align-middle [@media(max-height:830px)]:py-[4px] [@media(max-height:700px)]:py-[1px]";
   return (
     <table data-plus-parts className="surface mt-3.5 w-full border-separate border-spacing-0 overflow-hidden rounded-[20px] [@media(max-height:830px)]:mt-2.5">
       <thead>
         <tr className="text-ms-small font-extrabold">
           <td />
-          <th scope="col" className="whitespace-nowrap pb-0.5 pt-2.5 text-muted-foreground [@media(max-height:830px)]:pt-1.5">{t("plus.colFree")}</th>
-          <th scope="col" className="bg-[hsl(var(--coin-teal)/0.12)] px-1 pb-0.5 pt-2.5 text-[hsl(var(--coin-teal))] [@media(max-height:830px)]:pt-1.5">{t("plus.tag")}</th>
+          <th scope="col" className={cn(freeBand, "whitespace-nowrap px-1.5 pb-0.5 pt-2.5 text-muted-foreground [@media(max-height:830px)]:pt-1.5")}>{t("plus.colFree")}</th>
+          <th scope="col" className={cn(plusBand, "px-1 pb-0.5 pt-2.5 text-[hsl(var(--coin-teal))] [@media(max-height:830px)]:pt-1.5")}>{t("plus.tag")}</th>
         </tr>
       </thead>
       <tbody>
@@ -81,13 +83,13 @@ const Compare = ({ first, tight }: { first?: PlusFrom; /** smaller words on the 
             <th scope="row" className={cn(cell, "pl-3 pr-0 !text-left font-bold")}>
               <span className="flex min-h-[26px] items-center gap-2 [@media(max-height:700px)]:min-h-6"><span aria-hidden="true" className="grid w-5 shrink-0 place-items-center">{partIcon(p)}</span>{t(`plus.row.${p}`)}</span>
             </th>
-            <td className={cn(cell, "w-[68px] tabular-nums text-muted-foreground")}>{FREE_HAS[p] ?? <span aria-label={t("plus.notIn")}>–</span>}</td>
-            <td className={cn(cell, "w-[56px] bg-[hsl(var(--coin-teal)/0.12)]")}>
+            <td className={cn(cell, freeBand, "w-[68px] tabular-nums text-muted-foreground")}>{FREE_HAS[p] ?? <span aria-label={t("plus.notIn")}>–</span>}</td>
+            <td className={cn(cell, plusBand, "w-[56px]")}>
               {FREE_HAS[p] ? t("plus.all") : <Check role="img" aria-label={t("plus.isIn")} className="mx-auto h-5 w-5 text-[hsl(var(--coin-teal))]" strokeWidth={3.4} />}
             </td>
           </tr>
         ))}
-        <tr aria-hidden="true"><td className="h-1.5 [@media(max-height:700px)]:h-1" /><td /><td className="bg-[hsl(var(--coin-teal)/0.12)]" /></tr>
+        <tr aria-hidden="true"><td className="h-1.5 [@media(max-height:700px)]:h-1" /><td className={freeBand} /><td className={plusBand} /></tr>
       </tbody>
     </table>
   );
