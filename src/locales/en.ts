@@ -2886,6 +2886,8 @@ const en = {
     rowTrial: "Free until {{date}}",
     rowUntil: "Until {{date}}",
     rowOn: "On",
+    rowManageOrCancel: "Manage or cancel",
+    rowManage: "Manage subscription",
     ownerAsNew: "Plus as a new person",
   },
   wrapped: {
