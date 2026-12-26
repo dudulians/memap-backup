@@ -65,8 +65,8 @@ enum MeMapMeta {
 // its own and never suggests changing the age. In a few places (Brazil) Apple may show its own question first.
 // WHAT IT CHANGES: under 18, or no answer yet where a law applies, nothing is sent to Mixpanel, Sentry or Meta
 // (src/lib/ageSignal.ts holds the first two). The app itself is the same for everyone.
-// WHAT IS KEPT: one word on this phone, "yes" or "no" (may the app send statistics). The age group is never kept, never
-// handed to JavaScript, never sent anywhere.
+// WHAT IS KEPT: one word on this phone, may the app send statistics: "yes" (no such law here), "asked" (there is one, and
+// Apple's answer allows it) or "no". The age group is never kept, never handed to JavaScript, never sent anywhere.
 // OLDER iPHONES: before iOS 26.2 there is nothing to ask, the answer is "yes" at once and the app starts as it always did.
 @MainActor
 enum MeMapAge {
@@ -76,8 +76,11 @@ enum MeMapAge {
     /// What is known before Apple has answered this time: "yes", "no" or "wait" (never answered yet).
     static var known: String {
         guard #available(iOS 26.2, *) else { return "yes" }
-        return UserDefaults.standard.string(forKey: key) ?? "wait"
+        guard let last = saved else { return "wait" }
+        return last == "no" ? "no" : "yes"
     }
+
+    private static var saved: String? { UserDefaults.standard.string(forKey: key) }
 
     /// May the app send statistics, crash reports and the opening to Meta? Asks Apple once per start, never throws.
     static func maySend() async -> Bool {
@@ -90,23 +93,25 @@ enum MeMapAge {
 
     @available(iOS 26.2, *)
     private static func ask() async -> Bool {
-        let before = known
+        let before = saved
         guard let applies = await lawApplies() else {
             // Apple could not say whether a law applies: as last time, and asked again at the next start
             return before != "no"
         }
         // no law here: as always, except for someone Apple has already called under 18 (that stays known after a move)
-        guard applies else { return before == "no" ? false : keep(true) }
-        guard let adult = await isAdult() else {
-            // a law applies and there is no answer: only someone already known to be an adult goes on as before
-            return before == "yes"
+        guard applies else {
+            if before == "no" { return false }
+            UserDefaults.standard.set("yes", forKey: key)
+            return true
         }
-        return keep(adult)
-    }
-
-    private static func keep(_ maySend: Bool) -> Bool {
-        UserDefaults.standard.set(maySend ? "yes" : "no", forKey: key)
-        return maySend
+        guard let adult = await isAdult() else {
+            // a law applies and there is no answer: only someone Apple has answered for before goes on as last time.
+            // For anyone else nothing is sent, and the next start waits for the answer first.
+            if before == "yes" { UserDefaults.standard.removeObject(forKey: key) }
+            return before == "asked"
+        }
+        UserDefaults.standard.set(adult ? "asked" : "no", forKey: key)
+        return adult
     }
 
     @available(iOS 26.2, *)
