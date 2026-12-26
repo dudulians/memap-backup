@@ -3248,7 +3248,6 @@ const ru: Translation = {
     rowTrial: "Бесплатно до {{date}}",
     rowUntil: "До {{date}}",
     rowOn: "Открыт",
-    rowManageOrCancel: "Управлять или отменить",
     rowManage: "Управлять подпиской",
     ownerAsNew: "Plus глазами нового человека",
   },

@@ -882,24 +882,30 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour, onAddQues
                   const until = plus?.until ? formatDate(new Date(plus.until), currentLang, { day: "numeric", month: "long" }) : "";
                   const plusValue = access === "gift" ? t("plus.rowGift") : access === "free" ? t(plusProducts().some((x) => x.trial) ? "plus.rowTry" : "plus.rowSee")
                     : plus?.renews === false ? t("plus.rowUntil", { date: until }) : plus?.trial ? t("plus.rowTrial", { date: until }) : t("plus.rowOn");
-                  const plusRow = plus && (plus.sold || plus.active) && access !== "open" ? (
-                    <button type="button" data-plus-row={access} className={cn(row, access === "plus" && "py-3", "active:bg-muted/60 transition-colors")}
+                  // a subscriber: what they have, and the usual "Manage subscription" under it (Apple's own window: only Apple can change or cancel it)
+                  const plusRow = !plus || !(plus.sold || plus.active) || access === "open" ? null : access === "plus" ? (
+                    <>
+                      <div data-plus-row={access} className={row}>
+                        <span className="flex-1 text-ms-main font-medium">{t("plus.name")}</span>
+                        <span className="max-w-[64%] text-right text-ms-main font-semibold leading-snug text-[hsl(var(--coin-teal))]">{plusValue}</span>
+                      </div>
+                      <button type="button" data-plus-manage className={cn(row, "active:bg-muted/60 transition-colors")} onClick={() => { haptics.tap(); void managePlus(); }}>
+                        <span className="flex-1 text-ms-main font-medium">{t("plus.rowManage")}</span>
+                        <ChevronRight className="h-5 w-5 text-muted-foreground/60 flex-shrink-0" />
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" data-plus-row={access} className={cn(row, "active:bg-muted/60 transition-colors")}
                       onClick={() => {
                         haptics.tap();
-                        if (access === "plus") { void managePlus(); return; }
                         onClose();
                         window.setTimeout(() => { if (access === "gift") window.dispatchEvent(new Event("memap-plus-gift")); else void askPlus("settings"); }, 320);
                       }}>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                          <span className="text-ms-main font-medium">{t("plus.name")}</span>
-                          <span className={cn("text-ms-main font-semibold leading-snug text-[hsl(var(--coin-teal))]", access !== "plus" && "max-w-[60%] text-right")}>{plusValue}</span>
-                        </span>
-                        {access === "plus" && <span data-plus-manage className="mt-1 block text-ms-small font-semibold leading-snug text-muted-foreground">{t(plus.renews === false ? "plus.rowManage" : "plus.rowManageOrCancel")}</span>}
-                      </span>
+                      <span className="flex-1 text-ms-main font-medium">{t("plus.name")}</span>
+                      <span className="max-w-[60%] text-right text-ms-main font-semibold leading-snug text-[hsl(var(--coin-teal))]">{plusValue}</span>
                       <ChevronRight className="h-5 w-5 text-muted-foreground/60 flex-shrink-0" />
                     </button>
-                  ) : null;
+                  );
                   return (
                     <>
                       <div className="settings-card rounded-[22px] border border-foreground/[0.12] bg-foreground/[0.05] overflow-hidden divide-y divide-foreground/[0.08]">
