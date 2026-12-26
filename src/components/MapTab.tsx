@@ -17,9 +17,8 @@ import { growSeen } from "@/lib/growMoment";
 import { whenClear } from "@/lib/spotlight";
 import { grewToday } from "@/lib/globeArt";
 import { buildInnerLinks, buildIslands, buildRoutes, IslandId, islandName, isOwnIsland, linkCardCount, linkWorthShowing, LINKS_TOP, mapPic, type Route } from "@/lib/islands";
-import { wrapPeriods, wrapYear } from "@/lib/wrapped";
-import { wrapName } from "@/lib/wrapName";
 import planetDay from "@/assets/globe/planet-day.webp";
+import { PdfCard, PicCard, WrapCard, useWraps } from "./WrapCard";
 import { computeCorrelations } from "@/lib/correlations";
 import { currentExperiment, experimentOver, runningExperiments, type Experiment } from "@/lib/experiments";
 import { getDoorState } from "@/lib/doors";
@@ -30,7 +29,6 @@ import { getNotes } from "@/lib/notes";
 import { ITEMS, gardenTrees, growthOf, islandDays, owned, placeTreasures, syncTreasures, worldFacts, type ItemId } from "@/lib/growth";
 import { ExperimentSheet } from "./ExperimentSheet";
 import { WhatHelps, type TryAction } from "./ActionPoints";
-import { PlusTag, useFree } from "./PlusHost";
 import { avatarDeclined, avatarUrl, getAvatar } from "@/lib/avatar";
 import { islandOf } from "@/lib/islands";
 import { haptics } from "@/lib/haptics";
@@ -268,7 +266,6 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
   // every link worth showing, not only the ones drawn between islands
   // as many as the Links list has cards (Nov 14 2026: the tile said 9 beside 5 cards)
   const linkCount = useMemo(() => linkCardCount(trackers, entries), [trackers, entries]);
-  const free = useFree();
   // What helps opens its own sheet (Nov 8 2026: it opened a test's island, and an empty "Week summary"
   // when that island wasn't there)
   const [helpsOpen, setHelpsOpen] = useState(false);
@@ -346,7 +343,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
   const [shareOpen, setShareOpen] = useState(false);
   // "Your 2026" next to the report (Dec 25 2026): there once a question has two weeks of answers
   // and the newest month with enough answers; every other year and month is chosen inside
-  const wraps = useMemo(() => { if (!shareOpen) return []; const { years, months } = wrapPeriods(trackers, entries); return [wrapYear(years), months[0]].filter((p): p is string => !!p); }, [shareOpen, trackers, entries]);
+  const wraps = useWraps(trackers, entries);
   const shareGo = (name: string, detail?: unknown) => { haptics.tap(); setShareOpen(false); window.setTimeout(() => window.dispatchEvent(new CustomEvent(name, { detail })), 280); };
   const pickTest = () => {
     const first = mainIsland && islands.some((i) => i.id === mainIsland) ? mainIsland : islands.find((i) => i.trackerIds.length > 0)?.id;
@@ -522,24 +519,12 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
         </div>
         )}
       </FullPage>
-      <BottomSheet open={shareOpen} onOpenChange={(o) => { if (!o) setShareOpen(false); }} className="h-auto" ariaTitle={t("map.share")}>
+      <BottomSheet open={shareOpen} onOpenChange={(o) => { if (!o) setShareOpen(false); }} className="h-auto" ariaTitle={t("map.reports")}>
         <div data-share-sheet className="flex flex-col gap-2.5 px-4 pb-10">
-          <h2 className="pb-1 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("map.share")}</h2>
-          {wraps.map((p) => (
-            <button key={p} type="button" data-share={p.length === 4 ? "wrapped" : "wrapped-month"} onClick={() => shareGo("memap-wrapped", p)} className="relative flex min-h-[96px] w-full flex-col justify-center overflow-hidden rounded-[20px] bg-[linear-gradient(115deg,#17155A,#4A35B0_45%,#8A56CF_78%,#C99BEE)] px-4 py-3 text-left text-white active:scale-[0.99]">
-              <img src={planetDay} alt="" aria-hidden="true" className="pointer-events-none absolute -right-7 top-1/2 h-[136px] w-[136px] -translate-y-1/2 rounded-full object-cover shadow-[0_0_44px_8px_rgba(255,220,250,0.5),inset_-14px_-12px_30px_rgba(40,20,110,0.5)]" />
-              <span className="relative flex items-center gap-2.5 text-ms-title font-bold leading-tight">{t("wrapped.title", { year: wrapName(p) })}{free && <span data-year-plus className="rounded-full bg-white px-2.5 py-1 text-ms-small font-extrabold text-[#2B2470]">{t("plus.tag")}</span>}</span>
-              <span className="relative text-ms-small font-semibold">{t(p.length === 4 ? "wrapped.line" : "wrapped.lineMonth")}</span>
-            </button>
-          ))}
-          <button type="button" data-share="report" onClick={() => shareGo("memap-doctor-report")} className="surface flex min-h-[64px] w-full flex-col justify-center rounded-[20px] px-4 py-3 text-left active:scale-[0.99]">
-            <span className="flex w-full items-center justify-between gap-2 text-ms-main font-bold leading-snug">{t("map.shareReport")}{free && <PlusTag />}</span>
-            <span className="text-ms-small font-semibold text-muted-foreground">{t("map.shareReportLine")}</span>
-          </button>
-          <button type="button" data-share="picture" onClick={() => shareGo("memap-share-world", { from: "you" })} className="surface flex min-h-[64px] w-full flex-col justify-center rounded-[20px] px-4 py-3 text-left active:scale-[0.99]">
-            <span className="text-ms-main font-bold leading-snug">{t("map.sharePicture")}</span>
-            <span className="text-ms-small font-semibold text-muted-foreground">{t("map.sharePictureLine")}</span>
-          </button>
+          <h2 className="pb-1 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("map.reports")}</h2>
+          {wraps.map((d) => <WrapCard key={d.first.length} deck={d} onOpen={(p) => shareGo("memap-wrapped", p)} />)}
+          <PdfCard onClick={() => shareGo("memap-doctor-report")} />
+          <PicCard name="picture" pic={planetDay} ball title={t("map.sharePicture")} line={t("map.sharePictureLine")} onClick={() => shareGo("memap-share-world", { from: "you" })} />
         </div>
       </BottomSheet>
       <LinkSheet route={link} trackers={trackers} entries={entries} days={dayCount} onClose={() => setLink(null)}

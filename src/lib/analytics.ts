@@ -40,7 +40,7 @@ import { getUiMode } from "@/lib/uiMode";
 import { adProps, resolveAdSource, savedAdSource } from "@/lib/attribution";
 
 /** The version people run (keep with iOS MARKETING_VERSION). */
-export const APP_VERSION = "2.0.5";
+export const APP_VERSION = "2.1.0";
 
 /** Old user (answers from before 2.0) or a new install: decided once, on the first launch of 2.0,
  *  so their numbers never mix (her note, Nov 8 2026). */

@@ -8,9 +8,11 @@ import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, FileText, Minus } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import { askPlus } from "@/lib/plus";
+import { useFree } from "@/components/PlusHost";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { TimeArrows, WrapCard, openWrap, useWraps } from "@/components/WrapCard";
 import { cn } from "@/lib/utils";
 import { haptics } from "@/lib/haptics";
 import { track, useScreen } from "@/lib/analytics";
@@ -19,8 +21,9 @@ import { getNotes, type Note } from "@/lib/notes";
 import { getDoorState } from "@/lib/doors";
 import { islandName, type IslandId } from "@/lib/islands";
 import { localizeTrackerTitle } from "@/lib/trackerLocalize";
-import { REPORT_PX, drawReport, reportMainIds, reportQuestions, type Audience, type ReportKind } from "@/lib/doctorReport";
+import { REPORT_PX, drawReport, reportMainIds, reportMonths, reportQuestions, type Audience, type ReportKind } from "@/lib/doctorReport";
 import { jpegsToPdf } from "@/lib/pdfImages";
+import { formatDate } from "@/lib/dateFormat";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
 
 const AUDIENCES: Audience[] = ["doctor", "therapist", "coach", "me"];
@@ -29,9 +32,11 @@ const OFF_KEY = "memap_report_off";
 const readOff = (): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem(OFF_KEY) ?? "[]") as string[]); } catch { return new Set(); } };
 const saveOff = (s: Set<string>) => { try { localStorage.setItem(OFF_KEY, JSON.stringify([...s])); } catch { /* not kept */ } };
 
+const NONE: never[] = [];
 export const DoctorReport = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
+  const free = useFree();
   useScreen("report", open);
   const [data, setData] = useState<{ trackers: Tracker[]; entries: TrackerEntry[]; notes: Note[] } | null>(null);
   const [audience, setAudience] = useState<Audience>("doctor");
@@ -39,7 +44,10 @@ export const DoctorReport = () => {
   const [name, setName] = useState("");
   const [off, setOff] = useState<Set<string>>(new Set());
   const [openIsles, setOpenIsles] = useState<Set<IslandId>>(new Set());
-  const [days, setDays] = useState(28);
+  // the last 28 or 91 days, or one month ("2026-11")
+  const [period, setPeriod] = useState<28 | 91 | "month">(28);
+  const [pickedMonth, setPickedMonth] = useState<string | null>(null);
+  const [print, setPrint] = useState(false);
   const [withNotes, setWithNotes] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [pageCount, setPageCount] = useState(0);
@@ -56,6 +64,11 @@ export const DoctorReport = () => {
     return () => window.removeEventListener("memap-doctor-report", go);
   }, []);
 
+  const wraps = useWraps(data?.trackers ?? NONE, data?.entries ?? NONE);
+  const months = useMemo(() => (data ? reportMonths(data.trackers, data.entries) : []), [data]);
+  const month = pickedMonth && months.includes(pickedMonth) ? pickedMonth : months[0];
+  const days = period === "month" ? month ?? 28 : period;
+  const monthLabel = (m: string) => { const s = formatDate(new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 1), i18n.language?.startsWith("ru") ? "ru-RU" : "en-GB", { month: "long", year: "numeric" }).replace(" г.", ""); return s.charAt(0).toLocaleUpperCase() + s.slice(1); };
   // her questions with answers in the period, island by island, the reader's islands first
   const groups = useMemo(() => (data ? reportQuestions(data.trackers, data.entries, days, audience) : []), [data, days, audience]);
   const allIds = useMemo(() => groups.flatMap((g) => g.qs.map((x) => x.q.id)), [groups]);
@@ -64,7 +77,7 @@ export const DoctorReport = () => {
 
   const input = () => {
     const door = getDoorState();
-    return { ...data!, audience, kind, ids, mainIds, days, withNotes, name, daysLabel: t(door ? `path.daysLabel.${door.id}` : "path.daysLabel.any") };
+    return { ...data!, audience, kind, print, ids, mainIds, days, withNotes, name, daysLabel: t(door ? `path.daysLabel.${door.id}` : "path.daysLabel.any") };
   };
   // the first page, redrawn as she changes things
   useEffect(() => {
@@ -75,7 +88,7 @@ export const DoctorReport = () => {
       if (alive) { setPreview(pages[0] ?? null); setPageCount(pages.length); }
     }, 300);
     return () => { alive = false; window.clearTimeout(id); };
-  }, [data, open, audience, kind, ids, days, withNotes, name]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [data, open, audience, kind, print, ids, days, withNotes, name]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const make = async () => {
     if (!data || busy || ids.length === 0) return;
@@ -83,8 +96,8 @@ export const DoctorReport = () => {
     try {
       const pages = await drawReport(input());
       const pdf = jpegsToPdf(pages, REPORT_PX);
-      const file = `memap-report-${new Date().toISOString().slice(0, 10)}.pdf`;
-      track("doctor_report_made", { audience, kind, questions: ids.length, left_out: allIds.length - ids.length, days, notes: withNotes, named: !!name.trim(), pages: pages.length });
+      const file = `memap-report-${typeof days === "string" ? days : new Date().toISOString().slice(0, 10)}.pdf`;
+      track("doctor_report_made", { audience, kind, questions: ids.length, left_out: allIds.length - ids.length, days: period, print, notes: withNotes, named: !!name.trim(), pages: pages.length });
       if (Capacitor.isNativePlatform()) {
         let bin = ""; for (let i = 0; i < pdf.length; i += 0x8000) bin += String.fromCharCode(...pdf.subarray(i, i + 0x8000));
         const written = await Filesystem.writeFile({ path: file, data: btoa(bin), directory: Directory.Cache });
@@ -113,6 +126,8 @@ export const DoctorReport = () => {
       <div className="flex-1 overflow-y-auto px-5 pb-8">
         <h2 className="pr-10 text-ms-title font-bold leading-tight tracking-tight">{t("report.title")}</h2>
         <p className="mt-1 text-ms-main font-semibold text-muted-foreground">{t(audience === "me" ? "report.lineMe" : "report.line")}</p>
+        {/* the beautiful one, for herself and to repost; without Plus this sheet opens only from "Talk to someone": no offers there */}
+        {wraps.length > 0 && !free && <div data-report-wrap className="mt-4"><WrapCard deck={wraps[0]} onOpen={(p) => { haptics.tap(); setOpen(false); window.setTimeout(() => openWrap(p), 320); }} /></div>}
 
         {/* who it's for: the title, the islands first, the look */}
         <p className={head}>{t("report.who")}</p>
@@ -130,14 +145,28 @@ export const DoctorReport = () => {
         <p className={head}>{t("report.kindLabel")}</p>
         <div className="seg mt-2 w-full" role="group">
           {(["short", "full"] as const).map((k) => (
-            <button key={k} type="button" aria-pressed={kind === k} onClick={() => { haptics.tap(); setKind(k); }} className={cn("chip flex-1", kind === k && "is-on")}>{t(`report.kind.${k}`)}</button>
+            <button key={k} type="button" aria-pressed={kind === k} onClick={() => { haptics.tap(); setKind(k); }} className={cn("chip flex-1 whitespace-nowrap !px-1", kind === k && "is-on")}>{t(`report.kind.${k}`)}</button>
           ))}
         </div>
 
         <p className={head}>{t("report.period")}</p>
         <div className="seg mt-2 w-full" role="group">
-          {[28, 91].map((d) => (
-            <button key={d} type="button" aria-pressed={days === d} onClick={() => { haptics.tap(); setDays(d); }} className={cn("chip flex-1", days === d && "is-on")}>{t(d === 28 ? "report.weeks4" : "report.months3")}</button>
+          {([28, 91, "month"] as const).filter((d) => d !== "month" || month).map((d) => (
+            <button key={d} type="button" aria-pressed={period === d} onClick={() => { haptics.tap(); setPeriod(d); }} className={cn("chip flex-1 whitespace-nowrap !px-1", period === d && "is-on")}>{t(d === 28 ? "report.weeks4" : d === 91 ? "report.months3" : "report.oneMonth")}</button>
+          ))}
+        </div>
+        {period === "month" && month && (
+          <div data-report-month className="relative mt-1 flex h-12 items-center justify-between text-[hsl(var(--coin-teal))]">
+            <span className="pointer-events-none absolute inset-x-12 text-center text-ms-main font-bold text-foreground">{monthLabel(month)}</span>
+            <TimeArrows all={months} at={month} onPick={setPickedMonth} />
+          </div>
+        )}
+
+        {/* on paper the good days are rings, so black and white tells them apart */}
+        <p className={head}>{t("report.where")}</p>
+        <div className="seg mt-2 w-full" role="group">
+          {([false, true] as const).map((v) => (
+            <button key={String(v)} type="button" aria-pressed={print === v} data-print={v} onClick={() => { haptics.tap(); setPrint(v); }} className={cn("chip flex-1 whitespace-nowrap !px-1", print === v && "is-on")}>{t(v ? "report.onPaper" : "report.onScreen")}</button>
           ))}
         </div>
 

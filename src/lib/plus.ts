@@ -28,9 +28,9 @@ export type PlusPlan = "year" | "month";
 export const PLUS_IDS: Record<PlusPlan, string> = { year: "com.uliana.memap.plus.year", month: "com.uliana.memap.plus.month" };
 
 /** The number of the first build sold with Plus (build numbers are the build's time in seconds, codemagic.yaml): whoever
- *  downloaded an older one keeps everything free. SET IT TO THAT BUILD'S TIME RIGHT BEFORE THE RELEASE BUILD; until
- *  then it is Jan 15 2027. */
-export const PLUS_FIRST_BUILD = 1_800_000_000;
+ *  downloaded an older one keeps everything free. SET IT AGAIN TO THE DAY OF THE BUILD THAT GOES TO THE APP STORE. Now:
+ *  Dec 26 2026, the first TestFlight build with Plus (2.1.0). */
+export const PLUS_FIRST_BUILD = 1_798_243_200;
 
 const EU = new Set(["AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"]);
 

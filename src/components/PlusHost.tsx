@@ -292,6 +292,13 @@ const dueNow = (): View | "start" | null => {
   return null;
 };
 
+/** Seen = closed by the person, not merely drawn: an app shut a moment after the gift came shows it again next time. */
+const settle = (v: View | null) => {
+  if (v?.kind === "gift") put(GIFT_SEEN, "1");
+  if (v?.kind === "soon") put(SOON_SEEN, String(plusState()?.until));
+  if (v?.kind === "offer" && v.from === "ended") { try { localStorage.removeItem(PLUS_ENDED); } catch { /* shows again */ } }
+};
+
 export const PlusHost = () => {
   const [view, setView] = useState<View | null>(null);
   const done = useRef<(() => void) | null>(null);
@@ -322,9 +329,8 @@ export const PlusHost = () => {
         const v = dueNow();
         if (!v || shown.current) return;
         if (v === "start") { void offerPlusAtStart(); return; }
-        if (v.kind === "gift") { put(GIFT_SEEN, "1"); track("plus_gift_shown"); }
-        if (v.kind === "soon") { put(SOON_SEEN, String(plusState()?.until)); track("plus_soon", { action: "shown" }); }
-        if (v.kind === "offer") { try { localStorage.removeItem(PLUS_ENDED); } catch { /* shows again */ } }
+        if (v.kind === "gift") track("plus_gift_shown");
+        if (v.kind === "soon") track("plus_soon", { action: "shown" });
         setView(v);
       }, 1500);
     };
@@ -338,7 +344,7 @@ export const PlusHost = () => {
     return () => { off?.(); window.removeEventListener(PLUS_EVENT, changed); };
   }, []);
 
-  const close = useCallback(() => { setView(null); const d = done.current; done.current = null; d?.(); }, []);
+  const close = useCallback(() => { settle(view); setView(null); const d = done.current; done.current = null; d?.(); }, [view]);
   useEffect(() => {
     if (!view) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); close(); } };
@@ -351,7 +357,7 @@ export const PlusHost = () => {
   // tap outside itself, so this one stands beside the page, takes its own taps and keeps them (Dec 25 2026).
   return createPortal(
     <div className="pointer-events-auto" onPointerDown={(e) => e.stopPropagation()}>
-      {view.kind === "offer" ? <Offer from={view.from} line={view.line} onClose={close} onOpened={() => setView({ kind: "open" })} />
+      {view.kind === "offer" ? <Offer from={view.from} line={view.line} onClose={close} onOpened={() => { settle(view); setView({ kind: "open" }); }} />
         : view.kind === "open" ? <Opened onClose={close} />
         : view.kind === "gift" ? <GiftView onClose={close} />
         : <Soon onClose={close} />}

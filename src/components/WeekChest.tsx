@@ -22,6 +22,7 @@ import { art, artOf, islandEvenings, stageOf } from "@/lib/globeArt";
 import { getNotes } from "@/lib/notes";
 import { ITEMS, islandDays, itemProgress, lastWorld, nextMission, owned, placeTreasures, syncTreasures, worldFacts, type ItemId } from "@/lib/growth";
 import { ExperimentSheet } from "@/components/ExperimentSheet";
+import { PdfCard, WrapCard, openWrap, useWraps } from "@/components/WrapCard";
 import { avatarUrl, getAvatar } from "@/lib/avatar";
 import { getDoor, getDoorState } from "@/lib/doors";
 import { factLine } from "@/lib/echo";
@@ -103,6 +104,7 @@ export const WeekChest = ({
   const playful = usePlayful();
   // the free version: what grew, the mission and the rewards; the week in numbers is in Plus (her decision, Dec 25 2026)
   const free = useFree();
+  const wraps = useWraps(trackers, entries);
 
   const label = (s: ChestStat) => {
     if (s.door) {
@@ -414,11 +416,14 @@ export const WeekChest = ({
                   className="quiet-btn mt-3 min-h-12 w-full justify-center gap-2 text-ms-main">
                   <Share2 className="h-5 w-5" strokeWidth={2.4} /> {t("share.button")}
                 </button>
+                {/* the month and the year in lights, where she looked for them (her note, Dec 25 2026) */}
+                {wraps.length > 0 && !free && (
+                  <div data-chest-wraps className="mt-3 flex flex-col gap-2.5">
+                    {[...wraps].reverse().map((d) => <WrapCard key={d.first.length} deck={d} onOpen={(p) => { haptics.tap(); onClose(); window.setTimeout(() => openWrap(p), 320); }} />)}
+                  </div>
+                )}
                 {/* the PDF report of her days, to print or send (her note, Nov 14 2026: from the report on the steps) */}
-                {!free && <button type="button" data-chest-pdf onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-doctor-report")), 320); }}
-                  className="quiet-btn mt-2 min-h-12 w-full justify-center gap-2 text-ms-main">
-                  <FileBarChart2 className="h-5 w-5" strokeWidth={2.4} /> {t("path.chest.pdf")}
-                </button>}
+                {!free && <div data-chest-pdf className="mt-2.5"><PdfCard onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("memap-doctor-report")), 320); }} /></div>}
                 </>
               )}
             </div>

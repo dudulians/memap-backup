@@ -11,7 +11,7 @@
 // - calm motion: drag 1:1, a short glide, no spinning on its own.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CloudLightning, CloudSun, Link2, LocateFixed, MessageCircleQuestion, Minus, Plus, Sun, Share2, TreePalm } from "lucide-react";
+import { CloudLightning, CloudSun, FileBarChart2, Link2, LocateFixed, MessageCircleQuestion, Minus, Plus, Sun, TreePalm } from "lucide-react";
 import { Island, IslandId, Route, islandName, isNightMap, mapPic } from "@/lib/islands";
 import { haptics } from "@/lib/haptics";
 import { standAt, standsOn } from "@/lib/islandSpots";
@@ -254,10 +254,9 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
     const set = () => {
       const w = wrap.current, tiles = document.querySelector("[data-world-tiles]");
       if (!w || !tiles) return;
-      const r = tiles.getBoundingClientRect(), top = w.getBoundingClientRect().top;
-      w.style.setProperty("--globe-top", `${Math.max(0, r.top - top)}px`);
-      // the "roll it" line stands under the tiles, in two rows (Russian) or one
-      w.style.setProperty("--globe-hint", `${Math.max(0, r.bottom - top) + 12}px`);
+      const box = tiles.getBoundingClientRect(), top = w.getBoundingClientRect().top;
+      w.style.setProperty("--globe-top", `${Math.max(0, box.top - top)}px`);
+      w.style.setProperty("--tiles-end", `${box.bottom - top}px`); // the hint stays under them, two rows of tiles or one
     };
     set(); const id = window.setTimeout(set, 600);
     window.addEventListener("resize", set);
@@ -854,16 +853,16 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
           </div>
         ))}
       </div>
-      {hint && !decor && !quietHint && <div className="planet-hint" style={below ? { bottom: "auto", top: "var(--globe-hint, 12.4rem)" } : undefined}>{t("map.hint")}</div>}
+      {hint && !decor && !quietHint && <div className="planet-hint" style={below ? { bottom: "auto", top: "max(12.4rem, calc(var(--tiles-end, 0px) + 0.75rem))" } : undefined}>{t("map.hint")}</div>}
       {/* zoom in and out by hand too (pinch and the wheel still work), and under them the way back to where you are,
           as maps do it: one column, one width, centred, as pale as "New island" (her notes, Nov 15 2026) */}
       {!decor && (
         <div data-globe-controls className="absolute right-4 z-[5] flex flex-col items-center gap-3" style={{ bottom: "calc(7.5rem + env(safe-area-inset-bottom, 0px))" }}>
-          {/* Share: as pale as the rest of the column, over + and − (her pick B, Nov 15 2026) */}
+          {/* the reports: the sign of a report instead of Share (her notes, Dec 25-26 2026: no extra button, no word) */}
           {onShare && (
-            <button type="button" data-world-share onClick={() => { haptics.tap(); onShare(); }} aria-label={t("map.share")}
+            <button type="button" data-world-share onClick={() => { haptics.tap(); onShare(); }} aria-label={t("map.reports")}
               className="grid h-11 w-11 place-items-center rounded-full globe-btn">
-              <Share2 className="h-[18px] w-[18px] text-[hsl(var(--coin-teal))]" strokeWidth={2.6} />
+              <FileBarChart2 className="h-5 w-5 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />
             </button>
           )}
           <div className="flex w-11 flex-col overflow-hidden rounded-full globe-btn">
