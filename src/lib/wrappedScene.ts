@@ -73,7 +73,7 @@ const makePlanet = (src: string) => {
 };
 
 type Room = [top: number, bottom: number] | null;
-export interface Scene { size: () => void; go: (card: WrapCard) => void; still: (canvas: HTMLCanvasElement, w: number, h: number, scale: number, room: Room) => void; /** the free place on the last card, for a month's calendar */ room: (r: Room) => void; stop: () => void }
+export interface Scene { size: () => void; go: (card: WrapCard) => void; still: (canvas: HTMLCanvasElement, w: number, h: number, scale: number, room: Room) => void; /** the free place on the last card, for a month's calendar */ room: (r: Room) => void; /** where the words of the total card end: its calendar starts below them */ under: (y: number) => void; stop: () => void }
 
 export const createScene = (canvas: HTMLCanvasElement, wrap: Wrap, pics: SceneArt, words: SceneWords, calm: boolean): Scene => {
   const main = canvas.getContext("2d")!;
@@ -116,12 +116,13 @@ export const createScene = (canvas: HTMLCanvasElement, wrap: Wrap, pics: SceneAr
   };
   const wd = wrap.weekday?.w ?? 0;
   const wdPos = (w: number): [number, number] => (w === wd ? [W / 2, H * 0.55] : [W * (0.5 + ((w > wd ? w - 1 : w) - 2.5) * 0.155), H * 0.775]);
-  const cal = () => { const s = Math.min((W - 58) / 30, 17), step = Math.min(H * 0.028, s * 1.95); return { s, x0: W / 2 - 15 * s + 7, y0: H * 0.5, step }; };
+  let words1 = 0;
+  const cal = () => { const y0 = Math.max(H * 0.5, words1 + 26), s = Math.min((W - 58) / 30, 17), step = Math.min(H * 0.028, s * 1.95, (H * 0.84 - y0) / 11); return { s, x0: W / 2 - 15 * s + 7, y0, step }; };
   // a history of up to about three months: big weeks instead of a year that is mostly empty
   const noon = (iso: string) => new Date(`${iso}T12:00:00`).getTime() / 864e5;
   const first = N ? noon(days[0].date) - days[0].w : 0, weekOf = days.map((d) => Math.floor((Math.round(noon(d.date) - first)) / 7));
   const weeks = N ? weekOf[N - 1] + 1 : 1, short = weeks <= 14;
-  const wk = () => { const s = Math.min((W - 72) / 7, (H * 0.36) / weeks, 46); return { s, x0: W / 2 - 3 * s, y0: H * 0.5 }; };
+  const wk = () => { const s = Math.min((W - 72) / 7, (H * 0.36) / weeks, 46, (H * 0.88 - words1 - 34) / weeks); return { s, x0: W / 2 - 3 * s, y0: Math.max(H * 0.5, words1 + 34 + s * 0.5) }; };
   // a month keeps its calendar on the last card and on the picture to share, under the numbers, when there is place
   let room: Room = null;
   const endCal = () => {
@@ -221,7 +222,7 @@ export const createScene = (canvas: HTMLCanvasElement, wrap: Wrap, pics: SceneAr
     g.globalAlpha = a; g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
     if (c === "total" && short) {
       const { s, x0, y0 } = wk();
-      g.font = `700 14px ${FONT}`; words.weekdays.forEach((m, j) => g.fillText(m, x0 + j * s, y0 - s * 0.5 - 14));
+      g.font = `700 14px ${FONT}`; const tight = words.weekdays.some((m) => g.measureText(m).width > s - 5); words.weekdays.forEach((m, j) => g.fillText(tight ? m[0] : m, x0 + j * s, y0 - s * 0.5 - 14));
     }
     const q = c === "end" && endCal();
     if (q) { g.font = `700 14px ${FONT}`; const tight = words.weekdays.some((m) => g.measureText(m).width > q.s - 5); words.weekdays.forEach((m, j) => g.fillText(tight ? m[0] : m, q.x0 + j * q.s, q.y0 - q.s * 0.5 - 12)); }
@@ -292,6 +293,7 @@ export const createScene = (canvas: HTMLCanvasElement, wrap: Wrap, pics: SceneAr
     },
     // the last card as a picture to share
     room: (r) => { room = r; },
+    under: (y) => { words1 = y; },
     still: (c, w, h, scale, free) => {
       const keep = { g, W, H, room, now, ball, shown: { ...shown } }, t = performance.now() / 1000;
       const q = c.getContext("2d")!;

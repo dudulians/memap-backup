@@ -106,6 +106,8 @@ const Wrapped = ({ trackers, entries, notes, start, onClose }: Props) => {
     // under the numbers of the last card, above its buttons
     const place = () => {
       const rows = stage.current?.querySelector<HTMLElement>(".rows"), foot = stage.current?.querySelector<HTMLElement>(".wrapped-foot");
+      const said = stage.current?.querySelector<HTMLElement>(".wrapped-card[data-card=total] > :last-child");
+      scene.current?.under(said ? said.offsetTop + said.offsetHeight : 0);
       scene.current?.room(rows && foot ? [rows.offsetTop + rows.offsetHeight + 14, foot.offsetTop - 14] : null);
     };
     place();
@@ -154,20 +156,26 @@ const Wrapped = ({ trackers, entries, notes, start, onClose }: Props) => {
   // a question typed by hand has no short name: the question itself
   const topic = q.words?.yes || wordsIdOf(q) ? cap(answerPhrase(t, q, true)) : ownText(q);
 
+  // a year she answered only a part of never reads as a whole one (her note, Dec 26 2026): from when to when, and how many
+  // days are counted, on the first card, under the total, and on the picture that is shared without the other cards
+  const between = (look: string) => [wrap.days[0], wrap.days[wrap.days.length - 1]].map((d) => format(new Date(`${d.date}T12:00:00`), look, { locale })).join(" – ");
+  const counted = t("wrapped.counted", { count: wrap.days.length });
+  const base = year.length === 4 ? `${between(locale ? "d MMM" : "MMM d")} · ${counted}` : counted;
+
   const rows: [string, string][] = [[String(wrap.total), t("wrapped.daysWhat", { count: wrap.total, what: past(true) })]];
   if (wrap.month) rows.push([month, monthWhat]);
   if (wrap.streak) rows.push([String(wrap.streak.n), t("wrapped.rowWhat", { count: wrap.streak.n, what: past(wrap.streak.yes) })]);
   if (wrap.weekday) rows.push([weekday, t("wrapped.weekdayMost")]);
 
   const body: Record<WrapCard, React.ReactNode> = {
-    intro: <><Word title>{title}</Word><p className="s" data-fit={fit(topic)}>{topic}</p><p className="s low">{t("wrapped.answered")}<b>{t("wrapped.days", { count: wrap.days.length })}</b></p></>,
-    total: <><p className="num"><Count to={wrap.total} on={card === "total"} calm={calm} /></p><h2 data-fit={fit(past(true))}>{t("wrapped.daysWhat", { count: wrap.total, what: past(true) })}</h2></>,
+    intro: <><Word title>{title}</Word><p className="s" data-fit={fit(topic)}>{topic}</p><p className="s low">{between(locale ? "d MMMM" : "MMMM d")}<b>{counted}</b></p></>,
+    total: <><p className="num"><Count to={wrap.total} on={card === "total"} calm={calm} /></p><h2 data-fit={fit(past(true))}>{t("wrapped.daysWhat", { count: wrap.total, what: past(true) })}</h2><p className="s">{t("wrapped.outOf", { count: wrap.days.length })}</p></>,
     month: wrap.month && <><Word>{month}</Word><h2>{monthWhat}</h2><p className="s" data-fit={fit(past(true))}>{hits(wrap.month.n)}</p></>,
     streak: wrap.streak && <><p className="num"><Count to={wrap.streak.n} on={card === "streak"} calm={calm} /></p><h2 data-fit={fit(past(wrap.streak.yes))}>{t("wrapped.rowWhat", { count: wrap.streak.n, what: past(wrap.streak.yes) })}</h2></>,
     weekday: wrap.weekday && <><Word>{weekday}</Word><h2>{t("wrapped.weekdayMost")}</h2><p className="s" data-fit={fit(past(true))}>{hits(wrap.weekday.n)}</p></>,
     link: link && nums && <><Word>{t("wrapped.kOfN", nums)}</Word><h2 data-fit={linkHead(t, link, trackerLookup(trackers)).length > 95 ? "xs" : "sm"}>{linkHead(t, link, trackerLookup(trackers))}</h2></>,
     note: wrap.note && <><Word>{format(new Date(`${wrap.note.date}T12:00:00`), locale ? "d MMMM" : "MMMM d", { locale })}</Word><p className="s">{t("wrapped.noteThat")}</p><h2 data-fit={fit(wrap.note.text)}>{locale ? `«${wrap.note.text}»` : `“${wrap.note.text}”`}</h2></>,
-    end: <><div className="gap" /><Word title>{t("wrapped.mine", { year: name })}</Word><div className="rows">{rows.map(([a, b]) => <div key={a + b}><b>{a}</b><span data-fit={fit(b)}>{b}</span></div>)}</div></>,
+    end: <><div className="gap" /><Word title>{t("wrapped.mine", { year: name })}</Word><p className="s base">{base}</p><div className="rows">{rows.map(([a, b]) => <div key={a + b}><b>{a}</b><span data-fit={fit(b)}>{b}</span></div>)}</div></>,
   };
 
   const share = async () => {
@@ -184,14 +192,15 @@ const Wrapped = ({ trackers, entries, notes, start, onClose }: Props) => {
     const wrapLines = (s: string) => { const out = [""]; for (const w of s.split(" ")) { const next = `${out[out.length - 1]} ${w}`.trim(); if (g.measureText(next).width > 900 && out[out.length - 1]) out.push(w); else out[out.length - 1] = next; } return out; };
     let size = 44, lines: string[][] = [];
     for (; size >= 30; size -= 4) { g.font = `600 ${size}px ${F}`; lines = rows.map(([, b]) => wrapLines(b)); if (lines.every((l) => l.length <= 3)) break; }
-    const step = Math.round(size * 1.23), tall = lines.reduce((a, l) => a + 96 + l.length * step, 0), gap = Math.min(64, (1050 - tall) / rows.length);
+    const step = Math.round(size * 1.23), tall = lines.reduce((a, l) => a + 96 + l.length * step, 0), gap = Math.min(64, (980 - tall) / rows.length);
     const block = tall + gap * (rows.length - 1), px = 390 / 1080, oneMonth = year.length > 4;
     // a month: the numbers right under its name, then its calendar
-    let y = oneMonth ? 750 : 760 + (1020 - block) / 2;
+    let y = oneMonth ? 810 : 830 + (950 - block) / 2;
     scene.current?.still(c, 390, 693.3, 1080 / 390, oneMonth ? [(y + block + 40) * px, 1750 * px] : null);
     g.globalAlpha = 1; g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "alphabetic";
     const head = t("wrapped.mine", { year: name });
     g.font = `800 112px ${F}`; g.font = `800 ${Math.min(112, Math.floor((112 * 940) / g.measureText(head).width))}px ${F}`; g.fillText(head, 540, 690);
+    g.font = `700 46px ${F}`; g.font = `700 ${Math.min(46, Math.floor((46 * 960) / g.measureText(base).width))}px ${F}`; g.fillText(base, 540, 764);
     rows.forEach(([a], k) => {
       g.font = `800 92px ${F}`; g.fillText(a, 540, y + 78); y += 96;
       g.font = `600 ${size}px ${F}`; lines[k].forEach((l) => { y += step; g.fillText(l, 540, y - 6); });
