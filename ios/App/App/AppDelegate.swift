@@ -7,6 +7,7 @@ import CloudKit
 import AdServices
 import StoreKit
 import FacebookCore
+import DeclaredAgeRange
 
 // Meta (Facebook / Instagram) ads: the SDK tells Meta only that the app was installed and
 // opened, so Meta counts the installs its ads bring and finds people like them. Her
@@ -21,17 +22,142 @@ import FacebookCore
 // - SDK 18.0.3, pinned in codemagic.yaml: 18.1.0-19.0.1 ship an arm64e slice that can stop
 //   the app launching on iOS 17/18 after an App Store update (facebook-ios-sdk #3997).
 // Starts only when Info.plist holds a real client token, so a build without one sends nothing.
+// Starts only when MeMapAge (below) says it may: the SDK does nothing at all before start().
+@MainActor
 enum MeMapMeta {
+    private static var opening: NSObjectProtocol?
+
     static func start(_ application: UIApplication, _ launchOptions: [UIApplication.LaunchOptionsKey: Any]?) {
+        guard opening == nil else { return }
         guard let token = Bundle.main.object(forInfoDictionaryKey: "FacebookClientToken") as? String,
               token.count > 8, !token.hasPrefix("FILL") else { return }
         Settings.shared.isAdvertiserIDCollectionEnabled = false
         Settings.shared.isAutoLogAppEventsEnabled = false
         _ = ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
         // the install (once) and each opening
-        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+        opening = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
             AppEvents.shared.activateApp()
         }
+        // on a first start Apple's answer about the age can come when the app is already on the screen: that opening counts too
+        if application.applicationState == .active {
+            AppEvents.shared.activateApp()
+        }
+    }
+
+    /// Apple has just said this person is under 18: nothing more goes to Meta, what was waiting to go stays here.
+    static func stop() {
+        guard let observer = opening else { return }
+        NotificationCenter.default.removeObserver(observer)
+        opening = nil
+        AppEvents.shared.flushBehavior = .explicitOnly
+    }
+}
+
+// MARK: - Age signal
+//
+// Some places make every app ask the phone which age group its owner is in: California from Jan 1 2027 (Digital Age
+// Assurance Act, Civil Code 1798.500-1798.505, AB 1043 as amended by AB 1856), Texas since June 4 2026 (SB 2420) and
+// others Apple adds. Apple knows the age (the Apple Account, confirmed by a parent for a minor) and gives only a group.
+//
+// WHEN IT ASKS: only where Apple says a law applies to this person (isEligibleForAgeFeatures, or a required
+// "declaredAgeRangeRequired"). Everywhere else nothing is asked: California forbids asking where no law requires it
+// (1798.501(e)). Once on every cold start, so a birthday or a law that has just begun is noticed. MeMap shows nothing of
+// its own and never suggests changing the age. In a few places (Brazil) Apple may show its own question first.
+// WHAT IT CHANGES: under 18, or no answer yet where a law applies, nothing is sent to Mixpanel, Sentry or Meta
+// (src/lib/ageSignal.ts holds the first two). The app itself is the same for everyone.
+// WHAT IS KEPT: one word on this phone, "yes" or "no" (may the app send statistics). The age group is never kept, never
+// handed to JavaScript, never sent anywhere.
+// OLDER iPHONES: before iOS 26.2 there is nothing to ask, the answer is "yes" at once and the app starts as it always did.
+@MainActor
+enum MeMapAge {
+    private static let key = "memapMaySend"
+    private static var asking: Task<Bool, Never>?
+
+    /// What is known before Apple has answered this time: "yes", "no" or "wait" (never answered yet).
+    static var known: String {
+        guard #available(iOS 26.2, *) else { return "yes" }
+        return UserDefaults.standard.string(forKey: key) ?? "wait"
+    }
+
+    /// May the app send statistics, crash reports and the opening to Meta? Asks Apple once per start, never throws.
+    static func maySend() async -> Bool {
+        guard #available(iOS 26.2, *) else { return true }
+        if let running = asking { return await running.value }
+        let task = Task { await ask() }
+        asking = task
+        return await task.value
+    }
+
+    @available(iOS 26.2, *)
+    private static func ask() async -> Bool {
+        let before = known
+        guard let applies = await lawApplies() else {
+            // Apple could not say whether a law applies: as last time, and asked again at the next start
+            return before != "no"
+        }
+        // no law here: as always, except for someone Apple has already called under 18 (that stays known after a move)
+        guard applies else { return before == "no" ? false : keep(true) }
+        guard let adult = await isAdult() else {
+            // a law applies and there is no answer: only someone already known to be an adult goes on as before
+            return before == "yes"
+        }
+        return keep(adult)
+    }
+
+    private static func keep(_ maySend: Bool) -> Bool {
+        UserDefaults.standard.set(maySend ? "yes" : "no", forKey: key)
+        return maySend
+    }
+
+    @available(iOS 26.2, *)
+    private static func lawApplies() async -> Bool? {
+        do {
+            if try await AgeRangeService.shared.isEligibleForAgeFeatures { return true }
+            if #available(iOS 26.4, *) {
+                let required = try? await AgeRangeService.shared.requiredRegulatoryFeatures
+                return required?.contains(.declaredAgeRangeRequired) ?? false
+            }
+            return false
+        } catch {
+            print("[MeMapAge] eligibility failed: \(error)")
+            return nil
+        }
+    }
+
+    /// nil: no answer (declined, no internet, no Apple Account).
+    @available(iOS 26.2, *)
+    private static func isAdult() async -> Bool? {
+        guard let screen = await visibleScreen() else { return nil }
+        do {
+            // the four groups of the Californian law: under 13, 13-15, 16-17, 18 and over
+            let response = try await AgeRangeService.shared.requestAgeRange(ageGates: 13, 16, 18, in: screen)
+            switch response {
+            case .sharing(let range):
+                if range.lowerBound == nil && range.upperBound == nil { return nil }
+                return (range.lowerBound ?? 0) >= 18
+            case .declinedSharing:
+                return nil
+            @unknown default:
+                return nil
+            }
+        } catch {
+            print("[MeMapAge] age range failed: \(error)")
+            return nil
+        }
+    }
+
+    /// Apple's own window, where it shows one, needs a screen to stand on: up to ten seconds for the app to be in front.
+    private static func visibleScreen() async -> UIViewController? {
+        for _ in 0..<50 {
+            for scene in UIApplication.shared.connectedScenes where scene.activationState == .foregroundActive {
+                if let window = (scene as? UIWindowScene)?.windows.first(where: { $0.isKeyWindow }),
+                   let root = window.rootViewController {
+                    return root.presentedViewController ?? root
+                }
+            }
+            try? await Task.sleep(nanoseconds: 200_000_000)
+        }
+        return nil
     }
 }
 
@@ -53,6 +179,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+
+        // may Meta be told about this opening? (MeMapAge: at once on older iPhones, after Apple's answer on new ones)
+        Task { @MainActor in
+            if await MeMapAge.maySend() {
+                MeMapMeta.start(UIApplication.shared, nil)
+            } else {
+                MeMapMeta.stop()
+            }
+        }
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
@@ -70,7 +205,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        MeMapMeta.start(application, launchOptions)
+        // the first start on a new iPhone waits for Apple's answer about the age (SceneDelegate above)
+        if MeMapAge.known == "yes" {
+            MeMapMeta.start(application, launchOptions)
+        }
         return true
     }
 
@@ -885,6 +1023,37 @@ public class MeMapPlusPlugin: CAPPlugin, CAPBridgedPlugin {
                 await UIApplication.shared.open(url)
             }
             call.resolve()
+        }
+    }
+}
+
+// MARK: - Age signal plugin
+//
+// Tells JavaScript one thing: may it send statistics and crash reports (MeMapAge, at the top of this file). Never the age
+// group. Who listens: src/lib/ageSignal.ts.
+// Same pattern as CoreHapticsPlugin above (class in this file, name injected into packageClassList by codemagic.yaml).
+
+@objc(MeMapAgePlugin)
+public class MeMapAgePlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "MeMapAgePlugin"
+    public let jsName = "MeMapAge"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "known", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "answer", returnType: CAPPluginReturnPromise)
+    ]
+
+    /// At once: "yes", "no" or "wait".
+    @objc func known(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            call.resolve(["send": MeMapAge.known])
+        }
+    }
+
+    /// Apple's answer for this start. Never rejects.
+    @objc func answer(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            let send = await MeMapAge.maySend()
+            call.resolve(["send": send ? "yes" : "no"])
         }
     }
 }
