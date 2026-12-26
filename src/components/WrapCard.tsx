@@ -1,27 +1,56 @@
 // The cards of the Reports sheet: "Your 2026" and "Your December" in purple, the PDF and the picture of the world in the
 // app's own light; each with its picture (her note, Dec 25 2026). The same cards stand under the week report.
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { haptics } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
 import planetDay from "@/assets/globe/planet-day.webp";
 import reportPages from "@/assets/report-pages.webp";
 import { wrapPeriods, wrapYear, type WrapPeriod } from "@/lib/wrapped";
-import { wrapName } from "@/lib/wrapName";
+import { monthName, wrapName } from "@/lib/wrapName";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
 
-/** the year and the newest month there is enough to tell about */
-export const useWraps = (trackers: Tracker[], entries: TrackerEntry[]): WrapPeriod[] =>
-  useMemo(() => { const { years, months } = wrapPeriods(trackers, entries); return [wrapYear(years), months[0]].filter((p): p is string => !!p); }, [trackers, entries]);
+/** one card: every year (or every month) there is enough to tell about, the newest first, and the one it opens on */
+export interface WrapDeck { all: WrapPeriod[]; first: WrapPeriod }
+export const useWraps = (trackers: Tracker[], entries: TrackerEntry[]): WrapDeck[] =>
+  useMemo(() => {
+    const { years, months } = wrapPeriods(trackers, entries);
+    return [{ all: years, first: wrapYear(years) }, { all: months, first: months[0] }].filter((d): d is WrapDeck => !!d.first);
+  }, [trackers, entries]);
+
+/** ‹ › through a list with the newest first: back in time on the left; an end of the list has no arrow */
+export const TimeArrows = ({ all, at, onPick, className }: { all: string[]; at: string; onPick: (p: string) => void; className?: string }) => {
+  const { t } = useTranslation();
+  const i = all.indexOf(at);
+  if (all.length < 2) return null;
+  return (["earlier", "later"] as const).map((way) => {
+    const to = all[way === "earlier" ? i + 1 : i - 1], Icon = way === "earlier" ? ChevronLeft : ChevronRight;
+    return (
+      <button key={way} type="button" data-time={way} disabled={!to} aria-label={t(`map.${way}`)} onClick={() => { if (to) { haptics.tap(); onPick(to); } }}
+        className={cn("grid h-12 w-12 place-items-center rounded-full active:scale-90 disabled:opacity-25", className)}>
+        <Icon className="h-7 w-7" strokeWidth={2.8} />
+      </button>
+    );
+  });
+};
 
 export const openWrap = (p: WrapPeriod) => window.dispatchEvent(new CustomEvent("memap-wrapped", { detail: p }));
 
-export const WrapCard = ({ p, onClick }: { p: WrapPeriod; onClick: () => void }) => {
+/** the arrows on the planet turn it to any other year or month (her ask, Dec 26 2026) */
+export const WrapCard = ({ deck, onOpen }: { deck: WrapDeck; onOpen: (p: WrapPeriod) => void }) => {
   const { t } = useTranslation();
+  const [picked, setPicked] = useState<WrapPeriod | null>(null);
+  const p = picked && deck.all.includes(picked) ? picked : deck.first;
   return (
-    <button type="button" data-share={p.length === 4 ? "wrapped" : "wrapped-month"} onClick={onClick} className="relative flex min-h-[96px] w-full flex-col justify-center overflow-hidden rounded-[20px] bg-[linear-gradient(115deg,#17155A,#4A35B0_45%,#8A56CF_78%,#C99BEE)] px-4 py-3 text-left text-white active:scale-[0.99]">
+    <div className="relative">
+    <button type="button" data-share={p.length === 4 ? "wrapped" : "wrapped-month"} onClick={() => onOpen(p)} className="relative flex min-h-[96px] w-full flex-col justify-center overflow-hidden rounded-[20px] bg-[linear-gradient(115deg,#17155A,#4A35B0_45%,#8A56CF_78%,#C99BEE)] px-4 py-3 text-left text-white active:scale-[0.99]">
       <img src={planetDay} alt="" aria-hidden="true" className="pointer-events-none absolute -right-10 top-1/2 h-[136px] w-[136px] -translate-y-1/2 rounded-full object-cover shadow-[0_0_44px_8px_rgba(255,220,250,0.5),inset_-14px_-12px_30px_rgba(40,20,110,0.5)]" />
-      <span className="relative max-w-[66%] text-ms-title font-bold leading-tight">{t("wrapped.title", { year: wrapName(p) })}</span>
-      <span className="relative text-ms-small font-semibold">{t(p.length === 4 ? "wrapped.line" : "wrapped.lineMonth")}</span>
+      <span className="relative max-w-[66%] text-ms-title font-bold leading-tight">{/* the year of an old month goes to the line below, so the card keeps its height */}{t("wrapped.title", { year: p.length === 4 ? p : monthName(p) })}</span>
+      <span className="relative text-ms-small font-semibold">{wrapName(p).endsWith(p.slice(0, 4)) && p.length > 4 ? `${p.slice(0, 4)} · ` : ""}{t(p.length === 4 ? "wrapped.line" : "wrapped.lineMonth")}</span>
     </button>
+    <div className="absolute right-0 top-1/2 flex -translate-y-1/2 text-[#17155A]"><TimeArrows all={deck.all} at={p} onPick={setPicked} /></div>
+    </div>
   );
 };
 

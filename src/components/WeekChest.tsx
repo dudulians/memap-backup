@@ -414,7 +414,7 @@ export const WeekChest = ({
                 {/* the month and the year in lights, where she looked for them (her note, Dec 25 2026) */}
                 {wraps.length > 0 && (
                   <div data-chest-wraps className="mt-3 flex flex-col gap-2.5">
-                    {[...wraps].reverse().map((p) => <WrapCard key={p} p={p} onClick={() => { haptics.tap(); onClose(); window.setTimeout(() => openWrap(p), 320); }} />)}
+                    {[...wraps].reverse().map((d) => <WrapCard key={d.first.length} deck={d} onOpen={(p) => { haptics.tap(); onClose(); window.setTimeout(() => openWrap(p), 320); }} />)}
                   </div>
                 )}
                 {/* the PDF report of her days, to print or send (her note, Nov 14 2026: from the report on the steps) */}

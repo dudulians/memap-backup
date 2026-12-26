@@ -522,7 +522,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
       <BottomSheet open={shareOpen} onOpenChange={(o) => { if (!o) setShareOpen(false); }} className="h-auto" ariaTitle={t("map.reports")}>
         <div data-share-sheet className="flex flex-col gap-2.5 px-4 pb-10">
           <h2 className="pb-1 pr-10 pt-1 text-ms-title font-bold tracking-tight">{t("map.reports")}</h2>
-          {wraps.map((p) => <WrapCard key={p} p={p} onClick={() => shareGo("memap-wrapped", p)} />)}
+          {wraps.map((d) => <WrapCard key={d.first.length} deck={d} onOpen={(p) => shareGo("memap-wrapped", p)} />)}
           <PdfCard onClick={() => shareGo("memap-doctor-report")} />
           <PicCard name="picture" pic={planetDay} ball title={t("map.sharePicture")} line={t("map.sharePictureLine")} onClick={() => shareGo("memap-share-world", { from: "you" })} />
         </div>
