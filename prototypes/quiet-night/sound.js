@@ -36,7 +36,8 @@ const Sound=(()=>{
   return {
     start(p){ if(!on) return; if(!ac&&!init()) return; if(ac.state!=='running') ac.resume(); scene(p); if(!timer) timer=setInterval(idle,400); },
     scene(p){ if(ac&&on) scene(p); },
-    touch(m,x,y){ if(!ac||!on) return; lx=x; ly=y; last=ac.currentTime; const s=String(m); if(s[0]==='f'){ const k=+s[1],p=x*1.6-.8; if(k>4){ tone(82,{v:.16,a:.25,d:2.6,to:135,wet:1,pan:p}); tone(165,{v:.05,a:.3,d:2.2,to:260,wet:1,pan:p}); } for(let i=0;i<5;i++) drop(320+420*R()+(k===4?300:0),.085,p+R()*.4-.2,i*.075); return; }
+    touch(m,x,y){ if(!ac||!on) return; lx=x; ly=y; last=ac.currentTime; const s=String(m); if(s[0]==='f'){ const k=+s.slice(1),p=x*1.6-.8; if(k>11){ for(let i=0;i<6;i++) tone(note(9+(R()*7|0)+(k===17?5:0),330),{v:.045,a:.004,d:.35+.5*R(),pan:p+R()*.8-.4,at:i*(k===15?.045:.085),wet:.9}); if(k===15||k===16) for(let i=0;i<9;i++) tone(150+20*R(),{v:.03,a:.004,d:.05,pan:p,at:i*.035}); return; }
+      if(k===9) [0,.16,.30].forEach((at,i)=>tone(900+260*i,{v:.055,a:.02,d:.26,to:1700+420*i,wet:.9,pan:p,at})); if(k===8) for(let i=0;i<4;i++) bell(note(5+i*2,330),.03,2.4,p,i*.11); if(k===5||k===6||k===7||k===11){ tone(82,{v:.16,a:.25,d:2.6,to:135,wet:1,pan:p}); tone(165,{v:.05,a:.3,d:2.2,to:260,wet:1,pan:p}); } for(let i=0;i<5;i++) drop(320+420*R()+(k===4?300:0),.085,p+R()*.4-.2,i*.075); return; }
       sing(m,x,y,true); const [f,q]=BR[m]||BR.e; if(brush) brush.s.stop(); brush=hiss(f,q,0); },
     move(m,x,y,v){ if(!ac||!on) return; const t=ac.currentTime,[f,q,g]=BR[m]||BR.e; if(brush){ brush.g.gain.setTargetAtTime(g*Math.min(1,v*1.3),t,.05); brush.g.gain.setTargetAtTime(0,t+.12,.18); brush.f.frequency.setTargetAtTime(f*(.8+.5*(1-y)),t,.08); } if(Math.hypot(x-lx,y-ly)>.055&&t-last>.10){ lx=x; ly=y; last=t; sing(m,x,y,false); } },
     up(){ if(brush){ const b=brush; brush=null; b.g.gain.setTargetAtTime(0,ac.currentTime,.12); setTimeout(()=>b.s.stop(),900); } },
