@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Shimmer</title>
-<meta name="claude:search" content="Shimmer is a coloring book where the colors are living materials. Pick one of 18 blank pictures (dream room, castle, planets, lagoon, turtle, koi pond, mermaid tail, peacock, mandala, crystals, sweets and more), choose a material and rub it inside a shape: opal, glitter, stardust, liquid gold, sea, sand, fur, meadow, paint. Add rays, fish, turtles, jellyfish, butterflies and hummingbirds that swim and fly. It moves, sparkles, makes sound and saves as a phone wallpaper. Relaxing coloring game, pastel, WebGL.">
+<meta name="claude:search" content="Shimmer is a coloring book where the colors are living materials. Pick one of 18 blank pictures (dream room, castle, planets, lagoon, turtle, koi pond, mermaid tail, peacock, mandala, crystals, sweets and more), choose a material and rub it inside a shape: opal, glitter, stardust, liquid gold, sea, sand, snow, fur, meadow, paint. Add rays, fish, turtles, jellyfish, butterflies and hummingbirds that swim and fly. Soft ASMR sound for every material, rain and fireplace backgrounds, sleep timer, wallpaper saving. Relaxing coloring game, pastel, WebGL.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap">
 <style>
-:root{--cream:#fdf5e9;--sand:#f2eadd;--vio:#7a5bd0;--deep:#3f2a63;--soft:#75648f;--pink:#f084b6;--rose:#c9598f}
+:root{--cream:#fdf5e9;--sand:#f2eadd;--vio:#7a5bd0;--deep:#3f2a63;--soft:#75648f;--pink:#f084b6;--rose:#c9598f;--card:#fffdf9;--onvio:#fff;--say:#3f2a63;--onsay:#fff}
+body.night{--cream:#20162e;--sand:#37294e;--vio:#c8b1ff;--deep:#f1e8ff;--soft:#b9a8d6;--rose:#ff9fcb;--card:#2b1f3f;--onvio:#2a1a48;--say:#4a3868;--onsay:#fff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--cream);color:var(--deep);font:700 15px/1.3 "Nunito",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--cream);color:var(--deep);font:700 15px/1.3 "Nunito",system-ui,sans-serif;transition:background .6s;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
 [hidden]{display:none!important}
@@ -20,7 +21,7 @@ h1{margin:0;font:800 28px/1.15 "Nunito",system-ui,sans-serif;text-wrap:balance}
 #cards{max-width:860px;margin:auto}#cards h2{margin:0 0 12px;font:800 20px/1.2 "Nunito",system-ui,sans-serif}#cards section+section{margin-top:34px}
 .set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
 #cards button{display:block;text-align:center;border-radius:20px}
-#cards .pg{display:block;position:relative;border-radius:18px;overflow:hidden;background:#fffdf9;box-shadow:0 5px 0 rgba(122,91,208,.16);aspect-ratio:2/3;transition:transform .18s}
+#cards .pg{display:block;position:relative;border-radius:18px;overflow:hidden;background:var(--card);box-shadow:0 5px 0 rgba(122,91,208,.16);aspect-ratio:2/3;transition:transform .18s}
 #cards button:active .pg{transform:scale(.97)}
 #cards canvas,#cards img{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cards b{display:block;padding:12px 4px 0;font-weight:800;font-size:17px}
@@ -31,45 +32,67 @@ h1{margin:0;font:800 28px/1.15 "Nunito",system-ui,sans-serif;text-wrap:balance}
 #top .gap{flex:1}
 .tool{min-width:44px;height:44px;border-radius:22px;background:var(--sand);color:var(--vio);display:inline-flex;align-items:center;justify-content:center;gap:5px;font-weight:800;flex:none}
 .tool:disabled{color:#c3b5da}
-.tool.t{padding:0 15px 0 9px}#save{background:var(--vio);color:#fff;padding:0 16px}
+.tool.t{padding:0 15px 0 9px}#save{background:var(--vio);color:var(--onvio);padding:0 16px}
 svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{display:none}
+#top,#dock,#fit{transition:opacity .45s}.rub #top,.rub #dock,.rub #fit{opacity:0}
+#ring circle{stroke:var(--pink);stroke-width:4.500;opacity:.28}#ring #arc{opacity:1;stroke-dasharray:56.55;stroke-dashoffset:56.55;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .8s}
+#ring path{opacity:0;stroke-width:2.400;transition:opacity .4s}#ring.all path{opacity:1}
+#mood{position:relative}#mood.nap::after{content:"";position:absolute;right:3px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 2px var(--sand)}
 #stage{position:relative;overflow:hidden}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #fit{position:absolute;right:12px;bottom:12px;background:var(--cream);box-shadow:0 2px 10px rgba(63,42,99,.22);padding:0 16px}
 #dock{padding:2px 0 calc(env(safe-area-inset-bottom) + 8px);width:min(720px,100%);margin:auto}
 #mats{display:grid;grid-auto-flow:column;grid-auto-columns:66px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:0 10px;touch-action:pan-x;-webkit-mask:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 26px),transparent);mask:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 26px),transparent)}
 #mats::-webkit-scrollbar,#shades::-webkit-scrollbar{display:none}
-#mats button{display:grid;justify-items:center;gap:6px;padding:7px 0 5px;font-size:13px;line-height:1.1;color:var(--soft)}
-#mats canvas{width:50px;height:50px;border-radius:17px;transition:box-shadow .2s,transform .2s}
+#mats button{display:grid;justify-items:center;gap:6px;padding:14px 0 5px;font-size:13px;line-height:1.1;color:var(--soft)}
+/* a jar: glass, neck and a cork that comes off when it is open */
+.jar{position:relative;display:block;width:48px;height:56px;padding-top:8px}
+.jar canvas{display:block;width:48px;height:48px;border-radius:13px 13px 17px 17px}
+.jar::after{content:"";position:absolute;inset:8px 0 0;border-radius:13px 13px 17px 17px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.62),inset 5px 0 5px -2px rgba(255,255,255,.75),inset -4px -5px 7px -2px rgba(80,50,120,.20),0 2px 5px rgba(63,42,99,.20);transition:box-shadow .25s}
+.jar i{position:absolute;left:9px;top:1px;width:30px;height:9px;border-radius:4px 4px 2px 2px;background:linear-gradient(90deg,#d9a878,#f0cba0 40%,#cf9a68);transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .3s;transform-origin:100% 100%;z-index:1}
+#mats [aria-pressed=true] .jar i{transform:translate(5px,-5px) rotate(24deg)}
 #mats [aria-pressed=true]{color:var(--rose);font-weight:800}
-#mats [aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--cream),0 0 0 5px var(--pink)}
-#line{display:flex;align-items:center;gap:8px;padding:3px 12px 0 0}
-#shades{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(50px,1fr);overflow-x:auto;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 18px),transparent);scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;padding:0 4px 0 12px}
+#mats [aria-pressed=true] .jar::after{box-shadow:inset 0 0 0 2px rgba(255,255,255,.62),inset 5px 0 5px -2px rgba(255,255,255,.75),0 0 0 2px var(--cream),0 0 0 4.500px var(--pink)}
+#line{display:flex;align-items:center;gap:6px;padding:3px 12px 0 0}
+#shades{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);overflow-x:auto;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 18px),transparent);scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;padding:0 4px 0 12px}
 #shades button{height:46px;display:grid;place-items:center}
 #shades canvas{width:32px;height:32px;border-radius:50%;transition:box-shadow .2s}
 #shades.big canvas{width:38px;height:38px}
 #shades [aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--cream),0 0 0 4.500px var(--pink)}
 #line .tool[aria-pressed=true]{background:var(--pink);color:#4a1230}
 #size i{display:block;border-radius:50%;background:currentColor;transition:.2s}
-#clear{flex:1;margin-left:12px}
+#clear{flex:1;margin-left:12px}#note{flex:1;margin:0;padding:0 4px 0 18px;min-height:46px;display:flex;align-items:center;color:var(--soft)}
 @media(max-width:379px){#mats{grid-auto-columns:62px}#mats button{font-size:13px;letter-spacing:-.02em}#top .t span{display:none}#top .t{padding:0 10px}}
 /* first steps */
 #tip{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;opacity:0;transition:opacity .4s}
 #tip.on{opacity:1}
-#tip svg{position:absolute;left:50%;top:50%;width:62px;height:62px;stroke-width:1.300;fill:#fffdf9;color:var(--deep);filter:drop-shadow(0 4px 8px rgba(63,42,99,.3));animation:rub 2.600s ease-in-out infinite}
+#tip svg{position:absolute;left:50%;top:50%;width:62px;height:62px;stroke-width:1.300;fill:#fffdf9;color:#3f2a63;filter:drop-shadow(0 4px 8px rgba(63,42,99,.3));animation:rub 2.600s ease-in-out infinite}
 @keyframes rub{0%,100%{transform:translate(-90px,-34px)}22%{transform:translate(46px,-14px)}45%{transform:translate(-70px,12px)}70%{transform:translate(50px,34px)}}
 #say{position:absolute;left:12px;right:12px;top:10px;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
-#say.on{opacity:1}#say span{display:inline-block;max-width:100%;padding:9px 17px;border-radius:21px;background:var(--deep);color:#fff;text-wrap:balance}
-@media(prefers-reduced-motion:reduce){#tip svg{animation:none}}
+#say.on{opacity:1}#say span{display:inline-block;max-width:100%;padding:9px 17px;border-radius:21px;background:var(--say);color:var(--onsay);text-wrap:balance}
+@media(prefers-reduced-motion:reduce){#tip svg{animation:none}#sheet>div,.jar i{transition:none}}
+/* mood */
+#sheet{position:fixed;inset:0;background:rgba(32,18,56,.32);display:grid;align-items:end;justify-items:center;visibility:hidden;opacity:0;transition:opacity .3s,visibility .3s;z-index:3}
+#sheet.on{visibility:visible;opacity:1}
+#sheet>div{width:min(560px,100%);max-height:88vh;overflow-y:auto;background:var(--cream);border-radius:28px 28px 0 0;padding:16px 20px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(40px);transition:transform .35s cubic-bezier(.2,.9,.3,1)}
+#sheet.on>div{transform:none}
+#sheet header{display:flex;align-items:center;justify-content:space-between}#sheet h2{margin:0;font:800 22px/1.2 "Nunito",system-ui,sans-serif}
+#sheet h3{margin:16px 0 8px;font:800 15px/1.2 "Nunito",system-ui,sans-serif;display:flex;justify-content:space-between;gap:10px}#sheet h3 span{font-weight:700;color:var(--rose)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:0 15px;border-radius:22px;background:var(--sand);color:var(--deep)}
+.chips [aria-pressed=true]{background:var(--pink);color:#4a1230;font-weight:800}
+.sw{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;text-align:left;font-weight:800}
+.sw i{width:52px;height:32px;border-radius:16px;background:var(--sand);box-shadow:inset 0 0 0 2px rgba(122,91,208,.22);position:relative;flex:none;transition:background .25s}.sw i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(63,42,99,.4);transition:transform .25s}
+.sw[aria-checked=true] i{background:var(--pink)}.sw[aria-checked=true] i::after{transform:translateX(20px)}
+#sheet small{display:block;margin-top:18px;font-size:13px;font-weight:600;color:var(--soft)}
+#dim{position:fixed;inset:0;background:#0b0614;opacity:0;pointer-events:none;z-index:5;display:grid;place-items:center;text-align:center}#dim.on{pointer-events:auto}#dim p{color:#8c7bab;opacity:0;margin:0}#dim.on p{opacity:1}
 /* phone on its side: controls move to the right */
 @media(orientation:landscape) and (max-height:540px){#work{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 300px}#top{grid-area:1/2}#stage{grid-area:1/1/3/2}#dock{grid-area:2/2;overflow-y:auto}#mats{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);-webkit-mask:none;mask:none}#line{flex-wrap:wrap;padding-left:12px}#shades{flex:1 0 100%;padding:0}#top .t span{display:none}#top{gap:4px}#save{padding:0 12px}}
-#out{position:fixed;inset:0;display:none;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:14px;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);background:var(--cream);text-align:center}
+#out{position:fixed;inset:0;display:none;z-index:2;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:14px;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);background:var(--cream);text-align:center}
 #out.on{display:grid}#out p{margin:0;font-size:17px;font-weight:800}
 #out img{height:100%;max-width:100%;object-fit:contain;border-radius:24px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #out .acts{display:flex;gap:10px;justify-content:center}
 #out button{min-height:48px;padding:0 22px;border-radius:24px;background:var(--sand);color:var(--vio);font-weight:800}
-#out #dl{background:var(--vio);color:#fff}
+#out #dl{background:var(--vio);color:var(--onvio)}
 #fail{position:fixed;inset:0;display:none;place-items:center;padding:32px;text-align:center;background:var(--cream)}
 </style>
 </head>
@@ -78,25 +101,36 @@ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <section id="work" style="visibility:hidden" aria-label="Coloring page">
   <div id="top">
     <button class="tool t" id="home" aria-label="All pictures"><svg viewBox="0 0 24 24"><path d="m14.500 5-7 7 7 7"/></svg><span>Pictures</span></button><i class="gap"></i>
-    <button class="tool" id="tilt" hidden aria-label="Shimmer when I tilt the phone" title="Tilt to shimmer"><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2" transform="rotate(18 12 12)"/><path d="M3 9c-.8 2-.8 4 0 6M21 9c.8 2 .8 4 0 6"/></svg></button>
+    <button class="tool" id="ring" title="What is left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle id="arc" cx="12" cy="12" r="9"/><path d="m8.200 12.300 2.700 2.700 5-5.500"/></svg></button>
     <button class="tool" id="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-4"/></svg></button>
-    <button class="tool" id="snd" aria-label="Sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+    <button class="tool" id="mood" aria-label="Mood: sounds, night light, sleep timer" title="Mood"><svg viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 1 1 10 4.300a6.500 6.500 0 0 0 9.500 10.200zM17 4v4M15 6h4"/></svg></button>
     <button class="tool" id="save">Save</button>
   </div>
   <div id="stage"><canvas id="c" aria-label="Coloring page. Rub inside a shape to color it"></canvas>
     <div id="tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21.500c-1.600-2-4.200-4.700-5-6.200-.6-1.200.7-2.300 1.900-1.500L8 15.200V5.300a1.550 1.550 0 0 1 3.100 0v5.200l5.700 1.100c1.600.3 2.600 1.500 2.400 3.100l-.7 4.300c-.1 1-.5 1.800-1 2.500z"/></svg></div>
     <div id="say" role="status"><span></span></div><button class="tool" id="fit" hidden>Fit page</button></div>
   <div id="dock"><div id="mats" role="group" aria-label="Materials"></div>
-    <div id="line"><div id="shades" role="group" aria-label="Shades"></div><button class="tool" id="clear" hidden>Clear the whole page</button>
+    <div id="line"><div id="shades" role="group" aria-label="Shades"></div><button class="tool" id="clear" hidden>Clear the whole page</button><p id="note" hidden>Stroke the picture, just to feel it</p>
+      <button class="tool" id="hand" aria-label="Stroke without coloring" title="Stroke"><svg viewBox="0 0 24 24"><path d="M9 21.500c-1.600-2-4.200-4.700-5-6.200-.6-1.200.7-2.300 1.900-1.500L8 15.200V5.300a1.550 1.550 0 0 1 3.100 0v5.200l5.700 1.100c1.600.3 2.600 1.500 2.400 3.100l-.7 4.300c-.1 1-.5 1.800-1 2.500z"/></svg></button>
       <button class="tool" id="size" aria-label="Brush size"><i></i></button>
       <button class="tool" id="erase" aria-label="Eraser" title="Eraser"><svg viewBox="0 0 24 24"><path d="m4.500 14.500 8.800-8.800a2 2 0 0 1 2.800 0l3.700 3.700a2 2 0 0 1 0 2.800L13 19H9zM9 10l6.300 6.300M8 19h12"/></svg></button></div></div>
 </section>
+<div id="sheet" role="dialog" aria-label="Mood"><div>
+  <header><h2>Mood</h2><button class="tool" style="padding:0 16px" id="close" aria-label="Close">Done</button></header>
+  <button class="sw" id="snd" role="switch" aria-checked="true">Sound<i></i></button>
+  <h3>Background</h3><div class="chips" id="backs" role="group" aria-label="Background sound"><button data-v="pic">Picture</button><button data-v="quiet">Quiet</button><button data-v="rain">Rain</button><button data-v="storm">Thunder</button><button data-v="surf">Sea</button><button data-v="crickets">Crickets</button><button data-v="forest">Forest</button><button data-v="fire">Fireplace</button></div>
+  <h3>Sleep timer<span id="napN"></span></h3><div class="chips" id="naps" role="group" aria-label="Sleep timer"><button data-v="0">Off</button><button data-v="15">15 min</button><button data-v="30">30 min</button><button data-v="60">1 hour</button></div>
+  <div id="vibR"><h3>Vibration</h3><div class="chips" id="vibs" role="group" aria-label="Vibration"><button data-v="0">Off</button><button data-v="1">Soft</button><button data-v="2">Medium</button><button data-v="3">Strong</button></div></div>
+  <button class="sw" id="night" role="switch" aria-checked="false" style="margin-top:12px">Night light<i></i></button>
+  <div class="chips"><button id="tilt" hidden>Shimmer when I tilt the phone</button></div>
+  <small>Crickets: “20170414_rural.night.peaceful.91.wav” by dobroide, freesound.org, CC BY 4.0. Rain and thunder by Fronbondi_Skegs, forest by AudioPapkin, Pixabay. Purring by megrez7274, freesound.org.</small></div></div>
+<div id="dim"><p>Sleep well. Tap to come back</p></div>
 <div id="out" role="dialog" aria-label="Wallpaper"><p id="outT"></p><img id="outI" alt="Your picture as a phone wallpaper"><div class="acts"><button id="dl" hidden>Save image</button><button id="back">Keep coloring</button></div></div>
 <div id="fail">This browser is missing WebGL 2. Please open the page in an up-to-date Safari or Chrome.</div>
 
 <script id="common" type="x-shader">#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
-uniform sampler2D uNoise,uId,uLn,uCell,uWA,uWB,uWC,uWave;
+uniform sampler2D uNoise,uId,uLn,uCell,uWA,uWB,uWC,uWave,uComb; // uComb: xy the way the surface was last stroked, z grooves, w how fresh the touch is
 uniform float uT; uniform vec2 uTilt,uO,uE,uSo,uSh; // view origin and extent, sheet origin and extent, all in sheet heights
 const vec3 uLight=vec3(1.,.985,.955); const vec3 uAcc[4]=vec3[4](vec3(1.,.53,.71),vec3(1.,.90,.95),vec3(1.,.83,.40),vec3(.74,.64,1.));
 vec4 nz(vec2 p){ return texture(uNoise,p/256.); }
@@ -107,7 +141,7 @@ int idAt(vec2 s){ return int(texture(uId,s).r*255.+.5); }
 </script>
 
 <script id="scene" type="x-shader">
-uniform int uMode; uniform vec2 uRes; uniform vec3 uFinger; uniform vec3 uSwC[22]; uniform int uSwM[22]; out vec4 o;
+uniform int uMode; uniform vec2 uRes; uniform vec3 uFinger; uniform vec3 uSwC[NC]; uniform int uSwM[NC]; uniform vec3 uRcC[3]; uniform int uRcM[3]; out vec4 o; vec4 gCb=vec4(0.); vec2 gCg=vec2(0.); // gCb: comb here, gCg: slope of its grooves
 vec3 lite(vec3 c,float k){ return mix(c,uLight,k); }
 vec3 deep(vec3 c,float k){ return mix(c,c*c*vec3(.75,.85,1.),k); }
 vec3 gA=vec3(1.,.90,.66),gB=vec3(1.,.91,.96),gC=vec3(.86,.80,1.); float gSp; // sparkle strength here, later blurred into a soft glow
@@ -127,35 +161,39 @@ vec3 gems(vec2 p,vec3 c,float s,float dens,float big){ vec2 u=p*s,ic=floor(u); v
 vec3 glint(vec2 p,vec3 c,float s,float dens,vec3 tn,float dustK){ vec2 u=p*s,ic=floor(u); vec4 h=h4(ic+17.); if(h.a>dens) return c; vec2 d=(fract(u)-.5-(h.xy-.5)*.5); float l=length(d),tw=pow(.5+.5*sin(uT*(.7+1.3*h.z)+h.x*40.),3.)*dustK; float v=exp(-l*l*420.)*1.4+.30*exp(-l*13.)+(exp(-abs(d.x)*46.)*exp(-abs(d.y)*8.)+exp(-abs(d.y)*46.)*exp(-abs(d.x)*8.))*.9; v*=tw*smoothstep(.5,.28,l); gSp+=v*.8; return mix(c,mix(tn,vec3(1.),smoothstep(.2,.9,v)),min(v,1.)); }
 float crease(vec2 p){ vec2 q=mat2(.86,.5,-.5,.86)*p*vec2(4.2,7.6); q+=1.15*vec2(vn(q*.55+uT*.045),vn(q*.55+7.-uT*.04)); float a=1.-abs(2.*vn(q)-1.),b=1.-abs(2.*vn(q*1.9+3.3)-1.); return a*a*.62+b*b*.24+.35*vn(q*.5+9.); }
 vec3 pearl(vec2 p,vec3 c,vec2 sl){ // 1. opal: satin folds, rainbow flares sliding along the creases, rhinestones
+  p-=gCb.xy*gCb.w*.016; // the beads roll with the finger and settle back
   float h=crease(p),e=.004; vec2 g=vec2(crease(p+vec2(e,0.))-h,crease(p+vec2(0.,e))-h)/e; vec3 n=normalize(vec3(-g*.045-sl*.8,1.)); vec3 L=normalize(vec3(-.45+uTilt.x+.22*sin(uT*.3),-.55+uTilt.y,.95)); float df=dot(n,L);
   vec3 r=mix(c,vec3(.95,.89,.89),.38); r=mix(r,mix(r,vec3(1.,.85,.88),.6),vn(p*3.+4.)); r*=mix(vec3(.86,.80,.93),vec3(1.05),smoothstep(.45,1.,df)); r=mix(r,vec3(1.,.975,.965),.34*smoothstep(.66,1.02,h)+.30*pow(max(df,0.),16.));
   vec2 w2=p*vec2(15.,19.); w2=mat2(.86,.5,-.5,.86)*w2*vec2(.62,1.5)+1.6*vn(p*8.+uT*.05)+vec2(uT*.07,-uT*.05); float fz=smoothstep(.52,.76,vn(w2))*(.35+.65*smoothstep(.35,.62,vn(p*5.+uT*.06+9.))); float ph=vn(w2+vec2(.45,.1))*1.5+dot(n.xy,vec2(.7,.6))+uT*.05+uTilt.x*.7+uTilt.y*.5; vec3 ir=.5+.5*cos(6.2832*(ph+vec3(.02,.36,.68))); ir=mix(ir,vec3(1.),.45); // short pastel rainbows, only here and there
   r=mix(r,ir,.62*fz); r=mix(r,vec3(1.),.50*fz*smoothstep(.45,.75,vn(w2*1.7+4.))); gSp+=.22*fz;
   float cl=smoothstep(.42,.72,fbm(p*4.6+3.)); r=glit(p*1.5,r,.10+.42*cl,.55+.35*cl); r=gems(p,r,38.,.10+.32*cl,1.); r=gems(p+.37,r,64.,.06+.34*cl,.9); return glint(p,r,11.,.34,vec3(1.),1.); }
 vec3 shine(vec2 p,vec3 c){ // 5. glitter: dense sugar-fine sparkle, bright drifts, rhinestones and star glints
-  gA=vec3(1.,.93,.88); gB=vec3(1.,.86,.95); gC=vec3(.86,.90,1.); float cl=fbm(p*vec2(3.6,3.0)+vec2(uT*.02,-uT*.03)),k=smoothstep(.38,.74,cl); vec3 r=mix(deep(c,.22),mix(c,vec3(1.,.90,.94),.40),k); float g=nz(p*1100.).r*.6+nz(p*520.+31.).g*.4; r*=.80+.38*g; vec4 hh=nz(p*760.+9.); r=mix(r,vec3(1.),smoothstep(.80-.22*k,.97,hh.b)*(.45+.4*sin(uT*2.+hh.r*40.)*.5+.2));
+  gA=vec3(1.,.93,.88); gB=vec3(1.,.86,.95); gC=vec3(.86,.90,1.); float cl=fbm(p*vec2(3.6,3.0)+vec2(uT*.02,-uT*.03)),k=smoothstep(.38,.74,cl); float fl=smoothstep(.12,.62,-gCb.y); c=mix(c,mix(vec3(.93,.93,.99),c*.25+.75,.35),.62*fl); vec3 r=mix(deep(c,.22),mix(c,vec3(1.,.90,.94),.40),k); r=lite(r,.22*gCb.w); r*=1.+.10*gCb.z*min(1.,length(gCb.xy)*1.4); float g=nz(p*1100.).r*.6+nz(p*520.+31.).g*.4; r*=.80+.38*g; vec4 hh=nz(p*760.+9.); r=mix(r,vec3(1.),smoothstep(.80-.22*k,.97,hh.b)*(.45+.4*sin(uT*2.+hh.r*40.)*.5+.2));
   r=glit(p*1.25,r,.40+.5*k,.55+.8*k); r=glit(p*2.3+5.,r,.55+.4*k,.5+.6*k); r=glint(p+.63,r,17.,.30+.3*k,vec3(1.),.6+.4*k); r=gems(p,r,46.,.22+.34*k,1.); r=gems(p+.21,r,80.,.22+.45*k,1.); return glint(p,r,9.,.55,vec3(1.,.93,.90),.7+.5*k); }
 vec3 gold(vec2 p,vec3 c,vec2 sl){ 
-  float h; vec3 n=foldN(p*4.4,.125,h); n=normalize(n-vec3(sl*1.5,0.)); vec3 rf=reflect(vec3(0.,0.,-1.),n); float u=rf.y*1.25+rf.x*.6+uTilt.y*1.2+uTilt.x*.9+.12*sin(uT*.3); float b1=.5+.5*sin(u*3.4+1.),b2=.5+.5*sin(u*7.5+h*.5);
-  vec3 lo=c*c*vec3(.80,.70,.72)+.02,hi=mix(c,vec3(1.,.97,.86),.55); vec3 r=mix(lo,c,smoothstep(.0,.45,b1)); r=mix(r,hi,smoothstep(.38,.82,b1)); r=mix(r,mix(hi,vec3(1.),.65),smoothstep(.84,1.,b1)*.92); r*=.84+.24*b2; float sp=pow(max(dot(n,normalize(vec3(-.4+uTilt.x,-.55+uTilt.y,.8))),0.),30.); r=mix(r,vec3(1.,.98,.90),sp*.55); gSp+=sp*.12;
+  float h; vec3 n=foldN(p*4.4+gCb.xy*gCb.w*.05,.125,h); n=normalize(n-vec3(sl*1.5+gCg*.55*gCb.w,0.)); vec3 rf=reflect(vec3(0.,0.,-1.),n); float u=rf.y*1.25+rf.x*.6+uTilt.y*1.2+uTilt.x*.9+.12*sin(uT*.3); float b1=.5+.5*sin(u*3.4+1.),b2=.5+.5*sin(u*7.5+h*.5);
+  vec3 lo=mix(c*c*vec3(.80,.70,.72)+.02,c*vec3(.80,.66,.66),.42),hi=mix(c,vec3(1.,.97,.86),.55); vec3 r=mix(lo,c,smoothstep(.0,.45,b1)); r=mix(r,hi,smoothstep(.38,.82,b1)); r=mix(r,mix(hi,vec3(1.),.65),smoothstep(.84,1.,b1)*.92); r*=.84+.24*b2; float sp=pow(max(dot(n,normalize(vec3(-.4+uTilt.x,-.55+uTilt.y,.8))),0.),30.); r=mix(r,vec3(1.,.98,.90),sp*.55); gSp+=sp*.12;
   return glit(p,r,.10,.45+.5*b1); }
 vec3 plain(vec2 p,vec3 c){ // 2. silky paint: flat colour, a slow sheen passes over it
-  float sw=.5+.5*sin(p.x*5.2+p.y*7.6+1.8*vn(p*3.2)-uT*.6+uTilt.x*3.); c=mix(c,uLight,.05+.20*pow(sw,3.)); return glit(p,c,.07,.6*sw); }
+  float sw=.5+.5*sin(p.x*5.2+p.y*7.6+1.8*vn(p*3.2)-uT*.6+uTilt.x*3.); c=mix(c,uLight,.05+.20*pow(sw,3.)); c*=1.-clamp(dot(gCg,vec2(.5,.8)),-.6,.6)*.16*(.35+.65*gCb.w); c=lite(c,.16*gCb.w); return glit(p,c,.07,.6*sw); }
 vec3 stars(vec2 p,vec3 c){ // 6. stardust: deep velvet, drifts of gold dust, soft round lights
-  gA=vec3(1.,.80,.44); gB=vec3(1.,.90,.66); gC=vec3(.93,.70,.38); vec2 dq=p+vec2(uT*.0035,uT*.0012); float bn=fbm(dq*vec2(3.0,2.5)+.7*vn(dq*4.+uT*.05)),k=smoothstep(.40,.76,bn); vec3 r=c*(.62+.75*fbm(p*8.+2.))*(.82+.36*nz(p*600.).r); r=mix(r,vec3(.62,.47,.28),.34*k*k);
+  gA=vec3(1.,.80,.44); gB=vec3(1.,.90,.66); gC=vec3(.93,.70,.38); vec2 dq=p+vec2(uT*.0035,uT*.0012); float bn=fbm(dq*vec2(3.0,2.5)+.7*vn(dq*4.+uT*.05)),k=clamp(smoothstep(.40,.76,bn)+.55*gCb.w+.10*gCb.z*length(gCb.xy),0.,1.); vec3 r=c*(.62+.75*fbm(p*8.+2.))*(.82+.36*nz(p*600.).r); r=mix(r,vec3(.62,.47,.28),.34*k*k);
   r=glit(dq*1.1,r,.12+.80*k,.42+1.0*k); r=glit(dq*2.1+5.,r,.14+.85*k,.40+.85*k); gB=vec3(1.,.95,.84); r=gems(dq,r,42.,.07+.32*k,.85); r=gems(dq+.41,r,78.,.10+.60*k,.95); return glint(dq,r,10.,.30+.35*k,vec3(1.,.90,.66),1.1); }
 float net(vec2 p,float t,float w){ vec2 ip=floor(p),fp=p-ip; float a=9.,b=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y); vec4 h=h4(ip+g); vec2 d=g+.5+.42*sin(t*(.8+.7*h.zw)+6.2832*h.xy)-fp; float l=dot(d,d); if(l<a){b=a;a=l;} else if(l<b) b=l; } float e=sqrt(b)-sqrt(a); return smoothstep(w,0.,e)*.75+.35*exp(-e*9.); }
 vec3 sea(vec2 p,vec3 c,vec2 sl){ 
   vec2 q=p+sl*.02+.004*vec2(sin(p.y*22.+uT*.9),cos(p.x*19.-uT*.8)); float f=fbm(q*vec2(3.2,4.6)+vec2(uT*.03,-uT*.02)); vec3 t=mix(c*c*.85+c*.12,mix(c,vec3(.86,1.,.95),.42),smoothstep(.25,.78,f)); vec3 r=mix(c,t,.75); r=mix(r,r*r*1.1,.22*(1.-f));
   vec2 wq=q*vec2(25.,33.)+1.5*vec2(vn(q*17.+uT*.5),vn(q*17.+9.-uT*.45))+.8*vec2(vn(q*46.-uT*.7),vn(q*46.+5.+uT*.8)); float den=.45+.75*smoothstep(.3,.72,fbm(p*vec2(5.,7.)+vec2(uT*.07,0.)));
   float k=net(wq,uT*2.0,.10+.09*vn(q*13.+uT*.6)),k2=net(wq*1.75+7.,uT*2.7,.13); float tw=.55+.75*vn(q*34.+uT*1.6); r*=.93; r=mix(r,vec3(.96,1.,.97),clamp((k*.80+k2*.30)*den*tw,0.,.94)); gSp+=.16*k*k2*den*tw; r=mix(r,vec3(1.),clamp((-sl.y-sl.x*.5)*.55,0.,.4)); return glit(p+sl*.01,r,.11,.75); }
-vec3 sand(vec2 p,vec3 c,vec2 sl,vec2 pr){ 
-  vec3 r=mix(c,vec3(.975,.895,.755),.10); float w=fbm(p*vec2(3.,5.)+1.),y=p.y*88.+w*17.+sin(p.x*13.+w*6.)*1.3+uT*.05; float a=sin(y),b=cos(y); float zone=smoothstep(.30,.62,fbm(p*4.+9.)); r*=1.+(.050*b+.020*a)*zone; float m=clamp(length(pr)*1.2,0.,1.); r*=1.-.13*m; r=mix(r,vec3(1.,.97,.88),clamp(dot(pr,vec2(-.5,-.8))*.28,0.,.25));
-  float g=nz(p*900.).r*.6+nz(p*430.).g*.4; r*=.955+.09*g; r=mix(r,vec3(1.,.96,.86),.12*fbm(p*7.)); return glit(p,r,.24,.38+.45*zone); }
+float grooves(vec3 r0,out vec3 r,float deepK,vec3 shade,vec3 light){ float k=clamp(dot(gCg,normalize(vec2(-.5,-.8))),-1.6,1.6),cb=min(1.,length(gCb.xy)*1.5); r=mix(r0,r0*shade,clamp(-k,0.,1.)*deepK*cb); r=mix(r,light,clamp(k,0.,1.)*deepK*.75*cb); r*=1.+.05*gCb.z*cb; return cb; } // rake lines lit from the upper left
+vec3 sand(vec2 p,vec3 c,vec2 sl,vec2 pr){
+  if(min(c.r,min(c.g,c.b))>.86&&c.b>=c.r*.985){ // snow: a soft blue-shaded blanket, sharp little sparks, deep soft tracks
+    float w=fbm(p*vec2(2.6,3.6)+4.),f=fbm(p*17.); vec3 r=mix(c*vec3(.80,.86,.97),mix(c,vec3(1.),.65),smoothstep(.28,.72,w*.7+f*.3)); r*=.965+.07*nz(p*560.).g; float m=clamp(length(pr)*1.2,0.,1.); r*=1.-.07*m; vec3 q; grooves(r,q,.62,vec3(.66,.74,.94),vec3(1.)); gA=vec3(1.); gB=vec3(.80,.90,1.); gC=vec3(1.,.90,.98); q=glit(p*1.1,q,.30,.60+.4*gCb.w); return glint(p,q,13.,.26,vec3(1.),.8); }
+  vec3 r=mix(c,vec3(.975,.895,.755),.10); float w=fbm(p*vec2(3.,5.)+1.),y=p.y*88.+w*17.+sin(p.x*13.+w*6.)*1.3+uT*.05; float a=sin(y),b=cos(y); float zone=smoothstep(.30,.62,fbm(p*4.+9.))*(1.-min(1.,length(gCb.xy)*1.6)); r*=1.+(.050*b+.020*a)*zone; float m=clamp(length(pr)*1.2,0.,1.); r*=1.-.10*m; r=mix(r,vec3(1.,.97,.88),clamp(dot(pr,vec2(-.5,-.8))*.28,0.,.25));
+  float g=nz(p*900.).r*.6+nz(p*430.).g*.4; r*=.955+.09*g; r=mix(r,vec3(1.,.96,.86),.12*fbm(p*7.)); vec3 q; float cb=grooves(r,q,.60,vec3(.72,.62,.58),mix(c,vec3(1.,.98,.92),.75)); return glit(p,q,.24,.38+.45*max(zone,.5*cb)); }
 vec3 pelt(vec2 p,vec3 c,vec2 pr,float len,float dn,float rel){ 
-  float an=-1.57+(fbm(p*3.)-.5)*1.5+.34*sin(uT*1.0+p.x*7.+p.y*5.)+.16*sin(uT*1.7-p.x*13.+p.y*9.); vec2 dir=vec2(cos(an),sin(an)); float m=clamp(length(pr)*1.3,0.,1.); dir=mix(dir,pr*1.5,m*.8);
+  float an=-1.57+(fbm(p*3.)-.5)*1.5+.34*sin(uT*1.0+p.x*7.+p.y*5.)+.16*sin(uT*1.7-p.x*13.+p.y*9.); vec2 dir=vec2(cos(an),sin(an)); float m=clamp(length(pr)*1.3,0.,1.); float cb=min(1.,length(gCb.xy)*1.3); dir=mix(dir,normalize(gCb.xy+1e-5)*(1.05+.10*sin(uT*1.1+p.x*9.)),cb*.92); dir=mix(dir,pr*1.5,m*.5);
   float acc=0.,al=0.; float jt=nz(p*900.).b/22.; for(int i=0;i<22;i++){ float h=1.-float(i)/22.-jt; vec4 s=nz((p-dir*len*h)*dn); float top=(s.r-.18)*1.4*(1.-.3*m); float a=smoothstep(0.,.42,top-h)*(1.-al); acc+=a*h*(.85+.3*s.g); al+=a; if(al>.97) break; }
-  float z=fbm(p*5.5+2.); vec3 r=mix(deep(c,.42*rel+.05),lite(c,.30*rel),clamp(acc*1.25,0.,1.)); r=lite(r,.13*smoothstep(.45,.8,z)); float sh=.5+.5*sin(p.x*8.-p.y*10.+z*5.-uT*1.05+uTilt.x*4.); r=lite(r,.30*pow(sh,4.)*clamp(acc*1.4,.2,1.)); r=mix(r,mix(c,uAcc[3],.5),.14*pow(1.-sh,3.)); r=glit(p-dir*len*.4,r,.20,.25+.75*sh*sh); return r*(1.-.10*m)*(.95+.1*z); }
+  float z=fbm(p*5.5+2.); vec3 r=mix(deep(c,.42*rel+.05),lite(c,.30*rel),clamp(acc*1.25,0.,1.)); r=lite(r,.13*smoothstep(.45,.8,z)); float sh=.5+.5*sin(p.x*8.-p.y*10.+z*5.-uT*1.05+uTilt.x*4.); r=lite(r,.30*pow(sh,4.)*clamp(acc*1.4,.2,1.)); r=mix(r,mix(c,uAcc[3],.5),.14*pow(1.-sh,3.)); r=glit(p-dir*len*.4,r,.20,.25+.75*sh*sh); float nap=dot(gCb.xy,vec2(.45,-.80)); r=mix(r,nap>0.?lite(r,.30):r*vec3(.80,.78,.84),clamp(abs(nap),0.,1.)*.62); r*=1.+.07*gCb.z*cb; return r*(1.-.10*m)*(.95+.1*z); }
 vec3 mat(int m,vec2 p,vec3 c,vec2 sl,vec2 pr,float am){
   gA=vec3(1.,.90,.66); gB=vec3(1.,.91,.96); gC=vec3(.86,.80,1.);
   if(m==1) return pearl(p,c,sl); if(m==7) return gold(p,c,sl); if(m==8) return sea(p,c,sl); if(m==9) return sand(p,c,sl,pr); if(m==2) return plain(p,c); if(m==3) return pelt(p,deep(c,.16),pr,.026,400.,.8);
@@ -168,19 +206,26 @@ void mask(int id,vec2 s,out vec4 a,out vec4 b,out vec4 cc){ ivec2 z=textureSize(
 vec3 paperC(vec2 p){ return vec3(1.,.992,.975)*(.985+.02*nz(p*900.).r); }
 vec3 region(int id,vec2 p,vec2 s){ vec4 a,b,c4; mask(id,s,a,b,c4); vec3 pc=paperC(p); float w[9]; w[0]=a.r;w[1]=a.g;w[2]=a.b;w[3]=a.a;w[4]=b.r;w[5]=b.g;w[6]=b.b;w[7]=b.a;w[8]=c4.a; float tot=0.; int m=0,n=0; float b1=0.,b2=0.; for(int i=0;i<9;i++){ tot+=w[i]; if(w[i]>b1){b2=b1;n=m;b1=w[i];m=i;} else if(w[i]>b2){b2=w[i];n=i;} } gSp=0.; if(tot<.03) return pc;
   vec4 wv=texture(uWave,s); vec2 we=1.5/vec2(textureSize(uWave,0)); vec2 sl=vec2(texture(uWave,s+vec2(we.x,0.)).r-texture(uWave,s-vec2(we.x,0.)).r,texture(uWave,s+vec2(0.,we.y)).r-texture(uWave,s-vec2(0.,we.y)).r);
+  gCb=texture(uComb,s); vec2 ge=1./vec2(textureSize(uComb,0)); gCg=vec2(texture(uComb,s+vec2(ge.x,0.)).z-texture(uComb,s-vec2(ge.x,0.)).z,texture(uComb,s+vec2(0.,ge.y)).z-texture(uComb,s-vec2(0.,ge.y)).z);
   vec3 c=mat(m+1,p,c4.rgb,sl,wv.zw,0.); if(b2>.08) c=mix(c,mat(n+1,p,c4.rgb,sl,wv.zw,0.),smoothstep(-.35,.35,b2-b1+(fbm(p*30.)-.5)*.2)); float al=smoothstep(.18,.66,tot+(fbm(p*26.)-.5)*.34); gSp*=al; return mix(pc,c,al); }
 void main(){
-  if(uMode==1){ vec2 q=gl_FragCoord.xy/uRes*vec2(22.,1.); int i=int(q.x); vec2 l=(vec2(fract(q.x),q.y)-.5)*2.; o=vec4(mat(uSwM[i],vec2(.4+float(i)*.31,.3)+l*.062,uSwC[i],vec2(0.),vec2(0.),0.),1.); return; }
+  if(uMode==1){ vec2 q=gl_FragCoord.xy/uRes*vec2(float(NC),1.); int i=int(q.x),m=uSwM[i]; vec2 l=(vec2(fract(q.x),q.y)-.5)*2.; vec3 c=uSwC[i]; float r1=0.;
+    if(i==0){ float k=(l.y+.62)/1.62*3.+.22*sin(l.x*3.1+1.)+.10*sin(l.x*7.); int n=clamp(int(floor(k)),0,2); m=uRcM[n]; c=uRcC[n]; } // the last materials, layered like coloured sand in a bottle
+    vec3 a=mat(m,vec2(.4+float(i)*.31,.3)+l*.062,c,vec2(0.),vec2(0.),0.); if(i<JARS){ // the first cells are open jars: air on top, the material lies, sloshes or drifts below
+      float t=uT,x=l.x,tl=uTilt.x*.5*x,sf=-.60; if(m==8) sf+=.055*sin(x*3.+t*2.1)+.035*sin(x*5.5-t*2.9)+tl; else if(m==7) sf+=.05*sin(x*2.2+t*.7)+.10*x*sin(t*.35)+tl; else if(m==9) sf+=.16*x*x-.05+.03*sin(x*9.); else if(m==2) sf+=.025*sin(x*2.4+t*.9)+tl; else if(m==1) sf+=-.05+.05*abs(sin(x*7.)); else if(m==4) sf+=-.05+.05*vn(vec2(x*12.,t*.6)); else sf+=.05*sin(x*4.+1.)+.03*sin(x*9.);
+      float d=l.y-sf,on=smoothstep(-.03,.03,d); vec3 air=mix(vec3(1.,.985,.965),c,.10); a=mix(a,mix(a,vec3(1.),.45),smoothstep(.10,.0,abs(d-.05))*.7); // a lit rim along the surface
+      if(m==5||m==6){ vec2 u=vec2(x*4.+.6*sin(t*.5+l.y*3.),l.y*6.-t*.35); vec4 h=h4(floor(u)+float(i)*9.); float f=smoothstep(.16,.05,length(fract(u)-.5-(h.xy-.5)*.5))*step(h.a,.45); air=mix(air,mix(c,m==6?vec3(.95,.76,.40):vec3(1.),.35),f*(.45+.45*sin(t*2.+h.z*40.))); }
+      a=mix(air,a,on); a*=1.-.13*smoothstep(.62,1.,abs(x)); } o=vec4(a,1.); return; }
   vec2 p=uO+gl_FragCoord.xy/uRes*uE,s=(p-uSo)/uSh; if(s.x<-.02||s.y<-.02||s.x>1.02||s.y>1.02){ o=vec4(vec3(1.),0.); return; } s=clamp(s,.0005,.9995); vec3 col=region(idAt(s),p,s);
   vec2 f=p-uFinger.xy; float fd=dot(f,f); col=mix(col,mix(uLight,vec3(1.,.80,.90),.5),uFinger.z*(.45*exp(-fd*1500.)+.18*exp(-fd*200.))); o=vec4(col,clamp(gSp*.7,0.,1.)); }
 </script>
 
 <script id="sprV" type="x-shader">
 layout(location=0) in vec2 q; layout(location=1) in vec4 i0; layout(location=2) in vec4 i1;
-uniform int uMode; uniform float uFlip; flat out float ang; out vec2 l; out vec2 uvv; flat out vec4 v1; flat out vec2 prs; flat out vec2 org; flat out vec3 vc; uniform vec3 uSwC[22];
+uniform int uMode; uniform float uFlip; flat out float ang; out vec2 l; out vec2 uvv; flat out vec4 v1; flat out vec2 prs; flat out vec2 org; flat out vec3 vc; uniform vec3 uSwC[NC];
 void main(){ int ty=int(i1.x+.5); vec2 lo,hi; if(ty==0){lo=vec2(-.45,-.03);hi=vec2(.45,1.08);} else if(ty==2){lo=vec2(-1.1,-.5);hi=vec2(.65,.65);} else if(ty==4){lo=vec2(-1.);hi=vec2(1.);} else if(ty==5){lo=vec2(-1.2,-1.);hi=vec2(.75,1.15);} else if(ty==6){lo=vec2(-1.);hi=vec2(1.,1.15);} else {lo=vec2(-1.,-.05);hi=vec2(.05,.05);}
-  l=mix(lo,hi,q); float a=i0.w; ang=a; if(ty==6&&(int(i1.z)==8||int(i1.z)==10)) a=0.; vec2 d=l; if(ty==0) d.y=-d.y; d=mat2(cos(a),sin(a),-sin(a),cos(a))*d*i0.z; vec2 p=i0.xy+d; v1=i1; prs=vec2(0.); org=i0.xy; int rg=int(i1.w+.5); vc=uMode==1?uSwC[min(rg,21)]:textureLod(uWC,(i0.xy-uSo)/uSh,0.).rgb; vec2 c;
-  if(uMode==1){ float k=i1.w; vec2 s=(p-vec2(.4+k*.3,.3))/.05; uvv=vec2(k,0.); c=vec2((k+.5+.5*s.x)/22.*2.-1.,s.y); } else { uvv=(p-uSo)/uSh; prs=textureLod(uWave,(i0.xy-vec2(0.,i0.z*.5)-uSo)/uSh,0.).zw; c=(p-uO)/uE*2.-1.; c.y*=uFlip; }
+  l=mix(lo,hi,q); float a=i0.w; ang=a; if(ty==6&&(int(i1.z)==8||int(i1.z)==10)) a=0.; vec2 d=l; if(ty==0) d.y=-d.y; d=mat2(cos(a),sin(a),-sin(a),cos(a))*d*i0.z; vec2 p=i0.xy+d; v1=i1; prs=vec2(0.); org=i0.xy; int rg=int(i1.w+.5); vc=uMode==1?uSwC[min(rg,NC-1)]:textureLod(uWC,(i0.xy-uSo)/uSh,0.).rgb; vec2 c;
+  if(uMode==1){ float k=i1.w; vec2 s=(p-vec2(.4+k*.3,.3))/.05; uvv=vec2(k,0.); c=vec2((k+.5+.5*s.x)/float(NC)*2.-1.,s.y); } else { uvv=(p-uSo)/uSh; prs=textureLod(uWave,(i0.xy-vec2(0.,i0.z*.5)-uSo)/uSh,0.).zw+textureLod(uComb,(i0.xy-uSo)/uSh,0.).xy*vec2(.9,.35); c=(p-uO)/uE*2.-1.; c.y*=uFlip; }
   gl_Position=vec4(c,0.,1.); }
 </script>
 <script id="sprF" type="x-shader">
@@ -249,7 +294,7 @@ void beast(){ int k=int(v1.z); float s=fract(v1.z); if(k==7) turtle(s); else if(
 void spark(){ float r=length(l),f=v1.y; float v=exp(-r*r*70.)*1.2+.30*exp(-r*6.)*smoothstep(1.,.5,r)+(exp(-abs(l.x)*34.)*exp(-abs(l.y)*5.)+exp(-abs(l.y)*34.)*exp(-abs(l.x)*5.))*.75*smoothstep(1.,.4,r); vec3 c=mix(uLight,v1.z<.5?uAcc[2]:vec3(1.),.45*(1.-exp(-r*r*40.))); v=min(v*f,1.); acc=vec4(c*v,v*.85); }
 void star(){ float x=-l.x; float w=.010*(1.-x)+.0012; acc=vec4(uLight,1.)*exp(-l.y*l.y/(w*w))*pow(max(1.-x,0.),2.)*smoothstep(-.012,.0,x)*v1.y*.8; }
 void main(){ px=length(vec2(dFdx(l.x),dFdy(l.x)))*1.15+1e-5; int ty=int(v1.x+.5),rg=int(v1.w+.5); float k=1.; vec3 c=vc;
-  if(uMode==1){ if(abs(floor(gl_FragCoord.x/uRes.x*22.)-uvv.x)>.5) discard; } else { if(rg!=999){ if(uvv.x<0.||uvv.y<0.||uvv.x>1.||uvv.y>1.) discard; vec4 q=texture(uId,uvv); k=rg==998?1.:rg==500?step(.5,q.g):float(int(q.r*255.+.5)==rg); if(k<.5) discard; } if(ty==2||ty==5||ty==6) k*=v1.y; if(ty==3) k*=smoothstep(.3,.8,texture(uWB,uvv).g); }
+  if(uMode==1){ if(abs(floor(gl_FragCoord.x/uRes.x*float(NC))-uvv.x)>.5) discard; } else { if(rg!=999){ if(uvv.x<0.||uvv.y<0.||uvv.x>1.||uvv.y>1.) discard; vec4 q=texture(uId,uvv); k=rg==998?1.:rg==500?step(.5,q.g):float(int(q.r*255.+.5)==rg); if(k<.5) discard; } if(ty==2||ty==5||ty==6) k*=v1.y; if(ty==3) k*=smoothstep(.3,.8,texture(uWB,uvv).g); }
   if(ty==0) plant(c); else if(ty==2) fish(c); else if(ty==4) spark(); else if(ty==5) ray(); else if(ty==6) beast(); else star(); o=acc*k; }
 </script>
 
@@ -265,26 +310,38 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy),s=textureSize(uWave,0); vec4 w=texel
   float h=w.r,v=w.g; v+=(l*.25-h)*.35; v*=.978; vec2 p=uSo+gl_FragCoord.xy/vec2(s)*uSh,d=p-uBr.xy; float g=exp(-dot(d,d)*1100.); if(uBr.x>-1.) v-=g*(.018+.05*length(uBr.zw)); h=(h+v)*.996; vec2 r=mix(w.zw,pv*.25,.08)*.994;
   if(uBr.x>-1.){ vec2 t=uBr.zw+normalize(d+1e-5)*.7*smoothstep(0.,.02,length(d)); r=mix(r,t/max(1.,length(t)),g*.16); } o=vec4(clamp(h,-2.,2.),clamp(v,-2.,2.),r); }
 </script>
+<script id="combF" type="x-shader">
+uniform vec4 uSeg,uPen; out vec4 o; // uSeg: the finger's last and present place; uPen: radius, region, strength (below zero smooths), fade of the fresh touch
+void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 k=texelFetch(uComb,c,0); k.w*=uPen.w; if(uPen.z!=0.&&abs(texelFetch(uCell,c,0).r*255.-uPen.y)<.5){ vec2 p=uSo+gl_FragCoord.xy/vec2(textureSize(uComb,0))*uSh,a=uSeg.xy,b=uSeg.zw,v=b-a; float L=length(v),h=L>1e-5?clamp(dot(p-a,v)/(L*L),0.,1.):1.; vec2 e=p-a-v*h; float d=length(e)/uPen.x,g=smoothstep(1.05,.70,d);
+    if(uPen.z<0.) k*=1.-g; else { k.w=max(k.w,g); if(L>1e-5){ vec2 n=v/L; float ac=dot(e,vec2(-n.y,n.x))/uPen.x; k.xy=mix(k.xy,n,g*.55); k.z=mix(k.z,cos(ac*3.1416*3.),g*(.35+.65*h)); } } } o=k; }
+</script>
 <script id="blurF" type="x-shader">
 uniform sampler2D uSrc; uniform vec2 uRes,uDir; uniform float uAl; out vec4 o; float g(vec2 u){ vec4 c=texture(uSrc,u); return uAl>.5?c.a:c.r; }
 void main(){ vec2 u=gl_FragCoord.xy/uRes; float c=g(u)*.227+(g(u+uDir*1.385)+g(u-uDir*1.385))*.316+(g(u+uDir*3.23)+g(u-uDir*3.23))*.0703; o=vec4(c,c,c,1.); }
 </script>
 <script id="compF" type="x-shader">
-uniform sampler2D uSrc,uGlow; uniform vec2 uRes,uSel; uniform float uRnd; out vec4 o;
+uniform sampler2D uSrc,uGlow,uDone; uniform vec2 uRes,uSel; uniform float uRnd,uHint,uLive,uNight; uniform vec3 uBg; uniform vec4 uSwp[3],uLA[8],uLB[8]; out vec4 o; // uLA: centre and size of a part that lives, uLB: how it moves
 float ln(vec2 s,float l){ return textureLod(uLn,s,l).r; }
-void main(){ vec2 uv=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uRes,p=uO+uv*uE,s=(p-uSo)/uSh; vec2 hf=uSh*.5,dd=abs(p-uSo-hf)-hf+uRnd; float d=length(max(dd,0.))+min(max(dd.x,dd.y),0.)-uRnd; vec3 bg=vec3(.992,.961,.914); vec2 d2=abs(p-uSo-hf-vec2(0.,.008))-hf+uRnd; float ds=length(max(d2,0.))-uRnd; bg*=1.-vec3(.10,.13,.07)*exp(-max(ds,0.)*55.);
+float lit=0.; vec2 alive(vec2 p){ vec2 q=p; if(uLive<.002) return p; for(int i=0;i<8;i++){ vec4 a=uLA[i],b=uLB[i]; if(a.z<=0.) continue; vec2 d=p-a.xy; float w=smoothstep(1.,.45,length(d/a.zw))*uLive,t=uT*b.z,f=b.y*w; int k=int(b.x+.5);
+    if(k==0) q-=d*f*(.5+.5*sin(t)); else if(k==1) q.x-=f*sin(t+p.y*2.)*clamp(.5-d.y/a.w*.5,0.,1.); else if(k==2) q-=vec2(.35*sin(t*.6),sin(t))*f; else if(k==3) lit+=w*b.y*(.62+.38*sin(t+3.*sin(t*.37))); else if(k==4){ float r=f*sin(t); q-=vec2(-d.y,d.x)*r; } else q-=vec2(sin(d.y*13.-t),.4*sin(d.x*11.-t*.8))*f*(b.w>0.?clamp(.5+d.y/a.w*.5,0.,1.):1.); } return q; } // 0 breathes, 1 sways at the top, 2 bobs, 3 glows, 4 rocks, 5 swims
+void main(){ vec2 uv=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uRes,p=uO+uv*uE,s=(p-uSo)/uSh; vec2 hf=uSh*.5,dd=abs(p-uSo-hf)-hf+uRnd; float d=length(max(dd,0.))+min(max(dd.x,dd.y),0.)-uRnd; vec3 bg=uBg; vec2 d2=abs(p-uSo-hf-vec2(0.,.008))-hf+uRnd; float ds=length(max(d2,0.))-uRnd; bg*=1.-vec3(.10,.13,.07)*exp(-max(ds,0.)*55.); vec2 p0=p; p=alive(p); uv+=(p-p0)/uE; s=clamp((p-uSo)/uSh,.0005,.9995);
   if(uRnd>0.&&d>.004){ o=vec4(bg,1.); return; }
   vec2 we=1.3/vec2(textureSize(uWave,0)); vec2 sl=vec2(texture(uWave,s+vec2(we.x,0.)).r-texture(uWave,s-vec2(we.x,0.)).r,texture(uWave,s+vec2(0.,we.y)).r-texture(uWave,s-vec2(0.,we.y)).r); vec2 off=clamp(sl,-.6,.6)*.012; uv+=off/uE; s=clamp(s+off/uSh,.0005,.9995);
-  vec3 c=texture(uSrc,uv).rgb; float pt=0.; vec2 ce=1.1/vec2(textureSize(uWA,0)); for(int i=0;i<5;i++){ vec2 k=s+ce*vec2(i==0?-1.:i==1?1.:0.,i==2?-1.:i==3?1.:0.); pt+=.2*(dot(texture(uWA,k)+texture(uWB,k),vec4(1.))+texture(uWC,k).a); } pt=clamp(pt,0.,1.); c=mix(c,vec3(1.,.70,.86),.20*uSel.y*(1.-pt)*float(idAt(s)==int(uSel.x+.5)));
+  vec3 c=texture(uSrc,uv).rgb; float pt=0.; vec2 ce=1.1/vec2(textureSize(uWA,0)); for(int i=0;i<5;i++){ vec2 k=s+ce*vec2(i==0?-1.:i==1?1.:0.,i==2?-1.:i==3?1.:0.); pt+=.2*(dot(texture(uWA,k)+texture(uWB,k),vec4(1.))+texture(uWC,k).a); } pt=clamp(pt,0.,1.); int rid=idAt(s); c=mix(c,vec3(1.,.70,.86),.20*uSel.y*(1.-pt)*float(rid==int(uSel.x+.5))); c=mix(c,vec3(1.,.62,.82),uHint*(1.-pt)*(1.-texelFetch(uDone,ivec2(rid,0),0).r));
+  for(int i=0;i<3;i++) if(uSwp[i].w>0.&&rid==int(uSwp[i].x+.5)){ float e=(dot(p,vec2(.8,.6))-uSwp[i].y)/uSwp[i].z; c=mix(c,vec3(1.,.99,.95),uSwp[i].w*(.62*exp(-e*e)+.35*exp(-pow(e*3.+4.5,2.)))); } // a finished shape: light runs across it once
+  c+=vec3(1.,.72,.34)*lit*.42*pt;
   float gy=dot(c,vec3(.3,.55,.15)); c=clamp(mix(vec3(gy),c,1.+.08*pt),0.,1.); float lw=dot(sl,vec2(-.5,-.85)); c=mix(c,vec3(1.,.985,.96),clamp(lw*1.0,0.,.30)*pt); c*=1.-clamp(-lw*.5,0.,.14)*pt;
   float b=ln(s,3.6); vec2 e=vec2(.0045,0.); vec2 gr=vec2(ln(s+e.xy/uSh,3.)-ln(s-e.xy/uSh,3.),ln(s+e.yx/uSh,3.)-ln(s-e.yx/uSh,3.)); c*=1.-.30*b*pt; float hl=dot(gr,vec2(-.6,-.8)); c=mix(c,vec3(1.),clamp(-hl*.9,0.,.34)*pt); c*=1.-clamp(hl*.5,0.,.20)*pt; // every painted shape swells a little, like enamel
   c=mix(c,vec3(1.,.98,.95),min(texture(uGlow,uv).r*1.5,.55)); float t=texture(uLn,s).r; t=clamp((t-.5)/max(fwidth(t),.45)+.5,0.,1.); c=mix(c,mix(vec3(.62,.53,.80),vec3(1.,.985,.955),smoothstep(.25,.8,pt)),t*mix(1.,.93,pt));
-  float g=texelFetch(uNoise,ivec2(gl_FragCoord.xy)&255,0).r-.5; c+=g*.008; if(uRnd>0.) c=mix(c,bg,clamp(.5+d/(uE.y/uRes.y),0.,1.)); o=vec4(c,1.); }
+  c=mix(c,c*vec3(.80,.69,.64),uNight); float g=texelFetch(uNoise,ivec2(gl_FragCoord.xy)&255,0).r-.5; c+=g*.008; if(uRnd>0.) c=mix(c,bg,clamp(.5+d/(uE.y/uRes.y),0.,1.)); o=vec4(c,1.); }
 </script>
 <script id="quadV" type="x-shader">
 layout(location=0) in vec2 q; void main(){ gl_Position=vec4(q*2.-1.,0.,1.); }
 </script>
 <script src="pictures.js"></script>
+<script src="native.js"></script>
+<script src="samples.js"></script>
+<script src="nature.js" async></script>
 <script src="sound.js"></script>
 <script src="app.js"></script>
 </body>

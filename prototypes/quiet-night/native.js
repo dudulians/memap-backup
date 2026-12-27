@@ -1,0 +1,42 @@
+'use strict';
+/* The iPhone shell, when there is one. The same page runs in a browser, where saves go to
+   localStorage and vibration to navigator.vibrate (Android only: Safari has no such thing). */
+const Native=(()=>{ const h=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.shimmer;
+  return {on:!!h,send(op,d){ if(!h) return Promise.resolve(null); try{ return Promise.resolve(h.postMessage(Object.assign({op},d))).catch(()=>null); }catch{ return Promise.resolve(null); } }}; })();
+
+const Store=(()=>{ let mem=null; return {
+  crashed:false, // the shell reloaded the page after iOS threw it out of memory
+  async load(){ if(!Native.on) return; const r=await Native.send('load'); mem=r&&r.saves||{}; this.crashed=!!(r&&r.crashed); },
+  get(k){ if(Native.on) return mem&&k in mem?mem[k]:null; try{ return localStorage.getItem(k); }catch{ return null; } },
+  set(k,v){ v=String(v); if(Native.on){ if(mem) mem[k]=v; Native.send('save',{k,v}); } else try{ localStorage.setItem(k,v); }catch{} },
+  del(k){ if(Native.on){ if(mem) delete mem[k]; Native.send('save',{k}); } else try{ localStorage.removeItem(k); }catch{} } }; })();
+
+/* How every material feels, for the finger and for the ear.
+   c: steady hum [strength, sharpness]; d: distance between two grains, in sheet heights; g: one grain [strength, sharpness] */
+const FEEL={
+  1:{n:'opal',   c:[.10,.15],d:.013,g:[.42,.85]},  // pearls: round separate clicks
+  5:{n:'glitter',c:[.10,.60],d:.007,g:[.30,1.0]},  // glitter: fine crackle
+  6:{n:'dust',   c:[.08,.30],d:.020,g:[.24,.90]},  // stardust: almost nothing, a prick now and then
+  7:{n:'gold',   c:[.42,.02],d:.055,g:[.25,.10]},  // gold: thick, deep pull
+  8:{n:'sea',    c:[.20,.05],d:.030,g:[.34,.25]},  // sea: soft bubbles
+  9:{n:'sand',   c:[.16,.45],d:.006,g:[.30,.65]},  // sand: dense crunch
+  s:{n:'snow',   c:[.14,.12],d:.022,g:[.34,.42]},  // snow: gives way in soft crunches
+  4:{n:'fur',    c:[.26,.00],d:.040,g:[.10,.10]},  // fur: warm and even
+  3:{n:'meadow', c:[.12,.25],d:.014,g:[.20,.50]},  // grass: thin blades
+  2:{n:'paint',  c:[.28,.10],d:.050,g:[.08,.20]},  // paint: silk
+  e:{n:'paper',  c:[.16,.35],d:.012,g:[.14,.50]},
+  purr:{n:'purr',c:[.30,.00],d:9,   g:[.40,.05]} };
+
+const Feel=(()=>{ const LV=[0,.5,.78,1], now=()=>performance.now(), can=Native.on||(typeof navigator.vibrate==='function'&&matchMedia('(pointer:coarse)').matches); let lv=2,on=false,tm=0,tt=0,purr=0;
+  const cl=v=>Math.round(Math.max(0,Math.min(1,v))*1000)/1000, buzz=p=>{ try{ navigator.vibrate(p); }catch{} };
+  /* longer figures: [time, strength, sharpness, length]; no length means a single tap */
+  const FIG={shape:[[0,.35,.3],[.09,.45,.4],[.18,.6,.5],[.20,.35,.05,.45]],step:[[0,.32,.6]],pick:[[0,.45,.75]],tap:[[0,.32,.6]],snow:[[0,.22,.2],[.04,.34,.45],[.08,.26,.35],[.12,.14,.2]],drop:[[0,.55,.35],[.10,.30,.2]],zoom:[[0,.5,.2],[.05,.25,.0,.22]],
+    done:[[0,.3,.3],[.12,.4,.4],[.24,.5,.5],[.36,.6,.6],[.5,.8,.5],[.52,.55,.05,1.1],[1.75,.3,.7],[1.9,.24,.8],[2.05,.18,.9]]};
+  return {can,get level(){ return lv; },set level(v){ lv=v; if(!v) this.up(); },
+    down(k){ if(!lv||!can) return; on=true; const f=FEEL[k]; if(Native.on&&f) Native.send('feel',{i:0,s:f.c[1]}); this.tap(.35,.4); },
+    move(k,v){ if(!on||!lv||!Native.on) return; const t=now(); if(t-tm<33) return; tm=t; const f=FEEL[k]; if(f) Native.send('feel',{i:cl(f.c[0]*LV[lv]*Math.pow(Math.min(1,v*1.4),.7)),s:cl(f.c[1]+.12*v)}); },
+    grain(k,v){ const f=FEEL[k]; if(f) this.tap(f.g[0]*(.55+.6*v)*(.75+.5*Math.random()),f.g[1]*(.85+.3*Math.random())); },
+    tap(i,s){ if(!lv||!can) return; const t=now(); if(t-tt<18) return; tt=t; if(Native.on) Native.send('tap',{i:cl(i*LV[lv]),s:cl(s)}); else if(t-tm>45){ tm=t; buzz(Math.max(3,Math.round(12*i*LV[lv]))); } },
+    purr(dt){ if(!lv||!can) return; purr+=dt; const br=.55+.45*Math.sin(purr*1.9); if(now()-tt>(br>.5?42:52)) this.tap(.22+.34*br,.05); }, // about 24 beats a second, louder and softer with the breath
+    up(){ if(!on) return; on=false; if(Native.on) Native.send('feel',{i:0,s:0,end:1}); },
+    play(n){ const f=FIG[n]; if(!lv||!can||!f) return; if(Native.on) Native.send('figure',{e:f.map(([t,i,s,d=0])=>({t,i:cl(i*LV[lv]),s:cl(s),d}))}); else { const p=[]; let e=0; for(const [t,i,,d=0] of f){ const w=Math.max(4,Math.round((d||.014)*1000*i)),g=Math.round(t*1000)-e; if(g>0||!p.length){ if(p.length) p.push(g); p.push(w); e=Math.round(t*1000)+w; } } buzz(p); } } }; })();
