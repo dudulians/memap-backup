@@ -3,57 +3,61 @@
 <head>
 <meta charset="utf-8">
 <title>Тихая ночь</title>
-<meta name="claude:search" content="Спокойная раскраска-плакат: ночной пейзаж из больших плавных форм с луной, горами, морем и лугом. Человек выбирает ровные цвета или готовую гамму, затем пальцем оживляет участки туманом, водой, травами, мхом, звёздами и рыбками и сохраняет картину на обои телефона. Relaxing coloring, calm generative wallpaper, WebGL.">
+<meta name="claude:search" content="Спокойная раскраска-плакат: ночной пейзаж из больших плавных форм с луной, горами, морем и лугом. Человек выбирает ровный цвет и закрашивает участки пальцем, затем водит по ним жемчужным перламутром, жидким золотом, блёстками, морем с солнечной сеткой, песком, травами, мехом и звёздами. Всё движется, переливается и звучит, картину можно сохранить на обои телефона. Есть лагуна с прибоем, ночной пейзаж и круг, в воду можно запускать рыб и скатов. Pastel holographic glitter, pool caustics, relaxing coloring with sound, generative wallpaper, WebGL.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Golos+Text:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap">
 <style>
-:root{--ink:#f6ecdc;--glass:rgba(30,40,58,.58)}
+:root{--ink:#fff;--cream:#fdf5e9;--sand:#f2eadd;--vio:#7a5bd0;--deep:#3f2a63;--pink:#f084b6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;background:#46597a;color:var(--ink);font:15px/1.3 "Golos Text",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;margin:0;overflow:hidden;background:#c9a8f0;color:var(--ink);font:600 15px/1.3 "Nunito",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 header,#dock,#hint{transition:opacity .7s,color 1.2s}
 .quiet header,.quiet #dock{opacity:.0;pointer-events:none}.quiet header *,.quiet #dock *{pointer-events:none}
 header{position:fixed;inset:calc(env(safe-area-inset-top) + 10px) 12px auto 20px;display:flex;align-items:center;pointer-events:none}
-h1{margin:0;flex:1;font:400 22px/1.1 "Forum",Georgia,serif}
+h1{margin:0;flex:1;font:800 21px/1.1 "Nunito",system-ui,sans-serif;white-space:nowrap;text-shadow:0 1px 10px rgba(80,40,140,.45)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;pointer-events:auto;touch-action:manipulation}
 button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{display:none}
 [hidden]{display:none!important}
-.tool{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
-.tool:disabled{opacity:.35}
-.tool svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(420px,100% - 24px);padding:4px 10px 10px;border-radius:30px;background:var(--glass);color:#fbf4e8;transition:opacity .7s,background 1.2s}
-.bar{display:flex;gap:4px;padding:0 6px}
-.bar button{height:44px;padding:0 8px;opacity:.62}
-.bar button[aria-pressed=true]{opacity:1;font-weight:500}
-.bar #all{margin-left:auto;opacity:.9}
+.tool{width:42px;height:42px;margin-left:5px;border-radius:50%;background:var(--cream);color:var(--vio);box-shadow:0 3px 0 rgba(88,56,120,.20);display:grid;place-items:center}
+.tool:disabled{color:#cbb9e6}
+.tool svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(420px,100% - 24px);padding:4px 10px 10px;border-radius:32px;background:var(--cream);color:var(--vio);box-shadow:0 5px 0 rgba(88,56,120,.20);transition:opacity .7s}
+.bar{display:flex;gap:6px;padding:8px 4px 6px}
+.bar button{height:44px;padding:0 13px;border-radius:22px;font-weight:800;background:var(--sand)}
+.bar button[aria-pressed=true]{background:var(--pink);color:#fff;box-shadow:0 4px 0 #c9598f;text-shadow:0 1px 2px rgba(130,30,90,.45)}
+.bar #all{margin-left:auto}
 .row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#mats{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:54px;overscroll-behavior-x:contain;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;pointer-events:auto;border-radius:27px}#mats::-webkit-scrollbar{display:none}
 .row button{height:54px;display:grid;place-items:center}
-.row span,.row canvas{position:static;width:42px;height:42px;border-radius:50%;box-shadow:0 0 0 0 #fbf4e8;transition:box-shadow .35s,background 1.2s}
-.row [aria-pressed=true] span,.row [aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--dk,#2b3548),0 0 0 4px #fbf4e8}
-#hint{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 142px);text-align:center;color:#fbf4e8;opacity:0;pointer-events:none}
-#hint.on{opacity:1}#hint span{display:inline-block;padding:8px 16px;border-radius:20px;background:var(--glass)}
-#out{position:fixed;inset:0;display:none;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:14px;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);background:#262d3d;color:#fbf4e8;text-align:center}
+.row span,.row canvas{position:static;width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 0 #fbf4e8;transition:box-shadow .35s,background 1.2s}
+.row [aria-pressed=true] span,.row [aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--cream),0 0 0 5px var(--pink)}
+#hint{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 154px);text-align:center;color:var(--deep);opacity:0;pointer-events:none}
+#hint.on{opacity:1}#hint span{display:inline-block;padding:8px 16px;border-radius:20px;background:var(--cream)}
+#out{position:fixed;inset:0;display:none;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:14px;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);background:var(--cream);color:var(--deep);text-align:center}
 #out.on{display:grid}#out p{margin:0}
 #out img{height:100%;max-width:100%;object-fit:contain;border-radius:24px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #out .acts{display:flex;gap:10px;justify-content:center}
-#out button{min-height:48px;padding:0 22px;border-radius:24px;background:rgba(251,244,232,.14)}
-#out #dl{background:#f7e6c6;color:#2b3548;font-weight:500}
+#out button{min-height:48px;padding:0 22px;border-radius:24px;background:var(--sand);color:var(--vio);font-weight:800}
+#out #dl{background:var(--pink);color:#fff;box-shadow:0 4px 0 #c9598f;text-shadow:0 1px 2px rgba(130,30,90,.45)}
 #fail{position:fixed;inset:0;display:none;place-items:center;padding:32px;text-align:center}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Ночной пейзаж для раскрашивания"></canvas>
 <header>
-  <h1>Тихая ночь</h1>
-  <button class="tool" id="tilt" hidden aria-label="Включить наклон телефона" title="Наклон телефона"><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2" transform="rotate(18 12 12)"/><path d="M3 9c-.8 2-.8 4 0 6M21 9c.8 2 .8 4 0 6"/></svg></button>
+  <h1 id="ttl">Лагуна</h1>
+  <button class="tool" id="pic" aria-label="Другой рисунок" title="Другой рисунок"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.800 13.500c3-2 5.200 1.600 8.200 0s5-1.500 8.300 0"/></svg></button>
+  <button class="tool" id="snd" aria-label="Звук" aria-pressed="true" title="Звук"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
   <button class="tool" id="undo" aria-label="Отменить" title="Отменить"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></svg></button>
-  <button class="tool" id="clear" aria-label="Убрать материалы" title="Убрать материалы"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg></button>
+  <button class="tool" id="clear" aria-label="Чистый лист" title="Чистый лист"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg></button>
   <button class="tool" id="save" aria-label="Сделать обои" title="Сделать обои"><svg viewBox="0 0 24 24"><rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 7v7M9 11.500l3 3 3-3"/></svg></button>
 </header>
+<button class="tool" style="position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 58px)" id="tilt" hidden aria-label="Включить наклон телефона" title="Наклон телефона"><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2" transform="rotate(18 12 12)"/><path d="M3 9c-.8 2-.8 4 0 6M21 9c.8 2 .8 4 0 6"/></svg></button>
 <div id="hint" role="status"><span></span></div>
 <div id="dock">
-  <div class="bar"><button id="mC">Цвет</button><button id="mM">Материал</button><button id="all">Другая гамма</button></div>
-  <div class="row" id="cols"></div><div class="row" id="mats" hidden></div>
+  <div class="bar"><button id="mC">Цвет</button><button id="mM">Материал</button><button id="mF">Рыбы</button><button id="all">Гамма</button></div>
+  <div class="row" id="cols"></div><div class="row" id="mats" hidden></div><div class="row" id="fsh" hidden></div>
 </div>
 <div id="out" role="dialog" aria-label="Обои"><p id="outT"></p><img id="outI" alt="Твоя картина для обоев"><div class="acts"><button id="dl" hidden>Сохранить</button><button id="back">Назад</button></div></div>
 <div id="fail">Этому браузеру не хватает WebGL 2. Открой страницу в свежем Safari или Chrome.</div>
@@ -61,122 +65,171 @@ button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 <script id="common" type="x-shader">#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 uniform sampler2D uNoise,uK1,uK2,uK3,uDist,uWA,uWB,uWave;
-uniform float uA,uT,uB; uniform vec2 uTilt; uniform vec3 uC0[10],uC1[10],uLight,uAcc[4]; uniform vec3 uFl[10]; uniform vec2 uY[10]; uniform vec2 uMoon;
+uniform float uA,uT,uB; uniform vec2 uTilt; uniform vec3 uLight,uAcc[4]; uniform sampler2D uWC; uniform int uPic; uniform vec2 uY[10]; uniform vec2 uMoon;
 vec4 nz(vec2 p){ return texture(uNoise,p/256.); }
 vec4 h4(vec2 c){ return texelFetch(uNoise,ivec2(c)&255,0); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.); return mix(mix(h4(i).r,h4(i+vec2(1,0)).r,f.x),mix(h4(i+vec2(0,1)).r,h4(i+vec2(1,1)).r,f.x),f.y); }
 float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*vn(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.7; a*=.5; } return s/.9375; }
 // видимость слоёв: нижние перекрыты верхними, края гладкие
 void visL(vec2 uv,float lod,out float v[10]){ vec3 a=textureLod(uK1,uv,lod).rgb,b=textureLod(uK2,uv,lod).rgb,c=textureLod(uK3,uv,lod).rgb; float k[10]; k[0]=1.;k[1]=a.r;k[2]=a.g;k[3]=a.b;k[4]=b.r;k[5]=b.g;k[6]=b.b;k[7]=c.r;k[8]=c.g;k[9]=c.b; float r=1.; for(int i=9;i>=0;i--){ v[i]=k[i]*r; r*=1.-k[i]; } }
-void vis(vec2 uv,out float v[10]){ visL(uv,0.,v); }
-// ровный цвет участка; новый цвет мягко расходится от пальца
-vec3 plain(int i,vec2 p){ float d=length(p-uFl[i].xy)+(fbm(p*9.)-.5)*.05; return mix(uC0[i],uC1[i],smoothstep(0.,.16,uFl[i].z-d)); }
+void vis(vec2 uv,out float v[10]){ vec3 a=texture(uK1,uv).rgb,b=texture(uK2,uv).rgb,c=texture(uK3,uv).rgb; if(uPic==0) b.b=texture(uK2,uv+vec2(.0042*sin(uv.y*150.+uT*1.5)+.002*sin(uv.y*310.-uT*2.1),.0009*sin(uv.x*30.+uT*1.7))/vec2(uA,1.)).b;
+  float k[10]; k[0]=1.;k[1]=a.r;k[2]=a.g;k[3]=a.b;k[4]=b.r;k[5]=b.g;k[6]=b.b;k[7]=c.r;k[8]=c.g;k[9]=c.b; float r=1.; for(int i=9;i>=0;i--){ v[i]=k[i]*r; r*=1.-k[i]; } }
 </script>
 
 <script id="scene" type="x-shader">
-uniform int uMode; uniform vec2 uRes; uniform vec3 uFinger; uniform vec3 uSwC[6]; out vec4 o;
+uniform int uMode; uniform vec2 uRes; uniform vec3 uFinger; uniform vec3 uSwC[15]; out vec4 o;
 vec3 lite(vec3 c,float k){ return mix(c,uLight,k); }
 vec3 deep(vec3 c,float k){ return mix(c,c*c*vec3(.75,.85,1.),k); }
-vec3 mist(vec2 p,vec3 c){ // 1. туман: вытянутые пласты, почти стоят
-  vec2 q=p*vec2(2.1,6.5); float t=uT*.014; float w=fbm(q*.6+vec2(t,1.)); float f=fbm(q+vec2(t*2.2,w*1.6)); float g=fbm(q*1.7+vec2(-t*1.6,w*2.+7.));
-  return lite(deep(c,.12),.62*smoothstep(.36,.78,f)+.16*smoothstep(.45,.8,g)); }
-vec3 water(vec2 p,vec3 c,vec2 sl,float am){ // 2. вода: длинные горизонтальные штрихи и лунный отблеск
-  float t=uT*.05; vec2 q=p+sl*.012; float sw=.006*sin(q.x*7.+uT*.35)+.004*sin(q.x*13.-uT*.27);
-  float a=vn(vec2(q.x*9.+t,(q.y+sw)*105.)),b=vn(vec2(q.x*5.-t*1.3+3.,(q.y+sw*1.4)*62.));
-  float s=smoothstep(.58,.92,a)*.55+smoothstep(.6,.95,b)*.45; float mx=(p.x-uMoon.x-uTilt.x*.09)/.13; float gl=exp(-mx*mx);
-  vec3 r=mix(deep(c,.14),c,fbm(p*vec2(2.,7.)+t)); r=lite(r,s*(.16+.42*gl)*(.8+.2*uB)); r=lite(r,clamp((-sl.y-sl.x*.5)*.55,0.,.4)); return r*(1.-clamp((sl.y+sl.x*.5)*.3,0.,.2)); }
-vec3 stars(vec2 p,vec3 c){ // 6. звёзды: мало, мягкие, мерцают медленно
-  vec3 r=deep(c,.42); r=lite(r,.07*smoothstep(.4,.8,fbm(p*vec2(2.4,3.2)+uT*.006)));
-  for(int i=0;i<2;i++){ float s=i==0?17.:34.; vec2 u=p*s+float(i)*13.7,ic=floor(u); vec4 h=h4(ic+float(i)*41.); if(h.a<(i==0?.62:.55)) continue; vec2 d=fract(u)-.5-(h.xy-.5)*.7; float l=length(d)/s;
-    float tw=.62+.38*sin(uT*(.35+.5*h.z)+h.x*40.); float R=(i==0?.0016:.0010)*(.7+.7*h.y); r=lite(r,tw*(smoothstep(R*1.5,R*.45,l)+.20*exp(-l/R*.55))); }
+float gSp; // сила блеска в этой точке, из неё потом делается мягкое сияние
+// блёстки: у каждой чешуйки свой наклон, свет скользит по ним волной, и они вспыхивают по очереди
+vec3 glit(vec2 p,vec3 c,float dens,float amt){
+  float wave=.5+.5*sin(p.x*9.+p.y*13.+3.*vn(p*5.+uT*.12)-uT*.95+uTilt.x*5.+uTilt.y*4.); wave=.22+.78*wave*wave; vec3 add=vec3(0.); float sp=0.;
+  for(int i=0;i<3;i++){ float s=i==0?95.:i==1?165.:270.; vec2 u=p*s+float(i)*19.3,ic=floor(u); vec4 h=h4(ic+float(i)*53.); if(h.a>dens) continue; vec2 d=fract(u)-.5-(h.xy-.5)*.55; float l=length(d);
+    float ph=uT*(.9+1.9*h.z)+h.x*44.+uTilt.x*9.*(h.y-.5)+uTilt.y*9.*(h.x-.5); float fl=pow(.5+.5*sin(ph),i==0?14.:9.); float body=smoothstep(.36,.12,l); float star=i==0?(exp(-abs(d.x)*26.)*exp(-abs(d.y)*5.)+exp(-abs(d.y)*26.)*exp(-abs(d.x)*5.))*smoothstep(.5,.2,l):0.;
+    float v=(body*(.10+1.15*fl)+star*fl*1.1)*wave*amt; vec3 tn=mix(uLight,h.y<.3?uAcc[2]:h.y<.5?uAcc[1]:h.y<.62?uAcc[3]:vec3(1.),.55); add+=tn*v; sp+=fl*body*wave*amt*(i==0?1.3:.8); }
+  gSp+=sp; float k=clamp(max(add.r,max(add.g,add.b)),0.,1.); return mix(c,min(add/max(k,.001),vec3(1.)),k); }
+float fold(vec2 p){ vec2 q=p*vec2(4.6,6.4); float t=uT*.34; for(int i=0;i<3;i++){ float f=float(i); q+=.62*vec2(sin(q.y*1.2+t+f*1.9),cos(q.x*1.1-t*.8+f*2.6)); } return q.x*.55+q.y; }
+vec3 foldN(vec2 p,float k,out float h){ h=fold(p); float e=.004; vec2 g=vec2(fold(p+vec2(e,0.))-h,fold(p+vec2(0.,e))-h)/e; return normalize(vec3(-g*k,1.)); }
+vec3 pearl(vec2 p,vec3 c,vec2 sl){ // 1. жемчужный перламутр: молочные складки, отлив меняется от наклона поверхности
+  float h; vec3 n=foldN(p*2.5+vec2(3.1,.7),.10,h); n=normalize(n-vec3(sl*.9,0.)); vec3 L=normalize(vec3(-.45+uTilt.x+.25*sin(uT*.23),-.6+uTilt.y,.75)); float df=dot(n,L),sp=pow(max(reflect(-L,n).z,0.),9.);
+  float f2=vn(p*21.+vec2(h*1.4,uT*.10))+.5*vn(p*47.-vec2(uT*.13,h)); vec3 base=mix(vec3(.93,.87,.95),c,.36); float ph=n.x*.85+n.y*.75+h*.12+f2*.55+uTilt.x*.6+uT*.035; vec3 ir=.5+.5*cos(6.2832*(ph+vec3(.0,.35,.67)));
+  float rib=pow(.5+.5*sin(h*4.3+f2*5.5+uTilt.y*3.-uT*.30),4.); vec3 r=base*(.62+.44*smoothstep(.1,1.,df)); r*=mix(vec3(1.),.74+.52*ir,.45); r=mix(r,mix(ir,vec3(1.),.42),.62*rib*smoothstep(.25,.85,f2/1.2+.15)); r=mix(r,vec3(1.,.98,.97),sp*.42+.30*rib*rib*sp); gSp+=.14*rib*sp;
+  return glit(p,r,.26,.50+.5*sp); }
+vec3 shine(vec2 p,vec3 c){ // 5. блёстки: густая россыпь, волны света и крупные вспышки
+  float cl=fbm(p*vec2(3.4,4.2)+vec2(uT*.03,-uT*.02)); vec3 r=mix(deep(c,.28),lite(c,.18),cl); r=mix(r,mix(c,uAcc[1],.5),.25*smoothstep(.5,.8,cl)); float g=nz(p*820.).r; r*=.90+.20*g; r=glit(p,r,.62+.3*cl,.55+1.0*smoothstep(.35,.75,cl)); return glit(p*1.9+5.,r,.55,.40+.5*cl); }
+vec3 gold(vec2 p,vec3 c,vec2 sl){ // 7. жидкое золото: тягучие складки с отражениями
+  float h; vec3 n=foldN(p*4.4,.125,h); n=normalize(n-vec3(sl*1.5,0.)); vec3 rf=reflect(vec3(0.,0.,-1.),n); float u=rf.y*1.25+rf.x*.6+uTilt.y*1.2+uTilt.x*.9+.12*sin(uT*.3); float b1=.5+.5*sin(u*3.4+1.),b2=.5+.5*sin(u*7.5+h*.5);
+  vec3 r=mix(vec3(.70,.40,.10),vec3(.95,.67,.22),smoothstep(.0,.45,b1)); r=mix(r,vec3(1.,.85,.46),smoothstep(.38,.82,b1)); r=mix(r,vec3(1.,.955,.80),smoothstep(.84,1.,b1)*.92); r*=.84+.24*b2; r=mix(r,r*c*1.7,.12); float sp=pow(max(dot(n,normalize(vec3(-.4+uTilt.x,-.55+uTilt.y,.8))),0.),30.); r=mix(r,vec3(1.,.98,.90),sp*.55); gSp+=sp*.12;
+  return glit(p,r,.10,.45+.5*b1); }
+vec3 water(vec2 p,vec3 c,vec2 sl,float am){ // 2. вода: бегущие волны и солнечные зайчики от луны
+  float t=uT; vec2 q=p+sl*.014; float hz=smoothstep(.57,.80,p.y),fr=mix(150.,62.,hz); float w=0.,x=q.x; w+=sin(q.y*fr+sin(x*9.+t*.7)*1.5-t*1.25); w+=.7*sin(q.y*fr*1.63-sin(x*14.-t*.9)*1.3-t*1.7+2.); w+=.5*sin(q.y*fr*.55+x*11.+t*.8); w=w/2.2;
+  vec3 r=mix(deep(c,.30),lite(c,.05),.5+.5*w); float mx=(p.x-uMoon.x-uTilt.x*.10)/.15,gl=exp(-mx*mx); float cr=smoothstep(.45,.95,w)*(.35+.65*vn(vec2(x*16.+t*.5,q.y*70.))); vec3 gd=mix(vec3(.98,.70,.24),vec3(1.,.90,.60),clamp(cr*1.1+.35*gl,0.,1.)); r=mix(r,gd,clamp(cr*(.52+.45*gl)+.16*gl*(.5+.5*w),0.,.92)); r=lite(r,cr*cr*.25*gl); r=lite(r,clamp((-sl.y-sl.x*.5)*.6,0.,.45));
+  return glit(vec2(q.x*.42+.01*sin(t*.4+q.y*30.),q.y+.003*w),r,.36+.4*gl,(.35+.95*gl)*(.35+.65*smoothstep(-.2,.7,w))); }
+vec3 stars(vec2 p,vec3 c){ // 6. звёзды: мерцают глубоко, крупные дают лучики, медленно плывёт звёздная пыль
+  vec3 r=deep(c,.42); vec2 dq=p+vec2(uT*.0035,uT*.0012); float bn=fbm(dq*vec2(2.6,3.4)+.5*vn(dq*4.+uT*.05)); float ml=smoothstep(.42,.80,bn); r=mix(r,mix(c,uAcc[3],.45),.34*ml); r=glit(dq,r,.10+.42*ml,.18+.75*ml);
+  for(int i=0;i<2;i++){ float s=i==0?14.:27.; vec2 u=p*s+float(i)*13.7,ic=floor(u); vec4 h=h4(ic+float(i)*41.); if(h.a<(i==0?.48:.40)) continue; vec2 d=(fract(u)-.5-(h.xy-.5)*.7)/s; float l=length(d); float tw=.30+.70*pow(.5+.5*sin(uT*(.8+1.3*h.z)+h.x*40.),1.6); float R=(i==0?.0019:.0011)*(.7+.7*h.y);
+    float ray=i==0?(exp(-abs(d.x)/R*2.6)*exp(-abs(d.y)/R*.24)+exp(-abs(d.y)/R*2.6)*exp(-abs(d.x)/R*.24))*tw*tw*.8:0.; float v=tw*(smoothstep(R*1.5,R*.45,l)+.22*exp(-l/R*.5))+ray*smoothstep(.5/s,.2/s,l); r=lite(r,min(v,1.)); gSp+=v*.55*tw; }
   return r; }
+float net(vec2 p,float t,float w){ vec2 ip=floor(p),fp=p-ip; float a=9.,b=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y); vec4 h=h4(ip+g); vec2 d=g+.5+.42*sin(t*(.8+.7*h.zw)+6.2832*h.xy)-fp; float l=dot(d,d); if(l<a){b=a;a=l;} else if(l<b) b=l; } float e=sqrt(b)-sqrt(a); return smoothstep(w,0.,e)*.75+.35*exp(-e*9.); }
+vec3 sea(vec2 p,vec3 c,vec2 sl){ // 8. мальдивское море: прозрачная бирюза, сетка света на дне, блики
+  vec2 q=p+sl*.02+.004*vec2(sin(p.y*22.+uT*.9),cos(p.x*19.-uT*.8)); float f=fbm(q*vec2(3.2,4.6)+vec2(uT*.03,-uT*.02)); vec3 t=mix(vec3(.03,.52,.66),vec3(.55,.93,.87),smoothstep(.25,.78,f)); vec3 r=mix(c,t,.52); r=mix(r,r*r*1.1,.22*(1.-f));
+  vec2 wq=q*vec2(25.,33.)+1.5*vec2(vn(q*17.+uT*.5),vn(q*17.+9.-uT*.45))+.8*vec2(vn(q*46.-uT*.7),vn(q*46.+5.+uT*.8)); float den=.45+.75*smoothstep(.3,.72,fbm(p*vec2(5.,7.)+vec2(uT*.07,0.)));
+  float k=net(wq,uT*2.0,.10+.09*vn(q*13.+uT*.6)),k2=net(wq*1.75+7.,uT*2.7,.13); float tw=.55+.75*vn(q*34.+uT*1.6); r*=.93-.10*k2*0.; r=mix(r,vec3(.96,1.,.97),clamp((k*.80+k2*.30)*den*tw,0.,.94)); gSp+=.16*k*k2*den*tw; r=mix(r,vec3(1.),clamp((-sl.y-sl.x*.5)*.55,0.,.4)); return glit(p+sl*.01,r,.11,.75); }
+vec3 sand(vec2 p,vec3 c,vec2 sl,vec2 pr){ // 9. песок: мелкая рябь, искрящиеся крупинки, палец оставляет след
+  vec3 r=mix(c,vec3(.975,.895,.755),.55); float w=fbm(p*vec2(3.,5.)+1.),y=p.y*88.+w*17.+sin(p.x*13.+w*6.)*1.3+uT*.05; float a=sin(y),b=cos(y); float zone=smoothstep(.30,.62,fbm(p*4.+9.)); r*=1.+(.050*b+.020*a)*zone; float m=clamp(length(pr)*1.2,0.,1.); r*=1.-.13*m; r=mix(r,vec3(1.,.97,.88),clamp(dot(pr,vec2(-.5,-.8))*.28,0.,.25));
+  float g=nz(p*900.).r*.6+nz(p*430.).g*.4; r*=.955+.09*g; r=mix(r,vec3(1.,.96,.86),.12*fbm(p*7.)); return glit(p,r,.24,.38+.45*zone); }
 vec3 pelt(vec2 p,vec3 c,vec2 pr,float len,float dn,float rel){ // мох и травяная подложка: короткий мягкий ворс, приминается
-  float an=-1.57+(fbm(p*3.)-.5)*1.5+.10*sin(uT*.63+p.x*6.+p.y*4.); vec2 dir=vec2(cos(an),sin(an)); float m=clamp(length(pr)*1.3,0.,1.); dir=mix(dir,pr*1.5,m*.8);
+  float an=-1.57+(fbm(p*3.)-.5)*1.5+.34*sin(uT*1.0+p.x*7.+p.y*5.)+.16*sin(uT*1.7-p.x*13.+p.y*9.); vec2 dir=vec2(cos(an),sin(an)); float m=clamp(length(pr)*1.3,0.,1.); dir=mix(dir,pr*1.5,m*.8);
   float acc=0.,al=0.; float jt=nz(p*900.).b/22.; for(int i=0;i<22;i++){ float h=1.-float(i)/22.-jt; vec4 s=nz((p-dir*len*h)*dn); float top=(s.r-.18)*1.4*(1.-.3*m); float a=smoothstep(0.,.42,top-h)*(1.-al); acc+=a*h*(.85+.3*s.g); al+=a; if(al>.97) break; }
-  float z=fbm(p*5.5+2.); vec3 r=mix(deep(c,.42*rel+.05),lite(c,.30*rel),clamp(acc*1.25,0.,1.)); r=lite(r,.13*smoothstep(.45,.8,z)); return r*(1.-.10*m)*(.95+.1*z); }
+  float z=fbm(p*5.5+2.); vec3 r=mix(deep(c,.42*rel+.05),lite(c,.30*rel),clamp(acc*1.25,0.,1.)); r=lite(r,.13*smoothstep(.45,.8,z)); float sh=.5+.5*sin(p.x*8.-p.y*10.+z*5.-uT*1.05+uTilt.x*4.); r=lite(r,.30*pow(sh,4.)*clamp(acc*1.4,.2,1.)); r=mix(r,mix(c,uAcc[3],.5),.14*pow(1.-sh,3.)); r=glit(p-dir*len*.4,r,.20,.25+.75*sh*sh); return r*(1.-.10*m)*(.95+.1*z); }
 vec3 mat(int m,vec2 p,vec3 c,vec2 sl,vec2 pr,float am){
-  if(m==1) return mist(p,c); if(m==2) return water(p,c,sl,am); if(m==3) return pelt(p,deep(c,.22),pr,.024,420.,.8);
-  if(m==4) return pelt(p,c,pr,.0095,640.,.62); if(m==5){ vec3 r=deep(c,.24+.12*fbm(p*4.+uT*.02)); float s=vn(vec2(p.x*7.+uT*.04,p.y*46.)); return lite(r,.10*smoothstep(.6,.95,s)); }
+  if(m==1) return pearl(p,c,sl); if(m==7) return gold(p,c,sl); if(m==8) return sea(p,c,sl); if(m==9) return sand(p,c,sl,pr); if(m==2) return water(p,c,sl,am); if(m==3) return pelt(p,deep(c,.16),pr,.026,400.,.8);
+  if(m==4) return pelt(p,c,pr,.021,470.,.95); if(m==5) return shine(p,c);
   return stars(p,c); }
 uniform sampler2D uCell;
 // у контура берём маску только из клеток своего участка: материал не просачивается к соседу
-void mask(int id,vec2 uv,bool edge,out vec4 a,out vec4 b){
-  if(!edge){ a=texture(uWA,uv); b=texture(uWB,uv); return; } a=vec4(0.); b=vec4(0.); ivec2 s=textureSize(uCell,0),c=ivec2(floor(uv*vec2(s))); float n=0.;
-  for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ ivec2 q=clamp(c+ivec2(x,y),ivec2(0),s-1); if(int(texelFetch(uCell,q,0).r*255.+.5)!=id) continue; vec2 e=(vec2(q)+.5)-uv*vec2(s); float w=exp(-dot(e,e)*.9)+1e-4; a+=w*texelFetch(uWA,q,0); b+=w*texelFetch(uWB,q,0); n+=w; }
-  if(n>0.){ a/=n; b/=n; } }
+void mask(int id,vec2 uv,bool edge,out vec4 a,out vec4 b,out vec4 cc){
+  if(!edge){ a=texture(uWA,uv); b=texture(uWB,uv); cc=texture(uWC,uv); return; } a=vec4(0.); b=vec4(0.); cc=vec4(0.); ivec2 s=textureSize(uCell,0),c=ivec2(floor(uv*vec2(s))); float n=0.;
+  for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ ivec2 q=clamp(c+ivec2(x,y),ivec2(0),s-1); if(int(texelFetch(uCell,q,0).r*255.+.5)!=id) continue; vec2 e=(vec2(q)+.5)-uv*vec2(s); float w=exp(-dot(e,e)*.9)+1e-4; a+=w*texelFetch(uWA,q,0); b+=w*texelFetch(uWB,q,0); cc+=w*texelFetch(uWC,q,0); n+=w; }
+  if(n>0.){ a/=n; b/=n; cc/=n; } else cc=vec4(texture(uWC,uv).rgb,0.); }
+float coast(float x){ float u=clamp(x/uA,0.,1.); return .800-.165*u*u*(3.-2.*u)+.012*sin(x*9.+1.); }
+vec3 surf(vec3 col,vec2 p,int id,float d){ // прибой: плёнка воды набегает на песок и уходит, край из пены
+  if(id==1||id==2||id==4||id==6||id==7) col=mix(col,vec3(1.),.38*exp(-d*230.)*(.55+.45*sin(uT*.9+p.x*9.+p.y*7.)));
+  float f=coast(p.x),n=fbm(p*vec2(16.,22.)+vec2(uT*.05,0.))-.5,ph=uT*.62+p.x*2.6; float fr=f-.006+.030*(.5+.5*sin(ph))+n*.020, y=p.y;
+  float film=smoothstep(fr+.002,fr-.006,y)*smoothstep(f-.05,f-.006,y); col=mix(col,vec3(.70,.95,.92),film*.50); float lace=clamp(net(p*vec2(58.,74.)+1.2*vn(p*40.+uT*.2),uT*.9,.20)*1.25,0.,1.)*(.45+.55*smoothstep(.35,.6,vn(p*30.-uT*.15)));
+  float e=exp(-pow((y-fr)/.0035,2.)); float tr=smoothstep(fr-.034,fr,y)*step(y,fr); col=mix(col,vec3(1.,.995,.98),clamp(e*.92+tr*lace*.62,0.,.95)); float wet=smoothstep(f+.036,f+.018,y)*step(fr,y); col*=1.-.10*wet;
+  float fr2=f-.052+.014*sin(uT*.5+p.x*3.4+2.)+n*.018; col=mix(col,vec3(1.),.45*exp(-pow((y-fr2)/.0026,2.))*smoothstep(.3,.6,vn(vec2(p.x*22.-uT*.2,3.)))); return col; }
 vec3 layer(int id,vec2 p,vec2 uv,bool edge){
-  vec3 base=plain(id,p); vec4 a,b; mask(id,uv,edge,a,b); float w[6]; w[0]=a.r;w[1]=a.g;w[2]=a.b;w[3]=a.a;w[4]=b.r;w[5]=b.g; float tot=0.; for(int i=0;i<6;i++) tot+=w[i];
-  float hz=smoothstep(uY[id].x,uY[id].y,p.y); vec3 flatc=id==2?mix(base,vec3(1.),.10*(1.-hz)):mix(base,uLight,(id==0?.16:.13)*hz);
+  vec4 a,b; vec4 c4; mask(id,uv,edge,a,b,c4); vec3 base=c4.rgb; float w[9]; w[6]=b.b; w[7]=b.a; w[8]=c4.a; w[0]=a.r;w[1]=a.g;w[2]=a.b;w[3]=a.a;w[4]=b.r;w[5]=b.g; float tot=0.; for(int i=0;i<9;i++) tot+=w[i];
+  gSp=0.; float hz=smoothstep(uY[id].x,uY[id].y,p.y); vec3 flatc=id==2?mix(base,vec3(1.),.10*(1.-hz)):mix(base,uLight,(id==0?.16:.13)*hz);
+  float sw=.5+.5*sin(p.x*3.2+p.y*4.6+1.6*vn(p*2.6)-uT*.42+float(id)*1.3+uTilt.x*2.); flatc=lite(flatc,.11*pow(sw,3.)); flatc=glit(p,flatc,.045,.55*sw); // ровный цвет тоже живой: по нему проходит шёлковый свет
   if(tot<.02) return flatc;
   vec4 wv=texture(uWave,uv); vec2 we=1.5/vec2(textureSize(uWave,0)); vec2 sl=vec2(texture(uWave,uv+vec2(we.x,0.)).r-texture(uWave,uv-vec2(we.x,0.)).r,texture(uWave,uv+vec2(0.,we.y)).r-texture(uWave,uv-vec2(0.,we.y)).r);
-  int m=0,n=0; float b1=0.,b2=0.; for(int i=0;i<6;i++){ if(w[i]>b1){b2=b1;n=m;b1=w[i];m=i;} else if(w[i]>b2){b2=w[i];n=i;} }
+  int m=0,n=0; float b1=0.,b2=0.; for(int i=0;i<9;i++){ if(w[i]>b1){b2=b1;n=m;b1=w[i];m=i;} else if(w[i]>b2){b2=w[i];n=i;} }
   vec3 c=mat(m+1,p,flatc,sl,wv.zw,b.b); if(b2>.08) c=mix(c,mat(n+1,p,flatc,sl,wv.zw,b.b),smoothstep(-.35,.35,b2-b1+(fbm(p*30.)-.5)*.2));
   float al=smoothstep(.16,.84,tot+(fbm(p*20.)-.5)*.34); return mix(flatc,c,al); }
 void main(){
-  if(uMode==1){ vec2 q=gl_FragCoord.xy/uRes*vec2(6.,1.); int i=int(q.x); vec2 l=(vec2(fract(q.x),q.y)-.5)*2.; vec2 p=vec2(uMoon.x+(i==1?0.:float(i)*.3)+l.x*.05,.3+l.y*.05); o=vec4(mat(i+1,p,uSwC[i],vec2(0.),vec2(0.),1.),1.); return; }
+  if(uMode==1){ vec2 q=gl_FragCoord.xy/uRes*vec2(15.,1.); int i=int(q.x); vec2 l=(vec2(fract(q.x),q.y)-.5)*2.; vec2 p=vec2(uMoon.x+(i==1?0.:float(i)*.3)+l.x*.05,.3+l.y*.05); o=vec4(mat(i<9?i+1:8,p,uSwC[i],vec2(0.),vec2(0.),1.),1.); return; }
   vec2 uv=gl_FragCoord.xy/uRes,p=vec2(uv.x*uA,uv.y); float v[10]; vis(uv,v); int a=0,b=0; float w1=0.,w2=0.; for(int i=0;i<10;i++){ if(v[i]>w1){w2=w1;b=a;w1=v[i];a=i;} else if(v[i]>w2){w2=v[i];b=i;} }
   float d=texture(uDist,uv).r;
-  vec3 col=layer(a,p,uv,d<.008); if(w2>.02) col=mix(col,layer(b,p,uv,true),w2/(w1+w2));
+  vec3 col=layer(a,p,uv,d<.008); float gs=gSp; if(w2>.02) col=mix(col,layer(b,p,uv,true),w2/(w1+w2)); gSp=gs;
+  if(uPic==2) col=surf(col,p,a,d);
   // мягкая тень передних слоёв, как в аппликации из бумаги
-  float sh=0.,s2=0.,lod=log2(float(textureSize(uK1,0).y)*.0075); for(int i=0;i<8;i++){ float t=float(i)*.7854; vec2 su=uv+(vec2(cos(t),sin(t))*.0085+vec2(0.,.007))/vec2(uA,1.); float s[10]; visL(su,lod,s); for(int j=3;j<10;j++) if(j!=5&&j!=6){ if(j>a) sh+=s[j]; if(j>b) s2+=s[j]; } } col*=1.-.17*mix(sh,s2,w2/(w1+w2))/8.;
+  float sh=0.,s2=0.,lod=log2(float(textureSize(uK1,0).y)*.0075); for(int i=0;i<8;i++){ float t=float(i)*.7854; vec2 su=uv+(vec2(cos(t),sin(t))*.0085+vec2(0.,.007))/vec2(uA,1.); float s[10]; visL(su,lod,s); for(int j=3;j<10;j++) if(uPic==1||(uPic==0&&j!=5&&j!=6)){ if(j>a) sh+=s[j]; if(j>b) s2+=s[j]; } } col*=1.-.17*mix(sh,s2,w2/(w1+w2))/8.;
   // сияние вокруг луны, дышит вместе со всей картиной
-  if(a<2){ float r=length(p-uMoon); col=mix(col,plain(2,p),.20*exp(-max(r-.095,0.)*13.)*(.85+.15*uB)); }
-  vec2 f=p-uFinger.xy; col=mix(col,uLight,.16*uFinger.z*exp(-dot(f,f)*420.));
-  o=vec4(col,1.);
+  if(a<2&&uPic==0){ float r=length(p-uMoon); col=mix(col,texture(uWC,(uMoon+vec2(.045,-.045))/vec2(uA,1.)).rgb,.20*exp(-max(r-.095,0.)*13.)*(.85+.15*uB)); }
+  vec2 f=p-uFinger.xy; float fd=dot(f,f); col=mix(col,mix(uLight,vec3(1.,.86,.55),.5),uFinger.z*(.42*exp(-fd*900.)+.20*exp(-fd*120.)));
+  o=vec4(col,clamp(gSp*.7,0.,1.));
 }
 </script>
 
 <script id="sprV" type="x-shader">
 layout(location=0) in vec2 q; layout(location=1) in vec4 i0; layout(location=2) in vec4 i1;
-uniform int uMode; out vec2 l; out vec2 uvv; flat out vec4 v1; flat out vec2 prs; flat out vec2 org;
-void main(){ int ty=int(i1.x+.5); vec2 lo,hi; if(ty==0){lo=vec2(-.45,-.03);hi=vec2(.45,1.08);} else if(ty==2){lo=vec2(-.85,-.45);hi=vec2(.65,.55);} else {lo=vec2(-1.,-.03);hi=vec2(.03,.03);}
-  l=mix(lo,hi,q); float a=i0.w; vec2 d=l; if(ty==0) d.y=-d.y; d=mat2(cos(a),sin(a),-sin(a),cos(a))*d*i0.z; vec2 p=i0.xy+d; v1=i1; prs=vec2(0.); org=i0.xy; vec2 c;
-  if(uMode==1){ float k=i1.w; vec2 s=(p-vec2(uMoon.x+k*.3,.3))/.05; uvv=vec2(k,0.); c=vec2((k+.5+.5*s.x)/6.*2.-1.,s.y); } else { uvv=vec2(p.x/uA,p.y); prs=textureLod(uWave,vec2(i0.x/uA,i0.y-i0.z*.5),0.).zw; c=uvv*2.-1.; }
+uniform int uMode; out vec2 l; out vec2 uvv; flat out vec4 v1; flat out vec2 prs; flat out vec2 org; flat out vec3 vc; uniform vec3 uSwC[15];
+void main(){ int ty=int(i1.x+.5); vec2 lo,hi; if(ty==0){lo=vec2(-.45,-.03);hi=vec2(.45,1.08);} else if(ty==2){lo=vec2(-1.1,-.5);hi=vec2(.65,.65);} else if(ty==4){lo=vec2(-1.);hi=vec2(1.);} else if(ty==5){lo=vec2(-1.2,-1.);hi=vec2(.75,1.15);} else {lo=vec2(-1.,-.05);hi=vec2(.05,.05);}
+  l=mix(lo,hi,q); float a=i0.w; vec2 d=l; if(ty==0) d.y=-d.y; d=mat2(cos(a),sin(a),-sin(a),cos(a))*d*i0.z; vec2 p=i0.xy+d; v1=i1; prs=vec2(0.); org=i0.xy; int rg=int(i1.w+.5); vc=uMode==1?uSwC[min(rg,14)]:textureLod(uWC,vec2(i0.x/uA,i0.y-.008),0.).rgb; vec2 c;
+  if(uMode==1){ float k=i1.w; vec2 s=(p-vec2(uMoon.x+k*.3,.3))/.05; uvv=vec2(k,0.); c=vec2((k+.5+.5*s.x)/15.*2.-1.,s.y); } else { uvv=vec2(p.x/uA,p.y); prs=textureLod(uWave,vec2(i0.x/uA,i0.y-i0.z*.5),0.).zw; c=uvv*2.-1.; }
   gl_Position=vec4(c,0.,1.); }
 </script>
 <script id="sprF" type="x-shader">
-in vec2 l; in vec2 uvv; flat in vec4 v1; flat in vec2 prs; flat in vec2 org; uniform int uMode; uniform vec2 uRes; uniform vec3 uSwC[6]; out vec4 o; float px; vec4 acc=vec4(0.);
+in vec2 l; in vec2 uvv; flat in vec4 v1; flat in vec2 prs; flat in vec2 org; flat in vec3 vc; uniform int uMode; uniform vec2 uRes; out vec4 o; float px; vec4 acc=vec4(0.);
 void over(vec3 c,float a){ a=clamp(a,0.,1.); acc=vec4(c*a+acc.rgb*(1.-a),a+acc.a*(1.-a)); }
 float cov(float d){ return clamp(.5-d/px,0.,1.); }
 void plant(vec3 c){ // травы и редкие полевые цветы, общий медленный ветер
-  float g=clamp(v1.y,0.,1.),s=v1.z; float wind=(sin(uT*.63+org.x*5.+org.y*3.)*.075+sin(uT*.41+s*20.)*.025); float bx=wind+prs.x*.5; float sq=1.-.3*clamp(length(prs),0.,1.);
+  float g=clamp(v1.y,0.,1.),s=v1.z; float gu=.5+.5*sin(uT*.45-org.x*4.+org.y*2.); float wind=sin(uT*1.15+org.x*7.+org.y*5.)*(.07+.13*gu)+sin(uT*2.1+s*20.)*.03; float bx=wind+prs.x*.5; float sq=1.-.3*clamp(length(prs),0.,1.);
   vec3 gr=mix(c,uLight,.10+.22*fract(s*5.3)); vec3 dk=mix(c,c*c,.45); int n=s<.62?4:2;
   for(int i=0;i<n;i++){ float f=float(i),H=(.92-.17*f-.12*fract(s*(7.+f)))*g*sq,le=(f-1.2)*.11*(fract(s*3.)>.5?1.:-1.); if(H<.03) continue; float y=l.y/H; if(y<0.||y>1.) continue; float x=l.x-(le*y*y+bx*y*y*1.5)-(f-1.)*.012; float w=.017*(1.-y*y)+.002; over(mix(dk,gr,.25+.75*y),cov(abs(x)-w)); }
   if(s>=.62){ float H=.86*g*sq; vec2 h=l-vec2(bx*H*H*1.5,H); float st=abs(l.x-bx*l.y*l.y*1.5)-.007; over(mix(dk,gr,.6),cov(st)*step(0.,l.y)*step(l.y,H)); float op=smoothstep(.45,1.,g); int ty=int(fract(s*17.)*3.); vec3 a=mix(uAcc[int(fract(s*29.)*4.)],c,.10);
     float r=length(h),an=atan(h.y,h.x)+s*9.; if(ty==0){ float R=.085*op*(.72+.28*pow(abs(cos(an*2.5)),.6)); over(a*(.86+.2*r/.085),cov(r-R)); over(mix(uLight,a,.25),cov(r-.022*op)); }
     else if(ty==1){ vec2 b=h/vec2(1.,1.35); float d=length(b-vec2(0.,.02))-.058*op; d=max(d,-(abs(h.x)+.075-h.y*.0-.0)); over(a*(.84+.18*smoothstep(-.06,.09,h.y)),cov(d)); over(mix(a,uLight,.3),cov(length((h-vec2(0.,.015))/vec2(.45,1.35))-.05*op)*.55); }
     else for(int i=0;i<7;i++){ float t=float(i)*.9+s*5.; vec2 e=vec2(cos(t)*.07*fract(float(i)*.37+.3),sin(t)*.05+.02*float(i%3))*op; over(mix(a,uLight,.2+.1*float(i%3)),cov(length(h-e)-.022*op)); } } }
-void fish(vec3 c){ float s=v1.z; vec2 q=l-vec2(.02,.10); float sd=length(q*vec2(1.2,3.4)); vec4 shd=vec4(0.,0.,0.,.13*smoothstep(.62,.15,sd));
-  vec2 p=l; p.y+=sin(p.x*3.8+uT*(1.7+.8*s)+s*30.)*.055*smoothstep(.55,-.7,p.x); float u=clamp((p.x+.4)/.9,0.,1.),w=.135*pow(sin(3.1416*pow(u,.74)),.85)+.008; float d=max(abs(p.y)-w,max(-.4-p.x,p.x-.5));
-  float tx=clamp((-.34-p.x)/.4,0.,1.),hh=.014+.17*pow(tx,.9),yn=abs(p.y)/hh; float tl=max((yn-1.)*hh,(-.34-p.x)-.4*(1.-.5*pow(max(1.-yn,0.),1.4))); tl=max(tl,p.x+.34);
-  vec3 a=s>.66?uAcc[0]:mix(c,uLight,.62+.2*s),b=mix(a,c,.4); vec2 f=vec2(p.x-.02,abs(p.y)-w*.8-.045); f=mat2(.82,.57,-.57,.82)*f; over(b,cov((length(f/vec2(.11,.035))-1.)*.035)*.75); over(mix(a,b,tx),cov(tl)*(.85-.45*tx)); float e=abs(p.y)/max(w,.01); over(mix(mix(a,uLight,.35),a*.94,smoothstep(0.,.8,e)),cov(d));
-  acc=acc+shd*(1.-acc.a); }
-void star(){ float x=-l.x; float w=.006*(1.-x)+.0008; acc=vec4(uLight,1.)*exp(-l.y*l.y/(w*w))*pow(max(1.-x,0.),2.)*smoothstep(-.012,.0,x)*v1.y*.8; }
-void main(){ px=length(vec2(dFdx(l.x),dFdy(l.x)))*1.15+1e-5; int ty=int(v1.x+.5),rg=int(v1.w+.5); float k=1.; vec3 c;
-  if(uMode==1){ if(floor(gl_FragCoord.x/uRes.x*6.)!=uvv.x) discard; c=uSwC[rg]; } else { float v[10]; vis(uvv,v); k=v[rg]; if(k<.01) discard; c=plain(rg,vec2(uvv.x*uA,uvv.y)); if(ty==2) k*=smoothstep(.25,.75,texture(uWB,uvv).r)*v1.y; if(ty==3) k*=smoothstep(.3,.8,texture(uWB,uvv).g); }
-  if(ty==0) plant(c); else if(ty==2) fish(c); else star(); o=acc*k; }
+void fish(vec3 c){ int kd=int(floor(v1.z)); float s=fract(v1.z),fat=kd==1?1.25:kd==2?1.3:kd==3?1.4:1.,tlen=kd==1?.66:.4; vec2 q=l-vec2(.02,.10); float sd=length(q*vec2(1.2,3.4)); vec4 shd=vec4(0.,0.,0.,.13*smoothstep(.62,.15,sd));
+  vec2 p=l; p.y+=sin(p.x*3.8+uT*(4.2+1.6*s)+s*30.)*.07*smoothstep(.55,-.7,p.x); float u=clamp((p.x+.4)/.9,0.,1.),w=.135*fat*pow(sin(3.1416*pow(u,.74)),.85)+.008; float d=max(abs(p.y)-w,max(-.4-p.x,p.x-.5));
+  float tx=clamp((-.34-p.x)/tlen,0.,1.),hh=.014+(kd==1?.27:.17)*pow(tx,.9),yn=abs(p.y)/hh; float tl=max((yn-1.)*hh,(-.34-p.x)-tlen*(1.-.5*pow(max(1.-yn,0.),1.4))); tl=max(tl,p.x+.34);
+  vec3 a=s>.66?uAcc[0]:mix(c,uLight,.62+.2*s),b=mix(a,c,.4); if(kd==1){a=vec3(.98,.56,.22);b=vec3(1.,.80,.50);} if(kd==2){a=vec3(.98,.50,.16);b=vec3(.96,.62,.25);} if(kd==3){a=vec3(.13,.36,.80);b=vec3(1.,.82,.25);} if(kd==4){a=mix(vec3(.98,.93,.80),vec3(.45,.86,.88),step(.5,s));b=mix(a,vec3(1.),.3);} vec2 f=vec2(p.x-.02,abs(p.y)-w*.8-.045); f=mat2(.82,.57,-.57,.82)*f; over(b,cov((length(f/vec2(.11,.035))-1.)*.035)*.75); over(mix(a,b,tx)*(kd==1?.92+.12*sin(yn*22.):1.),cov(tl)*(.88-(kd==1?.62:.45)*tx)); float e=abs(p.y)/max(w,.01); vec3 bc=mix(mix(a,uLight,.35),a*.92,smoothstep(0.,.8,e)); vec2 sc=p*vec2(17.,23.); sc.x+=.5*mod(floor(sc.y),2.); if(kd==1) bc=mix(bc,vec3(1.,.97,.92),smoothstep(.50,.58,vn(p*vec2(6.,8.)+s*70.))*.9); if(kd==2){ float q=min(abs(p.x-.20),min(abs(p.x+.06),abs(p.x+.30))); bc=mix(bc,vec3(.16,.12,.14),smoothstep(.062,.052,q)); bc=mix(bc,vec3(1.,.985,.96),smoothstep(.045,.035,q)); } if(kd==3){ bc=mix(bc,vec3(.07,.12,.34),smoothstep(.10,.02,abs(abs(p.y)-.06*fat-.04*p.x))*smoothstep(-.4,-.1,p.x)*smoothstep(.36,.2,p.x)*.8); } vec4 sh4=h4(floor(sc)+floor(s*90.)); float fs=pow(.5+.5*sin(uT*2.4+sh4.x*30.+p.x*9.),6.); bc=mix(bc,vec3(1.,.985,.95),fs*.8*smoothstep(.5,.2,length(fract(sc)-.5))); bc=mix(bc,uAcc[2],.35*pow(.5+.5*sin(p.x*7.-uT*2.2+s*20.),4.)); over(bc,cov(d));
+  if(kd>0) over(vec3(.06,.05,.10),cov(length(vec2(p.x-.36,abs(p.y)-.062*fat))-.022)); acc=acc+shd*(1.-acc.a); }
+// скаты: взмах крыльев, хвост тянется следом, тень на дне
+float raySD(vec2 p,float ph,out float ay){ float fl=1.-.17*(.5+.5*sin(ph)); ay=abs(p.y)/fl; p.x+=.05*sin(ph-ay*1.6)*ay; float ld=.44-.13*ay-.66*ay*ay-.05*exp(-ay*ay*60.),tr=-.34+.60*ay-.50*ay*ay-.05*exp(-ay*ay*90.); return max(max(p.x-ld,tr-p.x)*.72,(ay-.90)*.8); }
+void ray(){ bool sp=v1.z>=6.; float s=fract(v1.z),ph=uT*(sp?2.3:1.7)+s*20.,ay,a2; vec2 p=l; float sd=raySD(l-vec2(-.03,.16),ph,a2); vec4 shd=vec4(0.,0.,0.,.20*smoothstep(.10,-.12,sd)); float d=raySD(p,ph,ay);
+  float ty=.045*sin(uT*1.3+p.x*4.+s*9.)*smoothstep(-.3,-1.1,p.x),tw=.017*(1.-smoothstep(-.3,-1.12,p.x))+.004; vec3 dk=sp?vec3(.10,.30,.42):vec3(.13,.19,.31),lt=sp?vec3(.24,.55,.64):vec3(.29,.40,.56);
+  over(dk,cov(max(abs(p.y-ty)-tw,max(p.x+.28,-1.12-p.x)))); if(!sp) over(dk*1.1,cov(length((vec2(p.x-.46,abs(p.y)-.115+.12*(p.x-.4)))/vec2(1.,.36))-.095)); else over(dk*1.15,cov(length((p-vec2(.42,0.))/vec2(1.,.75))-.10));
+  float wv=sin(ph-ay*1.8),bd=exp(-ay*ay*26.); vec3 c=mix(dk,lt,clamp(.30+.34*wv*smoothstep(0.,.7,ay)+.38*bd,0.,1.)); c=mix(c,lt*1.12,.4*smoothstep(-.06,.0,d));
+  if(sp){ vec2 g=vec2(p.x+.05*sin(ph-ay*1.6)*ay,p.y/(1.-.17*(.5+.5*sin(ph))))*13.; vec4 h=h4(floor(g)+floor(s*50.)); float q=length(fract(g)-.5-(h.xy-.5)*.35); c=mix(c,vec3(.97,.985,.95),smoothstep(.27,.17,q)*step(.22,h.a)*smoothstep(-.02,-.06,d)); }
+  else { float pt=smoothstep(.075,.045,length((vec2(p.x-.16+ay*.22,abs(p.y)-.23))/vec2(.75,1.7))); c=mix(c,vec3(.90,.93,.95),pt*.82); }
+  vec2 gg=p*24.; vec4 h=h4(floor(gg)+9.); float gl=pow(.5+.5*sin(uT*2.+h.x*40.+p.y*6.),10.)*smoothstep(.34,.1,length(fract(gg)-.5)); c=mix(c,vec3(1.,.95,.80),gl*.75); over(c,cov(d)); over(vec3(.03,.04,.08),cov(length(vec2(p.x-.35,abs(p.y)-(sp?.085:.135)))-.017)); acc=acc+shd*(1.-acc.a); }
+void spark(){ float r=length(l),f=v1.y; float v=exp(-r*r*70.)*1.2+.30*exp(-r*6.)*smoothstep(1.,.5,r)+(exp(-abs(l.x)*34.)*exp(-abs(l.y)*5.)+exp(-abs(l.y)*34.)*exp(-abs(l.x)*5.))*.75*smoothstep(1.,.4,r); vec3 c=mix(uLight,v1.z<.5?uAcc[2]:vec3(1.),.45*(1.-exp(-r*r*40.))); v=min(v*f,1.); acc=vec4(c*v,v*.85); }
+void star(){ float x=-l.x; float w=.010*(1.-x)+.0012; acc=vec4(uLight,1.)*exp(-l.y*l.y/(w*w))*pow(max(1.-x,0.),2.)*smoothstep(-.012,.0,x)*v1.y*.8; }
+void main(){ px=length(vec2(dFdx(l.x),dFdy(l.x)))*1.15+1e-5; int ty=int(v1.x+.5),rg=int(v1.w+.5); float k=1.; vec3 c=vc;
+  if(uMode==1){ if(floor(gl_FragCoord.x/uRes.x*15.)!=uvv.x) discard; } else { float v[10]; vis(uvv,v); k=rg==15?1.:rg<10?v[min(rg,9)]:0.; if(rg>=100) for(int j=0;j<10;j++) if(((rg-100)>>j&1)==1) k+=v[j]; if(k<.01) discard; if(ty==2&&v1.z<1.) k*=smoothstep(.25,.75,texture(uWB,uvv).r)*v1.y; else if(ty==2||ty==5) k*=v1.y; if(ty==3) k*=smoothstep(.3,.8,texture(uWB,uvv).g); }
+  if(ty==0) plant(c); else if(ty==2) fish(c); else if(ty==4) spark(); else if(ty==5) ray(); else star(); o=acc*k; }
 </script>
 
 <script id="simF" type="x-shader">
-uniform sampler2D uTarget,uCell; layout(location=0) out vec4 oa; layout(location=1) out vec4 ob;
-void main(){ ivec2 c=ivec2(gl_FragCoord.xy),s=textureSize(uTarget,0); float id=texelFetch(uCell,c,0).r; int m=int(texelFetch(uTarget,c,0).r*255.+.5); vec4 a=texelFetch(uWA,c,0),b=texelFetch(uWB,c,0),sa=vec4(0.),sb=vec4(0.); float n=0.;
-  for(int i=0;i<4;i++){ ivec2 q=clamp(c+ivec2(i==0?1:i==1?-1:0,i==2?1:i==3?-1:0),ivec2(0),s-1); if(abs(texelFetch(uCell,q,0).r-id)<.002){ sa+=texelFetch(uWA,q,0); sb+=texelFetch(uWB,q,0); n+=1.; } }
-  if(n>0.){ a=mix(a,sa/n,.8); b=mix(b,sb/n,.8); } oa=mix(a,vec4(m==1,m==2,m==3,m==4),.045); ob=vec4(mix(b.rg,vec2(m==5,m==6),.045),0.,1.); }
+uniform sampler2D uTarget,uCell,uCT; uniform float uSnap; layout(location=0) out vec4 oa; layout(location=1) out vec4 ob; layout(location=2) out vec4 oc;
+void main(){ ivec2 c=ivec2(gl_FragCoord.xy),s=textureSize(uTarget,0); float id=texelFetch(uCell,c,0).r; int m=int(texelFetch(uTarget,c,0).r*255.+.5); vec4 a=texelFetch(uWA,c,0),b=texelFetch(uWB,c,0),k=texelFetch(uWC,c,0),sa=vec4(0.),sb=vec4(0.),sk=vec4(0.); float n=0.;
+  for(int i=0;i<4;i++){ ivec2 q=clamp(c+ivec2(i==0?1:i==1?-1:0,i==2?1:i==3?-1:0),ivec2(0),s-1); if(abs(texelFetch(uCell,q,0).r-id)<.002){ sa+=texelFetch(uWA,q,0); sb+=texelFetch(uWB,q,0); sk+=texelFetch(uWC,q,0); n+=1.; } }
+  if(n>0.){ a=mix(a,sa/n,.8); b=mix(b,sb/n,.8); k=mix(k,sk/n,vec4(vec3(.35),.8)); } float t=max(uSnap,.08); oa=mix(a,vec4(m==1,m==2,m==3,m==4),t); ob=mix(b,vec4(m==5,m==6,m==7,m==8),t); oc=mix(k,vec4(texelFetch(uCT,c,0).rgb,m==9),t); }
 </script>
 <script id="waveF" type="x-shader">
 uniform vec4 uBr; out vec4 o;
 void main(){ ivec2 c=ivec2(gl_FragCoord.xy),s=textureSize(uWave,0); vec4 w=texelFetch(uWave,c,0); float l=0.; vec2 pv=vec2(0.); for(int i=0;i<4;i++){ vec4 n=texelFetch(uWave,clamp(c+ivec2(i==0?1:i==1?-1:0,i==2?1:i==3?-1:0),ivec2(0),s-1),0); l+=n.r; pv+=n.zw; }
-  float h=w.r,v=w.g; v+=(l*.25-h)*.35; v*=.978; vec2 p=gl_FragCoord.xy/vec2(s)*vec2(uA,1.),d=p-uBr.xy; float g=exp(-dot(d,d)*1100.); if(uBr.x>-1.) v-=g*.022; h=(h+v)*.996; vec2 r=mix(w.zw,pv*.25,.08)*.994;
+  float h=w.r,v=w.g; v+=(l*.25-h)*.35; v*=.978; vec2 p=gl_FragCoord.xy/vec2(s)*vec2(uA,1.),d=p-uBr.xy; float g=exp(-dot(d,d)*1100.); if(uBr.x>-1.) v-=g*(.018+.05*length(uBr.zw)); h=(h+v)*.996; vec2 r=mix(w.zw,pv*.25,.08)*.994;
   if(uBr.x>-1.){ vec2 t=uBr.zw+normalize(d+1e-5)*.7*smoothstep(0.,.02,length(d)); r=mix(r,t/max(1.,length(t)),g*.16); } o=vec4(clamp(h,-2.,2.),clamp(v,-2.,2.),r); }
 </script>
+<script id="blurF" type="x-shader">
+uniform sampler2D uSrc; uniform vec2 uRes,uDir; uniform float uAl; out vec4 o; float g(vec2 u){ vec4 c=texture(uSrc,u); return uAl>.5?c.a:c.r; }
+void main(){ vec2 u=gl_FragCoord.xy/uRes; float c=g(u)*.227+(g(u+uDir*1.385)+g(u-uDir*1.385))*.316+(g(u+uDir*3.23)+g(u-uDir*3.23))*.0703; o=vec4(c,c,c,1.); }
+</script>
 <script id="compF" type="x-shader">
-uniform sampler2D uSrc; uniform vec2 uRes; out vec4 o;
-void main(){ vec2 uv=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uRes; vec3 c=texture(uSrc,uv).rgb; c*=1.+.016*uB; // общее дыхание
+uniform sampler2D uSrc,uGlow; uniform vec2 uRes; out vec4 o;
+void main(){ vec2 uv=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uRes; vec2 we=1.3/vec2(textureSize(uWave,0)); vec2 sl=vec2(texture(uWave,uv+vec2(we.x,0.)).r-texture(uWave,uv-vec2(we.x,0.)).r,texture(uWave,uv+vec2(0.,we.y)).r-texture(uWave,uv-vec2(0.,we.y)).r); uv+=clamp(sl,-.6,.6)*vec2(.020/uA,.020);
+  vec3 c=texture(uSrc,uv).rgb; float gy=dot(c,vec3(.3,.55,.15)); c=clamp(mix(vec3(gy),c,1.10),0.,1.); float lw=dot(sl,vec2(-.5,-.85)); c=mix(c,mix(uLight,vec3(1.),.3),clamp(lw*1.1,0.,.34)); c*=1.-clamp(-lw*.6,0.,.16); float gw=texture(uGlow,uv).r; c=mix(c,mix(uLight,vec3(1.),.4),min(gw*1.5,.55)); c*=1.+.016*uB; // сияние и общее дыхание
   float g=texelFetch(uNoise,ivec2(gl_FragCoord.xy)&255,0).r+texelFetch(uNoise,ivec2(gl_FragCoord.xy*.5)&255,0).g-1.; o=vec4(c+g*.011,1.); }
 </script>
 <script id="quadV" type="x-shader">
 layout(location=0) in vec2 q; void main(){ gl_Position=vec4(q*2.-1.,0.,1.); }
 </script>
+<script src="sound.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
