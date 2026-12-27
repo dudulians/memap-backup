@@ -14,5 +14,17 @@
  "koi": {"water": [[346, -27]]},
  "mandala": {"min": 3600, "cap": 16000},
  "crystals": {"min": 10000, "cap": 48000, "water": [[360, 849], [268, 691]]},
- "sweets": {}
+ "sweets": {},
+ "desert": {},
+ "ringed": {},
+ "whale": {},
+ "cabin": {},
+ "dolphins": {},
+ "seahorse": {},
+ "manta": {},
+ "peafowl": {},
+ "hummer": {},
+ "icecream": {},
+ "bungalow": {},
+ "cafe": {}
 }

@@ -8,7 +8,8 @@ for i in range(1,n+1):
     if m.sum()<40: m=S==i
     q=np.median(A[m],0); k=info[i]; c.append([round(float(q[0])),round(float(q[1])+128),round(float(q[2])+128),round(KEEP.get(k,.22)*100)+(100 if k in FL else 0)])
 m=S.astype(np.uint16); d=m.copy(); d[1:]^=m[:-1]; z=zlib.compressobj(9,zlib.DEFLATED,-15); b=z.compress((d&255).astype(np.uint8).tobytes()+(d>>8).astype(np.uint8).tobytes())+z.flush()
-p=cv2.resize(full,(1398,2796),interpolation=cv2.INTER_AREA); ok,j=cv2.imencode('.jpg',p,[cv2.IMWRITE_JPEG_QUALITY,84,cv2.IMWRITE_JPEG_PROGRESSIVE,1]); G={}
+from grade import grade,grade_lab; q=grade_lab(np.float32([[[v[0],v[1]-128,v[2]-128] for v in c]]))[0]; c=[[round(float(v[0])),round(float(v[1])+128),round(float(v[2])+128),o[3]] for v,o in zip(q,c)]
+p=grade(cv2.resize(full,(1398,2796),interpolation=cv2.INTER_AREA)); ok,j=cv2.imencode('.jpg',p,[cv2.IMWRITE_JPEG_QUALITY,84,cv2.IMWRITE_JPEG_PROGRESSIVE,1]); G={}
 for i,k in enumerate(info): 
     if k: G.setdefault(k,[]).append(i)
 o=dict(n=n,w=[i for i in range(1,n+1) if info[i] in FL],k=list(range(n+1)),m=base64.b64encode(b).decode(),d=ba.trace(cv2.imread('gpt/pearl.png',0)),c=c,p='data:image/jpeg;base64,'+base64.b64encode(j.tobytes()).decode())

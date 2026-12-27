@@ -10,5 +10,5 @@ drawings kept as files, saving to Photos, tilt, and a sleep timer that goes on a
 
 ## Where the pictures come from
 
-- `calm.js`: the soft pictures, written as code. `art.js`: the drawn pages, packed by `build-art.py`.
-- `looks.js`: the palettes of the finished examples. After changing one, run `node build-show.cjs` to redraw `show.js`, the row at the top of the gallery.
+- `calm.js`: the first pictures, written as code; no longer in the library, kept so that works begun on them open from My art. `art.js`: the drawn pages, packed by `build-art.py`.
+- `looks.js`: the palettes of the finished examples. After changing one, run `node build-show.cjs` to redraw `show.js`, the covers of the library.

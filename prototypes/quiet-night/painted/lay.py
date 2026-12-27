@@ -1,6 +1,7 @@
 """Lays a finished painting over a page that is already in art.js (same outline, 1:2): python3 lay.py <page> <painting.png>
 Writes the painting to paint-<page>.js and the middle colour of every shape to paint.js; the map and the outline stay as they are."""
 import sys,json,base64,zlib,os,cv2,numpy as np
+from grade import grade,grade_lab
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..',''); k,src=sys.argv[1:3]
 s=open(D+'art.js').read(); A=json.loads(s[s.index('const ART=')+10:s.rindex('}')+1])[k]; n=A['n']
 b=np.frombuffer(zlib.decompress(base64.b64decode(A['m']),-15),np.uint8).astype(np.uint16); h=len(b)//2; S=(b[:h]|(b[h:]<<8)).reshape(-1,1024).copy()
@@ -12,10 +13,23 @@ NACRE=dict(turtle={.75:[95,96,99,113,116,125,128,129,134,154,157]},shell={.75:[1
   mandala={.3:[1,2],.75:[10,11,12,18,19,25,26,38,152,155,156,157,163,165,181,182,184,185,187,188,192,193,195,199,201,204,212,217],.52:[[(0,430),(1024,430),(1024,1660),(0,1660)],[(200,180),(820,180),(820,440),(200,440)],[(200,1640),(820,1640),(820,1870),(200,1870)]]},
   crystals={.52:[[(420,420),(560,420),(700,600),(900,740),(900,880),(760,1200),(480,1270),(250,1190),(250,900),(300,700)],[(200,600),(290,600),(290,800),(200,800)]]},
   butterfly={.52:[[(20,290),(510,600),(1000,290),(960,750),(860,1060),(700,1090),(512,960),(330,1090),(160,1060),(60,750)]]},
-  space={.52:[3,4,8,17,22,24,27,29,32,34,39,41,44,45,48,49,51,56,57,60,64,72,82,86,87,91,92,93,95,99,100,102,106,111,114,115,116,122,123,130,135,139,140,143,144,152,158,162,164,43,65,75,78,108,124,126,127,195]}).get(k,{})
-MOREWATER=dict(shell=[2,3,4],balloon=[14,90,177,208,299,338],bay=[72,71,59,48,44,166,138,218,176,102,313,244,173,225,187,227,25,235,82,52,327,130,3,18,17,38,19,122,40,20,145,162,201,170,11,298]).get(k,[])  # painted as water though the outline page has it as something else
+  space={.52:[3,4,8,17,22,24,27,29,32,34,39,41,44,45,48,49,51,56,57,60,64,72,82,86,87,91,92,93,95,99,100,102,106,111,114,115,116,122,123,130,135,139,140,143,144,152,158,162,164,43,65,75,78,108,124,126,127,195]},
+  desert={.52:[2,9,24,33]},ringed={.52:[7,8,9,14,15,18,19,22,28,31]},whale={.52:[22,23,25,26,27,28,29,30,31,32,33]},cabin={.52:[4,6,10,13,14,20,21,32,34]},dolphins={.7:[61,63,64,67,70]},
+  seahorse={.7:[24,58,60,91,109,115],.52:[12,17,36,40,42,46,49,51,57,66]},manta={.7:[59,68,72],.52:[3,34]},hummer={.6:[121,128,133,134,138,139,140,141,144,147,150,151,152,153,154,155],.52:[18,23,27,36,45,49,50,60,69,86,91]},
+  peafowl={.52:[4,5,6,7,10,11,12,13,14,15,16,34,84],.6:[74,77,78,79,80,82,83,86,88,91,93]},cafe={.52:[9,12,15,20,37,41,57,72,73,77,82,99]}).get(k,{})
+MOREWATER=dict(shell=[2,3,4],balloon=[14,90,177,208,299,338],bay=[72,71,59,48,44,166,138,218,176,102,313,244,173,225,187,227,25,235,82,52,327,130,3,18,17,38,19,122,40,20,145,162,201,170,11,298],
+  cabin=[1,2,3,9,17,23],dolphins=[2,8,9,14,15,16,17,18,19,22,23,25,26,27,31,32,33,38,41,44,46,50,54,60,62,68],seahorse=[1,2,7,19,25,29,38,41,50,54,63],manta=[1,57],
+  bungalow=[8,9,19,20,23,24,27,29,30,32,34,38,43,52,57,59,62,71,103,127,131,140,161,163,176]).get(k,[])  # painted as water though the outline page has it as something else
+RAYS=[4,7,20,24,25,27,31,32,54,58,62]  # the manta's bright surface: light, not gloss
+SOFT=('desert','ringed','whale','cabin','dolphins','seahorse','manta','peafowl','hummer','icecream','bungalow','cafe')
 ONLY=k in ('bay','balloon')  # the water is the list above and nothing else
-full=cv2.imread(src); L=cv2.cvtColor(cv2.resize(full,(1024,2048),interpolation=cv2.INTER_AREA).astype(np.float32)/255,cv2.COLOR_BGR2LAB); c=[]
+full=cv2.imread(src)
+if k in SOFT:  # no plastic highlights: small white glares sink into the shape they lie on
+    f=cv2.cvtColor(full.astype(np.float32)/255,cv2.COLOR_BGR2LAB); H2=cv2.resize(S.astype(np.uint16),(full.shape[1],full.shape[0]),interpolation=cv2.INTER_NEAREST); r=full.shape[0]/1774; md=np.array([np.median(f[...,0][H2==i][::7]) if (H2==i).any() else 100 for i in range(n+1)])
+    size=np.bincount(H2.ravel(),minlength=n+1); white=((f[...,0]>md[H2]+9)&(f[...,0]>86)&(np.hypot(f[...,1],f[...,2])<34)&(md[H2]<86)&(size[H2]>2600*r*r)&~np.isin(H2,[1]+MOREWATER+(RAYS if k=='manta' else []))).astype(np.uint8); m,q,st,_=cv2.connectedComponentsWithStats(cv2.morphologyEx(white,cv2.MORPH_OPEN,np.ones((5,5))),connectivity=8)
+    good=(st[:,4]<9000*r*r)&(st[:,4]>40*r*r); good[0]=False; e=cv2.erode((cv2.dilate((255-cv2.resize(cv2.imread(D+f'painted/lines/{k}.png',0),(full.shape[1],full.shape[0]))),np.ones((9,9)))<60).astype(np.uint8),np.ones((3,3))); spot=cv2.dilate(good[q].astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(9*r)|1,)*2))&e
+    if spot.any(): t=cv2.inpaint(full,spot,5,cv2.INPAINT_TELEA); w=cv2.GaussianBlur(spot.astype(np.float32),(0,0),2*r)[...,None]*.72; full=(full*(1-w)+t*w+.5).astype(np.uint8)
+L=cv2.cvtColor(cv2.resize(full,(1024,2048),interpolation=cv2.INTER_AREA).astype(np.float32)/255,cv2.COLOR_BGR2LAB); c=[]
 def wet(i):  # really water in the painting: the old list also has scraps of weed, coral and petals
     v=np.median(L[S==i],0) if (S==i).any() else (0,99,99); return v[2]<10 and (v[1]<0 or v[2]<-30)
 W={i for i in A['w'] if not ONLY and wet(i)}|set(MOREWATER)
@@ -49,6 +63,7 @@ if k=='space':  # brown specks left on the comet, the small planet and the ribbo
     for x,y,a,b,t,fill in ((1235,370,11,8,-55,(196,148,74)),(1267,338,16,8,-58,(196,148,74))):  # two pieces of the ribbon that were painted brown: blue like the rest of it
         m=np.zeros(p.shape[:2],np.uint8); cv2.ellipse(m,((x,y),(2*a+2,2*b+2),t),1,-1); hsv=p.astype(np.float32); m=m*(hsv[...,2]>hsv[...,0]+25)*(hsv[...,0]<70); m=cv2.GaussianBlur(cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3))).astype(np.float32),(0,0),.8)[...,None]; v=np.clip((lum-12)/16,0,1)[...,None]
         p=(p*(1-m)+(np.array([34,26,48])*(1-v)+np.array(fill)*v)*m).astype(np.uint8)
+p=grade(p); q=grade_lab(np.float32([[[v[0],v[1]-128,v[2]-128] for v in c]]))[0]; c=[[round(float(v[0])),round(float(v[1])+128),round(float(v[2])+128),o[3]] for v,o in zip(q,c)]  # one soft range for all the pages
 ok,j=cv2.imencode('.jpg',p,[cv2.IMWRITE_JPEG_QUALITY,84,cv2.IMWRITE_JPEG_PROGRESSIVE,1])
 b64=base64.b64encode(j.tobytes()).decode(); open(D+f'paint-{k}.js','w').write(f"ART.{k}.p='data:image/jpeg;base64,{b64}';\n"); o=dict(c=c,w=sorted(W))
 head=f'Object.assign(ART.{k},'; f=open(D+'paint.js').read().rstrip('\n').split('\n'); f=[l for l in f if not l.startswith(head)]+[head+json.dumps(o,separators=(',',':'))+');']; open(D+'paint.js','w').write('\n'.join(f)+'\n')
