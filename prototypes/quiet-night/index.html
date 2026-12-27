@@ -27,6 +27,7 @@ h1{margin:0;font:800 28px/1.15 "Nunito",system-ui,sans-serif;text-wrap:balance}
 #sets button{flex:none;min-height:44px;padding:0 17px;border-radius:22px;background:var(--sand)}#sets [aria-pressed=true]{background:var(--deep);color:var(--cream);font-weight:800}
 .set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
 .set button{display:block;text-align:left;border-radius:22px}
+.set h2{grid-column:1/-1;margin:14px 0 -4px;padding:0 4px;font:800 24px/1.15 "Nunito",system-ui,sans-serif;color:var(--deep)}.set h2:first-child{margin-top:0}.set h2 small{padding:3px 0 0;font-size:15px}#sets i{flex:none;width:2px;height:24px;align-self:center;margin:0 4px;border-radius:1px;background:var(--sand)}
 .pg{display:block;position:relative;border-radius:22px;overflow:hidden;background:var(--card);box-shadow:0 5px 0 rgba(122,91,208,.14);aspect-ratio:2/3;transition:transform .18s}
 .set button:active .pg,#go:active{transform:scale(.98)}
 .pg canvas,.pg img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
@@ -289,7 +290,7 @@ vec3 ombre(vec2 p,vec3 c,vec2 sl){ float y=gBox.y+.035*sin(p.x*6.+uT*.16+1.5*sin
   vec3 a=turn(q,-d*.92,-.075,1.12),b=turn(q,d*.86,.045,1.08); y=clamp(y,0.,1.); vec3 r=y<.5?mix(a,q,smoothstep(0.,.5,y)*.75+y*.5):mix(q,b,smoothstep(.5,1.,y)*.75+(y-.5)*.5); vec3 o=rgbO(r); o*=.985+.03*nz(p*520.).r; o=mix(o,vec3(1.),.16*gCb.w); return glit(p,o,.05,.35); }
 // glaze: a thick shiny drop, the light runs along its upper edge
 vec3 glaze(vec2 p,vec3 c,vec2 sl){ vec2 L=normalize(vec2(-.55+uTilt.x*.5,-.84)); float e=gEd.z,g=length(gEd.xy),a=dot(gEd.xy,L)*3.2; float n=fbm(p*vec2(3.2,4.2)+vec2(0.,-uT*.012)),k=clamp(a,-1.,1.); vec3 lo=mix(c*c,c*vec3(.90,.84,.92),.62),r=mix(c,lo,clamp(-k,0.,1.)*.75); r=mix(r,lite(c,.45),clamp(k,0.,1.)*.55); r=mix(r,lite(c,.28),smoothstep(.45,.75,n)*.5); float u=dot(gEd.xy,L)/max(g,.001);
-  float s=smoothstep(.035,.060,e)*smoothstep(.155,.115,e)*smoothstep(.62,.86,u+.10*sin(p.x*21.+p.y*9.)); s+=.45*smoothstep(.05,.09,e)*smoothstep(.16,.12,e)*smoothstep(-.90,-.98,u); float t=smoothstep(.55,1.,clamp(a,0.,1.))*(1.-smoothstep(.10,.30,e))*smoothstep(.40,.75,vn(p*vec2(6.,8.)+vec2(uT*.03,2.))); r=mix(r,vec3(1.,.995,.98),clamp(s*.88+t*.35+gCb.w*.25+clamp(dot(sl,vec2(-.5,-.8))*2.,0.,.4),0.,1.)); gSp+=.25*s; return glit(p,r,.02,.4); }
+  float s=smoothstep(.035,.060,e)*smoothstep(.155,.115,e)*smoothstep(.50,.92,u+.10*sin(p.x*21.+p.y*9.)); s+=.45*smoothstep(.05,.09,e)*smoothstep(.16,.12,e)*smoothstep(-.90,-.98,u); float t=smoothstep(.55,1.,clamp(a,0.,1.))*(1.-smoothstep(.10,.30,e))*smoothstep(.40,.75,vn(p*vec2(6.,8.)+vec2(uT*.03,2.))); r=mix(r,vec3(1.,.995,.98),clamp(s*.88+t*.35+gCb.w*.25+clamp(dot(sl,vec2(-.5,-.8))*2.,0.,.4),0.,1.)); gSp+=.25*s; return glit(p,r,.02,.4); }
 // velvet: a petal. Deep in the middle, light on the rim, the nap lies the way the finger went
 vec3 velvet(vec2 p,vec3 c,vec2 sl){ float e=smoothstep(.0,.30,gEd.z),n=fbm(p*vec2(5.,6.)+3.),nap=clamp(dot(gCb.xy,vec2(.5,.8))*.8+(n-.5)*1.1+.12*sin(uT*.35+p.x*5.+p.y*4.),-1.,1.); vec3 q=okl(c),lo=rgbO(turn(q,-.10,-.10,1.16)),hi=rgbO(turn(q,.10,.085,.80)); vec3 r=mix(c,lo,clamp(-nap,0.,1.)*.60*(1.-e)); r=mix(r,hi,clamp(nap,0.,1.)*.55); r=mix(r,lite(hi,.25),e*.62); vec4 h=nz(p*760.),h2=nz(vec2(p.x*900.,p.y*420.)); r*=.955+.055*h.r+.035*h2.g; gA=vec3(1.); return glit(p,min(r,1.),.05,.40*(.3+e)); }
 // crystal: cut facets, each with its own tilt, that light up in turn
@@ -326,7 +327,7 @@ void region(int id,vec2 p,vec2 s){ vec4 a,b,c4,d4,e4; mask(id,s,a,b,c4,d4,e4); v
   if(m==14||n==14){ int q=late(s,id); if(m==14) m=q; else n=q; }
 #endif
   if(m>17||b2>.08&&n>17){ ivec2 z=textureSize(uCell,0),q=clamp(ivec2(floor(s*vec2(z))),ivec2(0),z-1); vec2 f=s*vec2(z)-vec2(q)-.5; if(num(texelFetch(uCell,q,0))!=id) for(int i=0;i<8;i++){ ivec2 k=clamp(q+ivec2(i%3-1,i/3-1),ivec2(0),z-1); if(i==4) k=clamp(q+ivec2(1,1),ivec2(0),z-1); if(num(texelFetch(uCell,k,0))==id){ q=k; break; } } vec4 a0=texelFetch(uCell,q,0),ax=texelFetch(uCell,min(q+ivec2(1,0),z-1),0),ay=texelFetch(uCell,min(q+ivec2(0,1),z-1),0); gBox=a0.ab; if(num(ax)==id) gBox.x+=(ax.a-a0.a)*f.x; if(num(ay)==id) gBox.y+=(ay.b-a0.b)*f.y;
-    vec2 e=vec2(.0055,0.); gEd=vec3(ln(s-e.xy/uSh,3.4)-ln(s+e.xy/uSh,3.4),ln(s-e.yx/uSh,3.4)-ln(s+e.yx/uSh,3.4),ln(s,3.4)); } // where in the shape we are and how near its edge
+    vec2 e=vec2(.0105,0.),eg=vec2(.0074); vec2 d1=vec2(ln(s-e.xy/uSh,3.4)-ln(s+e.xy/uSh,3.4),ln(s-e.yx/uSh,3.4)-ln(s+e.yx/uSh,3.4)),d2=vec2(ln(s-eg/uSh,3.4)-ln(s+eg/uSh,3.4),ln(s-vec2(eg.x,-eg.y)/uSh,3.4)-ln(s+vec2(eg.x,-eg.y)/uSh,3.4)); gEd=vec3((d1+vec2(d2.x+d2.y,d2.x-d2.y)*.707)*.27,ln(s,3.4)); } // where in the shape we are and how near its edge
   qM[0]=m; qM[1]=n; qN=b2>.08?2:1; qP=p; qSl=sl; qPr=wv.zw; qC=c4.rgb; qB=b2-b1; }
 void main(){ vec2 q=gl_FragCoord.xy/uRes*vec2(float(NC),1.),l=(vec2(fract(q.x),q.y)-.5)*2.,p=uO+gl_FragCoord.xy/uRes*uE,s=(p-uSo)/uSh; int i=clamp(int(q.x),0,NC-1),m=0; vec3 c=vec3(0.);
   if(uMode==1){ m=uSwM[i]; c=uSwC[i];
