@@ -26,5 +26,17 @@
  "hummer": {},
  "icecream": {},
  "bungalow": {},
- "cafe": {}
+ "cafe": {},
+ "pancakes": {"ink": [[0, 1307, 57, 1307], [955, 1307, 1023, 1307], [1014, 1497, 1023, 1497], [0, 1490, 8, 1490]]},
+ "teatime": {},
+ "candyjar": {},
+ "cupcake": {},
+ "cocoa": {},
+ "dragon": {},
+ "unicorn": {},
+ "potion": {},
+ "lantern": {},
+ "fox": {},
+ "raincat": {},
+ "train": {}
 }
