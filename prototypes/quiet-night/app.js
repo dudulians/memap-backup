@@ -23,9 +23,12 @@ const MATS=[
  ['Parquet',11,'#d9a974 #b87d49 #ecd2aa #8e5b39 #cbc4ba #b0683f #f1e2cb #64493b'],
  ['Galaxy',12,'#8fa8ff #c98bff #ff8fc4 #6fe0e8 #ffb27a #8ff0b8 #f1e2ff #5f7dff'],
  ['Aurora',13,'#4ff0a8 #5fe6e0 #a4ff9e #ff8fd0 #b48cff #ffd27a #7fb8ff #e4fff0'],
- ['Sky',14,'#8fd2ff #5cb3f6 #2f86dd #bfe6f7 #ffd0dc #ffc09c #ff9478 #ffd98a #f59cc4 #c9b0f6 #8f7fe2 #4b55b6 #1f2b70 #8a9bba']].map(([n,id,s,f=id])=>({n,id,f,s:s?s.split(' ').map(hex):[]}));
+ ['Sky',14,'#8fd2ff #5cb3f6 #2f86dd #bfe6f7 #ffd0dc #ffc09c #ff9478 #ffd98a #f59cc4 #c9b0f6 #8f7fe2 #4b55b6 #1f2b70 #8a9bba'],
+ ['Silk',15,'#5fe0b4 #7fd0ff #b79cff #ff9fc8 #ffc49a #ffe39a #8ff0dc #6f7be8',12],
+ ['Cloud',16,'#d6ecff #ffffff #ffe3ec #ffd9c2 #e8defc #fff0cf #ffc3d3 #cfc4f4',14],
+ ['Glow',17,'#ffe9a8 #fff4d6 #ffc98a #ffb3c8 #cfe6ff #d9c6ff #b8f5dc #ff9f7a',7]].map(([n,id,s,f=id])=>({n,id,f,s:s?s.split(' ').map(hex):[]}));
 /* The value of a paint cell: the first 15 materials have eight numbers each, then come the colours of one's own, and from HI on everything added later */
-const NS=8, FISH=9, HI=61000, alive=()=>bar==='mats'&&curM===FISH, val=(m,s)=>m<15&&s<NS?1+m*NS+s:HI+m*64+s, matOf=new Uint8Array(65536), feelOf=[], colOf=[], put8=(v,m,c)=>{ matOf[v]=!SKY&&MATS[m].id===14?2:MATS[m].id; feelOf[v]=MATS[m].f; colOf[v]=c.map(v=>Math.round(v*255)); }; MATS.forEach((m,i)=>m.s.forEach((c,s)=>put8(val(i,s),i,c)));
+const NS=8, FISH=9, HI=61000, alive=()=>bar==='mats'&&curM===FISH, val=(m,s)=>m<15&&s<NS?1+m*NS+s:HI+m*64+s, matOf=new Uint8Array(65536), feelOf=[], colOf=[], put8=(v,m,c)=>{ matOf[v]=!SKY&&MATS[m].id>13?2:MATS[m].id; feelOf[v]=MATS[m].f; colOf[v]=c.map(v=>Math.round(v*255)); }; MATS.forEach((m,i)=>m.s.forEach((c,s)=>put8(val(i,s),i,c)));
 /* Colours of one's own. A shade is a number (one of the eight) or a colour like #a1b2c3; those get cell values above the built-in ones, handed out per picture */
 const OWN=121, isHex=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/.test(s), rgb=(m,s)=>isHex(s)?hex(s):MATS[m].s[s]; let own=[],colors=[];
 function cellOf(m,s){ if(!isHex(s)) return val(m,s); const o=own.find(o=>o[1]===m&&o[2]===s); if(o) return o[0]; const used=new Set(own.map(o=>o[0])); let v=OWN; while(used.has(v)) v++; own.push([v,m,s]); put8(v,m,hex(s)); return v; } // there is room for 65 000 of them on one page
@@ -39,7 +42,7 @@ const lineOk=l=>Array.isArray(l)&&LINES[l[0]]&&l[1]>=0&&l[1]<3&&isHex(l[2]);
 /* Creatures: name, kind in the shader, size, speed. New ones go to the end: saved pictures keep the index */
 const SEA=[['Manta ray',5,.105,.024],['Spotted ray',6,.082,.028],['Goldfish',1,.050,.026],['Clownfish',2,.036,.034],['Blue tang',3,.042,.036],['Little shoal',4,.021,.045],['Sea turtle',7,.088,.017],['Jellyfish',8,.075,.010],['Dolphin',9,.088,.046],['Seahorse',10,.058,.010],['Baby whale',11,.115,.020]];
 const ROW=[0,1,6,10,8,7,9,2,3,4,5], big=k=>k===5||k===6||k===7||k===9||k===11, spriteOf=k=>k>6?6:k>4?5:2; let chosen=0;
-const RECENT=-1, TABS=[RECENT,0,1,15,2,13,14,3,4,5,11,6,7,10,12,FISH], JARS=TABS.length, SEEN=16, NC=JARS+SEEN+1, TRY=NC-1; // the row of jars; SEEN: how many shades of the open one are drawn alive, those in view; NC: cells in the atlas of live swatches, the last one is for the colour sheet
+const RECENT=-1, TABS=[RECENT,4,5,0,3,16,17,18,14,13,15,2,1,11,7,6,10,12,FISH], JARS=TABS.length, SEEN=16, NC=JARS+SEEN+1, TRY=NC-1; // the row of jars; SEEN: how many shades of the open one are drawn alive, those in view; NC: cells in the atlas of live swatches, the last one is for the colour sheet
 const hash=n=>{ const s=Math.sin(n*127.1+11.7)*43758.5453; return s-Math.floor(s); };
 
 /* ---------- WebGL ---------- */
@@ -180,7 +183,7 @@ function resize(){ const r=$('stage').getBoundingClientRect(); if(r.width<9||r.h
 function simulate(){ gl.bindVertexArray(va); gl.disable(gl.BLEND); if(dirty){ const n=V.length,m=new Uint8Array(n),b=new Uint8Array(n*4); for(let c=0;c<n;c++){ const v=V[c]; if(v){ m[c]=matOf[v]; const k=colOf[v]; b[c*4]=k[0]; b[c*4+1]=k[1]; b[c*4+2]=k[2]; } } gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); gl.bindTexture(gl.TEXTURE_2D,tgtT); gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,GW,GH,gl.RED,gl.UNSIGNED_BYTE,m); gl.bindTexture(gl.TEXTURE_2D,colT); gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,GW,GH,gl.RGBA,gl.UNSIGNED_BYTE,b); dirty=false; }
   const su=use(P.sim,{uTarget:tgtT,uCT:colT}); gl.uniform1f(su.uSnap,snapN>0?1:0); if(snapN) snapN--; into(W1); quad(); [W0,W1]=[W1,W0]; const u=use(P.wave); gl.uniform4f(u.uBr,finger.down?finger.x:-9,finger.y,finger.vx,finger.vy); into(V1); quad(); [V0,V1]=[V1,V0];
   if(!halfOK) return; const pen=stroke&&!stroke.f&&finger.down,rg=pen?(stroke.h?at(finger.x,finger.y):-2):-1; const c=use(P.comb); gl.uniform4f(c.uSeg,pen?stroke.cx:0,pen?stroke.cy:0,finger.x,finger.y); gl.uniform4f(c.uPen,hand?.040/Math.pow(view.z,.8):radius()*1.02,rg===-2?stroke.rg:rg>=0?G[rg]:0,pen&&rg!==-1?(erase&&!hand?-1:1):0,.986); into(C1); quad(); [C0,C1]=[C1,C0]; if(pen){ stroke.cx=finger.x; stroke.cy=finger.y; } }
-function render(){ gl.bindVertexArray(va); let u=use(P.scene); gl.uniform1i(u.uMode,0); gl.uniform2f(u.uRes,scene.w,scene.h); gl.uniform3f(u.uFinger,finger.x,finger.y,finger.glow); into(scene); quad();
+function render(){ gl.bindVertexArray(va); let u=use(P.scene); gl.uniform1i(u.uMode,0); gl.uniform1f(u.uArt,picT?1:0); gl.uniform2f(u.uRes,scene.w,scene.h); gl.uniform3f(u.uFinger,finger.x,finger.y,finger.glow); into(scene); quad();
   cnt=0; for(const f of plants) if(f.g>.02) put(f.x,f.y,f.size,f.a,0,f.g,f.s,f.r); for(const f of [...fish].sort((a,b)=>b.size-a.size)) put(f.x,f.y,f.size,f.k===10?f.face:f.h,spriteOf(f.k),f.g,f.k+f.s,f.r); for(const m of meteors) put(m.x+Math.cos(m.a)*.17*m.age,m.y+Math.sin(m.a)*.17*m.age,.13,m.a,3,Math.sin(Math.PI*m.age/1.6),0,m.r); for(const p of sparks) put(p.x,p.y,p.z,0,4,Math.sin(Math.PI*p.t/p.life)*(.55+.45*Math.sin(T*5+p.wn*3)),p.s,p.r);
   u=use(P.spr); gl.uniform1i(u.uMode,0); gl.uniform2f(u.uRes,scene.w,scene.h); gl.uniform1f(u.uFlip,1); gl.uniform1f(u.uNight,0); sprites();
   const bl=(from,to,x,y,al)=>{ const u=use(P.blur,{uSrc:from.t[0]}); gl.uniform2f(u.uRes,to.w,to.h); gl.uniform2f(u.uDir,x/to.w,y/to.h); gl.uniform1f(u.uAl,al); into(to); quad(); }; bl(scene,b0,.7,0,1); bl(b0,b1,0,1,0); bl(b1,b0,1.6,0,0); bl(b0,b1,0,1.6,0);
@@ -193,7 +196,7 @@ function portrait(cell,id){ const k=SEA[id][1],X=.4+cell*.3; if(k===4) [[-.018,-
 function samples(){ if(pend){ gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pbo); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,pix); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null); const im=new ImageData(new Uint8ClampedArray(pix),SW*NC,SW); for(let i=3;i<im.data.length;i+=4) im.data[i]=255; swC.forEach((c,i)=>c&&c.putImageData(im,-i*SW,0)); }
   const sea=MATS[4].s[0],set=(i,m,s)=>{ swCol.set(m===FISH?sea:rgb(m,s)||sea,i*3); swMat[i]=m===FISH?8:MATS[m].id; },list=row().slice(from,from+SEEN);
   for(let i=0;i<NC;i++){ const j=i-JARS; if(i===0) set(0,0,0); else if(j<0) set(i,TABS[i],shade[TABS[i]]); else if(i===TRY) set(i,curM,mix.hex); else if(tab===RECENT) set(i,...(list[j]||[0,0])); else set(i,curM,alive()?0:list[j]??0); } for(let i=0;i<3;i++){ const [m,s]=recent[i]||recent[0]||[0,0]; rcCol.set(rgb(m,s),i*3); rcMat[i]=MATS[m].id; }
-  gl.bindVertexArray(va); let u=use(P.scene); gl.uniform1i(u.uMode,1); gl.uniform2f(u.uRes,atlas.w,atlas.h); into(atlas); quad(); cnt=0; const X=k=>.4+k*.3, MD=TABS.indexOf(7);
+  gl.bindVertexArray(va); let u=use(P.scene); gl.uniform1i(u.uMode,1); gl.uniform1f(u.uArt,0); gl.uniform2f(u.uRes,atlas.w,atlas.h); into(atlas); quad(); cnt=0; const X=k=>.4+k*.3, MD=TABS.indexOf(7);
   for(let i=0;i<34;i++) put(X(MD)+(hash(i)-.5)*.1,.312+.0013*i,.030+.010*hash(i+3),(hash(i+4)-.5)*.2,0,1,i%4===3?.63+.36*hash(i+8):hash(i+6)*.6,MD); portrait(TABS.indexOf(FISH),chosen); if(alive()&&tab!==RECENT) ROW.forEach((id,i)=>portrait(JARS+i,id));
   u=use(P.spr); gl.uniform1i(u.uMode,1); gl.uniform2f(u.uRes,atlas.w,atlas.h); gl.uniform1f(u.uFlip,1); gl.uniform1f(u.uNight,0); sprites(); gl.bindFramebuffer(gl.FRAMEBUFFER,atlas.f); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pbo); gl.readPixels(0,0,SW*NC,SW,gl.RGBA,gl.UNSIGNED_BYTE,0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null); pend=true; }
 let last=0,slow=0,frames=0,prevA=0,prevQ=1,locked=false,swT=0;

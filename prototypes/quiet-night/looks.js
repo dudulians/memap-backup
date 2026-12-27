@@ -1,25 +1,25 @@
 'use strict';
 /* Finished examples: what a page can become. For every page: outline [style, width, colour], then "regions: material shade".
    Regions are numbered in the order in which calm.js adds them; a shade is one of the eight or a colour of its own */
-const LOOKS=(()=>{ const M={opal:0,glitter:1,dust:2,gold:3,sea:4,sand:5,fur:6,meadow:7,paint:8,wood:10,snow:11,parquet:12,galaxy:13,aurora:14,sky:15};
+const LOOKS=(()=>{ const M={opal:0,glitter:1,dust:2,gold:3,sea:4,sand:5,fur:6,meadow:7,paint:8,wood:10,snow:11,parquet:12,galaxy:13,aurora:14,sky:15,silk:16,cloud:17,glow:18};
   /* Parts of the pearl page by their numbers on its map. 'fine': a look by these numbers, not by kin */
   const SHELL={
     psurface:'1',pwater:'2',psand:'3',pcoral:'4,9,20',pstar:'5',plip:'6',pweed:'7,18,19,23,24,25,27,28,30,32,36,45,46,48,49,51,60,65,74,76,80',pfan:'8,10',ppearl:'11',pshell:'12,14,15,16,17,21,22,26,34,35,52',prim:'13',pcone:'29,38,47,61,63,68,79,86,89,91',plow:'31,37,40,41,42,43,44,64',pliprim:'33',pscrim:'39',ppebble:'50,56,72,77,87,92,97,101,104,106',psnail:'53,62,70,78,93,100',pbubble:'54,55,59,81,83,84,85,88,90,94,95,96,98,99,102,103,105,107,108,109,110,111,112,113,114',pscallop:'57,58,66,67,69,71,73,75,82'};
   const T={
   pearl:[[1,0,'fine'],`pwater:paint #348da6|psurface:paint #42a4b9|psand:paint #f9deb3|pweed:paint #56ac99,paint #67b79a,paint #48a197|pcoral:paint #ff998b,paint #ffa18a,paint #fd949a|pfan:paint #ffb58e,paint #ffad94|pshell:paint #ffc9db,paint #ffb8ce|prim:gold #e8b04a|plow:paint #ffaabf,paint #ffc3d2|plip:paint #ffe4e5|pliprim:gold #e8b04a|ppearl:paint #fbf0f0|pcone:paint #ffdba6,paint #ffc997|pscallop:paint #fea3ba,paint #ffb8ca|pscrim:gold #e8b04a|pstar:paint #faca7b|psnail:paint #ffbb95,paint #ffd3a9|ppebble:paint #dbd5f5,paint #d1e5f4|pbubble:paint #adcfec`],
-  shell:[[1,0,'fine'],`*:paint own`],
-  desert:[[1,0,'fine'],`*:paint own`],
-  manta:[[1,0,'fine'],`*:paint own`],
-  icecream:[[1,0,'fine'],`*:paint own`],
-  ringed:[[1,0,'fine'],`*:paint own`],
-  whale:[[1,0,'fine'],`*:paint own`],
-  seahorse:[[1,0,'fine'],`*:paint own`],
-  cabin:[[1,0,'fine'],`*:paint own`],
-  hummer:[[1,0,'fine'],`*:paint own`],
-  dolphins:[[1,0,'fine'],`*:paint own`],
-  cafe:[[1,0,'fine'],`*:paint own`],
-  peafowl:[[1,0,'fine'],`*:paint own`],
-  bungalow:[[1,0,'fine'],`*:paint own`],
+  shell:[[1,0,'fine'],`1-6,8-11,29-30,67,140,160,186,363:sea own|104,176,203,212,290,332:opal 3|13:opal 5|132,153-155,157,163-164,171,173,181,208,213,216,219-220,234-235,237-238,248,251-252,261,265,270-271,281,289,291,297-298,319,388:gold #f2c25c|16-28,31-34,36,38-42,44,46,52-53,60,62,90,95,101-102:opal own|*:paint own`],
+  desert:[[1,0,'fine'],`2,9,24,33:glow own|43-47:glow #ffe39a|1:paint own|*:sand own`],
+  manta:[[1,0,'fine'],`1,4,7,20,24-25,27,31-32,54,58,62:sea #19b4d0|2:sand #ffe9c0|59,68,72:opal 3|*:paint own`],
+  icecream:[[1,0,'fine'],`6,9-10,12-14,18,20,32:cloud own|22:glow #ffcd5c|7:silk own|*:paint own`],
+  ringed:[[1,0,'fine'],`12:gold #ffd98a|36,39-41:glow #ffe9a8|7-8,15,18,22,28,31:opal own|9,14,19:gold own|1-2,26,35,37:galaxy #5a66e0|*:silk own`],
+  whale:[[1,0,'fine'],`3-6,8-14,16,19-21,24:cloud own|17:glow #ffcd5c|35-38:glow #ffe9a8|22-23,25-33:opal own|*:paint own`],
+  seahorse:[[1,0,'fine'],`1-2,7,19,25,29,38,41,50,54,63:sea #1fa3bf|24,58,60,91,109,115:opal 3|12,17,36,40,42,46,49,51,57,66:opal own|*:paint own`],
+  cabin:[[1,0,'fine'],`4,6,14,21,34:silk #5fe0b4|10,13,20,32:silk #a98cff|82-84,86,89,92,94-101,104-106,108-117:glow #ffcd5c|1-3,9,17,23:sea #2f7fb0|8,11-12,18-19,24,26-27,30,33,37,39-40,43-44,48,53,59,72-74:snow #f8f4ff|*:paint own`],
+  hummer:[[1,0,'fine'],`1-2:sky #a5e0fa|121,128,133-134,138-141,144,147,150-155:glitter own|18,23,27,36,45,49-50,60,69,86,91:opal own|*:paint own`],
+  dolphins:[[1,0,'fine'],`2,8-9,14-19,22-23,25-27,31-33,38,41,44,46,50,54,60,62,68:sea own|6,10,21,43,56:cloud #ffffff|3:glow #ffcd5c|4,7,13,29,35-36,45,49,53,65:cloud own|61,63-64,67,70:opal 3|*:paint own`],
+  cafe:[[1,0,'fine'],`9,12,15,20,37,41,57,72-73,77,82,99:silk own|46,54,62-63,71,83,101:cloud #fff8ec|3,8,14,21,26,31,36,48,55-56,64,68:wood own|*:paint own`],
+  peafowl:[[1,0,'fine'],`35-40,42-43,45,47-48:gold #f7c65a|4-7,10-16,34,84:silk own|*:paint own`],
+  bungalow:[[1,0,'fine'],`8-9,19-20,23-24,27,29-30,32,34,38,43,52,57,59,62,71,103,127,131,140-141,161,163,176,195:sea own|33,73:sand own|4,26:cloud #ffffff|14:glow #ffcd5c|3,5,7,10,13,15,21,25,31,41,55,63,72,83,95:wood #f2c48e|*:paint own`],
   milky:[[5,0],`1:galaxy #3a4cd0|2:galaxy #8d84f4|3:galaxy #c99bff|4:galaxy #ffd3ec|5:gold #fff3d6|6-12:gold #fff0cc|13:gold #fff3d6|14:paint #7f74dc|15:paint #4a43a4|16:snow #f2eeff|17:snow #b9b2f2|18:paint #7469d2|19:paint #423b98|20:snow #f2eeff|21:snow #b0a8ee|22:paint #8b80e8|23:paint #4e46ac|24:snow #ffffff|25:snow #c3bcf6|26:paint #211f5c|27:galaxy #6a78ee|28:galaxy #a994fa|29:galaxy #e6b0f6|30:dust #171a4e|31:gold #ff9f5a|32:gold #ffe2a0|33-36:paint #131845|37:dust #10133c|38:dust #0c0f30`],
   lights:[[5,0],`1:aurora #46e8c0|2:aurora #5dffa8|3:aurora #8f8cff|4-9:gold #fff3d0|10,14,18:paint #8ea4e4|11,15,19:paint #4b61ac|12,16,20:snow #ffffff|13,17,21:snow #b8c8f4|22:paint #1f4b5c|23:sea #1b6a8a|24:sea #46d8b4|25:sea #5be8b0|26:snow #dde8ff|27:wood 2|28:snow #ffffff|29:wood 7|30:gold #ffcf70|31,32:gold #ffdf90|33-36:paint #1d4f55|37:snow #eef4ff|38:snow #ffffff`],
   spiral:[[5,0],`1:galaxy #2c3fbe|2:galaxy #4a58d8|3:galaxy #7a6cf0|4,5:galaxy #b79cff|6,7:galaxy #ff9ed2|8,9:galaxy #ffd8f0|10:gold #ffe0a8|11:gold #fff0d0|12:gold #ffffff|13-22:gold #fff0c8|23:opal 1|24:sea 1|25:opal 0|26:gold 1`],
@@ -30,24 +30,27 @@ const LOOKS=(()=>{ const M={opal:0,glitter:1,dust:2,gold:3,sea:4,sand:5,fur:6,me
   overlaps:[[1,0],`1:opal 5|2-39:opal 0`],
   pansies:[[5,0],`1:sea #3fc8d0|2,3:paint #a98bf0|4,5:paint #c8a8ff|6:paint #ffd9f0|7:gold #ffd35c|8,9:paint #ff9ac8|10,11:paint #ffb8d8|12:paint #ffe4ee|13:gold #ffd35c|14,15:paint #7f8cf4|16,17:paint #a3b4ff|18:paint #e6e8ff|19:gold #ffd35c|20,21:paint #ff9a8c|22,23:paint #ffb9a4|24:paint #ffe9d2|25:gold #ffcf50|26,27:paint #b884ee|28,29:paint #d7a8fa|30:paint #ffe0fa|31:gold #ffd35c|32,33:paint #ffb866|34,35:paint #ffd08c|36:paint #fff0cc|37:gold #ffb347|38,39:paint #ff9ac8|40,41:paint #ffb8d8|42:paint #ffe4ee|43:gold #ffd35c|44,45:paint #7f8cf4|46,47:paint #a3b4ff|48:paint #e6e8ff|49:gold #ffd35c|50,51:paint #b884ee|52,53:paint #d7a8fa|54:paint #ffe0fa|55:gold #ffd35c|56-63:opal 3`],
   candy:[[0,1],`1:paint #ffe3ea|2-8:paint #fff6ee|9:sand #e9b67c|10:opal 0|11:sand #dca066|12:paint #ffe3ea|13:paint #ff8fb8|14:paint #7fd8c0|15:gold 0|16:paint #a98bf0|17:paint #7cc8f7|18:paint #ff9a7d|19:snow #ffffff|20:paint #ffffff|21,23:paint #ff8fb8|22,24:paint #ffc9dc|25:sand #c98d5a|26:paint #8f5f4e|27:sand #b87c4c|28:paint #ffe3ea|29:paint #ffd35c|30:paint #ff8fb8|31:snow #ffffff|32:paint #7fd8c0|33:paint #ffd35c|34:paint #a98bf0|35,36:opal 2|37:paint #7fd8c0|38,39:snow #ffffff|40:sand #e6b277|41-43:sand #cf935a|44:fur #fff3dc|45:fur #ffb3cc|46:fur #c7a8f4|47:glitter #ff9ac0|48:gold #ff6f8c|49,50:opal 1|51:paint #a98bf0|52,53:snow #ffffff|54,55:opal 4|56:paint #ff9a7d|57,58:snow #ffffff|59:snow #ffffff|60:paint #ffffff|61,63:paint #7cc8f7|62,64:paint #cdeafd|65:sand #e9b67c|66:opal 3|67:sand #dca066|68:paint #fff6ee|69-74:paint #ff8fb8`],
-  turtle:[[1,0,'fine'],`*:paint own`],
-  koi:[[1,0,'fine'],`*:paint own`],
-  jelly:[[1,0,'fine'],`*:paint own`],
-  mermaid:[[1,0,'fine'],`*:paint own`],
-  lagoon:[[1,0,'fine'],`*:paint own`],
-  room:[[1,0,'fine'],`*:paint own`],
-  castle:[[1,0,'fine'],`*:paint own`],
-  sweets:[[1,0,'fine'],`*:paint own`],
-  mushroom:[[1,0,'fine'],`*:paint own`],
-  balloon:[[1,0,'fine'],`*:paint own`],
-  space:[[1,0,'fine'],`*:paint own`],
-  bay:[[1,0,'fine'],`*:paint own`],
-  butterfly:[[1,0,'fine'],`*:paint own`],
-  mandala:[[1,0,'fine'],`*:paint own`],
-  crystals:[[1,0,'fine'],`*:paint own`],
+  turtle:[[1,0,'fine'],`4:sea #46cfe0|1-2,5,17,19,22,148,153:sea #1f9fe0|173,175,213,222,231,285,290,303,322,355,364,376:opal 3|3:sand own|95-96,99,113,116,125,128-129,134,154,157:opal own|*:paint own`],
+  koi:[[1,0,'fine'],`1-2:sea #35bcc4|*:paint own`],
+  jelly:[[1,0,'fine'],`1,3,335,341:sea own|182,189,210,214,251,254,256,300,316,318,320:opal 3|2:sand own|8,13-14,17,27,30,45-46,50,56-57,59,70-73,80,85,93,97,101,119,122-124,129-130,137,142,145,151,154,162,167,173-175,179,184:opal own|*:paint own`],
+  mermaid:[[1,0,'fine'],`6-8,10-11,14,18,33,35,39-40,43,45,62,78,115,172,391:sea own|244:glow #ffe9a8|12-13,44,50,68:cloud own|17,20,23,25-26,30-32,34,37-38,41,49,54-55,64-65,69,71,75,81-82,86,91,94-95,97,99,103-106,108-110,113,117-118,120,123,125-126,128,133,136,138-139,141,143,148,150,154-157,163,167-169,171,173-174,176-178,181-182,184,188,191-192,194,200,202,205-207,209-210,214-216,223,228,232,234-235,237,239-242,245,247,249,251-252,254,259-260,263,269,274,277-278,285,288-289,291,299,302-303,307-312,314-315,317,320,322-324,326,328-330,332-334,336-340,342,346,348,351,354,357,360,363-364,367,371-372,376-377,380-381,384,386,388-389,392,402,409,418,423,435-439,447,457,461,464-465,468,476-477,480-481,489:opal own|*:paint own`],
+  lagoon:[[1,0,'fine'],`4,9,13,15-16,27,38,51,67,71,93,141,146,176,180,217,227,230,233,240,247,275,300,319:sea own|2,5:sand own|6:glow #ffcd5c|17-18,22,30,34-35,41,53,89,121:cloud own|*:paint own`],
+  room:[[1,0,'fine'],`1,9,11,44-45:galaxy #5a66e0|41:glow #ffe39a|312,324,327,349,377-378:glow #ffe9a8|10,31:fur #f0a45c|3-8:wood #eec08a|*:paint own`],
+  castle:[[1,0,'fine'],`2-5,7,9-13,15-16,20,23,25,28,31,39,41,55,64:cloud own|44,129,134,155,160,163,180,182,189,193,195,198,212-213,218,224,227,233-234,240,257,263,272,277,293,300,310-311,315,325,330-331,336-337,346,352,356,368,392-393,395-397,430,437,442,446,470,478,483,490,509,515-516,552-554,561,575:glow #ffe39a|87,109,121,148,197,203,215,258,276,316,323,327,338,353-354,357,386,416,448,453,456-457,462,486,518-519,524,532,544,562,588:glow #ffe9a8|*:paint own`],
+  sweets:[[1,0,'fine'],`2,5-7,9-10,22,31-32,36:silk #f3ecff|44,81:silk #4cc9cf|47,85:silk #ffd36a|59,95:silk #ff8fb4|37,69,109,169,174,187,190,194-195:gold #f2c25c|*:paint own`],
+  mushroom:[[1,0,'fine'],`5,190-191,196,212,219,228,238:glow #ffcd5c|32,35,69,92,98:wood own|1:meadow #7fcf6a|25:cloud own|*:paint own`],
+  balloon:[[1,0,'fine'],`9-10,16:cloud own|14,90,177,208,299,338:sea own|39:glow #ffcd5c|*:paint own`],
+  space:[[1,0,'fine'],`1,5-6,18,55,69:galaxy #6a5cf0|76,79,96,109,118,125,138,149,167,171,189-190,192-193,196,208,221-222,250,253,257,266,302-303,310,312,352,355,359,375-376:glow #ffe9a8|9,11,14,28:gold own|10,43,65,75,78,86-87,91:opal own|17,22,24,27,29,32,34,39,41,44-45,48-49,51,56-57,60,64,68,72,82,92-93:silk own|2,13,35:sand own|*:paint own`],
+  bay:[[1,0,'fine'],`3,11,17-20,25,38,40,44,48,52,59,71-72,82,102,122,130,138,162,166,170,173,176,187,201,218,225,227,235,244,298,313,327:sea own|7,23:glow #ffcd5c|10,15,36,45,54:silk own|*:paint own`],
+  butterfly:[[1,0,'fine'],`2,8:glow own|174,254-255:glow #ffe9a8|179-180,192-193,201-204,210-211,214-215,220-221,230-231:opal 5|6-7,12-13,17-18,27-28,31-32,36-38,41-49,55-56,69-70,78,80,100-101,115-116,126-127,131-133,137,139,147,149,158-159,163-164,168,170,173,175,183,185,194,197,199-200,205,217,219,222,229,234,239,241-242:opal own|*:paint own`],
+  mandala:[[1,0,'fine'],`38:opal 5|10-12,18-19,25-26:opal own|27-28,31-37,39-40,43-44,47-48,50,59-60,62-65,70-71,87-88,96,98,102,111,113,115-120,122,124-126,128,130,133-149,153-154,162,164,166,169-171,174-175,180,191,200,211-212,215-218,225,295-298,300-302,304:gold #f2c25c|3-9,13-17,20-24,29-30,41-42,45-46,49,51-58,61,66-69,72-86,89-95,97,99-101,103-110,112,114,121,123,127,129,131-132,150-152,155-161,163,165,167-168,172-173,176-179,181-190,192-199,201-210,213-214,219-224,226-294:silk own|*:paint own`],
+  crystals:[[1,0,'fine'],`1,35,106:sea own|8:glow #fff0c0|182,212,227,238,241,265,267,269,283,292,299,301,308-309,323,329,331,357,384,386,397,414,447,467,490,511,515-516,519,535,575,579,589,626,635:glow #ffe9a8|3:galaxy #5a78e0|11,28,34,38,41,43,45,47,50-51,58,60,65,69,71,73,78,81,84-86,88,103-105,107,109-110,113-119,121-123,127,131-133,135,139,141,144,151,154,156,161,163,166,168,172,178,181,186,190,195-197,201-202,205,208-211,219,222,230-231,243,246,248,252,260,262-263,270,272,274,277,282,285-286,289,310,316,322,324,328,332-334,337,344,351-352,354,362,371,373,377-378,381,399,401,412,419:opal own|*:paint own`],
   hills:[[6,0],`1:paint #ffd9c4|2:paint #ffc4bd|3:paint #ffaeb8|4:gold #ffd9a0|5:gold #fff0cf|6:sand #f29ab0|7:sand #df86ac|8:sand #c274ae|9:sand #a066ac|10:dust #7d58a4|11:dust #5b4890|12:dust #3f3a7a|13:dust #2a2b62`],
   dunes:[[6,0],`1:galaxy #4a50d0|2,3:galaxy #c9a0ff|4:gold #fff0d8|5-7:gold #ffe8b0|8:sand #c67cbc|9:sand #ffd3b4|10:sand #ff9fb6|11:sand #ee86b4|12:sand #ffcfae|13:sand #ffb6ae|14:sand #d873b6|15:sand #a862c2|16:sand #7852ba`],
   };
-  // 'own': the colour the shape has in the painting itself
-  const own=(id,c)=>{ c.forEach((v,i)=>{ if(v[1]==='own'){ const q=ART[id].c[i-1]; c[i]=[v[0],q?labHex(q[0],q[1]-128,q[2]-128):'#ffffff']; } }); }, labHex=(L,a,b)=>{ const y=(L+16)/116,f=t=>t>6/29?t*t*t:(t-4/29)*108/841,X=.95047*f(y+a/500),Y=f(y),Z=1.08883*f(y-b/200); return '#'+[3.2406*X-1.5372*Y-.4986*Z,-.9689*X+1.8758*Y+.0415*Z,.0557*X-.204*Y+1.057*Z].map(v=>{ v=Math.min(1,Math.max(0,v)); return Math.round(255*(v>.0031308?1.055*v**(1/2.4)-.055:12.92*v)).toString(16).padStart(2,'0'); }).join(''); };
+  // 'own': the colour the shape has in the painting, drawn halfway to the nearest colour of our own palette
+  const OURS='#ffb3cc #ff93b4 #f7a3c6 #ffc9dc #ff9a8c #ffb59b #ffc29a #ffd3b4 #f6a565 #ffd98a #ffe08f #fff0cc #f2b63c #e9d2ae #d9a066 #b97a42 #8d5633 #5fca8a #8fd6a8 #a5e6c3 #cfe8b8 #58b58c #2f8f6e #3cb09c #5fd6cc #9fe6e0 #19a8c4 #6fc6f5 #a9dcf8 #cfeaf8 #5b8fe6 #2f62c8 #243f9c #1f2b70 #a58bf7 #c9b0f6 #e0d0fb #8f7fe2 #5b4bb0 #3b2378 #d9a0e8 #f1ebe6 #ffffff #c6c6dc #8a7f9c #4a3a68'.split(' '),
+    hexLab=h=>{ const [r,g,b]=[1,3,5].map(i=>{ const v=parseInt(h.slice(i,i+2),16)/255; return v>.04045?((v+.055)/1.055)**2.4:v/12.92; }),f=t=>t>.008856?Math.cbrt(t):7.787*t+4/29,x=f((.4124*r+.3576*g+.1805*b)/.95047),y=f(.2126*r+.7152*g+.0722*b),z=f((.0193*r+.1192*g+.9505*b)/1.08883); return [116*y-16,500*(x-y),200*(y-z)]; },labs=OURS.map(hexLab),
+    near=q=>{ let b=null,n=1e9; for(const o of labs){ const d=.4*(o[0]-q[0])**2+(o[1]-q[1])**2+(o[2]-q[2])**2; if(d<n){ n=d; b=o; } } return [q[0]+.25*(b[0]-q[0]),q[1]+.6*(b[1]-q[1]),q[2]+.6*(b[2]-q[2])]; };
+  const own=(id,c)=>{ c.forEach((v,i)=>{ if(v[1]==='own'){ const q=ART[id].c[i-1]; c[i]=[v[0],q?labHex(...near([q[0],q[1]-128,q[2]-128])):'#ffffff']; } }); }, labHex=(L,a,b)=>{ const y=(L+16)/116,f=t=>t>6/29?t*t*t:(t-4/29)*108/841,X=.95047*f(y+a/500),Y=f(y),Z=1.08883*f(y-b/200); return '#'+[3.2406*X-1.5372*Y-.4986*Z,-.9689*X+1.8758*Y+.0415*Z,.0557*X-.204*Y+1.057*Z].map(v=>{ v=Math.min(1,Math.max(0,v)); return Math.round(255*(v>.0031308?1.055*v**(1/2.4)-.055:12.92*v)).toString(16).padStart(2,'0'); }).join(''); };
   const look={}, one=w=>{ const [m,h]=w.split(' '); return [M[m],h[0]==='#'||h==='own'?h:+h]; }; for(const k in T){ const [l,s]=T[k],c=[]; let rest=null; for(const q of s.split('|')){ const [r,v]=q.split(':'),vs=v.split(',').map(one); if(r==='*'){ rest=vs; continue; } let n=0; for(const p of (SHELL[r]||r).split(',')){ const [a,b=a]=p.split('-').map(Number); for(let i=a;i<=b;i++) c[i]=vs[n++%vs.length]; } } if(rest) for(let i=1;i<1024;i++) if(!c[i]) c[i]=rest[i%rest.length]; own(k.split('-')[0],c); look[k]={line:l.slice(0,2),fine:l[2]==='fine',glow:l[3],c}; } return look; })();

@@ -186,7 +186,7 @@ int idAt(vec2 s){ return num(texture(uId,s)); }
 </script>
 
 <script id="scene" type="x-shader">
-uniform int uMode; uniform vec2 uRes; uniform vec3 uFinger; uniform vec3 uSwC[NC]; uniform int uSwM[NC]; uniform vec3 uRcC[3]; uniform int uRcM[3]; out vec4 o; vec4 gCb=vec4(0.); vec2 gCg=vec2(0.); // gCb: comb here, gCg: slope of its grooves
+uniform int uMode; uniform float uArt; uniform vec2 uRes; uniform vec3 uFinger; uniform vec3 uSwC[NC]; uniform int uSwM[NC]; uniform vec3 uRcC[3]; uniform int uRcM[3]; out vec4 o; vec4 gCb=vec4(0.); vec2 gCg=vec2(0.); // gCb: comb here, gCg: slope of its grooves
 vec3 lite(vec3 c,float k){ return mix(c,uLight,k); }
 vec3 deep(vec3 c,float k){ return mix(c,c*c*vec3(.75,.85,1.),k); }
 vec3 gA=vec3(1.,.90,.66),gB=vec3(1.,.91,.96),gC=vec3(.86,.80,1.); float gSp; // sparkle strength here, later blurred into a soft glow
@@ -226,13 +226,13 @@ vec3 stars(vec2 p,vec3 c){ // 6. stardust: deep velvet, drifts of gold dust, sof
   r=glit(dq*1.1,r,.12+.80*k,.42+1.0*k); r=glit(dq*2.1+5.,r,.14+.85*k,.40+.85*k); gB=vec3(1.,.95,.84); r=gems(dq,r,42.,.07+.32*k,.85); r=gems(dq+.41,r,78.,.10+.60*k,.95); return glint(dq,r,10.,.30+.35*k,vec3(1.,.90,.66),1.1); }
 float net(vec2 p,float t,float w){ vec2 ip=floor(p),fp=p-ip; float a=9.,b=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y); vec4 h=h4(ip+g); vec2 d=g+.5+.42*sin(t*(.8+.7*h.zw)+6.2832*h.xy)-fp; float l=dot(d,d); if(l<a){b=a;a=l;} else if(l<b) b=l; } float e=sqrt(b)-sqrt(a); return smoothstep(w,0.,e)*.75+.35*exp(-e*9.); }
 vec3 sea(vec2 p,vec3 c,vec2 sl){ 
-  vec2 q=p+sl*.02+.004*vec2(sin(p.y*22.+uT*.9),cos(p.x*19.-uT*.8)); float f=fbm(q*vec2(3.2,4.6)+vec2(uT*.03,-uT*.02)); vec3 t=mix(c*c*.85+c*.12,mix(c,vec3(.86,1.,.95),.42),smoothstep(.25,.78,f)); vec3 r=mix(c,t,.75); r=mix(r,r*r*1.1,.22*(1.-f));
-  vec2 wq=q*vec2(25.,33.)+1.5*vec2(vn(q*17.+uT*.5),vn(q*17.+9.-uT*.45))+.8*vec2(vn(q*46.-uT*.7),vn(q*46.+5.+uT*.8)); float den=.45+.75*smoothstep(.3,.72,fbm(p*vec2(5.,7.)+vec2(uT*.07,0.)));
-  float k=net(wq,uT*2.0,.10+.09*vn(q*13.+uT*.6)),k2=net(wq*1.75+7.,uT*2.7,.13); float tw=.55+.75*vn(q*34.+uT*1.6); r*=.93; r=mix(r,vec3(.96,1.,.97),clamp((k*.80+k2*.30)*den*tw,0.,.94)); gSp+=.16*k*k2*den*tw; r=mix(r,vec3(1.),clamp((-sl.y-sl.x*.5)*.55,0.,.4)); return glit(p+sl*.01,r,.11,.75); }
+  vec2 q=p+sl*.02+.004*vec2(sin(p.y*22.+uT*.9),cos(p.x*19.-uT*.8)); float f=fbm(q*vec2(3.2,4.6)+vec2(uT*.03,-uT*.02)); vec3 t=mix(c*c*.55+c*.42,mix(c,vec3(.86,1.,.95),.42),smoothstep(.25,.78,f)); vec3 r=mix(c,t,.75); r=mix(r,r*r*1.1,.22*(1.-f));
+  vec2 wq=q*vec2(14.,18.5)+.75*vec2(vn(q*11.+uT*.4),vn(q*11.+9.-uT*.35))+.28*vec2(vn(q*34.-uT*.6),vn(q*34.+5.+uT*.7)); float den=.45+.75*smoothstep(.3,.72,fbm(p*vec2(5.,7.)+vec2(uT*.07,0.)));
+  float k=net(wq,uT*1.5,.16+.10*vn(q*9.+uT*.4)),k2=net(wq*1.9+7.,uT*2.0,.20); float tw=.50+.65*vn(q*20.+uT*1.2); den*=mix(1.,.55,smoothstep(.15,1.05,p.y)); r=mix(r,mix(c,vec3(.95,1.,.97),.80),clamp((k*.52+k2*.20)*den*tw,0.,.72)); gSp+=.16*k*k2*den*tw; r=mix(r,vec3(1.),clamp((-sl.y-sl.x*.5)*.55,0.,.4)); return glit(p+sl*.01,r,.11,.75); }
 float grooves(vec3 r0,out vec3 r,float deepK,vec3 shade,vec3 light){ float k=clamp(dot(gCg,normalize(vec2(-.5,-.8))),-1.6,1.6),cb=min(1.,length(gCb.xy)*1.5); r=mix(r0,r0*shade,clamp(-k,0.,1.)*deepK*cb); r=mix(r,light,clamp(k,0.,1.)*deepK*.75*cb); r*=1.+.05*gCb.z*cb; return cb; } // rake lines lit from the upper left
 vec3 sand(vec2 p,vec3 c,vec2 sl,vec2 pr){
   if(min(c.r,min(c.g,c.b))>.86&&c.b>=c.r*.985){ // snow: a soft blue-shaded blanket, sharp little sparks, deep soft tracks
-    float w=fbm(p*vec2(2.6,3.6)+4.),f=fbm(p*17.); vec3 r=mix(c*vec3(.80,.86,.97),mix(c,vec3(1.),.65),smoothstep(.28,.72,w*.7+f*.3)); r*=.965+.07*nz(p*560.).g; float m=clamp(length(pr)*1.2,0.,1.); r*=1.-.07*m; vec3 q; grooves(r,q,.62,vec3(.66,.74,.94),vec3(1.)); gA=vec3(1.); gB=vec3(.80,.90,1.); gC=vec3(1.,.90,.98); q=glit(p*1.1,q,.30,.60+.4*gCb.w); return glint(p,q,13.,.26,vec3(1.),.8); }
+    float w=fbm(p*vec2(2.6,3.6)+4.),f=fbm(p*17.); vec3 r=mix(c*vec3(.89,.92,.99),mix(c,vec3(1.),.75),smoothstep(.28,.72,w*.7+f*.3)); r*=.965+.07*nz(p*560.).g; float m=clamp(length(pr)*1.2,0.,1.); r*=1.-.07*m; vec3 q; grooves(r,q,.62,vec3(.66,.74,.94),vec3(1.)); gA=vec3(1.); gB=vec3(.80,.90,1.); gC=vec3(1.,.90,.98); q=glit(p*1.1,q,.30,.60+.4*gCb.w); return glint(p,q,13.,.26,vec3(1.),.8); }
   vec3 r=mix(c,vec3(.975,.895,.755),.10); float w=fbm(p*vec2(3.,5.)+1.),y=p.y*88.+w*17.+sin(p.x*13.+w*6.)*1.3+uT*.05; float a=sin(y),b=cos(y); float zone=smoothstep(.30,.62,fbm(p*4.+9.))*(1.-min(1.,length(gCb.xy)*1.6)); r*=1.+(.050*b+.020*a)*zone; float m=clamp(length(pr)*1.2,0.,1.); r*=1.-.10*m; r=mix(r,vec3(1.,.97,.88),clamp(dot(pr,vec2(-.5,-.8))*.28,0.,.25));
   float g=nz(p*900.).r*.6+nz(p*430.).g*.4; r*=.955+.09*g; r=mix(r,vec3(1.,.96,.86),.12*fbm(p*7.)); vec3 q; float cb=grooves(r,q,.60,vec3(.72,.62,.58),mix(c,vec3(1.,.98,.92),.75)); return glit(p,q,.24,.38+.45*max(zone,.5*cb)); }
 vec3 pelt(vec2 p,vec3 c,vec2 pr,float len,float dn,float rel){ 
@@ -243,7 +243,8 @@ vec3 pelt(vec2 p,vec3 c,vec2 pr,float len,float dn,float rel){
 vec3 timber(vec2 q,float h,vec3 c){ vec2 r=q+vec2(h*3.7,h*9.1); vec2 k=(fract(r*vec2(5.,2.2)+h)-.5)*vec2(1.,2.6); float kn=step(.80,fract(h*17.3))*exp(-dot(k,k)*26.); float v=r.x*150.+4.2*vn(vec2(r.x*18.,r.y*4.2))+2.*vn(vec2(r.x*50.,r.y*11.))+kn*16.; float ring=.5+.5*sin(v); ring=mix(ring,ring*ring,.5); float fib=nz(vec2(r.x*2600.,r.y*90.)).r*.6+nz(vec2(r.x*1300.,r.y*46.)+40.).g*.4;
   vec3 lo=mix(c*c*vec3(1.,.86,.74),c*vec3(.80,.70,.62),.62); vec3 t=mix(lo,c,smoothstep(.05,.75,ring)*.55+.45*vn(vec2(r.x*30.,r.y*6.)+3.)+.18); t=mix(t,mix(c,vec3(1.,.95,.86),.42),.42*smoothstep(.6,1.,ring)); t*=.86+.24*fib; t=mix(t,lo*.72,kn*.7); return t*(.90+.20*fract(h*7.7)); }
 vec3 lacquer(vec2 p,vec3 r,vec2 sl,vec2 ax){ float s=.5+.5*sin(p.x*4.6+p.y*7.-uT*.42+uTilt.x*5.+uTilt.y*4.+1.6*vn(p*4.)+dot(sl,ax)*6.); r=mix(r,vec3(1.,.965,.90),.17*pow(s,5.)); r=mix(r,vec3(1.,.96,.88),clamp(dot(sl,vec2(-.5,-.85))*.7,0.,.30)+.10*gCb.w); return glit(p,r,.05,.35*s); } // a warm sheen wanders over the varnish, the finger polishes it
-vec3 planks(vec2 p,vec3 c,vec2 sl){ float w=.064,X=p.x/w,i=floor(X),f=X-i; vec4 h=h4(vec2(i,3.)); float L=.30+.16*h.x,Y=p.y/L+h.y*5.,j=floor(Y),g=(Y-j)*L; float id=h4(vec2(i,j+7.)).b; vec3 r=timber(vec2(f*w,p.y),id*7.+.13*i,c); float e=min(min(f,1.-f)*w,min(g,L-g)); r*=1.-.52*smoothstep(.0022,.0004,e); r=mix(r,vec3(1.,.97,.9),.22*smoothstep(.0012,.0,abs(min(f*w,g)-.0032))); return lacquer(p,r,sl,vec2(1.,0.)); }
+vec3 planks(vec2 p,vec3 c,vec2 sl){ if(uArt>.5) return lacquer(p,timber(vec2(p.x*.55,p.y),.137,c),sl,vec2(1.,0.)); // drawn boards have their own seams
+  float w=.064,X=p.x/w,i=floor(X),f=X-i; vec4 h=h4(vec2(i,3.)); float L=.30+.16*h.x,Y=p.y/L+h.y*5.,j=floor(Y),g=(Y-j)*L; float id=h4(vec2(i,j+7.)).b; vec3 r=timber(vec2(f*w,p.y),id*7.+.13*i,c); float e=min(min(f,1.-f)*w,min(g,L-g)); r*=1.-.52*smoothstep(.0022,.0004,e); r=mix(r,vec3(1.,.97,.9),.22*smoothstep(.0012,.0,abs(min(f*w,g)-.0032))); return lacquer(p,r,sl,vec2(1.,0.)); }
 vec3 parquet(vec2 p,vec3 c,vec2 sl){ float w=.0265; const float n=4.; vec2 q=mat2(.7071,.7071,-.7071,.7071)*p/w+64.; vec2 i=floor(q); float k=mod(i.x-i.y,2.*n); vec2 a,ax; vec2 id; if(k<n){ a=vec2(q.y-i.y,q.x-(i.x-k)); id=vec2(i.x-k,i.y); ax=vec2(1.,1.); } else { float u=2.*n-1.-k; a=vec2(q.x-i.x,q.y-(i.y-u)); id=vec2(i.x,i.y-u)+31.; ax=vec2(-1.,1.); } float h=h4(id).r; vec3 r=timber(vec2(a.x*w,a.y*w),h*7.+.3,c); r*=k<n?1.06:.92; r=mix(r,vec3(1.,.96,.88),.13*(.5+.5*sin((k<n?0.:2.4)+uT*.35+p.x*5.+uTilt.x*6.))); float e=min(min(a.x,1.-a.x),min(a.y,n-a.y))*w; r*=1.-.50*smoothstep(.0018,.0003,e); r=mix(r,vec3(1.,.97,.9),.20*smoothstep(.0010,.0,abs(min(a.x,a.y)*w-.0027))); return lacquer(p,r,sl,ax); } // herringbone: every other block turns, so the light catches them in turn
 float dots(vec2 p,float s,float dens,float sz){ vec2 u=p*s,ic=floor(u); vec4 h=h4(ic+floor(s)); if(h.a>dens) return 0.; float l=length(fract(u)-.5-(h.xy-.5)*.6); return smoothstep(sz,sz*.25,l)*(.45+.55*sin(uT*(.7+2.*h.z)+h.x*50.+uTilt.x*6.))*(.4+.6*h.y); }
 // galaxy: a river of light with dark lanes, clouds in two colours, stars of every size that twinkle
@@ -260,10 +261,18 @@ vec3 heaven(vec2 p,vec3 c,vec2 sl){ float lum=dot(c,vec3(.3,.59,.11)),nt=smooths
   vec3 hi=mix(vec3(1.,.995,.985),vec3(1.,.955,.925),wm),sh=mix(mix(c,vec3(.78,.80,.95),.45),mix(c,vec3(.93,.62,.78),.45),wm); vec3 cl=mix(sh,hi,lit); cl=mix(cl,mix(c,vec3(.72,.74,1.),.16+.30*lit),nt); r=mix(r,cl,b*(.90-.28*nt)); r=mix(r,vec3(1.),.16*smoothstep(.40,.62,f)*(1.-b)*(1.-nt));
   if(nt>.01){ float s=(dots(p,130.,.24,.18)*.9+dots(p+3.,250.,.24,.22)*.6)*nt*(1.-.85*b); r+=vec3(1.,.97,.92)*s; gSp+=.3*s; r=glint(p,min(r,1.),9.,.30*nt,vec3(1.,.96,.90),.9*(1.-b)); }
   gA=vec3(1.,.97,.88); gB=vec3(1.,.93,.97); gC=vec3(.90,.95,1.); return glit(p*1.1,min(r,vec3(1.)),.07+.12*b,.55*(.35+.65*lit)); }
+// silk of light: slow folds that fill the whole shape, pale on the crest, a neighbouring hue in the hollow
+vec3 silk(vec2 p,vec3 c,vec2 sl){ vec2 q=p+sl*.03+gCb.xy*gCb.w*.02; float f=fbm(q*1.9+vec2(uT*.012,-uT*.009)),v=q.x*7.+q.y*4.5+7.5*f+uT*.16+uTilt.x*2.; float a=.5+.5*sin(v),b=.5+.5*sin(v*2.7+3.*f+uT*.11); float cr=smoothstep(.15,.95,a*.72+b*.28); vec3 nb=mix(c,c.gbr,.30),lo=mix(c*c*.30+c*.66,nb*.93,.40),hi=mix(c,vec3(1.,.99,.96),.50); vec3 r=mix(lo,c,smoothstep(0.,.5,cr)); r=mix(r,hi,smoothstep(.5,1.,cr)*.85); float th=.5+.5*sin(v*17.+9.*f); r*=.975+.05*th; r=mix(r,vec3(1.),.35*pow(a,14.)+.25*gCb.w); gSp+=.10*pow(a,6.); return glit(p,r,.08,.5*a); }
+// cloud: round soft puffs lit from the upper left, drifting very slowly; also cream and foam
+float puff(vec2 p,float t){ vec2 i=floor(p),f=p-i; float h=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y); vec4 k=h4(i+g); vec2 d=g+.5+.30*(k.xy-.5)+.06*sin(t+6.2832*k.zw)-f; float R=.62+.30*k.z; h=max(h,sqrt(max(R*R-dot(d,d),0.))); } return h; }
+float puffs(vec2 p,float t){ vec2 w=p+.030*vec2(vn(p*7.),vn(p*7.+7.)); return puff(w*vec2(5.2,6.6)+vec2(t*.04,0.),t)*.70+puff(w*vec2(11.,13.)+3.,t*1.2)*.16; }
+vec3 cloud(vec2 p,vec3 c,vec2 sl){ vec2 q=p+sl*.03-gCb.xy*gCb.w*.02; float t=uT*.35,h=puffs(q,t),e=.022; vec2 g=vec2(puffs(q+vec2(e,0.),t)-puffs(q-vec2(e,0.),t),puffs(q+vec2(0.,e),t)-puffs(q-vec2(0.,e),t))/(2.*e); float l=clamp(.66+dot(g,normalize(vec2(.55,.83)))*.055+.10*(h-.45),0.,1.); float wm=smoothstep(.0,.25,c.r-c.b); vec3 sh=mix(mix(c*vec3(.97,.96,1.),vec3(.88,.84,.99),.14),c*vec3(1.,.94,.92),wm),hi=mix(c,vec3(1.,.995,.985),.66); vec3 r=mix(sh,c,smoothstep(.15,.55,l)); r=mix(r,hi,smoothstep(.50,1.,l)); return glit(p,r,.04,.35*l); }
+// light: a lamp, the moon, a star. It breathes and shines over its own edge
+vec3 glow(vec2 p,vec3 c,vec2 sl){ float n=fbm(p*5.+vec2(uT*.03,-uT*.02)),b=.5+.5*sin(uT*.7+p.x*5.+p.y*3.); vec3 hi=min(c*1.12+vec3(.05,.05,.07),vec3(1.)); vec3 r=mix(c,hi,.15+.40*smoothstep(.35,.75,n)+.25*b+.2*gCb.w); gSp+=.10+.12*b; return glit(p,r,.10,.5); }
 vec3 mat(int m,vec2 p,vec3 c,vec2 sl,vec2 pr,float am){
   gA=vec3(1.,.90,.66); gB=vec3(1.,.91,.96); gC=vec3(.86,.80,1.);
   if(m==1) return pearl(p,c,sl); if(m==7) return gold(p,c,sl); if(m==8) return sea(p,c,sl); if(m==9) return sand(p,c,sl,pr); if(m==2) return plain(p,c); if(m==3) return pelt(p,deep(c,.16),pr,.026,400.,.8);
-  if(m==10) return planks(p,c,sl); if(m==11) return parquet(p,c,sl); if(m==12) return galaxy(p,c,sl); if(m==13) return aurora(p,c,sl); if(m==14) return heaven(p,c,sl); if(m==4) return pelt(p,c,pr,.021,470.,.95); if(m==5) return shine(p,c);
+  if(m==15) return silk(p,c,sl); if(m==16) return cloud(p,c,sl); if(m==17) return glow(p,c,sl); if(m==10) return planks(p,c,sl); if(m==11) return parquet(p,c,sl); if(m==12) return galaxy(p,c,sl); if(m==13) return aurora(p,c,sl); if(m==14) return heaven(p,c,sl); if(m==4) return pelt(p,c,pr,.021,470.,.95); if(m==5) return shine(p,c);
   return stars(p,c); }
 // near an outline the mask is read only from cells of the same region, so nothing leaks to the neighbour
 void mask(int id,vec2 s,out vec4 a,out vec4 b,out vec4 cc,out vec4 dd,out vec4 ee){ ee=vec4(0.); ivec2 z=textureSize(uCell,0),c=ivec2(floor(s*vec2(z))); if(texelFetch(uCell,clamp(c,ivec2(0),z-1),0).g>.5){ a=texture(uWA,s); b=texture(uWB,s); cc=texture(uWC,s); dd=texture(uWD,s);
@@ -278,7 +287,7 @@ void mask(int id,vec2 s,out vec4 a,out vec4 b,out vec4 cc,out vec4 dd,out vec4 e
     n+=w; }
   if(n>0.){ a/=n; b/=n; cc/=n; dd/=n; ee/=n; } }
 vec3 paperC(vec2 p){ return vec3(1.,.992,.975)*(.985+.02*nz(p*900.).r); }
-vec3 region(int id,vec2 p,vec2 s){ vec4 a,b,c4,d4,e4; mask(id,s,a,b,c4,d4,e4); vec3 pc=paperC(p); float w[14]; w[0]=a.r;w[1]=a.g;w[2]=a.b;w[3]=a.a;w[4]=b.r;w[5]=b.g;w[6]=b.b;w[7]=b.a;w[8]=c4.a;w[9]=d4.r;w[10]=d4.g;w[11]=d4.b;w[12]=d4.a;w[13]=e4.r; float tot=0.; int m=0,n=0; float b1=0.,b2=0.; for(int i=0;i<14;i++){ tot+=w[i]; if(w[i]>b1){b2=b1;n=m;b1=w[i];m=i;} else if(w[i]>b2){b2=w[i];n=i;} } gSp=0.; if(tot<.03) return pc;
+vec3 region(int id,vec2 p,vec2 s){ vec4 a,b,c4,d4,e4; mask(id,s,a,b,c4,d4,e4); vec3 pc=paperC(p); float w[17]; w[0]=a.r;w[1]=a.g;w[2]=a.b;w[3]=a.a;w[4]=b.r;w[5]=b.g;w[6]=b.b;w[7]=b.a;w[8]=c4.a;w[9]=d4.r;w[10]=d4.g;w[11]=d4.b;w[12]=d4.a;w[13]=e4.r;w[14]=e4.g;w[15]=e4.b;w[16]=e4.a; float tot=0.; int m=0,n=0; float b1=0.,b2=0.; for(int i=0;i<17;i++){ tot+=w[i]; if(w[i]>b1){b2=b1;n=m;b1=w[i];m=i;} else if(w[i]>b2){b2=w[i];n=i;} } gSp=0.; if(tot<.03) return pc;
   vec4 wv=texture(uWave,s); vec2 we=1.5/vec2(textureSize(uWave,0)); vec2 sl=vec2(texture(uWave,s+vec2(we.x,0.)).r-texture(uWave,s-vec2(we.x,0.)).r,texture(uWave,s+vec2(0.,we.y)).r-texture(uWave,s-vec2(0.,we.y)).r);
   gCb=texture(uComb,s); vec2 ge=1./vec2(textureSize(uComb,0)); gCg=vec2(texture(uComb,s+vec2(ge.x,0.)).z-texture(uComb,s-vec2(ge.x,0.)).z,texture(uComb,s+vec2(0.,ge.y)).z-texture(uComb,s-vec2(0.,ge.y)).z);
   vec3 c=mat(m+1,p,c4.rgb,sl,wv.zw,0.); if(b2>.08) c=mix(c,mat(n+1,p,c4.rgb,sl,wv.zw,0.),smoothstep(-.35,.35,b2-b1+(fbm(p*30.)-.5)*.2)); float al=smoothstep(.18,.66,tot+(fbm(p*26.)-.5)*.34); gSp*=al; return mix(pc,c,al); }
@@ -381,7 +390,7 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy),s=textureSize(uTarget,0); int id=num
   for(int i=0;i<4;i++){ ivec2 q=clamp(c+ivec2(i==0?1:i==1?-1:0,i==2?1:i==3?-1:0),ivec2(0),s-1); if(num(texelFetch(uCell,q,0))==id){ sa+=texelFetch(uWA,q,0); sb+=texelFetch(uWB,q,0); sk+=texelFetch(uWC,q,0); se+=texelFetch(uWD,q,0); n+=1.; } }
   if(n>0.){ a=mix(a,sa/n,.8); b=mix(b,sb/n,.8); k=mix(k,sk/n,vec4(vec3(.35),.8)); e=mix(e,se/n,.8); } float t=max(uSnap,.08); oa=mix(a,vec4(m==1,m==2,m==3,m==4),t); ob=mix(b,vec4(m==5,m==6,m==7,m==8),t); oc=vec4(m==0?k.rgb:mix(k.rgb,texelFetch(uCT,c,0).rgb,t),mix(k.a,float(m==9),t)); od=mix(e,vec4(m==10,m==11,m==12,m==13),t);
 #ifdef SKY
-  float sky=texelFetch(uWE,c,0).r,near=0.; if(n>0.){ for(int i=0;i<4;i++){ ivec2 q=clamp(c+ivec2(i==0?1:i==1?-1:0,i==2?1:i==3?-1:0),ivec2(0),s-1); if(num(texelFetch(uCell,q,0))==id) near+=texelFetch(uWE,q,0).r; } sky=mix(sky,near/n,.8); } oe=vec4(mix(sky,float(m==14),t),0.,0.,0.);
+  vec4 sky=texelFetch(uWE,c,0),near=vec4(0.); if(n>0.){ for(int i=0;i<4;i++){ ivec2 q=clamp(c+ivec2(i==0?1:i==1?-1:0,i==2?1:i==3?-1:0),ivec2(0),s-1); if(num(texelFetch(uCell,q,0))==id) near+=texelFetch(uWE,q,0); } sky=mix(sky,near/n,.8); } oe=mix(sky,vec4(m==14,m==15,m==16,m==17),t);
 #endif
 }
 </script>
@@ -408,8 +417,14 @@ vec3 toRgb(vec3 l){ float y=(l.x+16.)/116.; vec3 f=vec3(y+l.y/500.,y,y-l.z/200.)
 float ln(vec2 s,float l){ vec2 e=.5*exp2(ceil(l))/vec2(textureSize(uLn,0)); return .25*(textureLod(uLn,s+e,l).r+textureLod(uLn,s-e,l).r+textureLod(uLn,s+vec2(e.x,-e.y),l).r+textureLod(uLn,s+vec2(-e.x,e.y),l).r); } // four taps half a texel apart: no steps when zoomed in
 vec3 painted(vec3 c,vec2 s,int id,vec2 p){ vec4 q=texelFetch(uMed,ivec2(id,0),0)*255.; vec3 m=vec3(q.r,q.g-128.,q.b-128.); float wet=step(99.5,q.a),k=(q.a-100.*wet)/100.; vec2 s1=s;
   if(wet>.5){ float a=(.0022*smoothstep(1.,.25,s.y)+.0006)*(1.-smoothstep(.01,.16,ln(s,4.))); vec2 d=a*vec2(sin(p.y*31.+uT*.55+1.5*sin(p.x*9.+uT*.23)),.55*sin(p.x*23.-uT*.47+1.3*sin(p.y*17.+uT*.31))); if(idAt(s+d*2.5)==id&&idAt(s-d*2.5)==id) s1=s+d; } // the painted water moves, but never pulls its neighbours along
-  vec3 d=toLab(texture(uPic,s1).rgb)-m,t=toLab(c); float sh=wet>.5?1.+.16*sin(uT*.5+p.x*14.+2.*sin(p.x*5.-uT*.21)):1.; float u=d.x>0.?d.x*sh*(100.-t.x)/max(100.-m.x,25.):d.x*min(1.15,t.x/max(m.x,1.)*1.05),l=clamp(t.x+u,0.,100.),f=clamp(d.x/45.,0.,1.)*(wet>.5?.6:.4);
-  float an=k>.5?(k<.55?.22:.75)*sin(uT*.42+p.x*7.+p.y*5.+uTilt.x*3.+uTilt.y*2.):0.; vec2 e=mat2(cos(an),sin(an),-sin(an),cos(an))*d.yz; vec2 ab=(t.yz*(1.-f)+e*k*(k>.5?1.15:1.))*clamp(l/max(t.x,1.),.55,1.1)+vec2(0.,wet>.5?13.:7.)*f; { vec3 v=vec3(100.,0.,0.)-m; float wh=clamp(dot(t-m,v)/max(dot(v,v),1.),-.06,.24),w=smoothstep(20.,9.,length((t-m-v*wh)*vec3(.7,1.,1.))); l=mix(l,m.x+d.x*sh+wh*14.,w); ab=mix(ab,m.yz+e,w); } vec3 r=toRgb(vec3(l,ab)); // in its own colour, also with the silky sheen on it (wh), a shape shows the painting as it is
+  // paint and mother-of-pearl take the painting's every stroke; a living material has a grain of its own, so it takes only the soft light and shade, and the two never cross
+  vec4 wa=texture(uWA,s),wb=texture(uWB,s),we=vec4(0.);
+#ifdef SKY
+  we=texture(uWE,s);
+#endif
+  float fine=clamp((wa.r+wa.g+.45*wb.b+we.a+.35*we.b)/max(dot(wa+wb+we+texture(uWD,s),vec4(1.))+texture(uWC,s).a,.05),0.,1.),pure=clamp(wa.g*1.2,0.,1.); vec3 soft=toLab(textureLod(uPic,s1,3.4).rgb)-m; soft=vec3(clamp(soft.x+3.5,-30.,24.)*.95,soft.yz*mix(.35,.75,wb.a));
+  vec3 d=mix(soft,toLab(texture(uPic,s1).rgb)-m,fine),t=toLab(c); float sh=wet>.5?1.+.16*sin(uT*.5+p.x*14.+2.*sin(p.x*5.-uT*.21)):1.; float u=d.x>0.?d.x*sh*(100.-t.x)/max(100.-m.x,25.):d.x*min(1.15,t.x/max(m.x,1.)*1.05),l=clamp(t.x+u,0.,100.),f=clamp(d.x/45.,0.,1.)*(wet>.5?.6:.4);
+  float an=k>.5?(k<.55?.22:.75)*sin(uT*.42+p.x*7.+p.y*5.+uTilt.x*3.+uTilt.y*2.):0.; vec2 e=mat2(cos(an),sin(an),-sin(an),cos(an))*d.yz; vec2 ab=(t.yz*(1.-f)+e*k*(k>.5?1.15:1.))*clamp(l/max(t.x,1.),.55,1.1)+vec2(0.,wet>.5?13.:7.)*f; { vec3 v=vec3(100.,0.,0.)-m; float wh=clamp(dot(t-m,v)/max(dot(v,v),1.),-.06,.24),w=smoothstep(20.,9.,length((t-m-v*wh)*vec3(.7,1.,1.)))*pure; l=mix(l,m.x+d.x*sh+wh*14.,w); ab=mix(ab,m.yz+e,w); } vec3 r=toRgb(vec3(l,ab)); // in its own colour, also with the silky sheen on it (wh), a shape shows the painting as it is
  
   vec2 g=p*230.; vec4 h=h4(floor(g)); float tw=step(h.a,k>.5?.055:.018)*pow(.5+.5*sin(uT*1.6+h.r*60.),14.)*smoothstep(.5,.05,length(fract(g)-.5-.3*(h.gb-.5)))*smoothstep(4.,26.,d.x+(k>.5?10.:0.)); return mix(r,vec3(1.,.99,.95),tw*.9); }
 float lit=0.; vec2 alive(vec2 p){ vec2 q=p; if(uLive<.002) return p; for(int i=0;i<8;i++){ vec4 a=uLA[i],b=uLB[i]; if(a.z<=0.) continue; vec2 d=p-a.xy; float w=smoothstep(1.,.45,length(d/a.zw))*uLive,t=uT*b.z,f=b.y*w; int k=int(b.x+.5);
@@ -423,7 +438,7 @@ void main(){ vec2 uv=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uRes,p=uO+uv*uE,
   if(uPnt>.5){ vec2 k=1./vec2(textureSize(uId,0)); int i0=idAt(s); bool e=false; for(int i=0;i<8;i++){ float r=float(i)*.7854; if(idAt(s+vec2(cos(r),sin(r))*k*1.7)!=i0) e=true; } if(e){ vec4 b=vec4(cp,1.)*.002; for(int i=0;i<16;i++){ float r=float(i)*2.4; vec2 v=vec2(cos(r),sin(r))*k; float f=2.+float(i)*.28; if(idAt(s+v*f)==i0&&idAt(s+v*(f+1.7))==i0) b+=vec4(texture(uSrc,uv+v*f*uSh/uE).rgb,1.); } cp=b.rgb/b.a; } } // a painted shape takes its colour from well inside, never from its neighbour
   float pt=0.; vec2 ce=1.1/vec2(textureSize(uWA,0)); for(int i=0;i<5;i++){ vec2 k=s+ce*vec2(i==0?-1.:i==1?1.:0.,i==2?-1.:i==3?1.:0.); pt+=.2*(dot(texture(uWA,k)+texture(uWB,k)+texture(uWD,k),vec4(1.))+texture(uWC,k).a);
 #ifdef SKY
-    pt+=.2*texture(uWE,k).r;
+    pt+=.2*dot(texture(uWE,k),vec4(1.));
 #endif
   } pt=clamp(pt,0.,1.); int rid=idAt(s); c=mix(c,vec3(1.,.70,.86),.20*uSel.y*(1.-pt)*float(rid==int(uSel.x+.5))); c=mix(c,vec3(1.,.62,.82),uHint*(1.-pt)*(1.-texelFetch(uDone,ivec2(rid,0),0).r));
   if(uPnt>.5&&pt>.003) c=mix(c,painted(cp,s,rid,p),pt); // on a border the colour of this very shape, not a mix with its neighbour
@@ -444,7 +459,7 @@ void main(){ vec2 uv=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uRes,p=uO+uv*uE,
   if(uLk==7) l=vec3(.25,.17,.34)*(1.-.5*f); else if(uLk==8) l=clamp(uLc*(1.-.30*f)+.10*max(-f,0.),0.,1.);
   else if(uLk==0||uLk==5||uLk==6) { float on=smoothstep(.25,.8,pt); if(uLk==0) l=mix(bare,vec3(1.,.985,.955),on); else { vec3 q=vec3(0.); for(int i=0;i<8;i++){ float a=float(i)*.7854; q+=texture(uSrc,uv+vec2(cos(a),sin(a))*(i%2==0?.0052:.0030)/uE).rgb; } l=mix(bare,q*.125*(uLk==5?.90:.97),on); al=mix(1.,uLk==5?.92:.80,on); } }
   if(uLk==6){ float up=0.,dn=0.; for(int i=1;i<=5;i++){ vec2 d=vec2(.0021,.0032)*float(i); float w=1.2-float(i)*.2; up+=w*texture(uLs,s-d/uSh).r; dn+=w*texture(uLs,s+d/uSh).r; } c*=1.-clamp((up-dn)*.34,0.,.34)*pt*(1.-melt); c=mix(c,vec3(1.,.985,.96),clamp((dn-up)*.26,0.,.24)*pt*(1.-melt)*shine); } // shapes lie on one another like cut paper
-  if(uPnt>.5&&(uLk==1||uLk==5||uLk==6)) al*=1.-smoothstep(.2,.8,pt); // a painted page has its own golden outline
+  if(uPnt>.5&&(uLk==5||uLk==6)) al*=1.-smoothstep(.2,.8,pt); if(uPnt>.5) al*=1.-pt*smoothstep(.62,.80,ln(s,3.)); // what is filled with ink, like an eye, stays as it is painted
   c=mix(c,l,t*al*(1.-melt));
   c=mix(c,c*vec3(.80,.69,.64),uNight); float g=texelFetch(uNoise,ivec2(gl_FragCoord.xy)&255,0).r-.5; c+=g*.008; if(uRnd>0.) c=mix(c,bg,clamp(.5+d/(uE.y/uRes.y),0.,1.)); o=vec4(c,1.); }
 </script>
