@@ -12,7 +12,7 @@ p=cv2.resize(full,(1398,2796),interpolation=cv2.INTER_AREA); ok,j=cv2.imencode('
 for i,k in enumerate(info): 
     if k: G.setdefault(k,[]).append(i)
 o=dict(n=n,w=[i for i in range(1,n+1) if info[i] in FL],k=list(range(n+1)),m=base64.b64encode(b).decode(),d=ba.trace(cv2.imread('gpt/pearl.png',0)),c=c,p='data:image/jpeg;base64,'+base64.b64encode(j.tobytes()).decode())
-open(D+'paint.js','w').write("'use strict';\n/* Painted pages, made by painted/pack.py. Like the drawn ones in art.js, and p: the painting whose light and shade show through any colour, c: the middle colour of every region in it (L, a+128, b+128, how much of its own colours it keeps; +100 for water) */\nObject.assign(ART,"+json.dumps({'pearl':o},separators=(',',':'))+');\n')
+p=o.pop('p'); open(D+'paint-pearl.js','w').write("ART.pearl.p='"+p+"';\n"); head='Object.assign(ART,'; f=open(D+'paint.js').read().rstrip('\n').split('\n'); f=[head+json.dumps({'pearl':o},separators=(',',':'))+');' if l.startswith(head) else l for l in f]; open(D+'paint.js','w').write('\n'.join(f)+'\n')
 import os; print(n,'regions, map',len(b)>>10,'KB, ink',len(o['d'])>>10,'KB, painting',len(j)>>10,'KB, file',os.path.getsize(D+'paint.js')>>10,'KB')
 ys,xs=np.mgrid[0:2048,0:1024]; json.dump({k:','.join(map(str,v)) for k,v in G.items()},open('gpt/groups.json','w')); print(open('gpt/groups.json').read())
 for k in ('weed',): print([(i,int(xs[S==i].mean()),int(ys[S==i].mean())) for i in G[k]])
