@@ -23,7 +23,7 @@ const ALIVE={
   crystals:[[3,333,430,155,155,.7,.9],[3,333,700,330,160,.3,.6],[5,333,910,240,62,.006,1]],
   potions:[[3,333,120,95,95,.7,.6],[3,333,370,330,90,.26,.9],[3,333,610,330,90,.26,.7],[3,333,850,330,100,.26,.8],[5,333,370,330,85,.0025,1.5],[5,333,610,330,85,.0025,1.3],[5,333,850,330,95,.0025,1.4]],
   sweets:[[4,333,480,205,260,.030,.9],[4,109,795,95,95,.08,.5],[4,564,806,100,100,.08,.6],[4,56,332,60,110,.05,.8],[4,611,332,60,110,.05,.7],[2,333,235,60,60,.006,1.2]] };
-const PICS=(()=>{
+const EARLIER=(()=>{
   const W=667, f=n=>Math.round(n*10)/10, circ=(x,y,a,b=a)=>`M${f(x-a)} ${f(y)}a${f(a)} ${f(b)} 0 1 0 ${f(2*a)} 0a${f(a)} ${f(b)} 0 1 0 ${f(-2*a)} 0z`;
   const rect=(x,y,w,h)=>`M${x} ${y}h${w}v${h}h${-w}z`, rr=(x,y,w,h,r)=>`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${2*r-w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2*r-h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
   const poly=p=>'M'+p.map(q=>f(q[0])+' '+f(q[1])).join('L')+'z';
@@ -213,14 +213,44 @@ const PICS=(()=>{
     const mu=(x,y,s)=>{ P.add(`M${f(x-14*s)} ${y}C${f(x-8*s)} ${f(y-30*s)} ${f(x-10*s)} ${f(y-50*s)} ${f(x-12*s)} ${f(y-66*s)}H${f(x+12*s)}C${f(x+10*s)} ${f(y-50*s)} ${f(x+8*s)} ${f(y-30*s)} ${f(x+14*s)} ${y}z`); P.add(`M${f(x-50*s)} ${f(y-60*s)}C${f(x-46*s)} ${f(y-116*s)} ${f(x+46*s)} ${f(y-116*s)} ${f(x+50*s)} ${f(y-60*s)}Q${x} ${f(y-46*s)} ${f(x-50*s)} ${f(y-60*s)}z`); for(const [u,v,r] of [[0,-84,10],[-26,-70,7],[26,-70,7]]) P.add(circ(x+u*s,y+v*s,r*s)); }; mu(130,840,1.1); mu(66,900,.8); mu(560,850,1.2); mu(620,930,.8); mu(190,920,.7);
     for(const [x,y] of [[500,940],[240,860]]) flower(P,x,y,28,6,.2); P.add(cap(438,918,70,9,0)); for(const r of [30,20,10]) P.add(circ(470,890,r)); P.deco('M508 908l6 -16M512 910l12 -13'); for(const [x,a] of [[20,-1.2],[20,-1.9],[650,-1.2],[650,-1.9],[90,-1.5]]) P.add(leaf(x,1000,110,18,a));
   }
-  const D='Dreamy places',S='Under the sea',M='Magic and patterns';
+  const D='Earlier pages',S=D,M=D; // shown only while there is work saved on them
   return [['room','Dream room',D,room,0],['lagoon','Lagoon',S,lagoon,2],['shell','Seashell',S,shell,2],['butterfly','Butterfly',M,butterfly,1],['bay','Moonlit bay',D,bay,2],['balloon','Balloon',D,balloon,1],['castle','Cloud castle',D,castle,1],['mushroom','Mushroom house',D,mushroom,0],['space','Little planets',D,space,1],
-    ['turtle','Sea turtle',S,turtle,2],['jelly','Jellyfish',S,jelly,2],['mermaid','Mermaid tail',S,mermaid,2],['koi','Koi pond',S,koi,2],['mandala','Mandala',M,mandala,0],['peacock','Peacock',M,peacock,1],['crystals','Crystal cave',M,crystals,0],['potions','Potion shelf',M,potions,0],['sweets','Sweet shop',M,sweets,1]].map(([id,name,set,draw,amb])=>({id,name,set,draw,amb,alive:ALIVE[id],purr:id==='room'?[360,870,190,90]:null}));
+    ['turtle','Sea turtle',S,turtle,2],['jelly','Jellyfish',S,jelly,2],['mermaid','Mermaid tail',S,mermaid,2],['koi','Koi pond',S,koi,2],['mandala','Mandala',M,mandala,0],['peacock','Peacock',M,peacock,1],['crystals','Crystal cave',M,crystals,0],['potions','Potion shelf',M,potions,0],['sweets','Sweet shop',M,sweets,1]].map(([id,name,set,draw,amb])=>({id,name,set,draw,amb,alive:ALIVE[id],purr:id==='room'?[360,870,190,90]:null,old:true}));
 })();
 
+/* The drawn pages: art.js holds their ink and regions, build-art.py makes it. Numbers after the name: background sound, what lives (see ALIVE) */
+const DRAWN=[
+  ['sweets','Sweet shop','Sweet treats',0,[[4,536,299,78,78,.10,.7],[4,604,390,74,74,.10,.6],[0,94,540,105,115,.035,.9],[2,311,78,50,70,.005,1],[4,147,731,100,70,.05,.6],[4,190,800,100,70,.05,.5]]],
+  ['turtle','Sea turtle','Under the sea',2,[[4,333,322,325,300,.030,.7],[2,333,322,325,300,.008,.6],[5,122,72,100,115,.007,1.6],[5,533,578,95,105,.007,1.5],[1,89,778,115,300,.007,.7],[1,600,755,90,230,.007,.8],[0,355,833,180,120,.015,.6]]],
+  ['koi','Koi pond','Under the sea',2,[[5,400,290,230,190,.008,1.1],[5,190,490,190,240,.008,1],[5,433,690,190,220,.008,1.2],[4,555,105,125,115,.04,.5],[4,122,789,140,110,.04,.6]]],
+  ['jelly','Jellyfish','Under the sea',2,[[0,383,72,215,140,.050,1.2],[5,378,522,235,420,.010,1.2,1],[0,92,139,62,48,.050,1.4],[5,94,265,78,115,.008,1.6,1],[0,597,461,50,40,.050,1.3],[5,605,590,65,110,.008,1.5,1],[1,167,867,175,130,.006,.7]]],
+  ['shell','Pearl shell','Under the sea',2,[[0,333,367,285,290,.020,.7],[3,333,572,85,85,.7,.9],[1,78,167,90,330,.010,.7],[1,600,200,75,350,.010,.8],[4,555,745,95,80,.03,.5]]],
+  ['mermaid','Mermaid tail','Under the sea',2,[[4,400,200,275,235,.035,.8],[3,333,144,250,250,.35,.6],[2,105,389,85,105,.010,1.1],[2,578,489,85,105,.010,1.2],[5,333,950,420,110,.005,.8],[2,155,655,165,150,.007,.7]]],
+  ['lagoon','Lagoon','Under the sea',2,[[4,144,155,180,175,.030,.6],[4,567,200,160,170,.030,.7],[4,456,555,80,95,.05,.8],[3,360,428,100,100,.6,.6],[2,355,690,240,130,.008,.7],[4,111,822,130,120,.03,.6],[4,589,855,130,120,.03,.5]]],
+  ['room','Dream room','Dreamy places',0,[[0,333,661,165,85,.035,1.3],[3,333,128,90,90,.6,.7],[1,89,111,100,260,.006,.7],[1,555,111,100,260,.006,.8],[1,589,455,90,125,.006,.9],[1,122,355,115,115,.006,.8]],[333,661,165,85]],
+  ['castle','Cloud castle','Dreamy places',1,[[3,333,489,60,60,.8,.9],[3,333,628,75,90,.5,.8],[3,333,322,60,90,.7,1.1],[2,111,940,210,130,.006,.5],[2,522,878,200,140,.006,.6]]],
+  ['mushroom','Mushroom house','Dreamy places',0,[[0,333,367,275,195,.015,.8],[3,228,567,50,50,.9,1],[3,475,611,50,50,.9,1.2],[3,425,544,45,55,.9,1.5],[1,505,67,55,95,.010,1],[1,122,255,80,95,.007,.8],[0,578,850,80,65,.035,1.2]]],
+  ['balloon','Balloon','Dreamy places',1,[[2,267,322,255,410,.010,.7],[2,545,405,75,105,.010,1],[3,561,61,115,115,.5,.8],[2,78,567,65,60,.010,1.6],[2,467,500,65,65,.010,1.4],[2,578,655,60,60,.010,1.5]]],
+  ['space','Little planets','Space',1,[[4,400,455,275,205,.035,.5],[2,567,611,115,125,.012,1],[4,155,344,125,120,.04,.4],[3,139,89,120,130,.4,.6],[3,422,33,120,70,.6,1.5],[1,111,855,125,110,.006,.6],[1,578,900,110,95,.006,.7]]],
+  ['bay','Moonlit bay','Dreamy places',2,[[3,333,89,170,170,.5,.6],[3,89,150,50,50,.9,1.5],[4,445,400,85,115,.04,.8],[5,400,500,260,80,.004,1],[4,145,655,155,130,.02,.5],[4,367,767,105,95,.03,.6],[1,589,644,85,135,.005,.7]]],
+  ['butterfly','Butterfly','Flowers and magic',1,[[0,333,300,325,285,.050,1.5],[4,144,567,145,125,.03,.6],[4,522,567,145,125,.03,.7],[4,239,778,105,100,.04,.5],[4,455,867,115,110,.04,.6]]],
+  ['mandala','Mandala','Flowers and magic',0,[[0,333,520,325,355,.020,.6]]],
+  ['crystals','Crystal cave','Flowers and magic',0,[[3,333,455,195,325,.35,.7],[3,381,103,90,90,.6,.6],[0,222,100,75,75,.07,3],[0,550,261,70,70,.07,2.7],[5,345,800,275,120,.005,.9],[3,55,411,75,60,.6,1],[3,595,522,80,60,.6,1.2]]]].map(([art,name,set,amb,alive,purr=null])=>({id:'drawn-'+art,art,name,set,amb,alive,purr}));
+const PICS=[...CALM,...DRAWN,...EARLIER], SETS=['Soft and simple','Space','Sweet treats','Under the sea','Dreamy places','Flowers and magic','Earlier pages'];
+PICS.forEach(p=>p.level=p.old?0:p.art?(['sweets','koi','jelly','turtle','space'].includes(p.art)?2:3):['pansies','candy','planets','overlaps','golden','milky','lights'].includes(p.id)?2:1);
+
+/* The region map of a drawn page: one byte a pixel, 1024 x 2048, row differences deflated */
+async function loadArt(p){ if(!p.art||p.map) return; const s=atob(ART[p.art].m),b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i);
+  const m=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); for(let i=1024;i<m.length;i++) m[i]^=m[i-1024]; for(const q of PICS) q.map=null; p.map=m; }
+/* The same map at the size of the page: w x h pixels, k pixels to a unit, from y0. Four neighbours vote, so edges stay smooth */
+function artIds(m,w,h,k,y0,out){ const S=1024/667,X=new Int32Array(w),F=new Float32Array(w); for(let x=0;x<w;x++){ const v=Math.max(0,Math.min(1022.999,(x+.5)/k*S-.5)); X[x]=v; F[x]=v-X[x]; }
+  for(let y=0;y<h;y++){ const v=Math.max(0,Math.min(2046.999,((y+.5)/k+y0)*S+255.5)),Y=v|0,f=v-Y,r=Y*1024; for(let x=0;x<w;x++){ const i=r+X[x],a=m[i],b=m[i+1],c=m[i+1024],d=m[i+1025]; let v=a; if(a!==b||a!==c||a!==d){ const g=F[x],A=(1-g)*(1-f),B=g*(1-f),C=(1-g)*f,D=g*f,wa=A+(b===a?B:0)+(c===a?C:0)+(d===a?D:0),wb=B+(a===b?A:0)+(c===b?C:0)+(d===b?D:0),wc=C+(a===c?A:0)+(b===c?B:0)+(d===c?D:0),wd=D+(a===d?A:0)+(b===d?B:0)+(c===d?C:0); let q=wa; if(wb>q){ q=wb; v=b; } if(wc>q){ q=wc; v=c; } if(wd>q) v=d; } out[(y*w+x)*2]=v; } } }
+
 /* One pass over a picture: ids stores the region number as a colour, lines stores the ink */
-function drawPicture(pic,{ids,lines,water,lw=3.8}){
+function drawPicture(pic,{ids,lines,water,lw=pic.lw||3.8}){
+  if(pic.art){ const A=ART[pic.art]; if(water) A.w.forEach(r=>water[r]=1); if(lines){ if(lines.paper){ lines.fillStyle=lines.paper; lines.fillRect(-100,-900,900,2800); } lines.save(); lines.scale(.1,.1); lines.fillStyle=lines.ink||'#fff'; lines.fill(new Path2D(A.d),'evenodd'); lines.restore(); } return A.n; } // its ids come from the map
   let n=0; const path=(d,o)=>{ const p=new Path2D(d); if(!o||!o.mirror) return p; const q=new Path2D(); q.addPath(p,new DOMMatrix([-1,0,0,1,667,0])); return q; };
   const each=(fn,o)=>{ for(const c of [ids,lines]) if(c){ c.save(); if(o&&o.clip) c.clip(path(o.clip,o)); fn(c); c.restore(); } };
-  pic.draw({ add(d,o){ n++; if(water) water[n]=o&&o.water?1:0; const p=path(d,o); each(c=>{ if(c===ids) c.fillStyle=`rgb(${n},${n*97&255},${n*53&255})`; else c.fillStyle=lines.paper||'#000'; c.fill(p); if(c===lines){ c.lineWidth=lw; c.lineJoin=c.lineCap='round'; c.strokeStyle=lines.ink||'#fff'; c.stroke(p); } },o); if(lines&&o&&o.clip&&!o.soft){ lines.lineWidth=lw; lines.lineJoin='round'; lines.strokeStyle=lines.ink||'#fff'; lines.stroke(path(o.clip,o)); } }, // the outline of a clipped shape is inked again
+  pic.draw({ add(d,o){ n++; if(water) water[n]=o&&o.water?1:0; const p=path(d,o); each(c=>{ if(c===ids) c.fillStyle=`rgb(${n},${n*97&255},${n*53&255})`; else c.fillStyle=lines.paper||'#000'; c.fill(p,o&&o.even?'evenodd':'nonzero'); if(c===lines){ c.lineWidth=lw; c.lineJoin=c.lineCap='round'; c.strokeStyle=lines.ink||'#fff'; c.stroke(p); } },o); if(lines&&o&&o.clip&&!o.soft){ lines.lineWidth=lw; lines.lineJoin='round'; lines.strokeStyle=lines.ink||'#fff'; lines.stroke(path(o.clip,o)); } }, // the outline of a clipped shape is inked again
+    add2(d,c1,c2){ n++; if(water) water[n]=0; for(const c of [ids,lines]) if(c){ c.save(); c.clip(path(c2)); c.clip(path(c1)); c.fillStyle=c===ids?`rgb(${n},${n*97&255},${n*53&255})`:lines.paper||'#000'; c.fill(path(d)); if(c===lines){ c.lineWidth=lw; c.lineJoin='round'; c.strokeStyle=lines.ink||'#fff'; c.stroke(path(d)); c.lineWidth=lw*2; c.stroke(path(c1)); } c.restore(); } }, // inside two shapes at once
     deco(d,o){ if(!lines) return; const p=path(d,o); lines.lineWidth=lw*.8; lines.lineCap='round'; lines.strokeStyle=lines.ink||'#fff'; lines.stroke(p); } }); return n; }

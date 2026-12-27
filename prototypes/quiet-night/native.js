@@ -23,6 +23,10 @@ const FEEL={
   s:{n:'snow',   c:[.14,.12],d:.022,g:[.34,.42]},  // snow: gives way in soft crunches
   4:{n:'fur',    c:[.26,.00],d:.040,g:[.10,.10]},  // fur: warm and even
   3:{n:'meadow', c:[.12,.25],d:.014,g:[.20,.50]},  // grass: thin blades
+  10:{n:'wood',  c:[.22,.22],d:.016,g:[.36,.40]},  // wood: a plane over boards, dry and warm
+  11:{n:'wood',  c:[.18,.30],d:.026,g:[.44,.50]},  // parquet: the seams go by under the finger
+  12:{n:'dust',  c:[.10,.05],d:.024,g:[.26,.80]},  // galaxy: a low hum, a star now and then
+  13:{n:'dust',  c:[.18,.00],d:.045,g:[.14,.30]},  // northern lights: slow swells
   2:{n:'paint',  c:[.28,.10],d:.050,g:[.08,.20]},  // paint: silk
   e:{n:'paper',  c:[.16,.35],d:.012,g:[.14,.50]},
   purr:{n:'purr',c:[.30,.00],d:9,   g:[.40,.05]} };
