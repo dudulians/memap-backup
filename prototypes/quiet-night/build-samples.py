@@ -6,10 +6,9 @@ import numpy as np
 from scipy import signal
 SR=44100; raw=pathlib.Path(sys.argv[1]); here=pathlib.Path(__file__).parent; PAD=int(.25*SR)
 #        file     highpass lowpass seconds evenness
-STROKE={'opal':('opalb1',180,9000,6,.35),'glitter':('glitter2',500,15000,6,.45),'dust':('dust1',300,12000,5,.6),'gold':('goldb1',70,3600,6,.6),'sea':('sea1',160,9000,6,.4),'sand':('sand1',160,13000,6,.6),
- 'fur':('fur1',110,5200,5,.7),'meadow':('meadow1',250,11000,5,.6),'paint':('paint1',150,4800,5,.7),'paper':('paper1',250,9000,5,.7),'snow':('snow2',140,11000,6,.45),'wood':('paper2',90,7000,6,.5)}
-BODY={'wood':[(196,9,1.),(412,11,.75),(860,12,.45),(1540,10,.22)]} # a dry rub over a resonant board: pitch, narrowness, share
-BACK={'fire':('fire1',45,12000,15),'surf':('surf2',45,12000,19)}
+STROKE={'dust':('dust1',300,12000,5,.6),'sea':('sea1',160,9000,6,.4)}
+BODY={}
+BACK={'surf':('surf2',45,12000,19)}
 def load(f):
     r=subprocess.run(['ffmpeg','-v','error','-i',str(raw/(f+'.mp3')),'-ar',str(SR),'-ac','2','-f','f32le','-'],capture_output=True,check=True).stdout
     return np.frombuffer(r,np.float32).reshape(-1,2).astype(float)

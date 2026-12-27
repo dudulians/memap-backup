@@ -8,4 +8,4 @@ and of its start after it, so the loop has no seam.
 - `forest.mp3`: "Forest ambience" by AudioPapkin, Pixabay sound 296528, Pixabay Content License
 - `crickets.mp3`: "20170414_rural.night.peaceful.91.wav" by dobroide, https://freesound.org/people/dobroide/sounds/388237/, **CC BY, credit required** (shown in the Mood panel)
 - `purr.mp3`: "SND_CatPurring_Loop_01" by megrez7274, https://freesound.org/people/megrez7274/sounds/508688/, CC0
-- `surf.mp3`, `fire.mp3`, and all the textures in `samples.js`: made for this game with ElevenLabs sound effects (`build-samples.py`)
+- `surf.mp3` and the two textures in `samples.js`: made for this game with ElevenLabs sound effects (`build-samples.py`)

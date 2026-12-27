@@ -6,5 +6,5 @@ GAME=../prototypes/quiet-night
 rm -rf Shimmer/Web && mkdir -p Shimmer/Web
 python3 "$GAME/build-offline.py" font/nunito-latin-800-normal.woff2 Shimmer/Web/Shimmer.html --app
 cp "$GAME"/nature/*.mp3 Shimmer/Web/
-for S in rain storm surf crickets forest fire purr; do test -s "Shimmer/Web/$S.mp3" || { echo "no $S.mp3"; exit 1; }; done
+for S in rain storm surf crickets forest purr; do test -s "Shimmer/Web/$S.mp3" || { echo "no $S.mp3"; exit 1; }; done
 ls -la Shimmer/Web

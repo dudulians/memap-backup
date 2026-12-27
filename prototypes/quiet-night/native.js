@@ -12,24 +12,25 @@ const Store=(()=>{ let mem=null; return {
   del(k){ if(Native.on){ if(mem) delete mem[k]; Native.send('save',{k}); } else try{ localStorage.removeItem(k); }catch{} } }; })();
 
 /* How every material feels, for the finger and for the ear.
+   n: its voice in sound.js;
    c: steady hum [strength, sharpness]; d: distance between two grains, in sheet heights; g: one grain [strength, sharpness] */
 const FEEL={
-  1:{n:'opal',   c:[.10,.15],d:.013,g:[.42,.85]},  // pearls: round separate clicks
-  5:{n:'glitter',c:[.10,.60],d:.007,g:[.30,1.0]},  // glitter: fine crackle
-  6:{n:'dust',   c:[.08,.30],d:.020,g:[.24,.90]},  // stardust: almost nothing, a prick now and then
-  7:{n:'gold',   c:[.42,.02],d:.055,g:[.25,.10]},  // gold: thick, deep pull
+  1:{n:'glass',   c:[.10,.15],d:.013,g:[.42,.85]},  // pearls: round separate clicks
+  5:{n:'box',c:[.10,.60],d:.007,g:[.30,1.0]},  // glitter: fine crackle
+  6:{n:'stars',   c:[.08,.30],d:.020,g:[.24,.90]},  // stardust: almost nothing, a prick now and then
+  7:{n:'harp',   c:[.42,.02],d:.055,g:[.25,.10]},  // gold: thick, deep pull
   8:{n:'sea',    c:[.20,.05],d:.030,g:[.34,.25]},  // sea: soft bubbles
-  9:{n:'sand',   c:[.16,.45],d:.006,g:[.30,.65]},  // sand: dense crunch
-  s:{n:'snow',   c:[.14,.12],d:.022,g:[.34,.42]},  // snow: gives way in soft crunches
-  4:{n:'fur',    c:[.26,.00],d:.040,g:[.10,.10]},  // fur: warm and even
-  3:{n:'meadow', c:[.12,.25],d:.014,g:[.20,.50]},  // grass: thin blades
-  10:{n:'wood',  c:[.22,.22],d:.016,g:[.36,.40]},  // wood: a plane over boards, dry and warm
-  11:{n:'wood',  c:[.18,.30],d:.026,g:[.44,.50]},  // parquet: the seams go by under the finger
-  12:{n:'dust',  c:[.10,.05],d:.024,g:[.26,.80]},  // galaxy: a low hum, a star now and then
-  13:{n:'dust',  c:[.18,.00],d:.045,g:[.14,.30]},  // northern lights: slow swells
-  14:{n:'dust', c:[.08,.02],d:.050,g:[.10,.12]},  // sky: hardly there, soft puffs
-  2:{n:'paint',  c:[.28,.10],d:.050,g:[.08,.20]},  // paint: silk
-  e:{n:'paper',  c:[.16,.35],d:.012,g:[.14,.50]},
+  9:{n:'kalimba',   c:[.16,.45],d:.006,g:[.30,.65]},  // sand: dense crunch
+  s:{n:'box',   c:[.14,.12],d:.022,g:[.34,.42]},  // snow: gives way in soft crunches
+  4:{n:'kalimba',    c:[.26,.00],d:.040,g:[.10,.10]},  // fur: warm and even
+  3:{n:'harp', c:[.12,.25],d:.014,g:[.20,.50]},  // grass: thin blades
+  10:{n:'kalimba',  c:[.22,.22],d:.016,g:[.36,.40]},  // wood: a plane over boards, dry and warm
+  11:{n:'kalimba',  c:[.18,.30],d:.026,g:[.44,.50]},  // parquet: the seams go by under the finger
+  12:{n:'stars',  c:[.10,.05],d:.024,g:[.26,.80]},  // galaxy: a low hum, a star now and then
+  13:{n:'glass',  c:[.18,.00],d:.045,g:[.14,.30]},  // northern lights: slow swells
+  14:{n:'glass', c:[.08,.02],d:.050,g:[.10,.12]},  // sky: hardly there, soft puffs
+  2:{n:'harp',  c:[.28,.10],d:.050,g:[.08,.20]},  // paint: silk
+  e:{n:'none',  c:[.16,.35],d:.012,g:[.14,.50]},
   purr:{n:'purr',c:[.30,.00],d:9,   g:[.40,.05]} };
 
 const Feel=(()=>{ const LV=[0,.5,.78,1], now=()=>performance.now(), can=Native.on||(typeof navigator.vibrate==='function'&&matchMedia('(pointer:coarse)').matches); let lv=2,on=false,tm=0,tt=0,purr=0;
