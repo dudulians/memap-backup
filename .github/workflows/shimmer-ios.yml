@@ -1,0 +1,31 @@
+# Compiles the Shimmer iPhone app and tries it in the simulator. No signing, nothing is uploaded to Apple.
+name: Shimmer iOS check
+on:
+  push:
+    paths: ['shimmer-ios/**', 'prototypes/quiet-night/**', '.github/workflows/shimmer-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: shimmer-ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: shimmer-ios/prepare.sh
+      - name: Build and try
+        run: |
+          set -o pipefail
+          shimmer-ios/check-simulator.sh | tee /tmp/check.log || R=$?
+          grep '^CHECK' /tmp/check.log | head -9 | sed 's/^/::notice::/'
+          exit ${R:-0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shimmer-simulator
+          path: |
+            /tmp/shimmer.png
+            /tmp/sim-build.log

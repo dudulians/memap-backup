@@ -181,3 +181,75 @@ workflows:
         # entry — but that requires filling Beta App Review info
         # (feedback email, contact details) in App Store Connect first.
         submit_to_testflight: false
+
+  # Shimmer, the coloring game (shimmer-ios/). A separate app: it shares nothing with MeMap but this file.
+  # Start it in Codemagic by hand: branch, then the workflow "Shimmer iOS — TestFlight".
+  shimmer-testflight:
+    name: Shimmer iOS — TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      vars:
+        BUNDLE_ID: "com.uliana.shimmer"
+        APPLE_TEAM_ID: "X4QQRGJ6C4"
+      xcode: 27.2
+
+    scripts:
+      - name: Find the app in App Store Connect
+        script: |
+          count() { python3 -c "import json,sys; d=json.loads(sys.stdin.read() or '[]'); d=d if isinstance(d,list) else d.get('data',[]); print(len(d))"; }
+          IDS=$(app-store-connect bundle-ids list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier --json | count) || { echo "!! App Store Connect did not answer"; exit 1; }
+          if [ "$IDS" = "0" ]; then app-store-connect bundle-ids create "$BUNDLE_ID" --name "Shimmer" --platform IOS || exit 1; fi
+          APPS=$(app-store-connect apps list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier --json | count)
+          if [ "$APPS" = "0" ]; then
+            echo "!! There is no Shimmer in App Store Connect yet. Do this once, then start the build again:"
+            echo "!! appstoreconnect.apple.com -> Apps -> + -> New App: iOS, any free name, English,"
+            echo "!! bundle ID $BUNDLE_ID, SKU shimmer, Full Access -> Create."
+            exit 1
+          fi
+
+      - name: Put the game into the app
+        script: shimmer-ios/prepare.sh
+
+      - name: Try it in the simulator
+        script: shimmer-ios/check-simulator.sh
+
+      - name: Set up code signing
+        script: |
+          set -e
+          keychain initialize
+          openssl genrsa -out /tmp/cert_private_key.pem 2048
+          fetch() { app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --certificate-key=@file:/tmp/cert_private_key.pem --create; }
+          if ! fetch; then
+            # Apple allows only a few distribution certificates per team, and the keys of the earlier ones are gone with
+            # the machines that made them: revoke those, as the other apps' builds do. Uploaded apps keep working.
+            for FILTER_TYPE in DISTRIBUTION IOS_DISTRIBUTION; do
+              RAW=$(app-store-connect certificates list --type "$FILTER_TYPE" --json 2>/dev/null || echo "[]")
+              for cert_id in $(echo "$RAW" | python3 -c "import json,sys; d=json.loads(sys.stdin.read() or '[]'); d=d if isinstance(d,list) else d.get('data',[]); print(' '.join(c.get('id','') for c in d if c))"); do
+                app-store-connect certificates delete "$cert_id" || true
+              done
+            done
+            fetch
+          fi
+          keychain add-certificates
+          cd "$CM_BUILD_DIR/shimmer-ios"
+          xcode-project use-profiles --project Shimmer.xcodeproj
+
+      - name: Build ipa
+        script: |
+          cd "$CM_BUILD_DIR/shimmer-ios"
+          agvtool new-version -all "$(date +%s)"
+          xcode-project build-ipa --project Shimmer.xcodeproj --scheme Shimmer --archive-xcargs "DEVELOPMENT_TEAM=$APPLE_TEAM_ID"
+
+    artifacts:
+      - shimmer-ios/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - /tmp/shimmer.png
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        # Upload only: people in the app's internal TestFlight group get it without a review by Apple.
+        submit_to_testflight: false

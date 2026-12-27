@@ -207,7 +207,7 @@ $('ring').onclick=()=>{ Feel.play('tap'); const n=left(); if(!n) return say('Eve
 /* ---------- Mood: sound, vibration, night light, sleep ---------- */
 const saveMood=()=>Store.set('shimmer-mood',JSON.stringify(mood)), nap={end:0,min:0,out:false}, chips=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
 function moods(){ $('snd').setAttribute('aria-checked',mood.snd); $('night').setAttribute('aria-checked',mood.night); chips('backs',mood.snd?mood.back:''); chips('vibs',mood.vib); chips('naps',nap.min); document.body.classList.toggle('night',mood.night); $('vibR').hidden=!Feel.can; const l=nap.end?Math.max(1,Math.ceil((nap.end-Date.now())/60000)):0; $('napN').textContent=l?`Everything fades out in ${l} min`:''; $('mood').classList.toggle('nap',!!l); }
-const sleepNative=()=>{ if(Native.on) Native.send('sleep',{s:nap.end?Math.max(0,(nap.end-Date.now())/1000):0,k:Sound.now||''}); };
+const sleepNative=()=>{ const k=Sound.now||'',n=NATURE[k]||{n:0,v:0}; Native.send('sleep',{s:nap.end?Math.max(0,(nap.end-Date.now())/1000):0,k,n:n.n,v:n.v}); };
 $('mood').onclick=()=>{ Feel.play('tap'); moods(); $('sheet').classList.add('on'); }; $('sheet').onclick=e=>{ if(e.target===$('sheet')||e.target===$('close')) $('sheet').classList.remove('on'); };
 $('snd').onclick=()=>{ mood.snd=!mood.snd; Sound.toggle(pic&&pic.amb,mood.snd); saveMood(); moods(); Feel.play('tap'); };
 $('night').onclick=()=>{ mood.night=!mood.night; saveMood(); moods(); Feel.play('tap'); };
