@@ -239,12 +239,12 @@ const DRAWN=[
 const PICS=[...CALM,...DRAWN,...EARLIER], SETS=['Soft and simple','Space','Sweet treats','Under the sea','Dreamy places','Flowers and magic','Earlier pages'];
 PICS.forEach(p=>p.level=p.old?0:p.art?(['sweets','koi','jelly','turtle','space'].includes(p.art)?2:3):['pansies','candy','planets','overlaps','golden','milky','lights'].includes(p.id)?2:1);
 
-/* The region map of a drawn page: one byte a pixel, 1024 x 2048, row differences deflated */
+/* The region map of a drawn page: 1024 x 2048, row differences deflated, first all the low bytes, then all the high ones */
 async function loadArt(p){ if(!p.art||p.map) return; const s=atob(ART[p.art].m),b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i);
-  const m=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); for(let i=1024;i<m.length;i++) m[i]^=m[i-1024]; for(const q of PICS) q.map=null; p.map=m; }
+  const d=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); const n=d.length/2,m=new Uint16Array(n); for(let i=0;i<n;i++) m[i]=(d[i]|d[n+i]<<8)^(i<1024?0:m[i-1024]); for(const q of PICS) q.map=null; p.map=m; }
 /* The same map at the size of the page: w x h pixels, k pixels to a unit, from y0. Four neighbours vote, so edges stay smooth */
 function artIds(m,w,h,k,y0,out){ const S=1024/667,X=new Int32Array(w),F=new Float32Array(w); for(let x=0;x<w;x++){ const v=Math.max(0,Math.min(1022.999,(x+.5)/k*S-.5)); X[x]=v; F[x]=v-X[x]; }
-  for(let y=0;y<h;y++){ const v=Math.max(0,Math.min(2046.999,((y+.5)/k+y0)*S+255.5)),Y=v|0,f=v-Y,r=Y*1024; for(let x=0;x<w;x++){ const i=r+X[x],a=m[i],b=m[i+1],c=m[i+1024],d=m[i+1025]; let v=a; if(a!==b||a!==c||a!==d){ const g=F[x],A=(1-g)*(1-f),B=g*(1-f),C=(1-g)*f,D=g*f,wa=A+(b===a?B:0)+(c===a?C:0)+(d===a?D:0),wb=B+(a===b?A:0)+(c===b?C:0)+(d===b?D:0),wc=C+(a===c?A:0)+(b===c?B:0)+(d===c?D:0),wd=D+(a===d?A:0)+(b===d?B:0)+(c===d?C:0); let q=wa; if(wb>q){ q=wb; v=b; } if(wc>q){ q=wc; v=c; } if(wd>q) v=d; } out[(y*w+x)*2]=v; } } }
+  for(let y=0;y<h;y++){ const v=Math.max(0,Math.min(2046.999,((y+.5)/k+y0)*S+255.5)),Y=v|0,f=v-Y,r=Y*1024; for(let x=0;x<w;x++){ const i=r+X[x],a=m[i],b=m[i+1],c=m[i+1024],d=m[i+1025]; let v=a; if(a!==b||a!==c||a!==d){ const g=F[x],A=(1-g)*(1-f),B=g*(1-f),C=(1-g)*f,D=g*f,wa=A+(b===a?B:0)+(c===a?C:0)+(d===a?D:0),wb=B+(a===b?A:0)+(c===b?C:0)+(d===b?D:0),wc=C+(a===c?A:0)+(b===c?B:0)+(d===c?D:0),wd=D+(a===d?A:0)+(b===d?B:0)+(c===d?C:0); let q=wa; if(wb>q){ q=wb; v=b; } if(wc>q){ q=wc; v=c; } if(wd>q) v=d; } out[(y*w+x)*2]=v&255; out[(y*w+x)*2+1]=v>>8; } } }
 
 /* One pass over a picture: ids stores the region number as a colour, lines stores the ink */
 function drawPicture(pic,{ids,lines,water,lw=pic.lw||3.8}){

@@ -27,6 +27,7 @@ const FEEL={
   11:{n:'wood',  c:[.18,.30],d:.026,g:[.44,.50]},  // parquet: the seams go by under the finger
   12:{n:'dust',  c:[.10,.05],d:.024,g:[.26,.80]},  // galaxy: a low hum, a star now and then
   13:{n:'dust',  c:[.18,.00],d:.045,g:[.14,.30]},  // northern lights: slow swells
+  14:{n:'dust', c:[.08,.02],d:.050,g:[.10,.12]},  // sky: hardly there, soft puffs
   2:{n:'paint',  c:[.28,.10],d:.050,g:[.08,.20]},  // paint: silk
   e:{n:'paper',  c:[.16,.35],d:.012,g:[.14,.50]},
   purr:{n:'purr',c:[.30,.00],d:9,   g:[.40,.05]} };
