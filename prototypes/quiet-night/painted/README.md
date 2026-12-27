@@ -1,0 +1,2 @@
+How the painted page (paint.js) is made from one finished painting: seg.py finds the objects, split.py divides them into shapes to colour and draws the outline, pack.py writes paint.js.
+They run in a folder with gpt/col.png (the painting, 1024x1536), gpt/full.png (with water added on top, 1024x2048) and gpt/full2.png (the same at 2x). The numbers in seg.py and split.py belong to this one painting. The colours of the finished examples are in ../looks.js (pearl, pearl-night, pearl-dusk, pearl-sun).

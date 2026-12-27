@@ -220,6 +220,7 @@ const EARLIER=(()=>{
 
 /* The drawn pages: art.js holds their ink and regions, build-art.py makes it. Numbers after the name: background sound, what lives (see ALIVE) */
 const DRAWN=[
+  ['pearl','Pearl of the sea','Under the sea',2,[[1,92,440,120,330,.0055,.6],[1,600,400,105,330,.0055,.7],[3,356,813,75,75,.35,.8],[2,497,307,75,75,.006,1.1],[2,240,444,80,75,.006,.9],[2,418,375,75,75,.006,1.3],[4,475,1207,95,80,.02,.5]]],
   ['sweets','Sweet shop','Sweet treats',0,[[4,536,299,78,78,.10,.7],[4,604,390,74,74,.10,.6],[0,94,540,105,115,.035,.9],[2,311,78,50,70,.005,1],[4,147,731,100,70,.05,.6],[4,190,800,100,70,.05,.5]]],
   ['turtle','Sea turtle','Under the sea',2,[[4,333,322,325,300,.030,.7],[2,333,322,325,300,.008,.6],[5,122,72,100,115,.007,1.6],[5,533,578,95,105,.007,1.5],[1,89,778,115,300,.007,.7],[1,600,755,90,230,.007,.8],[0,355,833,180,120,.015,.6]]],
   ['koi','Koi pond','Under the sea',2,[[5,400,290,230,190,.008,1.1],[5,190,490,190,240,.008,1],[5,433,690,190,220,.008,1.2],[4,555,105,125,115,.04,.5],[4,122,789,140,110,.04,.6]]],
@@ -237,11 +238,11 @@ const DRAWN=[
   ['mandala','Mandala','Flowers and magic',0,[[0,333,520,325,355,.020,.6]]],
   ['crystals','Crystal cave','Flowers and magic',0,[[3,333,455,195,325,.35,.7],[3,381,103,90,90,.6,.6],[0,222,100,75,75,.07,3],[0,550,261,70,70,.07,2.7],[5,345,800,275,120,.005,.9],[3,55,411,75,60,.6,1],[3,595,522,80,60,.6,1.2]]]].map(([art,name,set,amb,alive,purr=null])=>({id:'drawn-'+art,art,name,set,amb,alive,purr}));
 const PICS=[...CALM,...DRAWN,...EARLIER], SETS=['Soft and simple','Space','Sweet treats','Under the sea','Dreamy places','Flowers and magic','Earlier pages'];
-PICS.forEach(p=>p.level=p.old?0:p.art?(['sweets','koi','jelly','turtle','space'].includes(p.art)?2:3):['pansies','candy','planets','overlaps','golden','milky','lights'].includes(p.id)?2:1);
+PICS.forEach(p=>p.level=p.old?0:p.art?(['pearl','sweets','koi','jelly','turtle','space'].includes(p.art)?2:3):['pansies','candy','planets','overlaps','golden','milky','lights'].includes(p.id)?2:1);
 
 /* The region map of a drawn page: 1024 x 2048, row differences deflated, first all the low bytes, then all the high ones */
 async function loadArt(p){ if(!p.art||p.map) return; const s=atob(ART[p.art].m),b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i);
-  const d=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); const n=d.length/2,m=new Uint16Array(n); for(let i=0;i<n;i++) m[i]=(d[i]|d[n+i]<<8)^(i<1024?0:m[i-1024]); for(const q of PICS) q.map=null; p.map=m; }
+  const d=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); const n=d.length/2,m=new Uint16Array(n); for(let i=0;i<n;i++) m[i]=(d[i]|d[n+i]<<8)^(i<1024?0:m[i-1024]); for(const q of PICS) q.map=null; p.map=m; if(ART[p.art].p){ const im=new Image(); im.src=ART[p.art].p; await im.decode(); p.light=im; } } // light: the painting under a painted page
 /* The same map at the size of the page: w x h pixels, k pixels to a unit, from y0. Four neighbours vote, so edges stay smooth */
 function artIds(m,w,h,k,y0,out){ const S=1024/667,X=new Int32Array(w),F=new Float32Array(w); for(let x=0;x<w;x++){ const v=Math.max(0,Math.min(1022.999,(x+.5)/k*S-.5)); X[x]=v; F[x]=v-X[x]; }
   for(let y=0;y<h;y++){ const v=Math.max(0,Math.min(2046.999,((y+.5)/k+y0)*S+255.5)),Y=v|0,f=v-Y,r=Y*1024; for(let x=0;x<w;x++){ const i=r+X[x],a=m[i],b=m[i+1],c=m[i+1024],d=m[i+1025]; let v=a; if(a!==b||a!==c||a!==d){ const g=F[x],A=(1-g)*(1-f),B=g*(1-f),C=(1-g)*f,D=g*f,wa=A+(b===a?B:0)+(c===a?C:0)+(d===a?D:0),wb=B+(a===b?A:0)+(c===b?C:0)+(d===b?D:0),wc=C+(a===c?A:0)+(b===c?B:0)+(d===c?D:0),wd=D+(a===d?A:0)+(b===d?B:0)+(c===d?C:0); let q=wa; if(wb>q){ q=wb; v=b; } if(wc>q){ q=wc; v=c; } if(wd>q) v=d; } out[(y*w+x)*2]=v&255; out[(y*w+x)*2+1]=v>>8; } } }
