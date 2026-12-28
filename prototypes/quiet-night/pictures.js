@@ -285,11 +285,11 @@ const DRAWN=[
 const PAL_PAGES=typeof PALS==='undefined'?[]:PALS; // the game also works without the pals
 DRAWN.push(...PAL_PAGES.map(([art,name,set,amb,alive,purr])=>({id:'drawn-'+art,art,name,set,amb,alive,purr})));
 /* CALM and EARLIER are no longer in the library; they stay so that works begun on them still open from My art */
-/* The shelves of the library, from big easy shapes to fine ones. Every drawn page stands on one of them */
-const SHELVES=[['Cozy','Big, easy shapes','penguins koalas bunny fox seaturtle toadstool tulips windmill lighthouse van dragon unicorn train raincat cocoa cupcake pancakes teatime candyjar icecream'],
+/* The shelves of the library: the friends first, then from big easy shapes to fine ones. Every drawn page stands on one of them */
+const SHELVES=[['Comfy Pals','Friends from Comfy Clouds',PAL_PAGES.map(p=>p[0]).join(' ')],
+  ['Cozy','Big, easy shapes','penguins koalas bunny fox seaturtle toadstool tulips windmill lighthouse van dragon unicorn train raincat cocoa cupcake pancakes teatime candyjar icecream'],
   ['Dreamy','Soft scenes to drift into','swan whale desert cabin dolphins peafowl hummer lantern potion ringed manta seahorse bungalow cafe'],
-  ['Artful','Fine details, for slow evenings','lemons paris santorini kyoto venice amsterdam lisbon marrakech istanbul prague rio lagoon turtle mermaid shell koi butterfly room balloon castle mushroom jelly pearl sweets space crystals mandala bay'],
-  ['Comfy Pals','Friends from Comfy Clouds',PAL_PAGES.map(p=>p[0]).join(' ')]].filter(s=>s[2]).map(([name,about,l])=>({name,about,pages:l.split(' ')}));
+  ['Artful','Fine details, for slow evenings','lemons paris santorini kyoto venice amsterdam lisbon marrakech istanbul prague rio lagoon turtle mermaid shell koi butterfly room balloon castle mushroom jelly pearl sweets space crystals mandala bay']].filter(s=>s[2]).map(([name,about,l])=>({name,about,pages:l.split(' ')}));
 const PICS=[...CALM,...DRAWN,...EARLIER], SETS=['Animals','Under the sea','Places','Magic','Sweets'];
 
 /* The region map of a drawn page: 1024 x 2048, row differences deflated, first all the low bytes, then all the high ones */
