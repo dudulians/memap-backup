@@ -3,7 +3,7 @@
 // day is marked with one tap, the expected days shown apart, and the whole year on one page (mashaplans.com,
 // littlecoffeefox.com, support.apple.com/120356). It opens from the avatar's sheet and from Settings, and Today asks
 // "Did your period start?" only around the expected days (PeriodMark.tsx). Nothing here goes to statistics.
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { addDays, addMonths, endOfMonth, endOfWeek, format, isSameMonth, startOfMonth, startOfWeek, subMonths } from "date-fns";
 import { ru as ruLocale } from "date-fns/locale";
@@ -52,7 +52,7 @@ export const PeriodMonth = ({ month, setMonth, on, soon, hurt, onDay, back = MON
     <div data-period-month={format(month, "yyyy-MM")}>
       <div className="flex items-center">
         <button type="button" data-period-prev data-onb-interactive disabled={!canBack} onClick={() => { haptics.tap(); setMonth(subMonths(month, 1)); }} aria-label={t("overview.prevMonth")} className={cn(arrow, "-ml-1 justify-start text-[hsl(var(--coin-teal))]")}><ChevronLeft className="h-5 w-5 shrink-0" strokeWidth={2.6} />{canBack && short(subMonths(month, 1))}</button>
-        <p className="min-w-0 flex-1 truncate text-center text-ms-main font-bold">{cap(format(month, "LLLL yyyy", { locale: locale() }))}</p>
+        <p className="min-w-0 flex-1 whitespace-nowrap text-center text-ms-main font-bold max-[359px]:text-ms-small">{cap(format(month, "LLLL yyyy", { locale: locale() }))}</p>
         <button type="button" data-period-next data-onb-interactive disabled={!canOn} onClick={() => { haptics.tap(); setMonth(addMonths(month, 1)); }} aria-label={t("overview.nextMonth")} className={cn(arrow, "-mr-1 justify-end text-[hsl(var(--coin-teal))]")}>{canOn && short(addMonths(month, 1))}<ChevronRight className="h-5 w-5 shrink-0" strokeWidth={2.6} /></button>
       </div>
       <div className="mt-1 grid grid-cols-7">
@@ -101,7 +101,8 @@ export const PeriodCard = ({ trackers, entries, onOpen }: { trackers: Tracker[];
   );
 };
 
-export const PeriodCalendar = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
+/** The calendar itself: in its own page, and on Today for whoever keeps only the calendar (inline). */
+export const PeriodDays = ({ open = true, inline = false, onClose, children }: { open?: boolean; inline?: boolean; onClose?: () => void; children?: ReactNode }) => {
   const { t } = useTranslation();
   const [data, setData] = useState<{ trackers: Tracker[]; entries: TrackerEntry[] } | null>(null);
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
@@ -136,8 +137,7 @@ export const PeriodCalendar = ({ open, onClose }: { open: boolean; onClose: () =
   const Key = ({ color, label }: { color: string; label: string }) => <span className="flex items-center gap-1.5"><i className="h-3.5 w-3.5 rounded-full" style={{ background: color }} />{label}</span>;
 
   return (
-    <FullPage open={open} onOpenChange={(o) => { if (!o) onClose(); }} backLabel={t("common.back")} ariaTitle={t("period.calendar")} layer={30}>
-      <div data-period-calendar className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
+      <div data-period-calendar={inline ? "today" : "page"} className={inline ? "flex flex-col pb-4" : "flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10"}>
         <p className="text-ms-main font-semibold text-muted-foreground">{t("period.calendar")}</p>
         <h2 data-period-title className="mt-0.5 text-ms-title font-bold leading-tight tracking-tight">{data ? title : " "}</h2>
         {!state.today && info.next && left !== null && left > 0 && <p data-period-next-date className="mt-1 text-ms-main font-semibold text-muted-foreground">{t("period.around", { date: dayMonth(info.next) })}</p>}
@@ -152,7 +152,7 @@ export const PeriodCalendar = ({ open, onClose }: { open: boolean; onClose: () =
           </div>
           <PeriodMonth month={month} setMonth={setMonth} on={on} soon={soon} hurt={hurt} ahead={2} onDay={(d) => { void togglePeriodDay(d).then((c) => { if (c) { haptics.success(); setChange(c); } }); }} />
           {data && on.size > 0 ? <p className="mt-3 text-center text-ms-small font-semibold text-muted-foreground">{t("period.offHint")}</p>
-            : data && periodPrompt(data.trackers, data.entries) === "last" && <button type="button" data-period-forgot onClick={() => { haptics.tap(); notYet(); window.dispatchEvent(new Event("memap-entries-changed")); onClose(); }} className="mt-2 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("period.unsure")}</button>}
+            : data && onClose && periodPrompt(data.trackers, data.entries) === "last" && <button type="button" data-period-forgot onClick={() => { haptics.tap(); notYet(); window.dispatchEvent(new Event("memap-entries-changed")); onClose(); }} className="mt-2 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("period.unsure")}</button>}
           <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-ms-small font-semibold text-muted-foreground">
             {on.size > 0 && <Key color={PERIOD_ROSE} label={t("period.word")} />}
             {soon.size > 0 && <Key color={PALE} label={t("period.legendSoon")} />}
@@ -173,7 +173,7 @@ export const PeriodCalendar = ({ open, onClose }: { open: boolean; onClose: () =
           <p className="text-ms-lead font-bold">{t("period.year")}</p>
           <div className="mt-3 flex flex-col gap-[5px]" aria-hidden="true">
             {months.map((m) => (
-              <button key={iso(m)} type="button" tabIndex={-1} onClick={(e) => { haptics.tap(); setMonth(m); (e.currentTarget.closest("[data-period-calendar]") as HTMLElement | null)?.scrollTo({ top: 0, behavior: "smooth" }); }} className="flex h-[18px] w-full items-center gap-2">
+              <button key={iso(m)} type="button" tabIndex={-1} onClick={(e) => { haptics.tap(); setMonth(m); (e.currentTarget.closest(inline ? "main" : "[data-period-calendar]") as HTMLElement | null)?.scrollTo({ top: 0, behavior: "smooth" }); }} className="flex h-[18px] w-full items-center gap-2">
                 <span className="w-9 shrink-0 text-left text-ms-small font-semibold leading-none text-muted-foreground">{cap(format(m, "LLL", { locale: locale() }).replace(".", ""))}</span>
                 <span className="grid min-w-0 flex-1 items-center gap-[2px]" style={{ gridTemplateColumns: "repeat(31, minmax(0, 1fr))" }}>
                   {Array.from({ length: endOfMonth(m).getDate() }, (_, i) => { const d = iso(addDays(m, i)); return <i key={i} className={cn("aspect-square rounded-full", !on.has(d) && !soon.has(d) && (d > today ? "bg-foreground/[0.05]" : "bg-foreground/[0.13]"))} style={on.has(d) ? { background: PERIOD_ROSE } : soon.has(d) ? { background: PALE } : undefined} />; })}
@@ -182,7 +182,16 @@ export const PeriodCalendar = ({ open, onClose }: { open: boolean; onClose: () =
             ))}
           </div>
         </div>
+        {children}
       </div>
+  );
+};
+
+export const PeriodCalendar = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
+  const { t } = useTranslation();
+  return (
+    <FullPage open={open} onOpenChange={(o) => { if (!o) onClose(); }} backLabel={t("common.back")} ariaTitle={t("period.calendar")} layer={30}>
+      <PeriodDays open={open} onClose={onClose} />
     </FullPage>
   );
 };

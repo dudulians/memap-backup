@@ -121,8 +121,10 @@ export const OnboardingTour = ({ open, onClose }: OnboardingTourProps) => {
   }, [onClose]);
 
   // the first real check-in happens on Today's own cards, right after onboarding closes
-  const start = (day: "today" | "yesterday" | "tonight", s: V7Setup | null = setup, p: V7Pick | null = pick) => {
+  const start = (day: "today" | "yesterday" | "tonight" | "calendar", s: V7Setup | null = setup, p: V7Pick | null = pick) => {
     if (!s) return;
+    // only the period calendar: Today is the calendar, nothing to answer
+    if (day === "calendar") { finish({ path: "door", reminders: false }); return; }
     try { localStorage.setItem("memap_first_day_pick", day); localStorage.setItem("memap_first_day_at", isoLocal(new Date())); } catch { /* ignore */ }
     finish({ path: p?.kind === "own" ? "own" : p?.kind === "simple" ? "curious" : "door", reminders: false });
     window.setTimeout(() => {

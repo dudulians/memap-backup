@@ -36,7 +36,7 @@ export const periodSaid = (v: PeriodStart) => v.now === null || (v.now ? !!v.fro
 
 /** The first start: "Is your period on now?" → its first day, or the first day of the last one, so MeMap knows around when
  *  to ask. Then, in a line, what happens next and where the calendar is. */
-export const PeriodNow = ({ value, onChange }: { value: PeriodStart; onChange: (v: PeriodStart) => void }) => {
+export const PeriodNow = ({ value, onChange, only = false }: { value: PeriodStart; onChange: (v: PeriodStart) => void; /** no questions: nothing is asked later either */ only?: boolean }) => {
   const { t, i18n } = useTranslation();
   const days = lastDays();
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
@@ -80,7 +80,7 @@ export const PeriodNow = ({ value, onChange }: { value: PeriodStart; onChange: (
             className="mt-2 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("period.unsure")}</button>
         </div>
       )}
-      {said && (
+      {said && !only && (
         <div data-period-next className="animate-fade-in">
           <p className="text-ms-main font-bold leading-snug">{value.now ? t("period.willCount") : picked ? t("period.willAsk", { date: dayMonth(firstExpected(picked)) }) : t("period.willAskSome")}</p>
           <div className="mt-3 flex items-center gap-3 rounded-[16px] bg-foreground/[0.04] px-3 py-2.5">

@@ -31,7 +31,8 @@ import { ShareWorld } from "@/components/ShareWorld";
 import { DoctorReport } from "@/components/DoctorReport";
 import { WrappedHost } from "@/components/WrappedHost";
 import { BrandMark } from "@/components/ui/brand-mark";
-import { getEntries } from "@/lib/storage";
+import { getEntries, getTrackers } from "@/lib/storage";
+import { calendarOnly } from "@/lib/periodMark";
 import { glows, markGlowSeen } from "@/lib/glowHints";
 
 // "cards" is the Today tab (door hero, tonight's button, the question
@@ -73,7 +74,7 @@ const Index = () => {
     if (activeTab === "patterns") { markGlowSeen("world"); try { localStorage.removeItem("memap_world_next"); } catch { /* fine */ } }
     let live = true;
     const worldNext = () => { try { return localStorage.getItem("memap_world_next") === "1"; } catch { return false; } };
-    const check = async () => { const es = await getEntries(); if (live) setWorldGlow(glows("world", es.length > 0) || worldNext()); };
+    const check = async () => { const [es, trs] = await Promise.all([getEntries(), getTrackers()]); if (live) setWorldGlow(!calendarOnly(trs) && (glows("world", es.length > 0) || worldNext())); };
     check();
     window.addEventListener("memap-entries-changed", check);
     window.addEventListener("memap-glow-changed", check);

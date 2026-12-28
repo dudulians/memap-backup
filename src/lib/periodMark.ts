@@ -11,7 +11,8 @@
 //  - the rest of the month: "no" for the days with other answers, for 45 days after the last period day. Later than that
 //    a start was probably forgotten, and the days stay unknown;
 //  - "period pain", "heavy flow" and the tries for period days are asked, and their pushes come, only on those days.
-// Someone whose only questions are about the period is still asked every evening: Today would be empty otherwise.
+// Someone who keeps only the calendar is asked nothing at all: Today is the calendar then (calendarOnly). With "period
+// pain" beside it and nothing else, the evening still asks: Today would be empty otherwise.
 // No statistics here: when someone has a period is nobody else's business.
 import type { Tracker, TrackerEntry } from "@/types/tracker";
 import { templateIdOf } from "@/lib/answerPhrases";
@@ -45,11 +46,16 @@ export const inPeriodFamily = (tr?: Tracker | null) => !!tr && live(tr) && FAMIL
 export const periodQuestion = (trackers: Tracker[]): Tracker | undefined => trackers.find((tr) => live(tr) && templateIdOf(tr) === PERIOD_DAY);
 /** Someone tracks something about the period: the mark has a place on Today. */
 export const tracksPeriod = (trackers: Tracker[]) => getUiMode() === "new" && trackers.some(inPeriodFamily);
+/** Only the calendar, no questions (her ask, Dec 28 2026): the period days are all there is. */
+export const calendarOnly = (trackers: Tracker[]) => {
+  const on = trackers.filter((tr) => !tr.archived && tr.source !== "play");
+  return getUiMode() === "new" && on.length > 0 && on.every((tr) => templateIdOf(tr) === PERIOD_DAY);
+};
 /** The question that is marked and no longer asked; undefined when the period is all there is to ask about. */
 export const markedPeriod = (trackers: Tracker[]): Tracker | undefined => {
   if (getUiMode() !== "new") return undefined;
   const p = periodQuestion(trackers);
-  return p && trackers.some((tr) => live(tr) && !FAMILY.has(templateIdOf(tr) ?? "")) ? p : undefined;
+  return p && (calendarOnly(trackers) || trackers.some((tr) => live(tr) && !FAMILY.has(templateIdOf(tr) ?? ""))) ? p : undefined;
 };
 /** The question that says which days are period days, asked or marked: what tries for those days go by. */
 export const periodSource = (trackers: Tracker[]): Tracker | undefined => (getUiMode() === "new" ? periodQuestion(trackers) : undefined);

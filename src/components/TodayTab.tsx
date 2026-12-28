@@ -3,6 +3,9 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { isoLocal } from "@/lib/doors";
 import { useTranslation } from "react-i18next";
 import { Tracker, TrackerEntry } from "@/types/tracker";
+import { calendarOnly } from "@/lib/periodMark";
+import { getPol } from "@/lib/genderPolish";
+import { PeriodDays } from "./PeriodCalendar";
 import { getTrackers, getEntries, saveEntries, saveVisibleTrackers } from "@/lib/storage";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -926,6 +929,7 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
           <Plus className="h-5 w-5" strokeWidth={2.6} />
           {t("today.addFirst")}
         </button>
+        {getPol() !== "male" && <button type="button" data-empty-period onClick={() => { haptics.tap(); window.dispatchEvent(new Event("memap-open-period")); }} className="mt-3 h-11 text-ms-main font-bold text-[hsl(var(--coin-teal))]">{t("period.onlyKeep")}</button>}
         {/* the last question just deleted: the way back stays right here */}
         {undoRow && <div className="mt-6 w-full max-w-xs text-left">{undoRow}</div>}
 
@@ -935,6 +939,18 @@ export const TodayTab = ({ view = "today", onBack }: { view?: "today" | "questio
           onTrackerAdded={handleTrackerAdded}
         />
       </div>
+    );
+  }
+
+  // only the period calendar (periodMark.ts): Today is the calendar, a question is there for whoever wants one
+  if (view === "today" && calendarOnly(trackers)) {
+    return (
+      <PeriodDays inline>
+        <button type="button" data-calendar-add onClick={() => { haptics.tap(); setAddTrackerModalOpen(true); }} className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 text-ms-main font-bold text-[hsl(var(--coin-teal))]">
+          <Plus className="h-5 w-5" strokeWidth={2.6} /> {t("period.addQuestion")}
+        </button>
+        <AddTrackerModal open={addTrackerModalOpen} onClose={() => setAddTrackerModalOpen(false)} onTrackerAdded={handleTrackerAdded} />
+      </PeriodDays>
     );
   }
 

@@ -308,6 +308,50 @@ const first = async () => {
     await ctx.close();
   }));
 };
+/** only the calendar, no questions (v248): from the first start, and by archiving everything else */
+const only = async () => {
+  const W = process.env.WAY;
+  if (!W || W === "start") {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
+    await p.goto(URL); await p.waitForTimeout(700);
+    await p.evaluate(() => { localStorage.clear(); for (const [k, v] of Object.entries({ memap_ab_onb: "A", memap_language: "ru", memap_language_chosen: "1", memap_theme: "aurora-light" })) localStorage.setItem(k, v); });
+    await p.reload();
+    const tap = async (re) => { await p.locator(".onb").getByRole("button", { name: re }).last().click({ timeout: 20000 }); await p.waitForTimeout(500); };
+    await tap(/^Начать/); await tap(/^Дальше/); await tap(/повторяется и мешает/); await tap(/^Здоровье/); await tap(/^Месячные$/); await tap(/^Дальше/);
+    await p.click("[data-period-now-is=no]"); while (!(await p.$(`[data-period-cell="${ago(14)}"]`))) { await p.click("[data-period-prev]"); await p.waitForTimeout(200); } await p.click(`[data-period-cell="${ago(14)}"]`);
+    await p.click("[data-period-only-is=yes]"); await p.waitForTimeout(500); await shot(p, "o1-start");
+    ok("only the calendar: no question is shown, nothing is promised to be asked", !(await p.$("[data-onb-in-ten], [data-onb-offer], [data-period-next]")) && /Без вопросов/.test(await p.textContent("[data-period-only-line]")));
+    await tap(/^Начать/); await p.waitForSelector("[data-period-calendar=today]", { timeout: 9000 }); await p.waitForTimeout(1500); await shot(p, "o2-today");
+    let r = await read(p);
+    ok("Today is the calendar, five days are marked", Object.values(r.vals).filter(Boolean).length === 5 && !(await p.$("[data-week-strip], .tour")), r.vals);
+    ok("nothing is asked", r.asked.length === 0, r.asked);
+    const pushes = () => p.evaluate(async () => (await (await import("/src/lib/notifications.ts")).reminderPlan({ enabled: true, time: "21:00" })).length);
+    ok("no evening reminders", (await pushes()) === 0);
+    await p.click(`[data-period-cell="${ago(14)}"]`); await p.waitForTimeout(700); ok("a day comes off on Today itself", (await read(p)).vals[ago(14)] === false); await p.click("[data-period-undo]"); await p.waitForTimeout(700);
+    await p.reload(); await p.waitForSelector("[data-period-calendar=today]", { timeout: 9000 }); await p.waitForTimeout(3500); await shot(p, "o3-today-again");
+    ok("opened again: the same, no tour, no call to the World", !(await p.$(".tour, [data-world-ready], [data-today-next]")));
+    await p.evaluate(() => window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "patterns" } }))); await p.waitForTimeout(3500); await shot(p, "o4-world");
+    await p.evaluate(() => window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "cards" } }))); await p.waitForTimeout(900);
+    await p.evaluate(async () => { await (await import("/src/lib/doors.ts")).ensureTemplates(["headache"]); window.dispatchEvent(new Event("memap-trackers-changed")); }); await p.waitForTimeout(1500);
+    ok("a question added: Today asks it, reminders are back", !(await p.$("[data-period-calendar=today]")) && (await read(p)).asked.join() === "headache" && (await pushes()) > 0, (await read(p)).asked);
+    await ctx.close();
+  }
+  if (!W || W === "archive") for (const [lang, theme, width] of [["en", "aurora", 320], ["ru", "aurora-light", 390]]) {
+    const { ctx, p } = await open({ lang, theme, width });
+    await p.evaluate(async () => { const st = await import("/src/lib/storage.ts"), tp = await import("/src/lib/answerPhrases.ts"); await st.saveTrackers((await st.getTrackers()).map((t) => (tp.templateIdOf(t) === "period-day" ? t : { ...t, archived: true }))); window.dispatchEvent(new Event("memap-trackers-changed")); });
+    await p.reload(); await p.waitForSelector("[data-period-calendar=today]", { timeout: 9000 }); await p.waitForTimeout(1500); await shot(p, `o5-${lang}-${width}`);
+    ok(`${lang} ${width}: the rest archived, Today is the calendar, fits`, await p.evaluate(() => { const m = document.querySelector("main"); return m.scrollWidth <= m.clientWidth + 1; }) && (await read(p)).asked.length === 0);
+    await ctx.close();
+  }
+  if (!W || W === "empty") {
+    const { ctx, p } = await open({ lang: "ru", last: null, qs: ["headache"] });
+    await p.evaluate(async () => { const st = await import("/src/lib/storage.ts"); await st.saveTrackers([]); await st.saveEntries([]); }); await p.reload(); await p.waitForSelector("[data-empty-period]"); await p.waitForTimeout(900); await shot(p, "o6-empty");
+    await p.click("[data-empty-period]"); await p.waitForSelector("[data-period-cell]"); await p.waitForTimeout(700); await p.click(`[data-period-calendar=page] [data-period-cell="${ago(0)}"]`); await p.waitForTimeout(900); await p.getByRole("button", { name: "Назад" }).first().click(); await p.waitForTimeout(1200); await shot(p, "o7-from-empty");
+    ok("from an empty app: marked in the calendar, Today became it", !!(await p.$("[data-period-calendar=today]")) && (await read(p)).asked.length === 0);
+    await ctx.close();
+  }
+};
+if (PART === "all" || PART === "only") await only();
 if (PART === "all" || PART === "logic") await logic();
 if (PART === "all" || PART === "later") await later();
 if (PART === "all" || PART === "first") await first();

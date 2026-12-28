@@ -10,6 +10,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Tracker, TrackerEntry } from "@/types/tracker";
 import { getDoorState, isoLocal } from "@/lib/doors";
+import { calendarOnly } from "@/lib/periodMark";
 import { isHardAnswer, isNeutralQuestion, mapPic } from "@/lib/islands";
 import { litTrackers } from "@/lib/lighthouses";
 import { answeredEvenings, SHAPING_EVENINGS } from "@/lib/actionPoints";
@@ -210,7 +211,7 @@ export const DaysOverview = ({ trackers, entries, onOpen, links = 0, onHelps }: 
         </span>
         {/* whole words, no "0 · …" or "12 found" (QA, Nov 8 2026) */}
         {/* the same countdown as Today's header (walk, Nov 14 2026: "in about 2 evenings" there, "in 1–2 weeks" here) */}
-        {sub(links > 0 ? t("world4.found", { count: links }) : early ? t("early.tile") : (() => { const goal = nextGoal(trackers, entries); return goal ? goalText(t, goal) : t("path.next4.linksWait"); })())}
+        {sub(links > 0 ? t("world4.found", { count: links }) : calendarOnly(trackers) ? t("period.linksNeed") : early ? t("early.tile") : (() => { const goal = nextGoal(trackers, entries); return goal ? goalText(t, goal) : t("path.next4.linksWait"); })())}
       </button>
       <button type="button" className={card + glowOf("signals")} onClick={() => open("signals")} data-tour="actions">
         {head("world4.whenToAct")}

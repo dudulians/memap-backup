@@ -620,7 +620,7 @@ const hardAnswer = (tr: Tracker) => tr.problemWhen !== "no";
 
 /** One step per topic (board D, 3): the topic's question and where it goes, what 10 evenings will show, and two
  *  questions that could show it, which she adds herself (nothing ticked for her). The last step starts. */
-export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pick: V7Pick; onBack: () => void; onStart: (s: V7Setup, day: "today" | "yesterday" | "tonight") => void; progress?: [number, number] }) => {
+export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pick: V7Pick; onBack: () => void; onStart: (s: V7Setup, day: "today" | "yesterday" | "tonight" | "calendar") => void; progress?: [number, number] }) => {
   const { t } = useTranslation();
   const plan = useMemo(() => planOf(pick), [pick]);
   const { mains } = plan;
@@ -632,6 +632,9 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
   const [on, setOn] = useState<Set<string>>(() => new Set(periodOnly ? ["felt-stressed"] : []));
   const [busy, setBusy] = useState(false);
   const [mark, setMark] = useState<PeriodStart>({ now: null, from: null });
+  // only the calendar, no questions (her ask, Dec 28 2026)
+  const [noQs, setNoQs] = useState(false);
+  const only = periodOnly && noQs;
   // two per topic, from the topic's own list; one offered for an earlier topic is not offered again
   const offers = useMemo(() => {
     const mainTpls = mains.flatMap((m) => (m.tpl ? [m.tpl] : []));
@@ -670,10 +673,10 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
   // the period: marked, not asked (her note, Dec 28 2026: «Вот у меня сейчас месячные… а дальше что?»)
   const isPeriod = m.door?.id === "period";
   const daytime = new Date().getHours() < 17;
-  const save = async (day: "today" | "yesterday" | "tonight") => {
+  const save = async (day: "today" | "yesterday" | "tonight" | "calendar") => {
     if (busy) return;
     setBusy(true);
-    try { track("onboarding_day", { day }); const s = await saveSetup(pick, { ...plan, aroundTpls: offers.flat() }, texts, on, []); if (mark.now && mark.from) await startPeriod(mark.from); else if (mark.last) await togglePeriodDay(mark.last); else if (mark.unsure) notYet(); onStart(s, day); } finally { setBusy(false); }
+    try { track("onboarding_day", { day }); const s: V7Setup = day === "calendar" ? { ids: [], mainId: (await ensureTemplates(["period-day"]))[0], doorId: null } : await saveSetup(pick, { ...plan, aroundTpls: offers.flat() }, texts, on, []); if (mark.now && mark.from) await startPeriod(mark.from); else if (mark.last) await togglePeriodDay(mark.last); else if (mark.unsure) notYet(); onStart(s, day); } finally { setBusy(false); }
   };
   const island = m.tpl ? islandOfTpl(m.tpl) : ("mine" as IslandId);
   // "Yes" or "Not now" without its day yet
@@ -685,8 +688,10 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
         <H1 className="mt-5">{mains.length > 1 ? t("onb8.topicOf", { k: i + 1, n: mains.length }) : t("onb8.topicOne")}</H1>
       </>}
       foot={<>
-        <p className="pb-2 text-center text-ms-small font-semibold leading-snug text-muted-foreground">{t("onb8.addMore")}</p>
-        {!last ? (
+        {!only && <p className="pb-2 text-center text-ms-small font-semibold leading-snug text-muted-foreground">{t("onb8.addMore")}</p>}
+        {only ? (
+          <Main disabled={busy || unsaid} onClick={() => void save("calendar")}>{t("period.start")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
+        ) : !last ? (
           <Main disabled={editing !== null || unsaid} onClick={() => { setEditing(null); setK(i + 1); }}>{t("onb8.next", { name: nextName })} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
         ) : daytime ? (
           <>
@@ -699,7 +704,20 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
         )}
       </>}>
       <div key={i} data-onb-topic-step={m.key} className="animate-fade-in">
-        {isPeriod && <PeriodNow value={mark} onChange={setMark} />}
+        {isPeriod && <PeriodNow value={mark} onChange={setMark} only={only} />}
+        {periodOnly && (
+          <div data-period-only className="surface mb-3 rounded-[20px] px-4 py-4">
+            <p className="text-ms-lead font-bold leading-snug">{t("period.askEvenings")}</p>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {[false, true].map((v) => (
+                <button key={String(v)} type="button" data-period-only-is={v ? "yes" : "no"} data-onb-interactive aria-pressed={noQs === v} onClick={() => { haptics.tap(); setEditing(null); setNoQs(v); }}
+                  className={cn("min-h-12 rounded-[16px] px-2 py-1.5 text-ms-main font-bold leading-tight", noQs === v ? "pick-on bg-card" : "bg-foreground/[0.05]")}>{t(v ? "period.onlyCalendar" : "period.nowYes")}</button>
+              ))}
+            </div>
+            {only && <p data-period-only-line className="mt-3 animate-fade-in text-ms-main font-semibold leading-snug">{t("period.onlyLine")}</p>}
+          </div>
+        )}
+        {!only && <>
         <div className="surface pick-on mt-1 rounded-[20px] px-4 py-3.5">
           <div className="flex items-start justify-between gap-2">
             {editing === i ? (
@@ -738,6 +756,7 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
             </div>
           </>
         )}
+        </>}
       </div>
     </Screen>
   );

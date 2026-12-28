@@ -7,7 +7,7 @@ import i18n from "@/lib/i18n";
 import { doneBy, keptExperiments, runningExperiments, EXPERIMENT_DAYS, fixDefaultReminders, periodTry, scopeOf, smartRemindTime, type Experiment } from "@/lib/experiments";
 import { ideaOf, scopedIdeaOf, scopedStepOf, testNameOf, testTodayOf } from "@/lib/testWords";
 import { getTrackers, getEntries, getTrackersNow } from "@/lib/storage";
-import { markedPeriod, periodDaysAhead } from "@/lib/periodMark";
+import { calendarOnly, markedPeriod, periodDaysAhead } from "@/lib/periodMark";
 import { getNotes } from "@/lib/notes";
 import { progressLines } from "@/lib/reminderLines";
 import { localizeTrackerTitle, localizeTrackerAdvice, localizeTrackerQuestion } from "@/lib/trackerLocalize";
@@ -331,6 +331,7 @@ export const reminderPlan = async (
   // simple — the queue is rebuilt often enough in practice.
   // the two partner-harm questions never rotate onto the lock screen (Nov 9 2026)
   const allActive = (await getTrackers()).filter((t) => !t.archived);
+  if (calendarOnly(allActive)) return []; // only the period calendar: no evening questions, so nothing to remind of
   const activeTrackers = allActive.filter((t) => !HOME_HARM_IDS.has(matchTemplateIdByTitle(t.title) ?? ""));
   // how many the evening really asks: no follow-ups (they come only after their question's answer: "Heavy flow?",
   // a try for a link's days) and no Play cards
