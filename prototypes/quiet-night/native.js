@@ -40,7 +40,18 @@ const Feel=(()=>{ const LV=[0,.5,.78,1], now=()=>performance.now(), can=Native.o
   /* longer figures: [time, strength, sharpness, length]; no length means a single tap */
   const FIG={jelly:[[0,.60,.05,.10],[.13,.42,.05,.09],[.26,.28,.05,.08],[.39,.16,.05,.08]],shape:[[0,.35,.3],[.09,.45,.4],[.18,.6,.5],[.20,.35,.05,.45]],step:[[0,.32,.6]],pick:[[0,.45,.75]],tap:[[0,.32,.6]],snow:[[0,.22,.2],[.04,.34,.45],[.08,.26,.35],[.12,.14,.2]],drop:[[0,.55,.35],[.10,.30,.2]],zoom:[[0,.5,.2],[.05,.25,.0,.22]],
     done:[[0,.3,.3],[.12,.4,.4],[.24,.5,.5],[.36,.6,.6],[.5,.8,.5],[.52,.55,.05,1.1],[1.75,.3,.7],[1.9,.24,.8],[2.05,.18,.9]]};
-  return {can,get level(){ return lv; },set level(v){ lv=v; if(!v) this.up(); },
+  /* what each jar answers with to a touch, so that one wants to touch it again; several jars may share a figure */
+  const TOUCH={wave:[[0,.42,.0,.14],[.11,.26,.3],[.18,.16,.35]],drips:[[0,.45,.7],[.07,.22,.85],[.13,.32,.75],[.23,.16,.85]],pop:[[0,.18,.0,.07],[.08,.7,1]],puff:[[0,.30,.0,.18]],dusk:[[0,.22,.0,.12],[.13,.36,.0,.20]],
+    stars:[[0,.34,.0,.30],[.10,.26,.95],[.19,.18,1],[.31,.32,.9]],ribbon:[[0,.22,.0,.16],[.16,.40,.08,.18],[.34,.20,.0,.14]],ingot:[[0,.80,.15],[.02,.34,.0,.22]],pour:[[0,.55,.0,.22],[.22,.28,.0,.16]],
+    crackle:[[0,.48,1],[.025,.24,.9],[.05,.38,1],[.085,.20,.9],[.12,.28,1],[.17,.12,1]],show:[[0,.36,.6],[.07,.46,.6],[.14,.56,.6],[.21,.70,.5]],heart:[[0,.34,.0,.09],[.15,.52,.05,.14]],
+    clink:[[0,.62,1],[.055,.28,1],[.12,.12,1]],roll:[[0,.52,.6],[.09,.32,.6],[.155,.20,.6],[.20,.12,.6]],shimmer:[[0,.26,.5],[.045,.34,.6],[.09,.44,.7],[.14,.24,.8]],thud:[[0,.90,.35],[.03,.28,.1,.06]],
+    soft:[[0,.34,.0,.13]],loops:[[0,.36,.2],[.09,.36,.2],[.18,.36,.2]],plume:[[0,.14,.4],[.03,.18,.4],[.06,.22,.4],[.09,.18,.4],[.12,.12,.4]],knock:[[0,.72,.5],[.11,.52,.45]],crunch:[[0,.26,.5],[.03,.40,.6],[.055,.24,.5],[.085,.34,.6],[.12,.18,.5]],
+    blades:[[0,.22,.6],[.04,.28,.65],[.08,.20,.6]],brush:[[0,.40,.2],[.02,.22,.0,.09]],wipe:[[0,.20,.3],[.04,.14,.3],[.08,.10,.3]]};
+  Object.assign(FIG,TOUCH,{cork:[[0,.16,.1,.05],[.055,.72,.55],[.10,.20,.8]],tick:[[0,.20,.85]],wiggle:[[0,.40,.25],[.06,.22,.2],[.12,.34,.25],[.18,.16,.2]],giggle:[[0,.24,.15],[.07,.32,.2],[.14,.24,.15],[.21,.34,.2],[.28,.16,.15]],
+    awake:[[0,.30,.0,.10],[.16,.46,.0,.13],[.52,.38,.0,.10],[.68,.62,.0,.16],[.88,.24,.0,.5],[1.0,.18,.9],[1.12,.24,.95],[1.28,.14,1]]});
+  const OF={wave:'Sea',drips:'Rain',pop:'Bubble',puff:'Sky Cloud',dusk:'Sunset',stars:'Galaxy Stardust',ribbon:'Aurora',ingot:'Gold',pour:'Liquid_gold',crackle:'Glitter Sequins Diamonds',show:'Light_show',heart:'Glow',clink:'Gem Glass Crystal',roll:'Pearl',shimmer:'Opal',
+    thud:'Marble Agate Malachite Brick Stone',soft:'Wool Fur Felt Velvet Silk',loops:'Knit Linen',plume:'Feather',jelly:'Jelly',crunch:'Sugar Sand Snow',knock:'Wood Parquet',blades:'Meadow',brush:'Paint Ombre Glaze',wiggle:'Fish'}, NAME={}; for(const k in OF) OF[k].split(' ').forEach(n=>NAME[n.replace('_',' ')]=k);
+  return {can,figs:FIG,touchOf:n=>NAME[n],touch(n){ this.play(NAME[n]||'tap'); },get level(){ return lv; },set level(v){ lv=v; if(!v) this.up(); },
     down(k){ if(!lv||!can) return; on=true; const f=FEEL[k]; if(Native.on&&f) Native.send('feel',{i:0,s:f.c[1]}); this.tap(.35,.4); },
     move(k,v){ if(!on||!lv||!Native.on) return; const t=now(); if(t-tm<33) return; tm=t; const f=FEEL[k]; if(f) Native.send('feel',{i:cl(f.c[0]*LV[lv]*Math.pow(Math.min(1,v*1.4),.7)),s:cl(f.c[1]+.12*v)}); },
     grain(k,v){ const f=FEEL[k]; if(f) this.tap(f.g[0]*(.55+.6*v)*(.75+.5*Math.random()),f.g[1]*(.85+.3*Math.random())); },
