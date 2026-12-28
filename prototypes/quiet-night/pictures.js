@@ -283,7 +283,7 @@ const DRAWN=[
   ['mandala','Mandala','Magic',0,[[0,333,520,325,355,.020,.6]]],
   ['crystals','Crystal cave','Magic',0,[[3,333,455,195,325,.35,.7],[3,381,103,90,90,.6,.6],[0,222,100,75,75,.07,3],[0,550,261,70,70,.07,2.7],[5,345,800,275,120,.005,.9],[3,55,411,75,60,.6,1],[3,595,522,80,60,.6,1.2]]]].map(([art,name,set,amb,alive,purr=null])=>({id:'drawn-'+art,art,name,set,amb,alive,purr}));
 const PAL_PAGES=typeof PALS==='undefined'?[]:PALS; // the game also works without the pals
-DRAWN.push(...PAL_PAGES.map(([art,name,set,amb,alive,purr])=>({id:'drawn-'+art,art,name,set,amb,alive,purr})));
+DRAWN.push(...PAL_PAGES.map(([art,name,set,amb,alive,purr])=>({id:'drawn-'+art,art,name,set,amb,alive,purr,pal:1})));
 /* CALM and EARLIER are no longer in the library; they stay so that works begun on them still open from My art */
 /* The shelves of the library: the friends first, then from big easy shapes to fine ones. Every drawn page stands on one of them */
 const SHELVES=[['Comfy Pals','Friends from Comfy Clouds',PAL_PAGES.map(p=>p[0]).join(' ')],
