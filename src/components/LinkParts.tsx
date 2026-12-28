@@ -10,7 +10,7 @@ import { BarChart3, Check, ChevronRight, FlaskConical, Plus } from "lucide-react
 import { islandName, islandOf, type IslandId, type Route } from "@/lib/islands";
 import { linkEarly, linkNumbers, linkOtherDays, linkTimesBig, type TrackerOf } from "@/lib/linkText";
 import { getLinkOrder, setLinkOrder, LINK_ORDER_EVENT } from "@/lib/linkOrder";
-import { EXPERIMENT_DAYS, experimentDay, linkKey, tryOfLink } from "@/lib/experiments";
+import { linkKey, tryDayLine, tryOfLink } from "@/lib/experiments";
 import { art, artOf } from "@/lib/globeArt";
 import { RELATED_QUESTIONS } from "@/lib/relatedQuestions";
 import { answerPhrase, cap, templateIdOf } from "@/lib/answerPhrases";
@@ -254,7 +254,7 @@ export const LinkTry = ({ r, of }: { r: Pick<Route, "first" | "second" | "nextDa
     <div data-link-try="running" className="mt-4 rounded-2xl bg-foreground/[0.05] px-4 pt-3">
       <p className="flex items-center gap-1.5 text-ms-small font-bold text-[hsl(var(--coin-teal))]"><FlaskConical className="h-4 w-4" strokeWidth={2.4} />{t("link.tryNow")}</p>
       <p className="mt-0.5 text-ms-main font-bold leading-snug">{testNameOf(running.change)}</p>
-      <p className="mt-1 text-ms-small font-semibold text-muted-foreground">{t("world4.testDay", { k: Math.min(experimentDay(running), EXPERIMENT_DAYS), count: EXPERIMENT_DAYS })}</p>
+      <p className="mt-1 text-ms-small font-semibold text-muted-foreground">{tryDayLine(t, running)}</p>
       <button type="button" data-link-try-helps onClick={() => { haptics.tap(); window.dispatchEvent(new CustomEvent("memap-open-helps", { detail: { id: running.id } })); }}
         className="mt-2 flex min-h-12 w-full items-center justify-between gap-2 border-t-[1.5px] border-dotted border-foreground/15 text-left text-ms-main font-bold text-[hsl(var(--coin-teal))]">
         <span className="min-w-0 flex-1">{t("link.inHelps")}</span>

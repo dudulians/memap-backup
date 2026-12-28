@@ -3,6 +3,7 @@
 // because old evenings must keep counting.
 import { Tracker, TrackerEntry } from "@/types/tracker";
 import { streakDates } from "@/lib/earlierDays";
+import { isAutoEntry, markedPeriod } from "@/lib/periodMark";
 
 export const isoDay = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -14,7 +15,14 @@ const activeTrackers = (trackers: Tracker[]) =>
  *  of the active questions answered, and at least two when there are two
  *  or more. A single answer logged in the moment isn't an evening. */
 export const eveningDates = (trackers: Tracker[], entries: TrackerEntry[], today = isoDay(new Date())): string[] => {
-  const active = activeTrackers(trackers);
+  const all = activeTrackers(trackers), p = markedPeriod(trackers);
+  const own = entries.filter((e) => !isAutoEntry(e));
+  // period days are marked, not asked (periodMark.ts): an evening is whole without that question; an evening that counted
+  // with it, when it was still asked, stays one
+  if (p) return [...new Set([...evenings(all.filter((tr) => tr.id !== p.id), own, today), ...evenings(all, own, today)])].sort();
+  return evenings(all, own, today);
+};
+const evenings = (active: Tracker[], entries: TrackerEntry[], today: string): string[] => {
   if (active.length === 0) return [];
   const ids = new Set(active.map((tr) => tr.id));
   const need = Math.max(Math.ceil(active.length / 2), Math.min(2, active.length));

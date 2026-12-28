@@ -5,7 +5,9 @@
 // never a promise that the change works. A finished test grows a garden on
 // that island (src/lib/growth.ts). Stored on the phone like everything else.
 import { Tracker, TrackerEntry } from "@/types/tracker";
-import { getTrackers, saveTrackers } from "@/lib/storage";
+import { getEntriesNow, getTrackers, getTrackersNow, saveTrackers } from "@/lib/storage";
+import { periodSource } from "@/lib/periodMark";
+import { ideaOf } from "@/lib/testWords";
 import { getDoorState, isoLocal } from "@/lib/doors";
 import { isHardAnswer, isNeutralQuestion, isTestQuestion, islandOf } from "@/lib/islands";
 import { track } from "@/lib/analytics";
@@ -401,9 +403,49 @@ export const linkKey = (a: string, b: string) => [a, b].sort().join("|");
 /** The try started from this link that is still running (the link's card shows it instead of "What to try"). */
 export const tryOfLink = (a: string, b: string): Experiment | null => runningExperiments().find((x) => x.link === linkKey(a, b)) ?? null;
 export const testOnIsland = (island: string): Experiment | null => runningExperiments().find((x) => x.island === island) ?? null;
-/** 1-based day of the test today (8+ = the week is over). */
-export const experimentDay = (x: Experiment, today = isoLocal(new Date())) => daysFrom(x.start, today) + 1;
-export const experimentOver = (x: Experiment, today = isoLocal(new Date())) => experimentDay(x, today) > EXPERIMENT_DAYS;
+/** The days a try is about: its link's ("On days you have your period: …"), and a step for painful period days, which is
+ *  about period days even when it was started from its question's plan (Dec 28 2026: it was asked, and pushed, every day). */
+const PERIOD_CHANGES = new Set(["warmPad"]);
+export const scopeOf = (x: Experiment, trackers: Tracker[] = getTrackersNow()): Experiment["scope"] => {
+  if (x.scope) return x.scope;
+  const p = periodSource(trackers);
+  return p && !x.same && PERIOD_CHANGES.has(ideaOf(x.change) ?? "") ? { trackerId: p.id, yes: true } : undefined;
+};
+/** A ready idea that is only about period days, while they are marked. */
+export const periodIdea = (idea: string | null | undefined): boolean => !!idea && PERIOD_CHANGES.has(idea) && !!periodSource(getTrackersNow());
+/** A try for period days: two weeks by the calendar could pass without one of them, so it counts only its own days. */
+export const periodTry = (x: Experiment, trackers: Tracker[] = getTrackersNow()): boolean => {
+  const s = scopeOf(x, trackers);
+  return !!s?.yes && periodSource(trackers)?.id === s.trackerId;
+};
+/** About two periods. */
+export const PERIOD_TRY_DAYS = 10;
+/** How many days a try lasts. */
+export const tryDays = (x: Experiment): number => (periodTry(x) ? PERIOD_TRY_DAYS : EXPERIMENT_DAYS);
+/** The period days of a try so far, oldest first. */
+const periodDaysSince = (x: Experiment, entries: TrackerEntry[], today: string): string[] => {
+  const s = scopeOf(x)!;
+  return [...new Set(entries.filter((e) => e.trackerId === s.trackerId && e.value === s.yes && e.date >= x.start && e.date <= today).map((e) => e.date))].sort().slice(0, PERIOD_TRY_DAYS);
+};
+/** The last day a try counts (so far, for period days). */
+export const lastDayOf = (x: Experiment): string => {
+  if (periodTry(x)) { const today = isoLocal(new Date()), days = periodDaysSince(x, getEntriesNow(), today); return days.length === PERIOD_TRY_DAYS ? days[days.length - 1] : x.reviewed ?? today; }
+  const d = new Date(x.start + "T12:00:00"); d.setDate(d.getDate() + EXPERIMENT_DAYS - 1);
+  return isoLocal(d);
+};
+/** 1-based day of the test today (over = more than tryDays). For period days: how many of them there were, 0 before the first. */
+export const experimentDay = (x: Experiment, today = isoLocal(new Date())) => {
+  if (!periodTry(x)) return daysFrom(x.start, today) + 1;
+  const days = periodDaysSince(x, getEntriesNow(), today);
+  return days.length === PERIOD_TRY_DAYS && days[days.length - 1] < today ? PERIOD_TRY_DAYS + 1 : days.length;
+};
+export const experimentOver = (x: Experiment, today = isoLocal(new Date())) => experimentDay(x, today) > tryDays(x);
+/** "Day 3 of 14"; for period days "Period days: 3 of 10", and before the first one that it waits for it. */
+export const tryDayLine = (t: (k: string, o?: Record<string, unknown>) => string, x: Experiment, key = "world4.testDay"): string => {
+  const n = tryDays(x), k = Math.min(experimentDay(x), n);
+  if (periodTry(x)) return k < 1 ? t("period.tryWaits") : t("period.tryDay", { k, n });
+  return t(key, { k, count: n });
+};
 /** Finished tests (looked at), the islands they grew a garden on. */
 /** The free version has the first try; the next ones are in MeMap Plus. What already runs goes on to its result. */
 export const triesLocked = (): boolean => isFree() && getExperiments().length > 0;
@@ -412,7 +454,7 @@ export const finishedExperiments = () => getExperiments().filter((x) => !!x.revi
 const sameChange = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 /** The other tests whose two weeks overlapped this one's: their effects mix into its result. */
 export const overlapping = (x: Experiment): Experiment[] => {
-  const end = (e: Experiment) => { const d = new Date(e.start + "T12:00:00"); d.setDate(d.getDate() + EXPERIMENT_DAYS - 1); return isoLocal(d); };
+  const end = lastDayOf;
   return getExperiments().filter((e) => e.id !== x.id && e.start <= end(x) && end(e) >= x.start);
 };
 /** Start a test: adds "Did you…?" to the island, from today (a weekly goal adds nothing:
@@ -499,10 +541,12 @@ export const experimentResult = (x: Experiment, trackers: Tracker[], entries: Tr
     return isoLocal(d);
   });
   // a change on a link's days ("On period days: …"): only those days count, before and during
-  const scopeDays = x.scope ? new Set(entries.filter((e) => e.trackerId === x.scope!.trackerId && e.value === x.scope!.yes).map((e) => e.date)) : null;
-  const dayList = span(0);
+  const scope = scopeOf(x, trackers), ofPeriod = periodTry(x, trackers);
+  const scopeDays = scope ? new Set(entries.filter((e) => e.trackerId === scope.trackerId && e.value === scope.yes).map((e) => e.date)) : null;
+  // for period days: its own ten, and the ten before it
+  const dayList = ofPeriod ? periodDaysSince(x, entries, isoLocal(new Date())) : span(0);
   const days = new Set(dayList);
-  const beforeDays = new Set(span(-EXPERIMENT_DAYS).filter((d) => !scopeDays || scopeDays.has(d)));
+  const beforeDays = new Set(ofPeriod ? [...scopeDays!].filter((d) => d < x.start).sort().slice(-PERIOD_TRY_DAYS) : span(-EXPERIMENT_DAYS).filter((d) => !scopeDays || scopeDays.has(d)));
   // The island's questions (not test questions), hard days by the one rule
   // (isHardAnswer: YES to a hard question, NO to a good one).
   const own = new Map(trackers.filter((t) => !t.archived && !isTestQuestion(t) && t.id !== x.trackerId && islandOf(t) === x.island).map((t) => [t.id, t]));

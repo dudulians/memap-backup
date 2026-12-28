@@ -14,6 +14,7 @@ import { afterSettingsTrip, getNotificationSettings, scheduleNotification } from
 import { primeAudio } from "@/lib/feedback";
 import { primeHaptics } from "@/lib/haptics";
 import { runStartupMigrations } from "@/lib/storage";
+import { settlePeriod } from "@/lib/periodMark";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
@@ -44,7 +45,10 @@ const App = () => {
     // Run one-time data migrations on app boot. Currently: legacy
     // advice text auto-refresh — see storage.ts. Wrapped so failures
     // never block the rest of the boot.
-    runStartupMigrations();
+    void runStartupMigrations().then(settlePeriod);
+    // answers from another phone may start or end a period
+    const settle = () => { void settlePeriod().catch(() => {}); };
+    window.addEventListener("memap-sync-applied", settle);
 
     // Re-schedule when the UI language changes — iOS stores the
     // localized title/body literally with each pending notification,
@@ -187,6 +191,7 @@ const App = () => {
       noteActive();
       // back from iPhone Settings after "Open Settings": notifications allowed now = the evening reminder is on
       void afterSettingsTrip();
+      settle(); // a new day of a marked period
       const now = Date.now();
       if (now - lastForegroundAt < 10 * 60 * 1000) return;
       lastForegroundAt = now;
@@ -211,6 +216,7 @@ const App = () => {
       window.removeEventListener("memap-language-changed", refreshSchedule);
       window.removeEventListener("memap-entries-changed", refreshSchedule);
       window.removeEventListener("memap-settings-changed", refreshSchedule);
+      window.removeEventListener("memap-sync-applied", settle);
       document.removeEventListener("visibilitychange", onVisibility);
       notifSubPromise?.then((sub) => sub?.remove()).catch(() => {});
       window.clearTimeout(ratingTimer);

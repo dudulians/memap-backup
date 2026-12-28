@@ -23,7 +23,7 @@ import { localizeTrackerAdvice, localizeTrackerTitle } from "@/lib/trackerLocali
 import { getDoorState, isoLocal } from "@/lib/doors";
 import { ASPECT, art, artOf, islandEvenings } from "@/lib/globeArt";
 import { ITEMS, keptTreasures } from "@/lib/growth";
-import { EXPERIMENT_DAYS, experimentDay, experimentOver, experimentResult, getExperiments, verdictOf } from "@/lib/experiments";
+import { EXPERIMENT_DAYS, experimentDay, experimentOver, experimentResult, getExperiments, lastDayOf, periodTry, verdictOf } from "@/lib/experiments";
 import { doneActions } from "@/lib/actionLog";
 import { reasonLines } from "@/lib/reasons";
 import { ruleKeyOf } from "@/lib/rules";
@@ -297,11 +297,10 @@ const didSection = (p: Pages, r: ReportInput, data: Data) => {
     const when = k === "week3" ? t("report.did.ruleWeek3") : k === "month10" ? t("report.did.ruleMonth10") : t("report.did.ruleCustom", { k: q.threshold, days: q.periodDays });
     return t("report.did.ruleLine", { q: capFirst(answerPhrase(t, q, q.problemWhen !== "no")), when, plan: localizeTrackerAdvice(q.adviceAboveThreshold.trim()) });
   });
-  const endOf = (start: string) => { const d = date(start); d.setDate(d.getDate() + EXPERIMENT_DAYS - 1); return isoLocal(d); };
-  const tries = getExperiments().filter((x) => x.start <= data.last && (x.reviewed ?? endOf(x.start)) >= data.first).map((x) => {
-    if (!x.reviewed && !experimentOver(x)) return t("report.did.tryNow", { change: testNameOf(x.change), from: fmt(x.start), k: Math.min(experimentDay(x), EXPERIMENT_DAYS), n: EXPERIMENT_DAYS });
+  const tries = getExperiments().filter((x) => x.start <= data.last && (x.reviewed ?? lastDayOf(x)) >= data.first).map((x) => {
+    if (!x.reviewed && !experimentOver(x)) return periodTry(x) ? t("period.tryNow", { change: testNameOf(x.change), from: fmt(x.start) }) : t("report.did.tryNow", { change: testNameOf(x.change), from: fmt(x.start), k: Math.min(experimentDay(x), EXPERIMENT_DAYS), n: EXPERIMENT_DAYS });
     const v = verdictOf(experimentResult(x, r.trackers, r.entries));
-    return `${t("report.did.tryLine", { change: testNameOf(x.change), from: fmt(x.start), to: fmt(endOf(x.start)) })} — ${t(`experiment.verdict.${v}`)}`;
+    return `${t("report.did.tryLine", { change: testNameOf(x.change), from: fmt(x.start), to: fmt(lastDayOf(x)) })} — ${t(`experiment.verdict.${v}`)}`;
   });
   const done = doneActions().filter((a) => a.date >= data.first && a.date <= data.last && ids.has(a.trackerId))
     .map((a) => t("report.did.doneLine", { date: fmt(a.date), plan: a.kind === "home" ? t(a.plan) : testNameOf(a.plan) }));

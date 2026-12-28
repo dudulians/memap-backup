@@ -1,0 +1,183 @@
+// r242 (her note, Dec 28 2026): the push of "On days you have your period: drink about 2 litres of water" came every day
+// of the month, and "Did you have your period today?" was asked every evening. Now period days are marked on Today
+// (started / ended), MeMap fills the days in, and the period's own questions, tries and pushes come only on those days.
+// Run from marketing/tools: PORT=8089 node aurora-tests/test-r242-period-mark.mjs   (one part: PART=ui, PART=logic)
+import { chromium } from "playwright-core";
+import fs from "node:fs";
+const D = "aurora-tests/work/r242"; fs.mkdirSync(D, { recursive: true });
+const URL = `http://localhost:${process.env.PORT || "8087"}/`, PART = process.env.PART || "all";
+let fails = 0, passes = 0;
+const ok = (what, cond, info) => { console.log(`${cond ? "PASS" : "FAIL"} ${what}${cond || info === undefined ? "" : "  " + JSON.stringify(info).slice(0, 600)}`); if (cond) passes++; else fails++; };
+const b = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" });
+const errs = [];
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
+/** last: how many days ago the last period ended (null = none ever); qs: the questions; tries: water (scoped), warmPad */
+const open = async ({ lang = "en", theme = "aurora-light", last = 20, qs = ["period-day", "period-symptoms", "headache", "felt-stressed", "slept-enough"], tries = [], ui = "new", width = 390 } = {}) => {
+  const ctx = await b.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true });
+  const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
+  await (await ctx.newCDPSession(p)).send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 62, bottom: 34, left: 0, right: 0 } });
+  await p.goto(URL); await p.waitForTimeout(700);
+  await p.evaluate(async ({ lang, theme, last, qs, tries, ui }) => {
+    localStorage.clear();
+    const set = { memap_ab_onb: "A", memap_ui: ui, memap_theme: theme, memap_language: lang, memap_language_chosen: "1", memap_tour_seen: "true", memap_tour_completed: "1", memap_tour_world: "1", memap_tour_today: "1", memap_first_link_seen: "before", memap_remind_asked: "1", memap_tips_seen: JSON.stringify(["any-order", "old-look", "report"]), memap_playful_asked: "1" };
+    for (const [k, v] of Object.entries(set)) localStorage.setItem(k, v);
+    const i18n = (await import("/src/lib/i18n.ts")).default; await i18n.changeLanguage(lang);
+    const st = await import("/src/lib/storage.ts"), dz = await import("/src/lib/doors.ts"), ex = await import("/src/lib/experiments.ts");
+    localStorage.setItem("memap_discover_seen", JSON.stringify({ tour: dz.daysAgoIso(1) }));
+    const ids = await dz.ensureTemplates(qs);
+    await st.saveTrackers((await st.getTrackers()).map((t) => ({ ...t, createdAt: new Date(Date.now() - 71 * 864e5).toISOString() })));
+    // answered every evening the old way: a yes or a no for each day
+    const es = []; for (let n = 70; n >= 1; n--) ids.forEach((id, i) => {
+      const per = last !== null && n >= last && (n - last) % 28 < 5;
+      if (qs[i] === "period-symptoms") { if (per) es.push({ id: `e-${i}-${n}`, trackerId: id, date: dz.daysAgoIso(n), value: n % 2 === 0 }); return; }
+      es.push({ id: `e-${i}-${n}`, trackerId: id, date: dz.daysAgoIso(n), value: qs[i] === "period-day" ? per : (n * 7 + i) % 3 === 0 });
+    });
+    await st.saveEntries(es); localStorage.setItem("memap_path_start", dz.daysAgoIso(70));
+    const id = (q) => ids[qs.indexOf(q)];
+    for (const x of tries) {
+      const change = x === "warmPad" ? i18n.t("experiment.idea.warmPad.change") : i18n.t("experiment.onDays", { when: lang === "ru" ? "у тебя месячные" : "you have your period", change: lang === "ru" ? "пить около 2 литров воды" : "drink about 2 litres of water" });
+      if (x === "warmPad") await ex.startExperiment("body", change, i18n.t("experiment.idea.warmPad.q"), undefined, {});
+      else await ex.startExperiment("body", change, "Did you drink about 2 litres of water?", undefined, { link: ex.linkKey(id("period-day"), id("headache")), scope: { trackerId: id("period-day"), yes: true }, askAs: "Did you drink about 2 litres of water?" });
+      const run = ex.runningExperiments(); await ex.setExperimentRemind(run[run.length - 1].id, "23:58");
+    }
+  }, { lang, theme, last, qs, tries, ui });
+  await p.reload(); await p.waitForSelector("[data-week-strip]", { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1200);
+  return { ctx, p };
+};
+/** what the app knows now: the period's answers, tonight's questions, pushes of the tries, the streak */
+const read = (p) => p.evaluate(async () => {
+  const st = await import("/src/lib/storage.ts"), pm = await import("/src/lib/periodMark.ts"), ps = await import("/src/lib/pathSteps.ts"), nt = await import("/src/lib/notifications.ts"), tp = await import("/src/lib/answerPhrases.ts"), ex = await import("/src/lib/experiments.ts"), ep = await import("/src/lib/eveningPath.ts");
+  const trackers = await st.getTrackers(), entries = await st.getEntries();
+  const q = pm.periodQuestion(trackers), key = (id) => { const t = trackers.find((x) => x.id === id); return id.endsWith("-test") ? "try" : tp.templateIdOf(t) ?? t?.title; };
+  const m = ps.pathModel(trackers, entries);
+  return {
+    vals: Object.fromEntries(entries.filter((e) => e.trackerId === q?.id).map((e) => [e.date, e.value])),
+    asked: m.steps.filter((s) => s.kind === "questions").flatMap((s) => s.trackerIds).map(key),
+    pushes: nt.tryPlan(entries).map((x) => ({ d: `${x.schedule.at.getFullYear()}-${String(x.schedule.at.getMonth() + 1).padStart(2, "0")}-${String(x.schedule.at.getDate()).padStart(2, "0")}`, body: x.body, title: x.title })),
+    counted: ps.countedDays(trackers, entries).length, state: pm.periodState(trackers, entries), streak: m.streak,
+    days: ex.runningExperiments().map((x) => ex.experimentDay(x)), entries: entries.length,
+  };
+});
+const pill = (p) => p.evaluate(() => { const x = document.querySelector("[data-period-pill]"); return x ? { text: x.textContent.trim(), on: x.dataset.periodPill } : null; });
+const mark = async (p, day) => { await p.click("[data-period-pill]"); await p.waitForSelector(`[data-period-day="${day}"]`); await p.waitForTimeout(500); await p.click(`[data-period-day="${day}"]`); await p.waitForTimeout(1000); };
+const shot = (p, n) => p.screenshot({ path: `${D}/${n}.png` });
+
+const ui = async () => {
+  const { ctx, p } = await open({ lang: "ru", tries: ["water"] });
+  let r = await read(p);
+  ok("no period now: the button says it can be marked", (await pill(p))?.text === "Месячные начались", await pill(p));
+  ok("no period now: neither the period, nor its pain, nor the try is asked", !r.asked.some((x) => ["period-day", "period-symptoms", "try"].includes(x)) && r.asked.length === 3, r.asked);
+  ok("no period now: no water push at all", r.pushes.length === 0, r.pushes);
+  await shot(p, "1-off-ru");
+  await p.click("[data-period-pill]"); await p.waitForTimeout(900); await shot(p, "2-start-sheet-ru");
+  await p.click(`[data-period-day="${ago(1)}"]`); await p.waitForTimeout(1200);
+  r = await read(p);
+  ok("started yesterday: day 2 on the button", (await pill(p))?.text === "Месячные · день 2", await pill(p));
+  ok("started yesterday: both days are period days", r.vals[ago(1)] === true && r.vals[ago(0)] === true && r.vals[ago(2)] === false, r.vals);
+  ok("a period day: the pain question and the try are asked, the period isn't", r.asked.includes("period-symptoms") && r.asked.includes("try") && !r.asked.includes("period-day"), r.asked);
+  ok("the water push: today and the next 3 days, up to the usual 5", r.pushes.length === 4 && r.pushes[0].d === ago(0) && r.pushes[3].d === ago(-3), r.pushes);
+  ok("the push says the step, nothing about a period", r.pushes.every((x) => /литр/.test(x.body) && !/месячн/i.test(x.body + x.title)), r.pushes);
+  ok("the strip has a drop on both days", (await p.$$("[data-strip-drop]")).length >= 1);
+  await shot(p, "3-on-ru");
+  await p.click("[data-period-pill]"); await p.waitForTimeout(900); await shot(p, "4-end-sheet-ru");
+  await p.click(`[data-period-day="${ago(0)}"]`); await p.waitForTimeout(1000);
+  r = await read(p);
+  ok("the last day is today: said so, a push only today", (await pill(p))?.text === "Месячные · последний день" && r.pushes.length === 1 && r.pushes[0].d === ago(0), [await pill(p), r.pushes]);
+  await p.click("[data-period-pill]"); await p.waitForTimeout(700); await p.click("[data-period-goes-on]"); await p.waitForTimeout(1000);
+  ok("still going: day 2 again", (await pill(p))?.text === "Месячные · день 2", await pill(p));
+  await p.click("[data-period-pill]"); await p.waitForTimeout(700); await p.click("[data-period-remove]"); await p.waitForTimeout(1000);
+  r = await read(p);
+  ok("mark removed: no period days, no push, no question", (await pill(p))?.on === "off" && r.vals[ago(1)] === false && r.pushes.length === 0 && !r.asked.includes("try"), [r.vals, r.asked]);
+  await ctx.close();
+};
+const looks = async () => {
+  await Promise.all([["en", "aurora-light", 390], ["en", "aurora", 390], ["ru", "aurora", 320]].map(async ([lang, theme, width]) => {
+    const { ctx, p } = await open({ lang, theme, width, tries: ["water"] });
+    await mark(p, ago(1)); await shot(p, `5-on-${lang}-${theme}-${width}`);
+    ok(`${lang} ${theme} ${width}: the button isn't cut`, await p.evaluate(() => { const s = document.querySelector("[data-period-pill] span"); return s.scrollWidth <= s.clientWidth; }));
+    await p.click("[data-period-pill]"); await p.waitForTimeout(800); await shot(p, `6-end-${lang}-${theme}-${width}`);
+    await ctx.close();
+  }));
+};
+const logic = async () => {
+  await Promise.all([
+    (async () => { // the usual length is over
+      const { ctx, p } = await open({ last: 25, tries: ["water"] });
+      // started 5 days ago, usual 5 days: day 6 today
+      const pre = await read(p);
+      await mark(p, ago(5));
+      let r = await read(p);
+      ok("back-dated start fills its days", [5, 4, 3, 2, 1].every((n) => r.vals[ago(n)] === true), r.vals);
+      ok("answers and counted days are not lost", r.counted >= pre.counted, [pre.counted, r.counted]);
+      // tomorrow-like state: today unknown
+      await p.evaluate(async (d) => { const st = await import("/src/lib/storage.ts"), pm = await import("/src/lib/periodMark.ts"); const q = pm.periodQuestion(await st.getTrackers()); const raw = JSON.parse(localStorage.getItem("memap_entries")); localStorage.setItem("memap_entries", JSON.stringify(raw.filter((e) => !(e.trackerId === q.id && e.date === d)))); }, ago(0));
+      await p.reload(); await p.waitForTimeout(3000);
+      r = await read(p);
+      ok("day 6 is not assumed: tonight asks", r.vals[ago(0)] === undefined && r.state.ask && r.asked.includes("period-day"), [r.state, r.asked]);
+      ok("no push for a day nobody confirmed", r.pushes.length === 0, r.pushes);
+      await p.evaluate(() => window.dispatchEvent(new Event("memap-open-session"))); await p.waitForTimeout(1500); 
+      const seen = [];
+      for (let i = 0; i < 8; i++) { const text = await p.evaluate(() => document.querySelector("[role=dialog], [data-daily-session]")?.innerText ?? document.body.innerText); seen.push(text); if (/still going/.test(text)) break; const no = await p.$('button:has-text("No")'); if (!no) break; await no.click(); await p.waitForTimeout(700); }
+      await shot(p, "7-still-going-en");
+      ok("the card asks: Is your period still going?", seen.some((x) => /Is your period still going\?/.test(x)), seen.map((x) => x.slice(0, 120)));
+      await ctx.close();
+    })(),
+    (async () => { // the warm pad from a question's plan
+      const { ctx, p } = await open({ tries: ["warmPad"] });
+      let r = await read(p);
+      ok("warm pad: no push and no question outside a period", r.pushes.length === 0 && !r.asked.includes("try"), [r.pushes, r.asked]);
+      await mark(p, ago(0)); r = await read(p);
+      ok("warm pad: 5 pushes from the first day", r.pushes.length === 5 && r.asked.includes("try"), [r.pushes, r.asked]);
+      ok("warm pad: nothing about a period on the lock screen", r.pushes.every((x) => !/period/i.test(x.body + x.title)), r.pushes);
+      ok("warm pad: its first counted day", r.days[0] === 1, r.days);
+      await ctx.close();
+    })(),
+    (async () => { // an update in the middle of a period: answered yes the last 2 evenings
+      const { ctx, p } = await open({ last: 0 + 1, tries: ["water"] });
+      const r = await read(p);
+      ok("update mid-period or right after: no crash, a button", !!(await pill(p)), r.state);
+      ok("update: every day answered before still counts", r.counted >= 70, r.counted);
+      await ctx.close();
+    })(),
+    (async () => { // only the period to ask about
+      const { ctx, p } = await open({ qs: ["period-day", "period-symptoms"], tries: ["warmPad"] });
+      let r = await read(p);
+      ok("only period questions: still asked in the evening", r.asked.includes("period-day"), r.asked);
+      ok("only period questions: no push of the try outside a period either", r.pushes.length === 0, r.pushes);
+      await mark(p, ago(0)); r = await read(p);
+      ok("only period questions: a push for each day once it started", r.pushes.length === 5, r.pushes);
+      await ctx.close();
+    })(),
+    (async () => { // a try for heavy flow days or any other link keeps its fourteen days
+      const { ctx, p } = await open();
+      const n = await p.evaluate(async () => { const st = await import("/src/lib/storage.ts"), ex = await import("/src/lib/experiments.ts"), nt = await import("/src/lib/notifications.ts"); const tr = (await st.getTrackers()).find((t) => /stress/i.test(t.title)); await ex.startExperiment("body", "On days you feel stressed: walk 20 minutes", "Did you walk 20 minutes?", undefined, { scope: { trackerId: tr.id, yes: true }, askAs: "Did you walk 20 minutes?" }); await ex.setExperimentRemind(ex.runningExperiments()[0].id, "23:58"); return nt.tryPlan(await st.getEntries()).length; });
+      ok("a try for stressful days is as before", n === 14, n);
+      await ctx.close();
+    })(),
+    (async () => { // nothing about a period
+      const { ctx, p } = await open({ qs: ["headache", "felt-stressed", "slept-enough"] });
+      ok("no period question: no button", (await pill(p)) === null);
+      await ctx.close();
+    })(),
+    (async () => { // only the pain question
+      const { ctx, p } = await open({ qs: ["period-symptoms", "headache", "felt-stressed"], last: 20 });
+      await mark(p, ago(0)); const r = await read(p);
+      ok("only the pain question: a start makes the period day and today asks about pain", r.vals[ago(0)] === true && r.asked.includes("period-symptoms") && !r.asked.includes("period-day"), [r.vals, r.asked]);
+      await ctx.close();
+    })(),
+    (async () => { // no answers for the rest of the month are filled as "no" on answered days
+      const { ctx, p } = await open({ last: 20 });
+      await p.evaluate(async (d) => { const st = await import("/src/lib/storage.ts"), pm = await import("/src/lib/periodMark.ts"); const tr = await st.getTrackers(), q = pm.periodQuestion(tr), o = tr.find((x) => x.id !== q.id && !/period/i.test(x.title)); await st.saveEntries([...(await st.getEntries()), { id: "x1", trackerId: o.id, date: d, value: false }]); }, ago(0));
+      const r = await read(p);
+      ok("an answered day without the mark is a day without a period", r.vals[ago(0)] === false, r.vals[ago(0)]);
+      await ctx.close();
+    })(),
+  ]);
+};
+if (PART === "all" || PART === "ui") await ui();
+if (PART === "all" || PART === "looks") await looks();
+if (PART === "all" || PART === "logic") await logic();
+ok("no page errors", errs.length === 0, errs);
+console.log(`${passes} passed, ${fails} failed`);
+await b.close(); process.exit(fails ? 1 : 0);

@@ -14,7 +14,7 @@ import { Tracker, TrackerEntry } from "@/types/tracker";
 import { islandOf, type Island, type IslandId, type Route } from "@/lib/islands";
 import { countedDays, getChests, unloadDays } from "@/lib/pathSteps";
 import { eveningStreak } from "@/lib/eveningPath";
-import { finishedExperiments, currentExperiment, experimentDay, EXPERIMENT_DAYS } from "@/lib/experiments";
+import { finishedExperiments, currentExperiment, experimentDay, EXPERIMENT_DAYS, periodTry } from "@/lib/experiments";
 import { getOwnIslands } from "@/lib/ownIslands";
 import { getHunches } from "@/lib/hunches";
 import { isoLocal } from "@/lib/doors";
@@ -334,7 +334,7 @@ export type Mission =
   | { id: "linksWait" }
   | { id: "act" }
   | { id: "test" }
-  | { id: "testRunning"; day: number }
+  | { id: "testRunning"; day?: number }
   | { id: "newIsland" }
   | { id: "notes"; left: number }
   | { id: "streak"; goal: number };
@@ -344,7 +344,7 @@ export type Mission =
  *  week 4 a change to try; then widen the map, then habits. A running test comes first. */
 export const nextMission = (f: WorldFacts, islandsWithDays: number, week = 99, linksFound = 0): Mission => {
   const running = currentExperiment();
-  if (running) return { id: "testRunning", day: Math.min(experimentDay(running), EXPERIMENT_DAYS) };
+  if (running) return periodTry(running) ? { id: "testRunning" } : { id: "testRunning", day: Math.min(experimentDay(running), EXPERIMENT_DAYS) };
   if (week === 0) return linksFound > 0 ? { id: "links" } : { id: "linksWait" };
   if (week === 1) return { id: "act" };
   if (f.tests === 0) return { id: "test" };

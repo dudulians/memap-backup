@@ -24,7 +24,7 @@ import { Tracker, TrackerEntry } from "@/types/tracker";
 import { buildIslands, islandName, mapPic, type IslandId } from "@/lib/islands";
 import { HOME_HARM_IDS } from "@/lib/supportLines";
 import { praiseFor, resultWords } from "@/lib/testResult";
-import { BED_FROM_WAKE, NIGHT_IDEAS, WATCH_IDEAS, answeredToday, beforeBed, bedtimeFrom, comparedBy, EXPERIMENT_DAYS, experimentDay, experimentResult, finishExperiment, ideasFor, overlapping, runningExperiments, triesLocked, setExperimentRemind, smartRemindTime, startExperiment, verdictOf, type Experiment } from "@/lib/experiments";
+import { periodIdea, periodTry, scopeOf, tryDayLine, tryDays, BED_FROM_WAKE, NIGHT_IDEAS, WATCH_IDEAS, answeredToday, beforeBed, bedtimeFrom, comparedBy, EXPERIMENT_DAYS, experimentDay, experimentResult, finishExperiment, ideasFor, overlapping, runningExperiments, triesLocked, setExperimentRemind, smartRemindTime, startExperiment, verdictOf, type Experiment } from "@/lib/experiments";
 import { templateIdOf } from "@/lib/answerPhrases";
 import { getNotificationSettings, requestNotificationPermissionDetailed, scheduleNotification } from "@/lib/notifications";
 import { Bell } from "lucide-react";
@@ -243,7 +243,7 @@ const TrySheet = ({ mode, experiment, trackers, entries, island: startIsland, pl
                       <span className="min-w-0 flex-1">
                         <span className="block text-ms-main font-bold leading-snug">{testNameOf(x.change)}</span>
                         {nowFor.get(x.id) && <span className="block text-ms-small font-semibold text-muted-foreground">{nowFor.get(x.id)}</span>}
-                        <span className="block text-ms-small font-semibold text-muted-foreground">{t("world4.testDay", { k: Math.min(experimentDay(x), EXPERIMENT_DAYS), count: EXPERIMENT_DAYS })}</span>
+                        <span className="block text-ms-small font-semibold text-muted-foreground">{tryDayLine(t, x)}</span>
                       </span>
                       <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.4} />
                     </button>
@@ -293,7 +293,7 @@ const TrySheet = ({ mode, experiment, trackers, entries, island: startIsland, pl
               {question ? (
                 // what MeMap will ask every evening (a change on a link's days: only on those days), before it starts
                 <div className="mb-4 text-center">
-                  <KindTag kind="question" extra={t(scopedIdea && scopeQ ? "kind.onThoseDays" : night && !watch ? "kind.nextEvening" : !watch && !goal && startedAfterAnswers ? "kind.fromTomorrow" : "kind.everyEvening")} className="justify-center" />
+                  <KindTag kind="question" extra={t((scopedIdea && scopeQ) || periodIdea(ideaKey) ? "kind.onThoseDays" : night && !watch ? "kind.nextEvening" : !watch && !goal && startedAfterAnswers ? "kind.fromTomorrow" : "kind.everyEvening")} className="justify-center" />
                   <p className="mt-0.5 text-ms-main font-bold leading-snug">{question}</p>
                   {goal && <p className="mt-1 text-ms-main font-bold text-[hsl(var(--coin-teal))]">{t("experiment.goal", { count: goal })}</p>}
                   {bedHours && (
@@ -323,11 +323,11 @@ const TrySheet = ({ mode, experiment, trackers, entries, island: startIsland, pl
               <img className="art-night block w-full" src={art(artOf(started.island as IslandId, islandEvenings(trackers, entries).get(started.island as IslandId) ?? 0), true)} alt="" />
             </span>
             <p className="mt-4 text-ms-title font-bold leading-tight tracking-tight">{t("experiment.started")}</p>
-            <p className="mt-2 text-ms-main font-medium text-muted-foreground">{t("experiment.startedLine", { island: islandName(t, started.island as IslandId), count: EXPERIMENT_DAYS })}</p>
+            <p className="mt-2 text-ms-main font-medium text-muted-foreground">{periodTry(started) ? t("period.startedLine") : t("experiment.startedLine", { island: islandName(t, started.island as IslandId), count: EXPERIMENT_DAYS })}</p>
             {/* Remind me? (board 65): a time that fits the change; one kind line a day */}
             <div className="surface mt-6 flex w-full max-w-sm items-center gap-3 rounded-[18px] px-4 py-3 text-left">
               <Bell className="h-5 w-5 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />
-              <span className="min-w-0 flex-1 text-ms-main font-bold">{t("experiment.remindMe")}</span>
+              <span className="min-w-0 flex-1 text-ms-main font-bold leading-snug">{t(scopeOf(started) ? "period.remindThen" : "experiment.remindMe")}</span>
               <input type="time" value={remindAt} disabled={!remindOn} onChange={(e) => setRemindAt(e.target.value || "09:00")} aria-label={t("experiment.remindMe")}
                 className="h-10 w-[124px] rounded-[12px] bg-foreground/[0.05] px-2 text-center text-ms-main font-bold tabular-nums outline-none disabled:opacity-40" />
               <button type="button" role="switch" aria-checked={remindOn} aria-label={t("experiment.remindMe")} onClick={() => { haptics.tap(); setRemindOn((v) => !v); }}
@@ -355,9 +355,9 @@ const TrySheet = ({ mode, experiment, trackers, entries, island: startIsland, pl
               </>
             ) : (
               <p className="mt-1 text-ms-main font-medium text-muted-foreground">
-                {result.did === EXPERIMENT_DAYS ? t("experiment.didAll", { count: EXPERIMENT_DAYS }) : t("experiment.didDays", { k: result.did, count: EXPERIMENT_DAYS })}
+                {result.did === tryDays(experiment) ? t("experiment.didAll", { count: tryDays(experiment) }) : t("experiment.didDays", { k: result.did, count: tryDays(experiment) })}
                 {/* praise for the effort, never for the result (her pick A, Nov 11 2026) */}
-                {result.did < EXPERIMENT_DAYS && praiseFor(t, result.did) && <>. <span data-praise className="praise-text font-bold">{praiseFor(t, result.did)}</span></>}
+                {result.did < tryDays(experiment) && praiseFor(t, result.did) && <>. <span data-praise className="praise-text font-bold">{praiseFor(t, result.did)}</span></>}
               </p>
             )}
             <div className="surface mt-5 rounded-[22px] px-5 py-4">
@@ -404,6 +404,7 @@ const TrySheet = ({ mode, experiment, trackers, entries, island: startIsland, pl
               <p className="mt-1 text-ms-main font-semibold leading-snug text-muted-foreground">
                 {experiment.perWeek
                   ? t(experiment.remind ? "experiment.keepGoalLine" : "experiment.keepGoalLineNoRemind", { n: experiment.perWeek, time: experiment.remind })
+                  : periodTry(experiment) ? t("period.keepLine")
                   : t(experiment.remind ? "experiment.keepLine" : "experiment.keepLineNoRemind", { time: experiment.remind })}
               </p>
               <Pressable tone="teal" haptic="none" onClick={() => finish(true)} className="mt-4 h-[58px] w-full rounded-2xl" faceClassName="text-ms-main font-extrabold uppercase tracking-[0.06em]">

@@ -15,7 +15,7 @@ import { litTrackers } from "@/lib/lighthouses";
 import { answeredEvenings, SHAPING_EVENINGS } from "@/lib/actionPoints";
 import { haptics } from "@/lib/haptics";
 import { Link2, Sprout } from "lucide-react";
-import { currentExperiment, experimentDay, EXPERIMENT_DAYS, finishedExperiments, runningExperiments } from "@/lib/experiments";
+import { currentExperiment, experimentDay, EXPERIMENT_DAYS, periodTry, tryDayLine, finishedExperiments, runningExperiments } from "@/lib/experiments";
 import { cn } from "@/lib/utils";
 import { goalText, hasEarly, nextGoal } from "@/lib/earlyFinding";
 import { smooth } from "./ChartViews";
@@ -143,7 +143,9 @@ export const DaysOverview = ({ trackers, entries, onOpen, links = 0, onHelps }: 
   const running = runningExperiments();
   const tried = finishedExperiments().length;
   // the test that ends first: how many days it has left
-  const endsIn = running.length ? Math.min(...running.map((x) => Math.max(0, EXPERIMENT_DAYS - experimentDay(x) + 1))) : 0;
+  // (one for period days has no date for its end)
+  const dated = running.filter((x) => !periodTry(x));
+  const endsIn = dated.length ? Math.min(...dated.map((x) => Math.max(0, EXPERIMENT_DAYS - experimentDay(x) + 1))) : 0;
   // the parts glow until each is opened once, after the World tab itself (glowHints.ts, her note Nov 10 2026)
   const [, setGlowTick] = useState(0);
   useEffect(() => {
@@ -223,7 +225,7 @@ export const DaysOverview = ({ trackers, entries, onOpen, links = 0, onHelps }: 
           <Sprout className="h-4 w-4 text-[hsl(var(--coin-teal))]" strokeWidth={2.6} />
           {running.length > 1 ? running.length : test ? null : tried > 0 ? tried : doneN > 0 ? doneN : null}
         </span>
-        {sub(running.length > 1 ? t("world4.nextEnds", { count: endsIn }) : test ? t("world4.testDay", { k: Math.min(experimentDay(test), EXPERIMENT_DAYS), count: EXPERIMENT_DAYS }) : tried > 0 ? t("world4.tried", { count: tried }) : doneN > 0 ? t("world4.doneSteps", { count: doneN }) : t("world4.tryOne"))}
+        {sub(running.length > 1 && dated.length > 0 ? t("world4.nextEnds", { count: endsIn }) : test ? tryDayLine(t, test) : tried > 0 ? t("world4.tried", { count: tried }) : doneN > 0 ? t("world4.doneSteps", { count: doneN }) : t("world4.tryOne"))}
       </button>
     </div>
   );

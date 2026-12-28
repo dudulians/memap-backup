@@ -43,7 +43,8 @@ export const BODY_TEMPLATES: T[] = [
 ];
 
 /** Asked only when the answer they follow was "yes" that day; other days they stay blank. */
-export const FOLLOW_UPS: Record<string, string> = { "heavy-flow-day": "period-day" };
+// "period pain" too since Dec 28 2026: period days are marked (periodMark.ts), and it was asked every evening of the month
+export const FOLLOW_UPS: Record<string, string> = { "heavy-flow-day": "period-day", "period-symptoms": "period-day" };
 /** One day without it is normal: a "no" isn't drawn as a hard day (only the rule counts). */
 export const QUIET_NO = new Set(["pooped-today"]);
 /** Pairs that go together by nature (a follow-up and its question, two sides of one thing):

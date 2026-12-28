@@ -26,7 +26,7 @@ import { templateIdOf as moodTemplateOf } from "@/lib/answerPhrases";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, BarChart3, CalendarDays, Check, ChevronDown, ChevronRight, ChevronUp, Compass, FileBarChart2, Pencil, Flag, FlaskConical, Flame, Layers, Lightbulb, Link2, Wind, Map as MapIcon, MessageCircleQuestion, MoonStar, PenLine, Plus, Sparkles, Sprout, type LucideIcon, BookOpen } from "lucide-react";
+import { ArrowRight, BarChart3, CalendarDays, Check, ChevronDown, ChevronRight, ChevronUp, Compass, Droplet, FileBarChart2, Pencil, Flag, FlaskConical, Flame, Layers, Lightbulb, Link2, Wind, Map as MapIcon, MessageCircleQuestion, MoonStar, PenLine, Plus, Sparkles, Sprout, type LucideIcon, BookOpen } from "lucide-react";
 import { ReasonSheet, type ReasonItem } from "@/components/ReasonSheet";
 import { markAsked, pendingReasons, reasonKey, reasonName } from "@/lib/reasons";
 import { cn } from "@/lib/utils";
@@ -42,7 +42,7 @@ import { buildIslands, buildRoutes, LINKS_TOP } from "@/lib/islands";
 import { ITEMS, itemProgress, owned, worldFacts, type ItemId } from "@/lib/growth";
 import { ExperimentSheet } from "@/components/ExperimentSheet";
 import { UnloadGame } from "@/components/UnloadGame";
-import { currentExperiment, experimentDay, experimentOver, EXPERIMENT_DAYS, runningExperiments } from "@/lib/experiments";
+import { currentExperiment, experimentDay, experimentOver, EXPERIMENT_DAYS, periodTry, runningExperiments } from "@/lib/experiments";
 import { testNameOf } from "@/lib/testWords";
 import { computeCorrelations } from "@/lib/correlations";
 import { foundLinks, shownLinks } from "@/lib/islands";
@@ -68,6 +68,8 @@ import { pairOf } from "@/lib/findingForms";
 import { reopenLink } from "./FindingsView";
 import { goalText, hasEarly, nextGoal } from "@/lib/earlyFinding";
 import { formatDate } from "@/lib/dateFormat";
+import { PERIOD_ROSE, PeriodMark } from "@/components/PeriodMark";
+import { periodQuestion, tracksPeriod } from "@/lib/periodMark";
 
 const PATH_MAX = 440;
 type Rect = { x: number; y: number; w: number; h: number };
@@ -968,6 +970,8 @@ export const EveningPath = ({
   const inViewFallback = dateOfNode(focus) ?? todayIso;
   const inViewNow = () => inViewStore.get() ?? inViewFallback;
   // every answered evening on the path, this week's and the weeks before
+  const periodShown = tracksPeriod(trackers);
+  const periodDates = useMemo(() => { const p = periodShown ? periodQuestion(trackers) : undefined; return new Set(p ? entries.filter((e) => e.trackerId === p.id && e.value === true).map((e) => e.date) : []); }, [periodShown, trackers, entries]);
   const answeredAll = useMemo(() => new Set([...m.pastWeeks.flatMap((p) => p.answered), ...m.pastInWeek, ...(m.todayCounted ? [todayIso] : [])]), [m, todayIso]);
   // the strip shows the week of the day in view, Monday to Sunday: scrolled back into an earlier week it shows that
   // week, with dates, so its Monday can't pass for this week's (her note, Dec 10 2026)
@@ -1028,7 +1032,7 @@ export const EveningPath = ({
     }
     if (part === 2 && !isFree()) { const lit = litTrackers(trackers, entries).size; return { text: lit > 0 ? t("path.next4.lit", { count: lit }) : t("path.next4.rule"), open: "signals" as const }; }
     const x = currentExperiment();
-    return { text: x ? t("path.next4.trying", { change: testNameOf(x.change), k: Math.min(experimentDay(x), EXPERIMENT_DAYS), count: EXPERIMENT_DAYS }) : t("path.next4.try"), open: "world" as const };
+    return { text: x && periodTry(x) ? t("thing.trying", { what: testNameOf(x.change) }) : x ? t("path.next4.trying", { change: testNameOf(x.change), k: Math.min(experimentDay(x), EXPERIMENT_DAYS), count: EXPERIMENT_DAYS }) : t("path.next4.try"), open: "world" as const };
   })();
 
   // "Games and rewards — keep them?": once, after the 10th answered evening (so on a day whose evening is
@@ -1692,8 +1696,8 @@ export const EveningPath = ({
           (no ring around it). Since Dec 10 2026 each day is its weekday over its date, and the strip follows the
           week in view (her note: scrolled back, it stayed on this week's Thursday; a bare "Mon" could be any Monday). */}
       {headerBelow && <InView store={inViewStore} fallback={inViewFallback}>{(inView) => { const strip = weekOf(inView); return createPortal(
-        <div ref={stripRefCb}
-          data-week-strip data-strip-week={strip.mon} data-tour="week" className="mx-auto grid max-w-[420px] grid-cols-7 justify-items-center pb-2">
+        <div ref={stripRefCb} className="mx-auto max-w-[420px]">
+        <div data-week-strip data-strip-week={strip.mon} data-tour="week" className="grid grid-cols-7 justify-items-center pb-2">
           {strip.days.map((d) => {
             const done = answeredAll.has(d);
             const isToday = d === todayIso;
@@ -1707,6 +1711,7 @@ export const EveningPath = ({
             // Пт, Сб»), "Mon, Fri, Sat" (one letter left two T's and two S's)
             const name = cap(formatDate(new Date(d + "T00:00:00"), lang, { weekday: "short" }).replace(".", ""));
             const missed = !done && !isToday && !ahead && !before;
+            const drop = periodDates.has(d);
             const glow = done ? "shadow-[0_0_14px_5px_hsl(43_96%_58%/0.8)]" : "shadow-[0_0_14px_5px_rgba(255,255,255,0.95)]";
             return (
               <button key={d} type="button" data-strip-cell={d} data-strip-before={before ? "" : undefined} aria-label={before ? `${dayTitle(d)} · ${t("path.beforeStart")}` : dayTitle(d)} aria-current={on ? "date" : undefined}
@@ -1728,10 +1733,18 @@ export const EveningPath = ({
                       <Pencil className="h-2.5 w-2.5" strokeWidth={3} />
                     </span>
                   )}
+                  {/* a day of a period: a small drop at the top, away from the pencil */}
+                  {drop && (
+                    <span data-strip-drop aria-label={t("period.word")} className="absolute -right-1.5 -top-1 grid h-4 w-4 place-items-center rounded-full bg-white shadow-[0_1px_3px_rgba(16,42,56,0.25)]">
+                      <Droplet className="h-2.5 w-2.5" fill={PERIOD_ROSE} stroke={PERIOD_ROSE} strokeWidth={2} />
+                    </span>
+                  )}
                 </span>
               </button>
             );
           })}
+        </div>
+        {periodShown && <PeriodMark trackers={trackers} entries={entries} />}
         </div>,
         headerBelow,
       ); }}</InView>}

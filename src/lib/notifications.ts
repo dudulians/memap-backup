@@ -4,9 +4,10 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { Tracker, TrackerEntry } from "@/types/tracker";
 import { getTrackerEmoji } from "@/lib/categoryHelpers";
 import i18n from "@/lib/i18n";
-import { doneBy, keptExperiments, runningExperiments, EXPERIMENT_DAYS, fixDefaultReminders, smartRemindTime, type Experiment } from "@/lib/experiments";
-import { ideaOf, testNameOf, testTodayOf } from "@/lib/testWords";
-import { getTrackers, getEntries } from "@/lib/storage";
+import { doneBy, keptExperiments, runningExperiments, EXPERIMENT_DAYS, fixDefaultReminders, periodTry, scopeOf, smartRemindTime, type Experiment } from "@/lib/experiments";
+import { ideaOf, scopedIdeaOf, scopedStepOf, testNameOf, testTodayOf } from "@/lib/testWords";
+import { getTrackers, getEntries, getTrackersNow } from "@/lib/storage";
+import { markedPeriod, periodDaysAhead } from "@/lib/periodMark";
 import { getNotes } from "@/lib/notes";
 import { progressLines } from "@/lib/reminderLines";
 import { localizeTrackerTitle, localizeTrackerAdvice, localizeTrackerQuestion } from "@/lib/trackerLocalize";
@@ -334,7 +335,8 @@ export const reminderPlan = async (
   // how many the evening really asks: no follow-ups (they come only after their question's answer: "Heavy flow?",
   // a try for a link's days) and no Play cards
   const { askedAfter } = await import("@/lib/pathSteps");
-  const askedCount = allActive.filter((t) => t.source !== "play" && !askedAfter(t, allActive)).length || allActive.length;
+  const marked = markedPeriod(allActive)?.id; // period days are marked, not asked
+  const askedCount = allActive.filter((t) => t.source !== "play" && t.id !== marked && !askedAfter(t, allActive)).length || allActive.length;
   // how close she is to the next things, for the new screens' reminders
   // the first reminder may say when the week's report comes, counted for the evening it fires (today's
   // slot may have passed: then it's tomorrow's count, Nov 10 2026); later ones don't (that count follows
@@ -519,6 +521,24 @@ const tryWords = (x: Experiment, k: number): { title: string; body: string; key:
 /** The try's reminders (board 65): one a day at its time, until the last day; kind words only. */
 export const tryPlan = (entries: TrackerEntry[] = [], homeIds: Set<string> = new Set()): Push[] => {
   const out: Push[] = [];
+  const trackers = getTrackersNow();
+  // Tries for period days (her note, Dec 28 2026: the water one came every day of the month): a push only on days that are
+  // marked, from today to where the mark reaches; it is built again when a period is marked as started or ended
+  const periodDays = [...periodDaysAhead(trackers, entries)].sort();
+  const periodPushes = (x: Experiment, slot: number) => {
+    const [h, m] = x.remind!.split(":").map(Number);
+    for (const d of periodDays) {
+      const at = new Date(d + "T00:00:00"); at.setHours(h || 0, m || 0, 0, 0);
+      if (at.getTime() <= Date.now() || skip(x, at)) continue;
+      const k = ideaOf(x.change) ?? scopedIdeaOf(x.change), n = (at.getDate() % 3) + 1;
+      const line = i18n.t(`notifications.try.period${n}`), own = scopedStepOf(x.change);
+      const step = k === "warmPad" ? i18n.t("period.warmPadToday") : k ? i18n.t(`experiment.idea.${k}.today`) : own ? own.charAt(0).toUpperCase() + own.slice(1) : null;
+      out.push({ id: dateToNotificationId(at) + TRY_ID_OFFSET + slot * 50_000_000, title: i18n.t("notifications.try.homeTitle"),
+        // the step alone: nothing about a period on the lock screen
+        body: step ? `${step}. ${line}` : line,
+        schedule: { at, allowWhileIdle: true }, extra: { kind: x.reviewed ? "test_kept" : "test", variant: `days${n}`, test: x.id } });
+    }
+  };
   // a test started from a partner shouting or saying hurtful things (before Nov 9 2026): a neutral line only
   const homeTest = (x: Experiment) => (!!x.from && homeIds.has(x.from)) || ideaOf(x.change) === "sayHurt";
   const neutral = () => ({ title: i18n.t("notifications.try.homeTitle"), body: i18n.t("notifications.try.homeBody") });
@@ -531,12 +551,16 @@ export const tryPlan = (entries: TrackerEntry[] = [], homeIds: Set<string> = new
     const d = localISODate(at);
     // a night test's "yes" today is about last night: tonight's push still comes
     if (!x.night && d === todayIso && yesOn(x, todayIso, todayIso) > 0) return true;
+    // a try for a link's days: today's answer already says this isn't one of them
+    const s = scopeOf(x, trackers), said = s && d === todayIso ? entries.find((e) => e.trackerId === s.trackerId && e.date === d)?.value : undefined;
+    if (s && said !== undefined && said !== s.yes) return true;
     return !!x.perWeek && d >= monday && d <= sunday && yesOn(x, monday, todayIso) >= x.perWeek;
   };
   fixDefaultReminders((x) => smartRemindTime(ideaOf(x.change), testNameOf(x.change)));
   // every running test (one per island); each its own id range
   runningExperiments().slice(0, 8).forEach((x, i) => {
     if (!x.remind) return;
+    if (periodTry(x, trackers)) { periodPushes(x, i); return; }
     const [h, m] = x.remind.split(":").map(Number);
     const start = new Date(x.start + "T00:00:00");
     for (let k = 1; k <= EXPERIMENT_DAYS; k++) {
@@ -549,6 +573,7 @@ export const tryPlan = (entries: TrackerEntry[] = [], homeIds: Set<string> = new
   // kept going after the two weeks ("Продолжим в том же духе?" — yes): the reminder goes on, a week
   // ahead at a time (rebuilt on every start and after every answer)
   keptExperiments().filter((x) => !!x.remind).slice(0, 6).forEach((x, i) => {
+    if (periodTry(x, trackers)) { periodPushes(x, 8 + i); return; }
     const [h, m] = x.remind!.split(":").map(Number);
     for (let d = 0; d < 7; d++) {
       const at = new Date(); at.setDate(at.getDate() + d); at.setHours(h || 0, m || 0, 0, 0);

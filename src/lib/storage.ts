@@ -1,5 +1,6 @@
 import { Tracker, TrackerEntry } from "@/types/tracker";
 import { safeParse } from "@/lib/safeParse";
+import { fillPeriodDays } from "@/lib/periodMark";
 import { captureError } from "@/lib/sentry";
 import { checkThresholdAlerts } from "@/lib/notifications";
 import { LIFE_STREAMS } from "@/lib/lifeStreams";
@@ -588,13 +589,22 @@ export const saveVisibleTrackers = async (visible: Tracker[]): Promise<void> => 
   await saveTrackers([...visible, ...all.filter((t) => t.archived && !ids.has(t.id))]);
 };
 
+let nowRaw: string | null = null, nowList: TrackerEntry[] = [];
+/** The answers right now, without waiting; read again only when they changed. */
+export const getEntriesNow = (): TrackerEntry[] => {
+  const raw = localStorage.getItem(ENTRIES_KEY);
+  if (raw !== nowRaw) { nowList = readList<TrackerEntry>(ENTRIES_KEY); nowRaw = raw; }
+  return nowList;
+};
+
 export const getEntries = (): Promise<TrackerEntry[]> => {
   return Promise.resolve().then(() => readList<TrackerEntry>(ENTRIES_KEY));
 };
 
 export const saveEntries = (entries: TrackerEntry[]): Promise<void> => {
   return Promise.resolve().then(async () => {
-    localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));
+    // period days are marked, not asked: the days the mark answers go in with every save (periodMark.ts)
+    localStorage.setItem(ENTRIES_KEY, JSON.stringify(fillPeriodDays(getTrackersNow(), entries)));
     // Broadcast so other mounted views (TodayTab, TrackerDetails, calendars)
     // refresh their local entry cache. Fire synchronously after the write —
     // anyone listening can re-read localStorage immediately.

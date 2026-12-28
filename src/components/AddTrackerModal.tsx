@@ -5,6 +5,8 @@ import { writesAboutHomeHarm } from "@/lib/supportLines";
 import { AnswerWordsFields, cleanWords, type AnswerWords } from "./AnswerWordsFields";
 import { createPortal } from "react-dom";
 import { Tracker, ProblemWhen } from "@/types/tracker";
+import { getTrackersNow } from "@/lib/storage";
+import { markedPeriod, tracksPeriod } from "@/lib/periodMark";
 import { track } from "@/lib/analytics";
 import { getTrackers, saveTrackers } from "@/lib/storage";
 import { TEMPLATE_GROUPS } from "@/lib/templateGroups";
@@ -880,7 +882,7 @@ export const AddTrackerModal = ({
                         )}
                         {addedIds.has(template.id) && !existingIds.has(template.id) && addedMade.current.get(template.id) && (
                           <span data-added-line className="mt-1 block text-ms-small font-semibold leading-snug text-[hsl(var(--coin-teal))] animate-fade-in">
-                            {t("addTracker.addedLine", { island: islandName(t, addedMade.current.get(template.id)!.island) })}
+                            {template.id === "period-day" && tracksPeriod(getTrackersNow()) && markedPeriod(getTrackersNow()) ? t("period.added") : t("addTracker.addedLine", { island: islandName(t, addedMade.current.get(template.id)!.island) })}
                           </span>
                         )}
                       </span>

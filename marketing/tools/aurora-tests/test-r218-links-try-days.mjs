@@ -54,7 +54,7 @@ const open = async ({ lang = "en", tries = [], start = "past" } = {}) => {
     for (const x of tries) {
       if (x.kind === "scoped") {
         // the way ExperimentSheet starts "On days you have your period: …" (askAs: the old stored words, when asked)
-        await ex.startExperiment(isl(head), x.change, x.q, undefined, { link: ex.linkKey(period, head), scope: { trackerId: period, yes: true }, askAs: x.q });
+        await ex.startExperiment(isl(head), x.change, x.q, undefined, { link: ex.linkKey(x.on === "stress" ? stress : period, head), scope: { trackerId: x.on === "stress" ? stress : period, yes: true }, askAs: x.q });
       } else await ex.startExperiment(isl(head), x.change, x.q);
     }
     return { period, head, stress, sleep, tests: (await st.getTrackers()).filter((t) => t.id.endsWith("-test")).map((t) => t.id) };
@@ -119,10 +119,10 @@ const OLD_RU = { kind: "scoped", change: "В дни, когда у тебя ме
     const not = (v) => ps.followUpNotNeeded(tr, t, (pid) => (pid === ids.period ? v : undefined));
     return { step: where(g), together: where(all), q: ct.cardQuestion(tr), noPeriod: not(false), period: not(true), notYet: not(undefined) };
   }, { ids, test });
-  ok("the try sits in the period question's step, right after it", r.step === 1, r);
-  ok("…and right after it when all questions come in parts", r.together === 1, r);
+  // since v242 period days are marked on Today, not asked (test-r242): the question is in no step
+  ok("the period question is in no step of the evening", r.step === null && r.together === null, r);
   ok(`its question is plain: «${r.q}»`, r.q === SCOPED.q && !/if not|answer “yes”/i.test(r.q), r);
-  ok("not asked after \"No\" to the period question; asked after \"Yes\"", r.noPeriod === true && r.period === false && r.notYet === false, r);
+  ok("not asked after \"No\" to the period question; asked after \"Yes\"", r.noPeriod === true && r.period === false && r.notYet === true, r);
 
   // the day sheet (a past day in the week strip): period No → no try; Yes → the try right under it; back to No → its answer goes
   const day = await openDay(p);
@@ -151,8 +151,10 @@ const OLD_RU = { kind: "scoped", change: "В дни, когда у тебя ме
   await ctx.close();
 }
 // the evening deck: answers in order, the try comes right after the period question and only after "Yes"
+// (on stress days: a period day is marked, not asked)
 for (const periodYes of [true, false]) {
-  const { ctx, p, ids } = await open({ tries: [SCOPED] });
+  const { ctx, p, ids: ids0 } = await open({ tries: [{ ...SCOPED, on: "stress", change: "On days you feel stressed: drink about 2 litres of water" }] });
+  const ids = { ...ids0, period: ids0.stress };
   const test = ids.tests[0];
   // a deck over today's questions, as Today opens it
   const deckOrder = await p.evaluate(async ({ ids, test, periodYes }) => {

@@ -327,7 +327,7 @@ export const WeekChest = ({
         <div className="surface rounded-[22px] px-5 py-4 text-left">
           {kicker(<Target className="h-4 w-4 text-[hsl(var(--coin-teal))]" strokeWidth={2.4} />, t("mission.title"))}
           <p className="mt-2 text-ms-lead font-bold leading-snug">{t(`mission.${id}`, { count: r.mission.n, goal: r.mission.n })}</p>
-          <p className="mt-1 text-ms-main font-medium text-muted-foreground">{t(`mission.${id}Line`, { day: r.mission.n })}</p>
+          <p className="mt-1 text-ms-main font-medium text-muted-foreground">{id === "testRunning" && r.mission.n === undefined ? t("period.missionLine") : t(`mission.${id}Line`, { day: r.mission.n })}</p>
           {id === "test" && (
             <button type="button" onClick={() => { haptics.tap(); setTestOpen(true); }}
               className="raised-btn is-small mt-3 px-5">

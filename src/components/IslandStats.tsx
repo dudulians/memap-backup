@@ -25,7 +25,7 @@ import { GROWTH_AT, ITEMS, growthLand, homeWord, itemProgress, keptTreasures, ma
 import { playSparkle } from "@/lib/feedback";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { experimentDay, EXPERIMENT_DAYS, runningExperiments } from "@/lib/experiments";
+import { experimentOver, runningExperiments, tryDayLine } from "@/lib/experiments";
 import { testNameOf } from "@/lib/testWords";
 import { answerPhrase, cap, templateIdOf } from "@/lib/answerPhrases";
 import { haptics } from "@/lib/haptics";
@@ -231,7 +231,7 @@ export const IslandMore = ({ island, routes, trackers, growth = [], days = 0, on
           <FlaskConical className="h-6 w-6 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.2} />
           <div className="min-w-0">
             <p className="text-ms-main font-bold leading-snug">{testNameOf(x.change)}</p>
-            <p className="text-ms-small font-medium text-muted-foreground">{experimentDay(x) > EXPERIMENT_DAYS ? t("experiment.stepSub") : t("experiment.dayOf", { k: experimentDay(x), count: EXPERIMENT_DAYS })}</p>
+            <p className="text-ms-small font-medium text-muted-foreground">{experimentOver(x) ? t("experiment.stepSub") : tryDayLine(t, x, "experiment.dayOf")}</p>
           </div>
         </div>
       ))}

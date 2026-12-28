@@ -13,7 +13,7 @@ import { computeCorrelations } from "@/lib/correlations";
 import { isHardAnswer, isNeutralQuestion, islandOf, linkOf, shownLinks, type IslandId, type Route } from "@/lib/islands";
 import { linkEarly, linkHeadSegs, linkNumbers, linkTimes, trackerLookup } from "@/lib/linkText";
 import { litTrackers } from "@/lib/lighthouses";
-import { EXPERIMENT_DAYS, experimentDay, experimentOver, runningExperiments } from "@/lib/experiments";
+import { EXPERIMENT_DAYS, experimentDay, experimentOver, periodTry, runningExperiments, tryDayLine } from "@/lib/experiments";
 import { ideaOf, testNameOf } from "@/lib/testWords";
 import { ideaTarget } from "@/lib/topicIdeas";
 import { reasonLabel, reasonTally } from "@/lib/reasons";
@@ -79,7 +79,7 @@ export const ThingBody = ({ tracker: tr, trackers, entries, onDays, onLinks, onA
   const go = (f: () => void) => () => { haptics.tap(); f(); };
   // Now: where this question stands, one button for its next step (Nov 15 2026)
   const now = data.trying
-    ? { kind: "trying", icon: FlaskConical, line: data.tries.length > 1 ? t("thingNow.tryingMany", { count: data.tries.length }) : t("thingNow.trying", { what: testNameOf(data.trying.change) }), sub: t("world4.testDay", { k: Math.min(experimentDay(data.trying), EXPERIMENT_DAYS), count: EXPERIMENT_DAYS }), act: t("thingNow.see"), go: () => window.dispatchEvent(new CustomEvent("memap-open-helps", { detail: { id: data.trying?.id } })) }
+    ? { kind: "trying", icon: FlaskConical, line: data.tries.length > 1 ? t("thingNow.tryingMany", { count: data.tries.length }) : t("thingNow.trying", { what: testNameOf(data.trying.change) }), sub: tryDayLine(t, data.trying), act: t("thingNow.see"), go: () => window.dispatchEvent(new CustomEvent("memap-open-helps", { detail: { id: data.trying?.id } })) }
     : data.doneOnce
     ? { kind: "done", icon: Check, line: t("thingNow.done", { what: data.doneOnce.kind === "home" ? t(data.doneOnce.plan) : testNameOf(data.doneOnce.plan) }), sub: t("thingNow.doneSub"), act: t("thingNow.see"), go: () => window.dispatchEvent(new CustomEvent("memap-open-helps")) }
     : data.lit
@@ -168,13 +168,13 @@ export const ThingBody = ({ tracker: tr, trackers, entries, onDays, onLinks, onA
           <span className="min-w-0 flex-1">
             {part("world4.whatHelps", false, true)}
             {data.tries.map((x) => {
-              const k = Math.min(experimentDay(x), EXPERIMENT_DAYS), left = EXPERIMENT_DAYS - experimentDay(x) + 1;
+              const left = EXPERIMENT_DAYS - experimentDay(x) + 1;
               return (
                 <button key={x.id} type="button" data-thing-trying onClick={go(() => window.dispatchEvent(new CustomEvent("memap-open-helps", { detail: { id: x.id } })))}
                   className="mt-1.5 flex w-full items-center gap-2 text-left">
                   <span className="min-w-0 flex-1">
                     <span className={l1}>{t("thing.trying", { what: testNameOf(x.change) })}</span>
-                    <span className={l2}>{t("world4.testDay", { k, count: EXPERIMENT_DAYS })} · {experimentOver(x) ? t("thing.resultReady") : t("thing.resultIn", { count: Math.max(1, left) })}</span>
+                    <span className={l2}>{tryDayLine(t, x)}{experimentOver(x) ? ` · ${t("thing.resultReady")}` : periodTry(x) ? "" : ` · ${t("thing.resultIn", { count: Math.max(1, left) })}`}</span>
                   </span>
                   <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.4} />
                 </button>

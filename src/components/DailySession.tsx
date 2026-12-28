@@ -2,7 +2,7 @@ import { weekWord } from "@/lib/freeVersion";
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { CHOSEN_ONLY_IDS } from "@/lib/researchTemplates";
 import { templateIdOf } from "@/lib/answerPhrases";
-import { countedDays, followUpNotNeeded, followUpsInPlace, pathModel } from "@/lib/pathSteps";
+import { askedAfter, countedDays, followUpNotNeeded, followUpsInPlace, pathModel } from "@/lib/pathSteps";
 import { getUiMode } from "@/lib/uiMode";
 import { SupportSheet } from "./SupportSheet";
 import { HOME_HARM_IDS, MOOD_SUPPORT_IDS } from "@/lib/supportLines";
@@ -43,6 +43,7 @@ import { islandHsl } from "@/lib/islandColors";
 import { cardQuestion } from "@/lib/cardText";
 import { Flame, Clock, Moon } from "lucide-react";
 import { experimentOver, runningExperiments, setNoOccasion } from "@/lib/experiments";
+import { markedPeriod, periodAskedTonight } from "@/lib/periodMark";
 import { noOccasionLabel, testTodayOf } from "@/lib/testWords";
 import { maybeRequestRating } from "@/lib/appRating";
 import { getDoorState, getDoor, doorCounts, strongestContextFact, isoLocal } from "@/lib/doors";
@@ -380,8 +381,14 @@ export const DailySession = ({
     // Same set the path counts (eveningPath activeTrackers): play-round
     // cards stay out of the evening until she keeps them.
     const only = onlyIds ? new Set(onlyIds) : null;
+    // period days are marked on Today, not asked (periodMark.ts); a longer one than usual is asked about tonight
+    const marked = markedPeriod(trackers)?.id;
+    const still = selectedDate === isoLocal(new Date()) && !!periodAskedTonight(trackers, entries);
+    const given = (id: string) => entries.find((e) => e.trackerId === id && e.date === selectedDate)?.value;
+    const isAsked = (tr: Tracker) => tr.id === marked ? still
+      : given(tr.id) !== undefined || (still && askedAfter(tr, trackers)?.parent.id === marked) || !marked || askedAfter(tr, trackers)?.parent.id !== marked || !followUpNotNeeded(tr, trackers, given);
     const unansweredQuestions = trackers
-      .filter(tracker => !tracker.archived && tracker.source !== "play" && askedOn(tracker, selectedDate) && (!only || only.has(tracker.id)))
+      .filter(tracker => !tracker.archived && tracker.source !== "play" && askedOn(tracker, selectedDate) && (!only || only.has(tracker.id)) && isAsked(tracker))
       .map(tracker => {
         const existingEntry = entries.find(
           e => e.trackerId === tracker.id && e.date === selectedDate
@@ -590,6 +597,7 @@ export const DailySession = ({
     }
     return -1;
   };
+  const stillGoingId = markedPeriod(trackers)?.id;
   const [support, setSupport] = useState(false);
   // which question the support sheet speaks to, and the calm line after a hurtful "yes"
   const [supportAbout, setSupportAbout] = useState<string | null>(null);
@@ -1585,7 +1593,7 @@ export const DailySession = ({
                 className="absolute inset-x-0 top-0 bottom-5 flex transition-transform duration-200 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)]"
                 style={{ transformOrigin: "50% 100%", transform: rising ? "none" : `translateY(${depth * 10}px) scale(${1 - depth * 0.05})` }}
               >
-                <DeckCard question={q} evenings={islandEveningsMap} />
+                <DeckCard question={q} evenings={islandEveningsMap} stillGoingId={stillGoingId} />
               </div>
             );
           })}
@@ -1613,7 +1621,7 @@ export const DailySession = ({
                 : undefined,
             }}
           >
-            <DeckCard evenings={islandEveningsMap}
+            <DeckCard evenings={islandEveningsMap} stillGoingId={stillGoingId}
               question={currentQuestion}
               stamp={
                 swipeDirection === "right" || swipeDirection === "left"
@@ -1697,13 +1705,13 @@ export const DailySession = ({
 // the island's colour at the top, a slate lip, the island chip and picture
 // (the same one the Map uses), then the question, big. The stamp says YES
 // or NO in slate: the two never differ in colour.
-const DeckCard = ({ question, stamp, evenings }: { question: SessionQuestion; stamp?: { yes: boolean; opacity: number } | null; evenings?: Map<string, number> }) => {
+const DeckCard = ({ question, stamp, evenings, stillGoingId }: { question: SessionQuestion; stamp?: { yes: boolean; opacity: number } | null; evenings?: Map<string, number>; stillGoingId?: string }) => {
   const { t } = useTranslation();
   const island = islandOf(question.tracker);
   const hsl = islandHsl(island);
   // the island as it looks on her map now (Nov 5 2026: the old flat picture was left here)
   const pic = artOf(island, evenings?.get(island) ?? 0);
-  const text = cardQuestion(question.tracker);
+  const text = question.tracker.id === stillGoingId ? t("period.still") : cardQuestion(question.tracker);
   const small = typeof window !== "undefined" && window.innerHeight < 720;
   return (
     <div

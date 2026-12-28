@@ -37,7 +37,7 @@ import { answeredEvenings, countFromToday, isWhyTask, patchTracker, planKindOf, 
 import { pendingReasons, reasonLabel, reasonTally, reasonTemplate, REASON_LINE_FROM } from "@/lib/reasons";
 import { ReasonSheet, type ReasonItem } from "@/components/ReasonSheet";
 import { resultWords } from "@/lib/testResult";
-import { MIN_SIDE, experimentDay, EXPERIMENT_DAYS, experimentOver, experimentResult, finishedExperiments, ideasFor, overlapping, runningExperiments, setExperimentRemind, smartRemindTime, keptExperiments, stopKept, testOnIsland, verdictOf, weekDone, type Experiment } from "@/lib/experiments";
+import { MIN_SIDE, periodTry, scopeOf, tryDayLine, experimentDay, EXPERIMENT_DAYS, experimentOver, experimentResult, finishedExperiments, ideasFor, overlapping, runningExperiments, setExperimentRemind, smartRemindTime, keptExperiments, stopKept, testOnIsland, verdictOf, weekDone, type Experiment } from "@/lib/experiments";
 import i18nInstance from "@/lib/i18n";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { RuleChips } from "@/components/RuleChips";
@@ -122,6 +122,7 @@ const doneVerdict = (ba: { k1: number; n1: number; k2: number; n2: number }): "b
 /** A test on this question's island blocks a second one there; it says why. */
 const blockedLine = (t: (k: string, o?: Record<string, unknown>) => string, x: Experiment | null) => {
   if (!x) return null;
+  if (periodTry(x)) return experimentOver(x) ? t("rules.afterTestDone") : t("period.afterTry");
   const d = experimentDay(x);
   // day 5 of 14 → 9 more days (QA: "day 5 of 14" and "ends in 10 days" didn't add up)
   return d > EXPERIMENT_DAYS ? t("rules.afterTestDone") : d === EXPERIMENT_DAYS ? t("rules.afterTestToday") : t("rules.afterTest", { count: EXPERIMENT_DAYS - d });
@@ -247,7 +248,7 @@ export const ActionPoints = ({ trackers, entries, onTry }: {
   // (QA, Nov 8 2026: tests from other islands stayed on top of the Health filter)
   const islandsHere = new Set(trackers.map((tr) => islandOf(tr) as string));
   const tests = runningExperiments().filter((x) => islandsHere.has(x.island) || trackers.some((tr) => tr.id === x.trackerId));
-  const lineOf = (x: Experiment) => { const d = experimentDay(x); return d > EXPERIMENT_DAYS ? t("rules.testDone") : t("rules.testing", { k: d, count: EXPERIMENT_DAYS }); };
+  const lineOf = (x: Experiment) => (experimentOver(x) ? t("rules.testDone") : tryDayLine(t, x, "rules.testing"));
   // where each test came from: a link or a card here (Nov 14 2026)
   const testIds = tests.map((x) => x.id).join(",");
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -380,7 +381,7 @@ export const ActionPoints = ({ trackers, entries, onTry }: {
         const ownTest = tests.find((x) => x.from === tr.id);
         // kept going after its two weeks: says so instead of "I'll try" (Nov 8 2026)
         const keptOne = ownTest ? null : keptExperiments().find((x) => x.from === tr.id);
-        const blocked = ownTest && !experimentOver(ownTest) ? t("rules.testing", { k: experimentDay(ownTest), count: EXPERIMENT_DAYS }) : ownTest ? "done"
+        const blocked = ownTest && !experimentOver(ownTest) ? tryDayLine(t, ownTest, "rules.testing") : ownTest ? "done"
           : keptOne?.reviewed ? t("experiment.keptSince", { date: formatDate(new Date(keptOne.reviewed + "T12:00:00"), i18n.language, { day: "numeric", month: "long" }) }) : null;
         const once = planKindOf(tr) === "once";
         const opened = openCards.includes(tr.id);
@@ -521,7 +522,7 @@ export const ActionPoints = ({ trackers, entries, onTry }: {
                       <p className="mt-0.5 text-ms-main font-semibold leading-snug">{planOf(cause)}</p>
                       {causeTest && !experimentOver(causeTest) ? (
                         <p className="mt-2 flex items-center gap-2 text-ms-small font-semibold leading-snug text-muted-foreground">
-                          <FlaskConical className="h-4 w-4 shrink-0" strokeWidth={2.4} />{t("rules.testing", { k: experimentDay(causeTest), count: EXPERIMENT_DAYS })}
+                          <FlaskConical className="h-4 w-4 shrink-0" strokeWidth={2.4} />{tryDayLine(t, causeTest, "rules.testing")}
                         </p>
                       ) : (
                         <button type="button" onClick={() => tryIt(cause, ruleCount(cause, entries))} className={cn(quietBtn, "mt-2.5 w-full")}>{t("rules.tryDaily")}</button>
@@ -598,7 +599,7 @@ export const ActionPoints = ({ trackers, entries, onTry }: {
       {isFree() && !lit.some((r) => HOME_HARM_IDS.has(templateIdOf(r.tr) ?? "")) && <PlusCard from="act" title={t("plus.actCard")} />}
       {current && sheet?.mode === "show" && (
         <ShowSheet key={current.tr.id} tracker={current.tr} k={current.k} st={current.st} entries={entries} name={cardQuestion(current.tr)} onClose={() => setSheet(null)}
-          onTry={() => tryIt(current.tr, current.k)} onDid={(p) => setJustDone({ trackerId: current.tr.id, plan: p, home: false })} blocked={(() => { const o = tests.find((x) => x.from === current.tr.id && !experimentOver(x)); return o ? t("rules.testing", { k: experimentDay(o), count: EXPERIMENT_DAYS }) : null; })()} />
+          onTry={() => tryIt(current.tr, current.k)} onDid={(p) => setJustDone({ trackerId: current.tr.id, plan: p, home: false })} blocked={(() => { const o = tests.find((x) => x.from === current.tr.id && !experimentOver(x)); return o ? tryDayLine(t, o, "rules.testing") : null; })()} />
       )}
       {current && sheet?.mode === "change" && (
         <ChangeSheet key={current.tr.id} tracker={current.tr} k={current.k} couplesOff={couplesOff} trackers={trackers} entries={entries} name={cardQuestion(current.tr)} why={why(current.tr, current.k)} onClose={() => setSheet(null)} />
@@ -753,11 +754,11 @@ const TestSheet = ({ test, trackers, entries, line, onClose, onStop }: { test: E
         <p className="mt-0.5 pr-10 text-ms-title font-bold leading-tight tracking-tight">{testNameOf(test.change)}</p>
         <p className="mt-1 text-ms-main font-bold" style={{ color: TEAL }}>{line}</p>
         {test.perWeek && <p className="mt-0.5 text-ms-main font-bold">{t("experiment.weekOf", { k: weekDone(test, entries), n: test.perWeek })}</p>}
-        <KindTag kind="question" extra={t(test.scope ? "kind.onThoseDays" : "kind.everyEvening")} className="mt-5" />
+        <KindTag kind="question" extra={t(scopeOf(test) ? "kind.onThoseDays" : "kind.everyEvening")} className="mt-5" />
         <p className="mt-0.5 text-ms-main font-bold leading-snug">{tr ? cardQuestion(tr) : testQuestionOf(test.change)}</p>
         <div className="surface mt-5 flex items-center gap-3 rounded-[18px] px-4 py-3">
           <Bell className="h-5 w-5 shrink-0" strokeWidth={2.4} style={{ color: TEAL }} />
-          <span className="min-w-0 flex-1 whitespace-nowrap text-ms-main font-bold">{t("experiment.remindMe")}</span>
+          <span className="min-w-0 flex-1 text-ms-main font-bold leading-snug">{t(scopeOf(test) ? "period.remindThen" : "experiment.remindMe")}</span>
           <input type="time" value={at} disabled={!on} aria-label={t("experiment.remindAt")}
             onChange={(e) => { const v = e.target.value || "09:00"; setAt(v); if (on) void apply(true, v); }}
             className="h-10 w-[124px] rounded-[12px] bg-foreground/[0.05] px-2 text-center text-ms-main font-bold tabular-nums outline-none disabled:opacity-40" />
@@ -810,7 +811,7 @@ export const WhatHelps = ({ trackers, entries, onResult, onPick, focusId, onFocu
   const done = [...doneActions()].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   const today = isoLocal(new Date());
   const daysSince = (iso: string) => Math.round((new Date(today + "T12:00:00").getTime() - new Date(iso + "T12:00:00").getTime()) / 86_400_000) + 1;
-  const lineOf = (x: Experiment) => (x.reviewed && x.kept ? t("experiment.keptSince", { date: since(x.reviewed) }) : t("rules.testing", { k: Math.min(experimentDay(x), EXPERIMENT_DAYS), count: EXPERIMENT_DAYS }));
+  const lineOf = (x: Experiment) => (x.reviewed && x.kept ? t("experiment.keptSince", { date: since(x.reviewed) }) : tryDayLine(t, x, "rules.testing"));
   const stop = async (x: Experiment) => {
     track("experiment_stopped", { goal: !!x.same });
     await stopKept(x.id);

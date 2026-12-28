@@ -89,6 +89,16 @@ export const scopedNameOf = (text: string): string | null => {
   return null;
 };
 setMadeTitleWords(scopedNameOf);
+/** The ready idea inside "On days you have your period: drink about 2 litres of water". */
+export const scopedIdeaOf = (change: string): string | null => {
+  for (const lng of ["en", "ru"]) { const parts = splitScoped(change, lng); if (parts) return ideaOf(parts[1]); }
+  return null;
+};
+/** The same for a plan in someone's own words: the step without the days in front of it. */
+export const scopedStepOf = (change: string): string | null => {
+  for (const lng of ["en", "ru"]) { const parts = splitScoped(change, lng); if (parts) return parts[1]; }
+  return null;
+};
 
 export const testNameOf = (change: string): string => {
   const k = ideaOf(change);

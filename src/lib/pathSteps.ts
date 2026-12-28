@@ -7,6 +7,8 @@
 // path start make a week (since Nov 9 2026; before, seven answered ones). Plan: marketing/aurora-light-ux/MASTERPIECE-PLAN.md (top note).
 import { FOLLOW_UPS } from "./bodyTemplates";
 import { templateIdOf } from "./answerPhrases";
+import { isAutoEntry, markedPeriod, periodAskedTonight, withoutMarked } from "./periodMark";
+import { getEntriesNow } from "./storage";
 import { Tracker, TrackerEntry, askedOn } from "@/types/tracker";
 import { buildIslands, buildRoutes, islandOf, shownLinks, type IslandId } from "@/lib/islands";
 import { computeCorrelations } from "@/lib/correlations";
@@ -20,7 +22,7 @@ import { getDoorState, isoLocal } from "@/lib/doors";
 import { eveningDates, eveningStreak } from "@/lib/eveningPath";
 import { streakDates } from "@/lib/earlierDays";
 import { litTrackers } from "@/lib/lighthouses";
-import { experimentOver, getExperiments, runningExperiments } from "@/lib/experiments";
+import { experimentOver, getExperiments, runningExperiments, scopeOf } from "@/lib/experiments";
 import { getHunches, hunchDoneToday, readyHunch } from "@/lib/hunches";
 import { track, onbVariant } from "@/lib/analytics";
 import { tipForToday } from "@/lib/observeTips";
@@ -174,6 +176,9 @@ const ISLAND_ORDER: IslandId[] = ["me", "love", "kids", "health", "body", "pet",
 // a night test's question from its second evening (askedOn, Nov 10 2026)
 export const activeQuestions = (trackers: Tracker[]) => { const today = isoLocal(new Date()); return trackers.filter((t) => !t.archived && t.source !== "play" && askedOn(t, today)); };
 
+/** The ones the evening asks: period days are marked instead (periodMark.ts, Dec 28 2026). */
+export const askedQuestions = (trackers: Tracker[]) => withoutMarked(activeQuestions(trackers));
+
 export interface QuestionGroup {
   island?: IslandId;
   /** a newly added island: its own step even when small (her: "когда отвечать — не пойму") */
@@ -191,7 +196,7 @@ export const questionGroups = (trackers: Tracker[], opts: { together?: boolean; 
   followUpsWithParents(groupQuestions(trackers, opts), activeQuestions(trackers));
 
 const groupQuestions = (trackers: Tracker[], opts: { together?: boolean; upTo?: number } = {}): QuestionGroup[] => {
-  const act = activeQuestions(trackers);
+  const act = askedQuestions(trackers);
   const door = getDoorState();
   const byIsland = new Map<IslandId, Tracker[]>();
   for (const t of act) {
@@ -273,7 +278,11 @@ const groupQuestions = (trackers: Tracker[], opts: { together?: boolean; upTo?: 
  *  up to 7 in a part, evenly (15 make 5 + 5 + 5), answered ones included, so the parts stay the same while she fills them. */
 export const dayParts = (trackers: Tracker[], date: string): string[][] => {
   const asked = new Set(trackers.filter((t) => askedOn(t, date)).map((t) => t.id));
-  const all = questionGroups(trackers, { together: true }).flatMap((g) => g.ids).filter((id) => asked.has(id));
+  // what waits on a period day isn't asked for a day without the mark (periodMark.ts)
+  const p = markedPeriod(trackers);
+  const off = !!p && !getEntriesNow().some((e) => e.trackerId === p.id && e.date === date && e.value === true);
+  const waits = new Set(off ? trackers.filter((t) => askedAfter(t, trackers)?.parent.id === p.id).map((t) => t.id) : []);
+  const all = questionGroups(trackers, { together: true }).flatMap((g) => g.ids).filter((id) => asked.has(id) && !waits.has(id));
   if (!all.length) return [];
   const parts = Math.ceil(all.length / MAX_PER_STEP), size = Math.ceil(all.length / parts);
   return Array.from({ length: parts }, (_, p) => all.slice(p * size, (p + 1) * size)).filter((p) => p.length > 0);
@@ -288,9 +297,12 @@ export const dayParts = (trackers: Tracker[], date: string): string[][] => {
  *  fell to 0). */
 export const countedDays = (trackers: Tracker[], entries: TrackerEntry[], today = isoLocal(new Date())): string[] => {
   const groups = questionGroups(trackers);
-  const ids = new Set(activeQuestions(trackers).map((t) => t.id));
+  const ids = new Set(askedQuestions(trackers).map((t) => t.id));
+  // the marked period question: never missing from a day; an answer given to it when it was still asked counts as one
+  const marked = markedPeriod(trackers)?.id, onPeriod = new Map<string, unknown>(), asked = new Set<string>();
   const byDay = new Map<string, Map<string, unknown>>();
   for (const e of entries) {
+    if (e.trackerId === marked) { onPeriod.set(e.date, e.value); if (!isAutoEntry(e)) asked.add(e.date); }
     if (!ids.has(e.trackerId) || e.date > today) continue;
     if (!byDay.has(e.date)) byDay.set(e.date, new Map());
     byDay.get(e.date)!.set(e.trackerId, e.value);
@@ -308,9 +320,9 @@ export const countedDays = (trackers: Tracker[], entries: TrackerEntry[], today 
     const there = [...ids].filter((id) => { const m = made.get(id) ?? ""; return m <= first ? m <= d || (answered.get(id) ?? "9999") <= d : m < d || (answered.get(id) ?? "9999") <= d; }).length;
     return there < ids.size && got.size >= Math.min(2, there) && got.size * 2 >= there;
   };
-  const done = (id: string, got: Map<string, unknown>) => got.has(id) || (follow.has(id) && followUpNotNeeded(trackers.find((t) => t.id === id)!, trackers, (p) => got.get(p)));
+  const done = (id: string, got: Map<string, unknown>, d: string) => got.has(id) || (follow.has(id) && followUpNotNeeded(trackers.find((t) => t.id === id)!, trackers, (p) => got.get(p) ?? (p === marked ? onPeriod.get(d) : undefined)));
   return [...byDay.entries()]
-    .filter(([d, got]) => old.has(d) || beforeTheRest(d, got) || (got.size >= Math.min(2, ids.size) && groups.some((g) => g.ids.every((id) => done(id, got)))))
+    .filter(([d, got]) => old.has(d) || beforeTheRest(d, got) || (got.size + (asked.has(d) ? 1 : 0) >= Math.min(2, ids.size) && groups.some((g) => g.ids.some((id) => got.has(id)) && g.ids.every((id) => done(id, got, d)))))
     .map(([d]) => d)
     .sort();
 };
@@ -721,7 +733,7 @@ export const askedAfter = (tr: Tracker, trackers: Tracker[]): { parent: Tracker;
     return parent ? { parent, yes: true } : null;
   }
   if (!tr.id.endsWith("-test")) return null;
-  const scope = getExperiments().find((x) => x.trackerId === tr.id && x.scope)?.scope;
+  const x0 = getExperiments().find((x) => x.trackerId === tr.id), scope = x0 ? scopeOf(x0, trackers) : undefined;
   const parent = scope ? trackers.find((x) => !x.archived && x.id === scope.trackerId) : undefined;
   return parent && scope ? { parent, yes: scope.yes } : null;
 };
@@ -731,7 +743,9 @@ export const followUpNotNeeded = (tr: Tracker, trackers: Tracker[], valueOf: (tr
   const a = askedAfter(tr, trackers);
   if (!a) return false;
   const v = valueOf(a.parent.id);
-  return v !== undefined && v !== a.yes;
+  // period days are marked: a day without the mark is a day without it
+  if (v === undefined) return a.yes && markedPeriod(trackers)?.id === a.parent.id;
+  return v !== a.yes;
 };
 
 /** Each follow-up right after the question it waits on (ids in their order; the rest stay where they are). */
@@ -835,14 +849,14 @@ export const pathModel = (trackers: Tracker[], entries: TrackerEntry[], now = ne
   // is, never back on an earlier step. Tomorrow they join their islands.
   const byId = new Map(trackers.map((t) => [t.id, t]));
   const baseline = addedBaseline(trackers, now);
-  const addedIds = activeQuestions(trackers)
+  const addedIds = askedQuestions(trackers)
     .filter((t) => !!t.createdAt && isoLocal(new Date(t.createdAt)) === today && Date.parse(t.createdAt) > baseline)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     .map((t) => t.id);
   // Added before today's answering began (a tip, a hunch, the morning after onboarding): they just
   // join today's questions, one step (Nov 8 2026: two question steps for one evening looked like a
   // to-do list). Added once answering began: a step of their own, as before. Decided once a day.
-  const mainStarted = activeQuestions(trackers).some((t) => !addedIds.includes(t.id) && answeredToday.has(t.id));
+  const mainStarted = askedQuestions(trackers).some((t) => !addedIds.includes(t.id) && answeredToday.has(t.id));
   const mergeState = readMerge(today);
   for (const id of addedIds) if (!mergeState.in.includes(id) && !mergeState.out.includes(id)) (mainStarted ? mergeState.out : mergeState.in).push(id);
   saveMerge(today, mergeState);
@@ -850,7 +864,20 @@ export const pathModel = (trackers: Tracker[], entries: TrackerEntry[], now = ne
   const ownStep = addedIds.filter((id) => !mergeState.in.includes(id) && !askedAfter(byId.get(id)!, trackers));
   const addedSet = new Set(ownStep);
   let leftToday = ownStep.filter((id) => !answeredToday.has(id)).length;
-  for (const g of questionGroups(trackers.filter((t) => !addedSet.has(t.id)), { together: week === 0, upTo: ONE_STEP_UP_TO })) {
+  const groups = questionGroups(trackers.filter((t) => !addedSet.has(t.id)), { together: week === 0, upTo: ONE_STEP_UP_TO });
+  // a period longer than usual and not marked as ended: "Is it still going?" is asked tonight, before what waits on it
+  const still = periodAskedTonight(trackers, entries, today);
+  if (still && groups.length) {
+    const follows = (id: string) => askedAfter(byId.get(id)!, trackers)?.parent.id === still.id;
+    const g = groups.find((x) => x.ids.some(follows)) ?? groups[0], at = g.ids.findIndex(follows);
+    g.ids = at < 0 ? [...g.ids, still.id] : [...g.ids.slice(0, at), still.id, ...g.ids.slice(at)];
+  }
+  const p = markedPeriod(trackers);
+  const noPeriod = p && !still && todayVal.get(p.id) !== true ? p.id : null;
+  for (const g0 of groups) {
+    // on a day without a period, what waits on one isn't in the step at all (nor counted as done)
+    const g = noPeriod ? { ...g0, ids: g0.ids.filter((id) => answeredToday.has(id) || askedAfter(byId.get(id)!, trackers)?.parent.id !== noPeriod) } : g0;
+    if (!g.ids.length) continue;
     leftToday += g.ids.filter((id) => !answeredToday.has(id) && !notNeeded(id)).length;
     const ids = g.ids;
     const answered = ids.filter((id) => answeredToday.has(id) || notNeeded(id)).length;

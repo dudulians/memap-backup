@@ -49,6 +49,8 @@ export const SYNC_KEYS: SyncKey[] = [
   // days before her start she filled in later, from paper or memory (src/lib/earlierDays.ts): kept out of the flame
   // on every phone (the answers themselves are in memap_entries)
   { key: "memap_earlier_days", kind: "set" },
+  // the last day of the period marked as ended (src/lib/periodMark.ts); its days are answers in memap_entries
+  { key: "memap_period_ended", kind: "value" },
   // when she started
   { key: "memap_path_start", kind: "earliest" },
   { key: "memap_onboarded_at", kind: "earliest" },

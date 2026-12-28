@@ -14,12 +14,13 @@ import i18n from "./i18n";
 import { getTrackers } from "./storage";
 import { ensureTemplates, trackerOfTemplate } from "./doors";
 import { isTestQuestion } from "./islands";
+import { withoutMarked } from "./periodMark";
 import { askPlus, isFree } from "./plus";
 
 export const FREE_QUESTIONS = 5;
 
 /** The questions that count: asked now, a try's own question aside. */
-export const askedNow = (trackers: Tracker[]) => trackers.filter((tr) => !tr.archived && !isTestQuestion(tr)).length;
+export const askedNow = (trackers: Tracker[]) => withoutMarked(trackers).filter((tr) => !tr.archived && !isTestQuestion(tr)).length;
 
 /** What the free version says when a new question doesn't fit. */
 export const questionsLine = (have: number): string => {
