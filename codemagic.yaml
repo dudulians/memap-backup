@@ -182,17 +182,17 @@ workflows:
         # (feedback email, contact details) in App Store Connect first.
         submit_to_testflight: false
 
-  # Shimmer, the coloring game (shimmer-ios/). A separate app: it shares nothing with MeMap but this file.
-  # Start it in Codemagic by hand: branch, then the workflow "Shimmer iOS — TestFlight".
+  # Moonsilk (once Shimmer), the coloring game (shimmer-ios/). A separate app: it shares nothing with MeMap but this file.
+  # Start it in Codemagic by hand: branch, then the workflow "Moonsilk iOS — TestFlight".
   shimmer-testflight:
-    name: Shimmer iOS — TestFlight
+    name: Moonsilk iOS — TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 45
     integrations:
       app_store_connect: codemagic
     environment:
       vars:
-        BUNDLE_ID: "com.uliana.shimmer"
+        BUNDLE_ID: "com.uliana.moonsilk"
         APPLE_TEAM_ID: "X4QQRGJ6C4"
       xcode: 27.2
 
@@ -201,12 +201,12 @@ workflows:
         script: |
           count() { python3 -c "import json,sys; d=json.loads(sys.stdin.read() or '[]'); d=d if isinstance(d,list) else d.get('data',[]); print(len(d))"; }
           IDS=$(app-store-connect bundle-ids list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier --json | count) || { echo "!! App Store Connect did not answer"; exit 1; }
-          if [ "$IDS" = "0" ]; then app-store-connect bundle-ids create "$BUNDLE_ID" --name "Shimmer" --platform IOS || exit 1; fi
+          if [ "$IDS" = "0" ]; then app-store-connect bundle-ids create "$BUNDLE_ID" --name "Moonsilk" --platform IOS || exit 1; fi
           APPS=$(app-store-connect apps list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier --json | count)
           if [ "$APPS" = "0" ]; then
-            echo "!! There is no Shimmer in App Store Connect yet. Do this once, then start the build again:"
-            echo "!! appstoreconnect.apple.com -> Apps -> + -> New App: iOS, any free name, English,"
-            echo "!! bundle ID $BUNDLE_ID, SKU shimmer, Full Access -> Create."
+            echo "!! There is no Moonsilk in App Store Connect yet. Do this once, then start the build again:"
+            echo "!! appstoreconnect.apple.com -> Apps -> + -> New App: iOS, name Moonsilk (or any free one), English,"
+            echo "!! bundle ID $BUNDLE_ID, SKU moonsilk, Full Access -> Create."
             exit 1
           fi
 

@@ -1,5 +1,5 @@
-# Compiles the Shimmer iPhone app and tries it in the simulator. No signing, nothing is uploaded to Apple.
-name: Shimmer iOS check
+# Compiles the Moonsilk iPhone app and tries it in the simulator. No signing, nothing is uploaded to Apple.
+name: Moonsilk iOS check
 on:
   push:
     paths: ['shimmer-ios/**', 'prototypes/quiet-night/**', '.github/workflows/shimmer-ios.yml']

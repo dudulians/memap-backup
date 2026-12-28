@@ -387,7 +387,7 @@ let turnN=0; function present(on){ if(!pic||on===shown) return; if(stroke) lift(
   setTimeout(async()=>{ if(my!==turnN) return; let f=null; try{ f=await paper(); }catch{} if(my!==turnN) return; file=f; w.disabled=!f; w.textContent=f?'Save wallpaper':'No wallpaper'; },700); }
 $('save').onclick=()=>{ Feel.play('pick'); present(true); }; $('on').onclick=()=>{ Feel.play('tap'); present(false); };
 const byHand=t=>{ const im=$('outI'); if(im.dataset.u) URL.revokeObjectURL(im.dataset.u); im.src=im.dataset.u=URL.createObjectURL(file); $('outT').textContent=t; $('out').classList.add('on'); };
-$('wall').onclick=async()=>{ if(!file) return; if(!dls) return byHand('Press and hold the picture to save it to Photos'); try{ await dls.save({filename:'shimmer-'+pic.id+'.jpg',data:file}); say(Native.on?'Saved to Photos':'Saved',2200); Feel.play('shape'); }catch(e){ if(e&&e.code==='declined') return; if(Native.on) say('Allow Shimmer to add photos: Settings, Apps, Shimmer, Photos',5200); else byHand('Press and hold the picture to save it to Photos'); } };
+$('wall').onclick=async()=>{ if(!file) return; if(!dls) return byHand('Press and hold the picture to save it to Photos'); try{ await dls.save({filename:'moonsilk-'+pic.id+'.jpg',data:file}); say(Native.on?'Saved to Photos':'Saved',2200); Feel.play('shape'); }catch(e){ if(e&&e.code==='declined') return; if(Native.on) say('Allow Shimmer to add photos: Settings, Apps, Shimmer, Photos',5200); else byHand('Press and hold the picture to save it to Photos'); } };
 $('back').onclick=()=>$('out').classList.remove('on');
 
 /* ---------- Tilting the phone moves the light ---------- */
