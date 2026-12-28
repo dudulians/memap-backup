@@ -230,6 +230,8 @@ const DRAWN=[
   ['marrakech','Marrakech garden','Places',0,[[2,128,149,90,220,.008,.7],[3,128,185,70,80,.7,.9],[2,480,100,250,230,.006,.6],[3,276,250,120,120,.4,.5]]],
   ['lisbon','Lisbon tram','Places',0,[[2,128,811,150,190,.008,.8],[3,461,692,50,50,.7,.9],[2,330,20,300,180,.005,.6]]],
   ['kyoto','Kyoto bridge','Places',0,[[2,500,60,300,250,.007,.7],[3,113,675,110,80,.6,.7],[2,330,980,260,260,.007,.8]]],
+  ['necklace','Pearl necklace','Magic',1,[[4,155,910,120,190,.016,.7],[4,510,910,120,190,.016,.76],[4,333,860,75,90,.02,.8]]],
+  ['tiara','Moon tiara','Magic',0,[[4,427,560,95,140,.03,.8],[4,333,860,80,120,.02,.7]]],
   ['lemons','Lemon terrace','Places',2,[[2,333,40,340,230,.006,.7],[2,103,455,75,95,.010,.6]]],
   ['penguins','Penguin hug','Animals',1,[[0,333,684,320,280,.006,.7],[3,300,33,150,170,.4,.6],[3,117,-41,70,70,.9,1.2],[3,569,-32,70,70,.9,1],[3,113,185,70,70,.9,1.4],[3,569,215,70,70,.9,1.1]]],
   ['tulips','Tulips in a can','Places',0,[[2,332,397,300,280,.007,.7],[2,508,67,130,110,.010,1.6]]],
@@ -287,6 +289,7 @@ DRAWN.push(...PAL_PAGES.map(([art,name,set,amb,alive,purr])=>({id:'drawn-'+art,a
 /* CALM and EARLIER are no longer in the library; they stay so that works begun on them still open from My art */
 /* The shelves of the library: the friends first, then from big easy shapes to fine ones. Every drawn page stands on one of them */
 const SHELVES=[['Comfy Pals','Friends from Comfy Clouds',PAL_PAGES.map(p=>p[0]).join(' ')],
+  ['Jewels','Gems, pearls and gold','necklace tiara'],
   ['Cozy','Big, easy shapes','penguins koalas bunny fox seaturtle toadstool tulips windmill lighthouse van dragon unicorn train raincat cocoa cupcake pancakes teatime candyjar icecream'],
   ['Dreamy','Soft scenes to drift into','swan whale desert cabin dolphins peafowl hummer lantern potion ringed manta seahorse bungalow cafe'],
   ['Artful','Fine details, for slow evenings','lemons paris santorini kyoto venice amsterdam lisbon marrakech istanbul prague rio lagoon turtle mermaid shell koi butterfly room balloon castle mushroom jelly pearl sweets space crystals mandala bay']].filter(s=>s[2]).map(([name,about,l])=>({name,about,pages:l.split(' ')}));

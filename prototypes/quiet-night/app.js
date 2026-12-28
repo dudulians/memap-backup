@@ -47,7 +47,9 @@ const MATS=[
  ['Rain',35,'#6f9fd0 #7f8fd6 #5fa8a8 #b48cc8 #e09a8a #7f9a8a #4f5f9a #a9bccf',8],
  ['Diamonds',36,'#dfe3f6 #f7c9d6 #cfe3fa #e3d2f8 #fbe3c0 #cdeee2 #f3a9b4 #a9b6e8',5],
  ['Liquid gold',37,'#eab43c #e8a08a #c9ccd8 #d08a4a #e6cf9a #d98aa8 #86b8a0 #9a8fd0',7],
- ['Glass',38,'#ee8fa0 #3f9f98 #f2b84e #8fa5e8 #b792dc #7fbf8a #f3a878 #d9ecf2',1]].map(([n,id,s,f=id])=>({n,id,f,s:s?s.split(' ').map(hex):[]}));
+ ['Glass',38,'#ee8fa0 #3f9f98 #f2b84e #8fa5e8 #b792dc #7fbf8a #f3a878 #d9ecf2',1],
+ ['Gem',39,'#25bdbd #2a55cf #d3265a #149464 #8d4fd0 #e8edfa #f27fae #f2a63a',5],
+ ['Pearl',40,'#f6ebe2 #f7d9da #ece6f6 #dfeee8 #f5e3c0 #c9c4d6 #8e8aa6 #f2b9c6',1]].map(([n,id,s,f=id])=>({n,id,f,s:s?s.split(' ').map(hex):[]}));
 /* The value of a paint cell: the first 15 materials have eight numbers each, then come the colours of one's own, and from HI on everything added later */
 const NS=8, FISH=9, HI=61000, alive=()=>bar==='mats'&&curM===FISH, val=(m,s)=>m<15&&s<NS?1+m*NS+s:HI+m*64+s, matOf=new Uint8Array(65536), feelOf=[], colOf=[], put8=(v,m,c)=>{ matOf[v]=!SKY&&MATS[m].id>13?2:MATS[m].id; feelOf[v]=MATS[m].f; colOf[v]=c.map(v=>Math.round(v*255)); }; MATS.forEach((m,i)=>m.s.forEach((c,s)=>put8(val(i,s),i,c)));
 /* Colours of one's own. A shade is a number (one of the eight) or a colour like #a1b2c3; those get cell values above the built-in ones, handed out per picture */
@@ -66,7 +68,7 @@ const SEA=[['Manta ray',5,.105,.024],['Spotted ray',6,.082,.028],['Goldfish',1,.
 const ROW=[0,1,6,10,8,7,9,2,3,4,5], big=k=>k===5||k===6||k===7||k===9||k===11, spriteOf=k=>k>6?6:k>4?5:2; let chosen=0;
 const RECENT=-1, EX=-2, MOST=16, JARS=24, SEEN=16, NC=JARS+SEEN+1, TRY=NC-1; // MOST: jars a person can keep on the shelf; JARS: how many jars live at once; SEEN: how many shades of the open one, those in view; NC: cells in the atlas of live swatches (41*96 fits into 4096), the last one is for the colour sheet
 /* The shelf holds the jars a person loves, always at hand; all the others wait in the tray, by kinds */
-const jarOf=n=>n==='Fish'?FISH:MATS.findIndex(m=>m.n===n), KINDS=[['Shiny',['Liquid gold','Gold','Diamonds','Glitter','Sequins','Stardust','Glow']],['Water & sky',['Sea','Rain','Bubble','Sky','Sunset','Galaxy','Aurora','Cloud']],['Glass & stone',['Glass','Crystal','Opal','Marble','Agate','Malachite']],['Cozy',['Wool','Knit','Fur','Felt','Velvet','Silk','Linen','Feather']],['Sweet',['Jelly','Sugar','Glaze']],['Nature',['Sand','Snow','Meadow','Wood','Parquet','Fish']],['Color',['Paint','Ombre']]].map(([n,l])=>[n,l.map(jarOf)]), KEPT=['Sea','Jelly','Sand','Liquid gold','Diamonds','Glass','Opal','Wool','Fur','Glitter','Galaxy','Fish'].map(jarOf);
+const jarOf=n=>n==='Fish'?FISH:MATS.findIndex(m=>m.n===n), KINDS=[['Shiny',['Liquid gold','Gold','Diamonds','Pearl','Glitter','Sequins','Stardust','Glow']],['Water & sky',['Sea','Rain','Bubble','Sky','Sunset','Galaxy','Aurora','Cloud']],['Gems & glass',['Gem','Glass','Crystal','Opal','Marble','Agate','Malachite']],['Cozy',['Wool','Knit','Fur','Felt','Velvet','Silk','Linen','Feather']],['Sweet',['Jelly','Sugar','Glaze']],['Nature',['Sand','Snow','Meadow','Wood','Parquet','Fish']],['Color',['Paint','Ombre']]].map(([n,l])=>[n,l.map(jarOf)]), KEPT=['Sea','Jelly','Sand','Liquid gold','Gem','Diamonds','Pearl','Opal','Wool','Fur','Glitter','Galaxy','Fish'].map(jarOf);
 let TABS=[],favs=KEPT,guest=null,slots=[]; const lay=()=>{ const l=favs.filter(m=>m!==PAINT); TABS=[RECENT,...(guest!==null&&!favs.includes(guest)?[guest]:[]),...l.slice(0,3),PAINT,...l.slice(3),EX]; }; lay();
 const hash=n=>{ const s=Math.sin(n*127.1+11.7)*43758.5453; return s-Math.floor(s); };
 
@@ -91,7 +93,7 @@ gl.bindBuffer(gl.ARRAY_BUFFER,ib); for(let i=0;i<2;i++){ gl.enableVertexAttribAr
 
 /* ---------- State. All positions are in sheet heights: the page is .667 wide and 1 tall ---------- */
 const SW0=.667, FULL=[[0,-.167],[SW0,1.334]], MID=[[0,0],[SW0,1]]; let [So,Sh]=FULL; // the sheet, origin and size: twice as tall as wide, like a phone. MID: the part the gallery shows, all there was in older saves
-let pic=null,GW=1,GH=1,G=null,V=null,Wtr=[],idT,lnT,lsT,cellT,tgtT,colT,W0,W1,V0,V1,C0,C1,scene,b0,b1,atlas,q=Math.min(1,2.2/Math.min(devicePixelRatio||1,3)),T=0,dirty=true,snapN=2;
+let pic=null,GW=1,GH=1,G=null,V=null,Wtr=[],idT,lnT,lsT,cellT,boxT,tgtT,colT,W0,W1,V0,V1,C0,C1,scene,b0,b1,atlas,q=Math.min(1,2.2/Math.min(devicePixelRatio||1,3)),T=0,dirty=true,snapN=2;
 let plants=[],fish=[],meteors=[],sparks=[],drops=[],undo=[],grass=[];
 let bar='mats',curM=4,tab=4,erase=false,hand=false,brush=1,recent=[]; const shade=MATS.map(()=>0); shade[PAINT]=SOFT[1][1]; const BRUSH=[17,34,60];
 const tilt=[0,0],tiltTo=[0,0]; let sensor=false; const finger={x:-9,y:-9,vx:0,vy:0,down:false,glow:0}, sel={id:0,k:0};
@@ -116,7 +118,7 @@ function build(old){
   Kin=[]; if(pic.map){ Kin=ART[pic.art].k; artIds(pic.map,w,h,PX,So[1]*1000,id); }
   else { for(let k=0;k<n;k++){ if(k%w===0) prev=k?id[(k-w)*2]:fix(0)||1; prev=fix(k)||prev; id[k*2]=prev; } apart(id,b,w,h,count); }
   for(let k=0;k<n;k++){ if(Wtr[id[k*2]|id[k*2+1]<<8]) id[k*2+1]|=128; ln[k]=b[k*4]; }
-  ci.canvas.width=cl.canvas.width=0; for(const t of [idT,lnT,lsT,cellT,tgtT,colT]) if(t) gl.deleteTexture(t); idT=tex(w,h,gl.RG8,gl.RG,gl.UNSIGNED_BYTE,id,gl.NEAREST); lnT=tex(w,h,gl.R8,gl.RED,gl.UNSIGNED_BYTE,ln); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  ci.canvas.width=cl.canvas.width=0; for(const t of [idT,lnT,lsT,cellT,boxT,tgtT,colT]) if(t) gl.deleteTexture(t); idT=tex(w,h,gl.RG8,gl.RG,gl.UNSIGNED_BYTE,id,gl.NEAREST); lnT=tex(w,h,gl.R8,gl.RED,gl.UNSIGNED_BYTE,ln); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   { const D=4,sw=Math.floor(w/D),sh=Math.floor(h/D); let s=new Float32Array(sw*sh); for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){ let a=0; for(let j=0;j<D;j++) for(let i=0,k=(y*D+j)*w+x*D;i<D;i++) a+=ln[k+i]; s[y*sw+x]=a/(D*D); } // soft shadows of the ink: a small smooth copy, the mip levels have steps
     for(let n=0;n<2;n++) for(const [d,len,cnt] of [[1,sw,sh],[sw,sh,sw]]){ const o=new Float32Array(s.length),st=d===1?sw:1; for(let r=0;r<cnt;r++) for(let i=0;i<len;i++){ const c=r*st+i*d,p=i?c-d:c,q=i<len-1?c+d:c; o[c]=.25*s[p]+.5*s[c]+.25*s[q]; } s=o; } lsT=tex(sw,sh,gl.R8,gl.RED,gl.UNSIGNED_BYTE,Uint8Array.from(s)); }
   GW=Math.round(Sh[0]*CU); GH=Math.round(Sh[1]*CU); G=new Uint16Array(GW*GH); V=new Uint16Array(GW*GH); const cell=new Uint8Array(GW*GH*4);
@@ -127,7 +129,7 @@ function build(old){
     const oy=Math.round((So[1]-old.So[1])*CU);
     const near={}; for(let y=0;y<GH;y++)for(let x=0;x<GW&&x<old.GW;x++){ const r=G[y*GW+x]; if(all[r]) continue; const v=old.V[(y+oy<0?0:old.GH-1)*old.GW+x],m=near[r]||(near[r]={}); m[v]=(m[v]||0)+1; } for(const r in near) top[r]=+Object.keys(near[r]).reduce((p,v)=>near[r][v]>near[r][p]?v:p); // a shape that lies wholly outside the page wears what the edge next to it wears
     for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){ const Y=y+oy,c=y*GW+x; V[c]=Y>=0&&Y<old.GH&&x<old.GW?old.V[Y*old.GW+x]:top[G[c]]; } }
-  measure(); for(let c=0;c<G.length;c++){ const b=bb[G[c]]; cell[c*4+2]=255*(((c/GW)|0)-b[1])/Math.max(1,b[3]-b[1]); cell[c*4+3]=255*(c%GW-b[0])/Math.max(1,b[2]-b[0]); } // b, a: how far down and across its own shape a cell lies
+  measure(); const bx=new Float32Array(NR*4); bb.forEach((b,i)=>bx.set([So[0]+b[0]/CU,So[1]+b[1]/CU,CU/(b[2]-b[0]+1),CU/(b[3]-b[1]+1)],i*4)); boxT=tex(NR,1,gl.RGBA32F,gl.RGBA,gl.FLOAT,bx,gl.NEAREST); // where each shape lies, to know how far down and across it a place is
   cellT=tex(GW,GH,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,cell,gl.NEAREST); tgtT=tex(GW,GH,gl.R8,gl.RED,gl.UNSIGNED_BYTE,null,gl.NEAREST); colT=tex(GW,GH,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,null,gl.NEAREST);
   const c0=fbo(GW,GH,1,true),c1=fbo(GW,GH,1,true); if(old&&C0){ // the combed surface moves along with the paint
     const oy=Math.round((So[1]-old.So[1])*CU),a=Math.max(0,oy),b=Math.max(0,-oy),h=Math.min(C0.h-a,GH-b); gl.bindFramebuffer(gl.READ_FRAMEBUFFER,C0.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,c0.f); gl.blitFramebuffer(0,a,GW,a+h,0,b,GW,b+h,gl.COLOR_BUFFER_BIT,gl.NEAREST); }
@@ -224,7 +226,7 @@ function sprites(){ if(!cnt) return; gl.bindVertexArray(vs); gl.bindBuffer(gl.AR
 /* ---------- Frame ---------- */
 let swCol=new Float32Array(NC*3),swMat=new Int32Array(NC),rcCol=new Float32Array(9),rcMat=new Int32Array(3),rcI=-1,live01=0,full=false; // full: wallpaper, the sheet fills the image
 const box=()=>full?[So,Sh]:[[view.x-view.w/2,view.y-view.h/2],[view.w,view.h]];
-function use(p,binds){ gl.useProgram(p.p); let i=0; for(const [n,t] of Object.entries({uNoise:noise,uId:idT,uLn:lnT,uCell:cellT,uWA:W0.t[0],uWB:W0.t[1],uWC:W0.t[2],uWD:W0.t[3],uWE:W0.t[4],uWave:V0.t[0],uComb:C0.t[0],...binds})) if(p.u[n]!==undefined){ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,t); gl.uniform1i(p.u[n],i++); }
+function use(p,binds){ gl.useProgram(p.p); let i=0; for(const [n,t] of Object.entries({uNoise:noise,uId:idT,uLn:lnT,uCell:cellT,uBox:boxT,uWA:W0.t[0],uWB:W0.t[1],uWC:W0.t[2],uWD:W0.t[3],uWE:W0.t[4],uWave:V0.t[0],uComb:C0.t[0],...binds})) if(p.u[n]!==undefined){ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,t); gl.uniform1i(p.u[n],i++); }
   const u=p.u,[o,e]=box(); gl.uniform1f(u.uT||null,T); gl.uniform2f(u.uTilt||null,...tilt); gl.uniform2f(u.uO||null,...o); gl.uniform2f(u.uE||null,...e); gl.uniform2f(u.uSo||null,...So); gl.uniform2f(u.uSh||null,...Sh); if(u.uSwC) gl.uniform3fv(u.uSwC,swCol); if(u.uSwM){ gl.uniform1iv(u.uSwM,swMat); gl.uniform3fv(u.uRcC,rcCol); gl.uniform1iv(u.uRcM,rcMat); gl.uniform1i(u.uRcI||null,rcI); } return u; }
 const into=o=>{ gl.bindFramebuffer(gl.FRAMEBUFFER,o?o.f:null); gl.viewport(0,0,o?o.w:cv.width,o?o.h:cv.height); }, quad=()=>gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 function size(w,h){ cv.width=w; cv.height=h; drop(scene); scene=fbo(Math.max(8,Math.round(w*q)),Math.max(8,Math.round(h*q)),1); drop(b0); drop(b1); b0=fbo(Math.ceil(scene.w/3),Math.ceil(scene.h/3),1); b1=fbo(b0.w,b0.h,1); }
@@ -355,7 +357,7 @@ function pick(t){ if(t===PAINT) return choose('colors'); if(t===EX) return choos
 const touchOf=e=>e.target.closest('button');
 $('mats').onclick=e=>{ const b=touchOf(e); if(b){ Feel.play('pick'); pick(TABS[+b.dataset.i]); } };
 /* The tray: every jar by its kind. A touch takes the jar, a heart keeps it on the shelf */
-const STOCK=KINDS.flatMap(k=>k[1]), HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.600 3.500 9.400A4.700 4.700 0 0 1 12 6.700a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.100-8.500 11.100z"/></svg>', TIPS={Jelly:'Press the jelly, it wobbles',Sequins:'Stroke the sequins, they turn over',Sand:'Draw in the sand, it levels out again',Rain:'Wipe the misty glass',Malachite:'The rings part around your finger',Agate:'The layers part around your finger',Fur:'Stroke the fur any way you like',Velvet:'Stroke the velvet any way you like',Diamonds:'Tilt the phone, diamonds catch the light','Liquid gold':'Stir the gold with a finger'}; let told2={};
+const STOCK=KINDS.flatMap(k=>k[1]), HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.600 3.500 9.400A4.700 4.700 0 0 1 12 6.700a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.100-8.500 11.100z"/></svg>', TIPS={Gem:'One touch, and the shape is a cut stone',Jelly:'Press the jelly, it wobbles',Sequins:'Stroke the sequins, they turn over',Sand:'Draw in the sand, it levels out again',Rain:'Wipe the misty glass',Malachite:'The rings part around your finger',Agate:'The layers part around your finger',Fur:'Stroke the fur any way you like',Velvet:'Stroke the velvet any way you like',Diamonds:'Tilt the phone, diamonds catch the light','Liquid gold':'Stir the gold with a finger'}; let told2={};
 $('kinds').innerHTML=KINDS.map(([n],i)=>`<button data-k="${i}">${n}</button>`).join('');
 $('stock').innerHTML=KINDS.map(([n,l],i)=>`<h3 id="kind${i}">${n}</h3><div>${l.map(m=>`<div class="cell"><button class="get${m===PAINT?' many':''}" data-m="${m}">${jar(m)}</button>${m===PAINT?'':`<button class="love" data-m="${m}">${HEART}</button>`}</div>`).join('')}</div>`).join('');
 function hearts(){ $('stock').querySelectorAll('.love').forEach(b=>{ const m=+b.dataset.m,on=favs.includes(m); b.setAttribute('aria-pressed',on); b.setAttribute('aria-label',(on?'Take off your shelf: ':'Keep on your shelf: ')+MATS[m].n); }); $('stock').querySelectorAll('.get').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===(bar==='colors'?PAINT:bar==='mats'?tab===RECENT?curM:tab:-9)&&!erase&&!hand)); }
