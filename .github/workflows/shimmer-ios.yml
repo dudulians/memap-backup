@@ -1,5 +1,5 @@
-# Compiles the Moonsilk iPhone app and tries it in the simulator. No signing, nothing is uploaded to Apple.
-name: Moonsilk iOS check
+# Compiles the Comfy Canvas iPhone app and tries it in the simulator. No signing, nothing is uploaded to Apple.
+name: Comfy Canvas iOS check
 on:
   push:
     paths: ['shimmer-ios/**', 'prototypes/quiet-night/**', '.github/workflows/shimmer-ios.yml']

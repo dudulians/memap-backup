@@ -1,4 +1,4 @@
-# Moonsilk for iPhone
+# Comfy Canvas for iPhone
 
 The app was called Shimmer at first: the folders, the Xcode project and the keys of saved drawings still say so.
 
@@ -7,7 +7,7 @@ The game itself is the page in `../prototypes/quiet-night`. `prepare.sh` packs i
 drawings kept as files, saving to Photos, tilt, and a sleep timer that goes on after the screen locks.
 
 - `check-simulator.sh` builds it, colors with a scripted finger and restarts it (GitHub Actions runs this on every push)
-- TestFlight: Codemagic, workflow "Moonsilk iOS — TestFlight" in `../codemagic.yaml`
+- TestFlight: Codemagic, workflow "Comfy Canvas iOS — TestFlight" in `../codemagic.yaml`
 - messages between the page and the app: `native.js` on one side, `GameView.swift` on the other
 
 ## Where the pictures come from

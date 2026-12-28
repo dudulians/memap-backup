@@ -2,7 +2,7 @@
 # Builds the app for the iPhone simulator, starts it, colors a little with a scripted finger, restarts it and looks
 # whether the drawing is still there. Leaves /tmp/shimmer.png. Every result line starts with CHECK.
 cd "$(dirname "$0")"
-ID=com.uliana.moonsilk
+ID=com.uliana.comfycanvas
 # an iPhone that this Xcode can build for: the newest one; if the chosen Xcode has none, another installed Xcode may
 phone(){ xcodebuild -project Shimmer.xcodeproj -scheme Shimmer -showdestinations 2>/dev/null | python3 -c "
 import re,sys
