@@ -2,7 +2,8 @@
 // пометку как-то пользователю»). "Did you have your period today?" came every evening of the month, and a try for period
 // days ("drink about 2 litres of water") sent its push every day.
 //
-// Now: one tap on Today when it starts ("Period started"), one when it ends. In between MeMap fills the days in itself:
+// Now: a period calendar (PeriodCalendar.tsx), and a question on Today only around the days it is expected. In between
+// MeMap fills the days in itself:
 //  - the answers stay what they were, one yes or no a day of the "Period day" question (memap_entries), so the links, My
 //    days, the report, the recaps and iCloud read them as before, and a day can still be changed in its own sheet;
 //  - while it goes on: "yes" for each day up to the usual length (her own last periods, 5 days before MeMap knows). After
@@ -161,12 +162,6 @@ const write = async (p: Tracker, trackers: Tracker[], entries: TrackerEntry[], s
 };
 const daysOf = (from: string, to: string) => Array.from({ length: Math.max(0, between(from, to) + 1) }, (_, i) => shift(from, i));
 
-/** The button on Today for whoever didn't pick the period at the start (Settings). */
-let isNew = false;
-/** Just added there: it glows until it is tapped. */
-export const periodButtonNew = () => isNew;
-export const periodButtonSeen = () => { isNew = false; };
-export const showPeriodButton = async () => { isNew = true; await (await import("@/lib/doors")).ensureTemplates([PERIOD_DAY]); };
 /** "Period started", today or a few days ago. */
 export const startPeriod = async (from: string, today = todayIso()) => {
   let trackers = await getTrackers(), p = periodQuestion(trackers), fresh = false;
@@ -187,6 +182,88 @@ export const startPeriod = async (from: string, today = todayIso()) => {
   setEnded(null);
   await write(p, trackers, entries, set);
 };
+/** Days between two starts, before MeMap has seen two of them. */
+const CYCLE = 28;
+/** Periods as a calendar sees them: a day missed in the middle doesn't make two. */
+const periodsOf = (vals: Map<string, boolean>) => runsOf(vals).reduce<{ from: string; to: string }[]>((out, r) => {
+  const p = out[out.length - 1];
+  if (p && between(p.to, r.from) <= 4) p.to = r.to; else out.push({ ...r });
+  return out;
+}, []);
+export interface CycleInfo {
+  /** days between two starts as usual; null before there are two */
+  cycle: number | null;
+  /** how many days one lasts as usual */
+  usual: number;
+  /** around when the next one starts; null while one goes on or none is known */
+  next: string | null;
+}
+export const cycleInfo = (trackers: Tracker[], entries: TrackerEntry[], today = todayIso()): CycleInfo => {
+  const p = periodQuestion(trackers), runs = p ? periodsOf(answersOf(p, entries, today)) : [], last = runs[runs.length - 1];
+  if (!last) return { cycle: null, usual: USUAL, next: null };
+  const gaps = runs.slice(1).map((r, i) => between(runs[i].from, r.from)).filter((n) => n >= 15 && n <= 60).slice(-6).sort((a, b) => a - b);
+  const cycle = gaps.length ? gaps[Math.floor(gaps.length / 2)] : null, s = periodState(trackers, entries, today);
+  const usual = usualLength(s.open ? runs.slice(0, -1) : runs);
+  // one not marked for a while: the count goes on to the next
+  let next = shift(last.from, cycle ?? CYCLE);
+  while (between(next, today) > FORGOTTEN_AFTER) next = shift(next, cycle ?? CYCLE);
+  return { cycle, usual, next };
+};
+/** Around when the next one starts after this first day, for the first start. */
+export const firstExpected = (from: string, today = todayIso()) => { let d = shift(from, CYCLE); while (d <= today) d = shift(d, CYCLE); return d; };
+
+const NOT_YET_KEY = "memap_period_notyet";
+/** "Not yet": Today is quiet about it today and tomorrow. */
+export const notYet = (today = todayIso()) => { try { localStorage.setItem(NOT_YET_KEY, today); } catch { /* asked again, harmless */ } };
+/** Today asks "Did your period start?": two days before it is expected and up to a week after; with none known yet, once
+ *  a week. Never while one goes on. */
+export const periodPrompt = (trackers: Tracker[], entries: TrackerEntry[], today = todayIso()): boolean => {
+  if (!tracksPeriod(trackers)) return false;
+  const s = periodState(trackers, entries, today);
+  if (s.today || s.open) return false;
+  let quiet: string | null = null;
+  try { quiet = localStorage.getItem(NOT_YET_KEY); } catch { /* asked */ }
+  if (quiet && quiet <= today && between(quiet, today) < 2) return false;
+  const { next } = cycleInfo(trackers, entries, today);
+  if (next) return between(today, next) <= 2;
+  const q = trackers.find(inPeriodFamily), age = q ? between(isoOf(new Date(q.createdAt || Date.now())), today) : 0;
+  return age >= 7 && age % 7 === 0;
+};
+
+/** A tap on a day of the calendar. A marked day is taken off; a day next to marked ones joins them; a day on its own is
+ *  the first day of a period, and the days after it are filled in up to the usual length. */
+export const togglePeriodDay = async (date: string, today = todayIso()) => {
+  if (date > today) return;
+  let trackers = await getTrackers(), p = periodQuestion(trackers);
+  if (!p) {
+    await (await import("@/lib/doors")).ensureTemplates([PERIOD_DAY]);
+    trackers = await getTrackers(); p = periodQuestion(trackers);
+  }
+  if (!p) return;
+  const id = p.id, entries = await getEntries(), vals = answersOf(p, entries, today), set = new Map<string, boolean>();
+  const byHand = new Set(entries.filter((e) => e.trackerId === id && !isAutoEntry(e)).map((e) => e.date));
+  if (vals.get(date)) set.set(date, false);
+  else {
+    set.set(date, true);
+    const near = [-2, -1, 1, 2].some((n) => vals.get(shift(date, n)));
+    const { usual } = cycleInfo(trackers, entries, today);
+    if (!near) for (let i = 1; i < usual; i++) {
+      const d = shift(date, i);
+      if (d > today || vals.get(d) || (byHand.has(d) && vals.get(d) === false)) break;
+      set.set(d, true);
+    }
+  }
+  const after = new Map([...vals, ...set]), runs = runsOf(after), last = runs[runs.length - 1];
+  // the answered days between two periods were without one
+  runs.slice(1).forEach((r, i) => {
+    if (between(runs[i].to, r.from) > NO_FOR) return;
+    for (const e of entries) if (e.trackerId !== id && e.date > runs[i].to && e.date < r.from && !after.has(e.date)) set.set(e.date, false);
+  });
+  // up to yesterday: maybe it still goes on, the evening asks; a day taken off, or an older one, is over
+  setEnded(last && last.to < today && (set.get(date) === false || last.to < shift(today, -1)) ? last.to : null);
+  await write(p, trackers, entries, set);
+};
+
 /** "It ended": its last day. */
 export const endPeriod = async (last: string, today = todayIso()) => {
   const trackers = await getTrackers(), p = periodQuestion(trackers);
@@ -195,15 +272,6 @@ export const endPeriod = async (last: string, today = todayIso()) => {
   if (!s.start) return;
   setEnded(last);
   await write(p, trackers, entries, new Map([...daysOf(s.start, last).map((d) => [d, true] as const), ...daysOf(shift(last, 1), today).map((d) => [d, false] as const)]));
-};
-/** Marked by mistake: its days are days without it. */
-export const removePeriod = async (today = todayIso()) => {
-  const trackers = await getTrackers(), p = periodQuestion(trackers);
-  if (!p) return;
-  const entries = await getEntries(), s = periodState(trackers, entries, today);
-  if (!s.start) return;
-  setEnded(null);
-  await write(p, trackers, entries, new Map(daysOf(s.start, today).map((d) => [d, false])));
 };
 /** A new day, a start of the app, answers from another phone: the days up to now. */
 export const settlePeriod = async () => {

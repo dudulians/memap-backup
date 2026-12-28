@@ -3,7 +3,6 @@ import { useState, useEffect, useRef } from "react";
 import { isColorBlind, setColorBlind } from "@/lib/colorBlind";
 import { useTranslation } from "react-i18next";
 import { haptics } from "@/lib/haptics";
-import { showPeriodButton, tracksPeriod } from "@/lib/periodMark";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -967,13 +966,11 @@ export const SettingsModal = ({ open, onClose, onStartTour, onAppTour, onAddQues
                           <Switch id="colorblind-toggle" data-colorblind checked={colorBlind} onCheckedChange={handleColorBlind} />
                         </div>
                         {nav("trackers", t("today.myQuestions"), String(activeTrackerCount))}
-                        {/* whoever didn't pick the period at the start finds its button here (Dec 28 2026) */}
-                        {!tracksPeriod(trackers) && (
-                          <button type="button" data-period-add onClick={() => { haptics.success(); void showPeriodButton().then(() => { onClose(); window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "cards" } })); }); }} className={cn(row, "active:bg-muted/60 transition-colors")}>
-                            <span className="flex-1 text-ms-main font-medium">{t("period.settings")}</span>
-                            <Plus className="h-5 w-5 text-muted-foreground/60 flex-shrink-0" />
-                          </button>
-                        )}
+                        {/* for everyone, picked at the start or not (Dec 28 2026); the first day marked there turns it on */}
+                        <button type="button" data-period-open onClick={() => { haptics.tap(); onClose(); window.setTimeout(() => window.dispatchEvent(new Event("memap-open-period")), 250); }} className={cn(row, "active:bg-muted/60 transition-colors")}>
+                          <span className="flex-1 text-ms-main font-medium">{t("period.calendar")}</span>
+                          <ChevronRight className="h-5 w-5 text-muted-foreground/60 flex-shrink-0" />
+                        </button>
                         {nav("language", t("language.settingsLabel"), langLabel)}
                         {/* no gender row (her note, Nov 12 2026: «зачем в настройках остался выбор пола»): the words have
                             no gender since the 1.8 rewrite */}

@@ -8,7 +8,7 @@ import { useScreen } from "@/lib/analytics";
 import { TipCard } from "./Tips";
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, CircleUser, Compass, ListChecks, Settings, Share2, Stethoscope, type LucideProps } from "lucide-react";
+import { ChevronRight, CircleUser, Compass, Droplet, ListChecks, Settings, Share2, Stethoscope, type LucideProps } from "lucide-react";
 import { HowItWorksSheet } from "@/components/HowItWorksSheet";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { AvatarPicker } from "@/components/AvatarPicker";
@@ -17,6 +17,7 @@ import { avatarUrl, getAvatar } from "@/lib/avatar";
 import { buildIslands, buildRoutes } from "@/lib/islands";
 import { syncTreasures, worldFacts } from "@/lib/growth";
 import { getEntries, getTrackers } from "@/lib/storage";
+import { tracksPeriod } from "@/lib/periodMark";
 import { getNotes } from "@/lib/notes";
 import { haptics } from "@/lib/haptics";
 import { usePlayful } from "@/lib/playful";
@@ -104,6 +105,11 @@ export const YouSheet = ({ open, onClose, onQuestions, onSettings, onAddQuestion
           {/* shrink-0: in the scrolling column an overflow-hidden box would squash to nothing */}
           <div className="surface shrink-0 overflow-hidden rounded-[20px]">
             <Row icon={ListChecks} label={data ? `${t("today.myQuestions")} · ${questions}` : t("today.myQuestions")} onClick={onQuestions} />
+            {/* the period calendar, for whoever tracks it (Dec 28 2026); everyone else has it in Settings */}
+            {data && tracksPeriod(data.trackers) && <>
+              <div className="ml-[66px] h-px bg-foreground/[0.07]" />
+              <div data-you-period><Row icon={Droplet} label={t("period.calendar")} onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new Event("memap-open-period")), 250); }} /></div>
+            </>}
             {/* the report and "Share my world" moved to the World's Share button (Nov 13 2026: the avatar had become a
                 drawer for everything) */}
             <div className="ml-[66px] h-px bg-foreground/[0.07]" />

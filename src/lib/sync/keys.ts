@@ -51,6 +51,8 @@ export const SYNC_KEYS: SyncKey[] = [
   { key: "memap_earlier_days", kind: "set" },
   // the last day of the period marked as ended (src/lib/periodMark.ts); its days are answers in memap_entries
   { key: "memap_period_ended", kind: "value" },
+  // "Not yet" to "Did your period start?": the other phone is quiet too
+  { key: "memap_period_notyet", kind: "value" },
   // when she started
   { key: "memap_path_start", kind: "earliest" },
   { key: "memap_onboarded_at", kind: "earliest" },

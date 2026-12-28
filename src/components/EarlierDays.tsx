@@ -16,6 +16,7 @@ import { getLanguage } from "@/lib/i18n";
 import { haptics } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { earliestDay } from "@/lib/earlierDays";
+import { isAutoEntry } from "@/lib/periodMark";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
 
 const MONDAY = new Date(2024, 0, 1);
@@ -43,7 +44,7 @@ export const EarlierDays = ({ open, onClose, start, trackers, entries, onPick }:
   // days with any answer to one of her questions
   const answered = useMemo(() => {
     const ids = new Set(trackers.filter((tr) => !tr.archived && tr.source !== "play").map((tr) => tr.id));
-    return new Set(entries.filter((e) => ids.has(e.trackerId)).map((e) => e.date));
+    return new Set(entries.filter((e) => ids.has(e.trackerId) && !isAutoEntry(e)).map((e) => e.date));
   }, [trackers, entries]);
   const before = useMemo(() => [...answered].filter((d) => d < start).length, [answered, start]);
 

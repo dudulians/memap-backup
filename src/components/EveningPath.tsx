@@ -69,7 +69,7 @@ import { reopenLink } from "./FindingsView";
 import { goalText, hasEarly, nextGoal } from "@/lib/earlyFinding";
 import { formatDate } from "@/lib/dateFormat";
 import { PERIOD_ROSE, PeriodMark } from "@/components/PeriodMark";
-import { periodQuestion, tracksPeriod } from "@/lib/periodMark";
+import { isAutoEntry, periodQuestion, tracksPeriod } from "@/lib/periodMark";
 
 const PATH_MAX = 440;
 type Rect = { x: number; y: number; w: number; h: number };
@@ -208,7 +208,7 @@ export const EveningPath = ({
   // names them, as the Earlier days page does
   const earlierCount = useMemo(() => {
     const ids = new Set(trackers.filter((tr) => !tr.archived && tr.source !== "play").map((tr) => tr.id));
-    return new Set(entries.filter((e) => e.date < m.start && ids.has(e.trackerId)).map((e) => e.date)).size;
+    return new Set(entries.filter((e) => e.date < m.start && ids.has(e.trackerId) && !isAutoEntry(e)).map((e) => e.date)).size;
   }, [trackers, entries, m.start]);
 
   const active = useMemo(() => { const today = isoLocal(new Date()); return trackers.filter((tr) => !tr.archived && tr.source !== "play" && askedOn(tr, today)); }, [trackers]);

@@ -9,6 +9,7 @@ import { NotesTab } from "@/components/NotesTab";
 import { CalendarDays, CircleUser, Earth, ListChecks, Map as MapIcon, Moon, NotebookPen, Sun, ArrowUp } from "lucide-react";
 import { AddTrackerModal } from "@/components/AddTrackerModal";
 import { SettingsModal } from "@/components/SettingsModal";
+import { PeriodCalendar } from "@/components/PeriodCalendar";
 import { YouSheet } from "@/components/YouSheet";
 import { OnboardingTour, shouldShowTour } from "@/components/OnboardingTour";
 import { OldUserTour } from "@/components/OldUserTour";
@@ -96,6 +97,13 @@ const Index = () => {
     const add = () => setAddModalOpen(true);
     window.addEventListener("memap-add-question", add);
     return () => { window.removeEventListener("memap-open-you", open); window.removeEventListener("memap-add-question", add); };
+  }, []);
+  // the period calendar: from the avatar's sheet, Settings and Today's question
+  const [periodOpen, setPeriodOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setPeriodOpen(true);
+    window.addEventListener("memap-open-period", open);
+    return () => window.removeEventListener("memap-open-period", open);
   }, []);
   const closeYou = (back: boolean) => {
     setYouOpen(false);
@@ -515,6 +523,8 @@ const Index = () => {
         onQuestions={() => { closeYou(false); window.dispatchEvent(new CustomEvent("memap-open-questions", { detail: { from: "you" } })); }}
         onSettings={() => { closeYou(false); window.setTimeout(() => setSettingsModalOpen(true), 250); }}
         onAddQuestion={() => { closeYou(false); window.setTimeout(() => setAddModalOpen(true), 250); }} />
+
+      <PeriodCalendar open={periodOpen} onClose={() => setPeriodOpen(false)} />
 
       {/* Settings Modal */}
       <SettingsModal
