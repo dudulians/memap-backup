@@ -288,12 +288,14 @@ const DRAWN=[
 const PAL_PAGES=typeof PALS==='undefined'?[]:PALS, PAL_REST=typeof PALS_REST==='undefined'?[]:PALS_REST; // the game also works without the pals
 DRAWN.push(...PAL_PAGES.map(([art,name,set,amb,alive,purr])=>({id:'drawn-'+art,art,name,set,amb,alive,purr,pal:1})));
 /* CALM and EARLIER are no longer in the library; they stay so that works begun on them still open from My art */
-/* The shelves of the library: the friends first, then from big easy shapes to fine ones. Every drawn page stands on one of them */
-const SHELVES=[['Comfy Pals','Friends from Comfy Clouds',PAL_PAGES.map(p=>p[0]).filter(k=>!PAL_REST.includes(k)).join(' ')],
-  ['Jewels','Gems, pearls and gold','necklace tiara'],
+/* The shelves of the library: the finest pages first, the friends from Comfy Clouds last. Every drawn page stands on one of them */
+const SHELVES=[['Top picks','The most beautiful ones, start here','citylights santorini kyoto crystals mermaid space shell butterfly castle cabin'],
+  ['Cities','A little trip without leaving home','venice paris lisbon amsterdam prague istanbul marrakech rio lemons lagoon bay'],
+  ['Dreamy','Soft scenes to drift into','swan whale desert dolphins peafowl hummer lantern potion ringed manta seahorse bungalow cafe'],
+  ['Jewels','Gems, pearls and gold','tiara necklace'],
+  ['Slow evenings','Many small details, no hurry','turtle koi mandala balloon jelly pearl room mushroom sweets'],
   ['Cozy','Big, easy shapes','penguins koalas bunny fox seaturtle toadstool tulips windmill lighthouse van dragon unicorn train raincat cocoa cupcake pancakes teatime candyjar icecream'],
-  ['Dreamy','Soft scenes to drift into','swan whale desert cabin dolphins peafowl hummer lantern potion ringed manta seahorse bungalow cafe'],
-  ['Artful','Fine details, for slow evenings','citylights lemons paris santorini kyoto venice amsterdam lisbon marrakech istanbul prague rio lagoon turtle mermaid shell koi butterfly room balloon castle mushroom jelly pearl sweets space crystals mandala bay']].filter(s=>s[2]).map(([name,about,l])=>({name,about,pages:l.split(' ')}));
+  ['Comfy Pals','Friends from Comfy Clouds',PAL_PAGES.map(p=>p[0]).filter(k=>!PAL_REST.includes(k)).join(' ')]].filter(s=>s[2]).map(([name,about,l])=>({name,about,pages:l.split(' ')}));
 const PICS=[...CALM,...DRAWN,...EARLIER], SETS=['Animals','Under the sea','Places','Magic','Sweets'];
 
 /* The region map of a drawn page: 1024 x 2048, row differences deflated, first all the low bytes, then all the high ones */
