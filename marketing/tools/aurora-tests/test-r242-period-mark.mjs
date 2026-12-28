@@ -223,7 +223,7 @@ const first = async () => {
       await p.click(`[data-period-from="${ago(1)}"]`);
     }
     await p.waitForTimeout(300);
-    ok(`first start, ${now}: the button is shown as it will be on Today`, (await p.textContent("[data-period-preview]")).startsWith(now === "yes" ? "Period · day 2" : "Месячные начались"));
+    ok(`first start, ${now}: the button is shown as it will be on Today`, (await p.textContent("[data-period-where]")).endsWith(now === "yes" ? "Period · day 2" : "Месячные начались"));
     await tap(/^(Start|Начать)/); await p.waitForTimeout(1500);
     const r = await read(p);
     ok(`first start, ${now}: ${now === "yes" ? "both days are marked, pain and stress are asked" : "nothing marked, only the everyday question"}`, now === "yes" ? r.vals[ago(1)] && r.vals[ago(0)] && r.asked.length === 2 && !r.asked.includes("period-day") : !Object.keys(r.vals).length && r.asked.join() === "felt-stressed", [r.vals, r.asked]);

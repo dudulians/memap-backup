@@ -1,7 +1,7 @@
 // The period is marked, not asked about every evening (her note, Dec 28 2026; src/lib/periodMark.ts): one button under
 // the week on Today. "Period started" → which day; while it goes on "Period · day 2" → which day was the last one.
 import { useState } from "react";
-import { Droplet } from "lucide-react";
+import { Droplet, Pencil } from "lucide-react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
@@ -27,6 +27,30 @@ const dayName = (t: TFunction, lang: string, d: string, i: number) => {
 const pillClass = "surface flex h-10 max-w-full items-center gap-2 rounded-full px-4 text-ms-small font-bold";
 const Drop = ({ on }: { on: boolean }) => <Droplet className="h-4 w-4 shrink-0" stroke={PERIOD_ROSE} fill={on ? PERIOD_ROSE : "none"} strokeWidth={2.6} aria-hidden="true" />;
 
+/** A small picture of Today's top: the week and, under it, the button (her note, Dec 28 2026: «Какую кнопку?» — the
+ *  button alone in the card looked like one to tap right there). A picture: nothing in it can be tapped. */
+const WhereItIs = ({ lang, label, on, title }: { lang: string; label: string; on: boolean; title: string }) => {
+  const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  const week = Array.from({ length: 7 }, (_, i) => new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i));
+  return (
+    <div data-period-where aria-hidden="true" className="how-sea pointer-events-none mt-3 rounded-[18px] px-3 pb-5 pt-3">
+      <p className="text-center text-ms-small font-bold text-foreground/80">{title}</p>
+      <div className="mt-2 grid grid-cols-7">
+        {week.map((d) => {
+          const today = isoLocal(d) === isoLocal(now);
+          return (
+            <span key={d.getDate()} className="flex flex-col items-center gap-1 text-ms-small font-semibold text-foreground/70">
+              {formatDate(d, lang, { weekday: "short" }).replace(".", "")}
+              <span className={cn("flex h-7 w-7 items-center justify-center rounded-full tabular-nums", today ? "bg-[hsl(var(--coin-teal))] text-white" : "bg-card/50")}>{d.getDate()}</span>
+            </span>
+          );
+        })}
+      </div>
+      <div className="mt-3.5 flex justify-center"><span className={cn(pillClass, "glow-hint")}><Drop on={on} /><span className="truncate">{label}</span></span></div>
+    </div>
+  );
+};
+
 export interface PeriodStart { now: boolean | null; from: string | null }
 /** The first start (her note, Dec 28 2026: whoever has it right now didn't see how to mark it): "Is your period on now?",
  *  then its first day, and the button itself, as it will stand on Today. */
@@ -45,21 +69,30 @@ export const PeriodNow = ({ value, onChange }: { value: PeriodStart; onChange: (
             onClick={() => { haptics.tap(); onChange({ now: v, from: v ? value.from : null }); }} className={look(value.now === v)}>{t(v ? "period.nowYes" : "period.nowNo")}</button>
         ))}
       </div>
-      {value.now && (
+      {/* the day picked: one line, so the picture below is in view; a tap opens the days again */}
+      {value.now && value.from && (
+        <button type="button" data-period-change data-onb-interactive onClick={() => { haptics.tap(); onChange({ now: true, from: null }); }}
+          className="mt-3 flex min-h-[44px] w-full items-center gap-2 text-left text-ms-main font-bold">
+          <span className="min-w-0 flex-1">{t("period.whenStart")}</span>
+          <span className="text-[hsl(var(--coin-teal))]">{dayName(t, i18n.language, value.from, days.indexOf(value.from))}</span>
+          <Pencil className="h-4 w-4 shrink-0 text-[hsl(var(--coin-teal))]" strokeWidth={2.6} aria-hidden="true" />
+        </button>
+      )}
+      {value.now && !value.from && (
         <div className="animate-fade-in">
           <p className="mt-4 text-ms-main font-bold">{t("period.whenStart")}</p>
           <div className="mt-2 grid grid-cols-6 gap-2">
             {days.map((d, i) => (
-              <button key={d} type="button" data-period-from={d} data-onb-interactive aria-pressed={value.from === d}
-                onClick={() => { haptics.tap(); onChange({ now: true, from: d }); }} className={cn(look(value.from === d), i < 2 ? "col-span-3" : "col-span-2")}>{dayName(t, i18n.language, d, i)}</button>
+              <button key={d} type="button" data-period-from={d} data-onb-interactive
+                onClick={() => { haptics.tap(); onChange({ now: true, from: d }); }} className={cn(look(false), i < 2 ? "col-span-3" : "col-span-2")}>{dayName(t, i18n.language, d, i)}</button>
             ))}
           </div>
         </div>
       )}
       {shown && (
-        <div data-period-preview className="mt-4 flex flex-col items-center gap-2.5 animate-fade-in">
-          <span className={pillClass} aria-hidden="true"><Drop on={!!value.now} /><span className="truncate">{shown}</span></span>
-          <p className="text-center text-ms-main font-semibold leading-snug">{t(value.now ? "period.tapEnd" : "period.tapStart")}</p>
+        <div data-period-preview className={cn("animate-fade-in", value.now ? "mt-1" : "mt-4")}>
+          <p className="text-ms-main font-bold leading-snug">{t(value.now ? "period.tapEnd" : "period.tapStart")}</p>
+          <WhereItIs lang={i18n.language} label={shown} on={!!value.now} title={t("period.where")} />
         </div>
       )}
     </div>
