@@ -20,7 +20,7 @@ const FEEL={
   6:{n:'stars',   c:[.08,.30],d:.020,g:[.24,.90]},  // stardust: almost nothing, a prick now and then
   7:{n:'harp',   c:[.42,.02],d:.055,g:[.25,.10]},  // gold: thick, deep pull
   8:{n:'sea',    c:[.20,.05],d:.030,g:[.34,.25]},  // sea: soft bubbles
-  9:{n:'kalimba',   c:[.16,.45],d:.006,g:[.30,.65]},  // sand: dense crunch
+  9:{n:'sandy',   c:[.16,.45],d:.006,g:[.30,.65]},  // sand: dense crunch
   s:{n:'box',   c:[.14,.12],d:.022,g:[.34,.42]},  // snow: gives way in soft crunches
   4:{n:'kalimba',    c:[.26,.00],d:.040,g:[.10,.10]},  // fur: warm and even
   3:{n:'harp', c:[.12,.25],d:.014,g:[.20,.50]},  // grass: thin blades
@@ -29,6 +29,8 @@ const FEEL={
   12:{n:'stars',  c:[.10,.05],d:.024,g:[.26,.80]},  // galaxy: a low hum, a star now and then
   13:{n:'glass',  c:[.18,.00],d:.045,g:[.14,.30]},  // northern lights: slow swells
   14:{n:'glass', c:[.08,.02],d:.050,g:[.10,.12]},  // sky: hardly there, soft puffs
+  j:{n:'bloop',  c:[.34,.00],d:.060,g:[.30,.05]},  // jelly: thick and springy
+  c:{n:'box',    c:[.16,.60],d:.008,g:[.34,.95]},  // sugar: a crisp crust
   2:{n:'harp',  c:[.28,.10],d:.050,g:[.08,.20]},  // paint: silk
   e:{n:'none',  c:[.16,.35],d:.012,g:[.14,.50]},
   purr:{n:'purr',c:[.30,.00],d:9,   g:[.40,.05]} };
@@ -36,7 +38,7 @@ const FEEL={
 const Feel=(()=>{ const LV=[0,.5,.78,1], now=()=>performance.now(), can=Native.on||(typeof navigator.vibrate==='function'&&matchMedia('(pointer:coarse)').matches); let lv=2,on=false,tm=0,tt=0,purr=0;
   const cl=v=>Math.round(Math.max(0,Math.min(1,v))*1000)/1000, buzz=p=>{ try{ navigator.vibrate(p); }catch{} };
   /* longer figures: [time, strength, sharpness, length]; no length means a single tap */
-  const FIG={shape:[[0,.35,.3],[.09,.45,.4],[.18,.6,.5],[.20,.35,.05,.45]],step:[[0,.32,.6]],pick:[[0,.45,.75]],tap:[[0,.32,.6]],snow:[[0,.22,.2],[.04,.34,.45],[.08,.26,.35],[.12,.14,.2]],drop:[[0,.55,.35],[.10,.30,.2]],zoom:[[0,.5,.2],[.05,.25,.0,.22]],
+  const FIG={jelly:[[0,.60,.05,.10],[.13,.42,.05,.09],[.26,.28,.05,.08],[.39,.16,.05,.08]],shape:[[0,.35,.3],[.09,.45,.4],[.18,.6,.5],[.20,.35,.05,.45]],step:[[0,.32,.6]],pick:[[0,.45,.75]],tap:[[0,.32,.6]],snow:[[0,.22,.2],[.04,.34,.45],[.08,.26,.35],[.12,.14,.2]],drop:[[0,.55,.35],[.10,.30,.2]],zoom:[[0,.5,.2],[.05,.25,.0,.22]],
     done:[[0,.3,.3],[.12,.4,.4],[.24,.5,.5],[.36,.6,.6],[.5,.8,.5],[.52,.55,.05,1.1],[1.75,.3,.7],[1.9,.24,.8],[2.05,.18,.9]]};
   return {can,get level(){ return lv; },set level(v){ lv=v; if(!v) this.up(); },
     down(k){ if(!lv||!can) return; on=true; const f=FEEL[k]; if(Native.on&&f) Native.send('feel',{i:0,s:f.c[1]}); this.tap(.35,.4); },
