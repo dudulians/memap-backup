@@ -27,6 +27,12 @@ jobs:
           shimmer-ios/check-simulator.sh | tee /tmp/check.log || R=$?
           grep '^CHECK' /tmp/check.log | head -9 | sed 's/^/::notice::/'
           exit ${R:-0}
+      - name: A small picture of the screen, in notes that can be read without downloading
+        if: always()
+        run: |
+          test -s /tmp/shimmer.png || exit 0
+          for Q in 55 40 28 18; do sips -Z 700 -s format jpeg -s formatOptions $Q /tmp/shimmer.png --out /tmp/small.jpg > /dev/null; [ $(stat -f%z /tmp/small.jpg) -lt 25000 ] && break; done
+          base64 -i /tmp/small.jpg | tr -d '\n' | fold -w 3500 | awk '{ printf "::notice::PIC%02d %s\n", NR, $0 }'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

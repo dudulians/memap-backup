@@ -35,11 +35,12 @@ const c=document.getElementById('c'),b=c.getBoundingClientRect(),ev=(t,x,y)=>c.d
 // moves at once: on a slow machine a finger that rests would count as a long press, which zooms
 for(const y of [.24,.27]){ ev('pointerdown',.2,y); ev('pointermove',.26,y); for(let i=0;i<40;i++){ ev('pointermove',.2+i*.015,y); await wait(16); } ev('pointerup',.8,y); await wait(300); }
 Sound.setBack('rain',0); await wait(4000); let f=0; const t=performance.now(); while(performance.now()-t<2000){ await new Promise(requestAnimationFrame); f++; }
-const g=c.getContext('webgl2'); return JSON.stringify({painted:LC.V.filter(v=>v).length,painting:!!ART.kyoto.p,shell:Native.on,sound:Sound.ctx?Sound.ctx.state:'none',nature:Sound.now,frames:Math.round(f/2),gl:g?g.getError():'lost',font:document.fonts.check('800 15px Nunito'),title:document.title});")
+const g=c.getContext('webgl2'); return JSON.stringify({painted:LC.V.filter(v=>v).length,painting:!!ART.kyoto.p,shell:Native.on,sound:Sound.ctx?Sound.ctx.state:'none',nature:Sound.now,frames:Math.round(f/2),gl:g?g.getError():'lost',font:document.fonts.check('800 15px Nunito'),title:document.title,deep:LC.deep});")
 echo "CHECK first start $A"
-sleep 2; xcrun simctl io "$UDID" screenshot /tmp/shimmer.png > /dev/null 2>&1
 B=$(run "LC.open(PICS.findIndex(p=>p.art==='kyoto')); for(let i=0;i<100&&!(LC.pic&&LC.V&&LC.V.some(v=>v));i++) await new Promise(r=>setTimeout(r,200)); return JSON.stringify({painted:LC.V.filter(v=>v).length});")
 echo "CHECK after a restart $B"
+C=$(run "LC.open(PICS.findIndex(p=>p.art==='venice')); for(let i=0;i<100&&!(LC.pic&&LC.pic.art==='venice');i++) await new Promise(r=>setTimeout(r,200)); await new Promise(r=>setTimeout(r,900)); document.getElementById('ready').click(); await new Promise(r=>setTimeout(r,6000)); return 'gl '+document.getElementById('c').getContext('webgl2').getError()+' colored '+LC.V.filter(v=>v).length;")
+echo "CHECK already colored: $C"; xcrun simctl io "$UDID" screenshot /tmp/shimmer.png > /dev/null 2>&1
 xcrun simctl shutdown "$UDID" > /dev/null 2>&1
 python3 - "$A" "$B" <<'P'
 import json,sys
