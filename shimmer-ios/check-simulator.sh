@@ -9,9 +9,11 @@ import re,sys
 t=sys.stdin.read().split('Ineligible')[0]
 d=[(tuple(int(x) for x in m[2].split('.')),m[1]) for m in re.finditer(r'platform:iOS Simulator,.*?id:([0-9A-F-]{36}), OS:([0-9.]+), name:iPhone',t)]
 print(max(d)[1] if d else '')"; }
-UDID=$(phone)
+# (a fresh machine sometimes needs a minute before it knows its simulators, so ask again)
+for n in 1 2 3; do unset DEVELOPER_DIR; UDID=$(phone)
 if [ -z "$UDID" ]; then for X in $(ls -d /Applications/Xcode*.app 2>/dev/null | sort -rV); do
   export DEVELOPER_DIR="$X/Contents/Developer"; UDID=$(phone); [ -n "$UDID" ] && break; done; fi
+  [ -n "$UDID" ] && break; xcrun simctl list devices > /dev/null 2>&1; sleep 25; done
 echo "CHECK $(xcodebuild -version | tr '\n' ' ') iPhone ${UDID:-none}"
 if [ -z "$UDID" ]; then
   echo "CHECK Xcodes: $(ls -d /Applications/Xcode*.app | tr '\n' ' ')"; echo "CHECK runtimes: $(xcrun simctl list runtimes | tr '\n' ';' | cut -c1-600)"; unset DEVELOPER_DIR

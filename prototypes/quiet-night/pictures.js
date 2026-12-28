@@ -282,18 +282,22 @@ const DRAWN=[
   ['butterfly','Butterfly','Magic',1,[[0,333,300,325,285,.050,1.5],[4,144,567,145,125,.03,.6],[4,522,567,145,125,.03,.7],[4,239,778,105,100,.04,.5],[4,455,867,115,110,.04,.6]]],
   ['mandala','Mandala','Magic',0,[[0,333,520,325,355,.020,.6]]],
   ['crystals','Crystal cave','Magic',0,[[3,333,455,195,325,.35,.7],[3,381,103,90,90,.6,.6],[0,222,100,75,75,.07,3],[0,550,261,70,70,.07,2.7],[5,345,800,275,120,.005,.9],[3,55,411,75,60,.6,1],[3,595,522,80,60,.6,1.2]]]].map(([art,name,set,amb,alive,purr=null])=>({id:'drawn-'+art,art,name,set,amb,alive,purr}));
+const PAL_PAGES=typeof PALS==='undefined'?[]:PALS; // the game also works without the pals
+DRAWN.push(...PAL_PAGES.map(([art,name,set,amb,alive,purr])=>({id:'drawn-'+art,art,name,set,amb,alive,purr})));
 /* CALM and EARLIER are no longer in the library; they stay so that works begun on them still open from My art */
-/* The three shelves of the library, from big easy shapes to fine ones. Every drawn page stands on one of them */
+/* The shelves of the library, from big easy shapes to fine ones. Every drawn page stands on one of them */
 const SHELVES=[['Cozy','Big, easy shapes','penguins koalas bunny fox seaturtle toadstool tulips windmill lighthouse van dragon unicorn train raincat cocoa cupcake pancakes teatime candyjar icecream'],
   ['Dreamy','Soft scenes to drift into','swan whale desert cabin dolphins peafowl hummer lantern potion ringed manta seahorse bungalow cafe'],
-  ['Artful','Fine details, for slow evenings','lemons paris santorini kyoto venice amsterdam lisbon marrakech istanbul prague rio lagoon turtle mermaid shell koi butterfly room balloon castle mushroom jelly pearl sweets space crystals mandala bay']].map(([name,about,l])=>({name,about,pages:l.split(' ')}));
+  ['Artful','Fine details, for slow evenings','lemons paris santorini kyoto venice amsterdam lisbon marrakech istanbul prague rio lagoon turtle mermaid shell koi butterfly room balloon castle mushroom jelly pearl sweets space crystals mandala bay'],
+  ['Comfy Pals','Friends from Comfy Clouds',PAL_PAGES.map(p=>p[0]).join(' ')]].filter(s=>s[2]).map(([name,about,l])=>({name,about,pages:l.split(' ')}));
 const PICS=[...CALM,...DRAWN,...EARLIER], SETS=['Animals','Under the sea','Places','Magic','Sweets'];
 
 /* The region map of a drawn page: 1024 x 2048, row differences deflated, first all the low bytes, then all the high ones */
 /* A painting comes from a file of its own when its page is opened; without it the page can still be coloured, only flat */
+/* The pals' pages keep everything in that file, the map and the outline too, so there may be many of them */
 const fetchArt=id=>new Promise(r=>{ if(!ART[id].c||ART[id].p) return r(); const e=document.createElement('script'); e.src='paint-'+id+'.js'; e.onload=e.onerror=()=>{ e.remove(); r(); }; document.head.append(e); });
 let wantArt=null; // the page asked for last: a slower one that arrives late must not take its map away
-async function loadArt(p){ wantArt=p; if(!p.art||p.map) return; await fetchArt(p.art); const s=atob(ART[p.art].m),b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i);
+async function loadArt(p){ wantArt=p; if(!p.art||p.map) return; await fetchArt(p.art); if(!ART[p.art].m) return false; const s=atob(ART[p.art].m),b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i);
   const d=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); const n=d.length/2,m=new Uint16Array(n); for(let i=0;i<n;i++) m[i]=(d[i]|d[n+i]<<8)^(i<1024?0:m[i-1024]); let im=null; if(ART[p.art].p){ im=new Image(); im.src=ART[p.art].p; await im.decode().catch(()=>im=null); } if(wantArt!==p) return; for(const q of PICS) q.map=q.light=null; p.map=m; p.light=im; } // light: the painting under a painted page
 /* The same map at the size of the page: w x h pixels, k pixels to a unit, from y0. Four neighbours vote, so edges stay smooth */
 function artIds(m,w,h,k,y0,out){ const S=1024/667,X=new Int32Array(w),F=new Float32Array(w); for(let x=0;x<w;x++){ const v=Math.max(0,Math.min(1022.999,(x+.5)/k*S-.5)); X[x]=v; F[x]=v-X[x]; }
