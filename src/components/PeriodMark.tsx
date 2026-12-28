@@ -2,18 +2,69 @@
 // the week on Today. "Period started" → which day; while it goes on "Period · day 2" → which day was the last one.
 import { useState } from "react";
 import { Droplet } from "lucide-react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { formatDate } from "@/lib/dateFormat";
 import { isoLocal } from "@/lib/doors";
 import { haptics } from "@/lib/haptics";
-import { endPeriod, periodState, removePeriod, startPeriod } from "@/lib/periodMark";
+import { endPeriod, periodButtonNew, periodButtonSeen, periodState, removePeriod, startPeriod } from "@/lib/periodMark";
 import { cn } from "@/lib/utils";
 
 export const PERIOD_ROSE = "hsl(340 62% 60%)";
 /** How far back a start or an end can be picked here; an older day is changed in its own window. */
 const BACK = 7;
+
+/** The last days to pick from, today first: "Today", "Yesterday", "Sat 26". */
+const lastDays = () => Array.from({ length: BACK }, (_, n) => { const d = new Date(); d.setDate(d.getDate() - n); return isoLocal(d); });
+const dayName = (t: TFunction, lang: string, d: string, i: number) => {
+  if (i === 0) return t("common.today");
+  if (i === 1) return t("period.yesterday");
+  const at = new Date(d + "T00:00:00"), w = formatDate(at, lang, { weekday: "short" }).replace(".", "");
+  return `${w.charAt(0).toUpperCase()}${w.slice(1)} ${at.getDate()}`;
+};
+const pillClass = "surface flex h-10 max-w-full items-center gap-2 rounded-full px-4 text-ms-small font-bold";
+const Drop = ({ on }: { on: boolean }) => <Droplet className="h-4 w-4 shrink-0" stroke={PERIOD_ROSE} fill={on ? PERIOD_ROSE : "none"} strokeWidth={2.6} aria-hidden="true" />;
+
+export interface PeriodStart { now: boolean | null; from: string | null }
+/** The first start (her note, Dec 28 2026: whoever has it right now didn't see how to mark it): "Is your period on now?",
+ *  then its first day, and the button itself, as it will stand on Today. */
+export const PeriodNow = ({ value, onChange }: { value: PeriodStart; onChange: (v: PeriodStart) => void }) => {
+  const { t, i18n } = useTranslation();
+  const days = lastDays();
+  const pick = "h-12 rounded-[16px] text-ms-main font-bold";
+  const look = (on: boolean) => cn(pick, on ? "pick-on bg-card" : "bg-foreground/[0.05]");
+  const shown = value.now === false ? t("period.start") : value.from ? t("period.on", { n: days.indexOf(value.from) + 1 }) : null;
+  return (
+    <div data-period-now className="surface mb-3 mt-1 rounded-[20px] px-4 py-4">
+      <p className="text-ms-lead font-bold leading-snug">{t("period.nowAsk")}</p>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        {[true, false].map((v) => (
+          <button key={String(v)} type="button" data-period-now-is={v ? "yes" : "no"} data-onb-interactive aria-pressed={value.now === v}
+            onClick={() => { haptics.tap(); onChange({ now: v, from: v ? value.from : null }); }} className={look(value.now === v)}>{t(v ? "period.nowYes" : "period.nowNo")}</button>
+        ))}
+      </div>
+      {value.now && (
+        <div className="animate-fade-in">
+          <p className="mt-4 text-ms-main font-bold">{t("period.whenStart")}</p>
+          <div className="mt-2 grid grid-cols-6 gap-2">
+            {days.map((d, i) => (
+              <button key={d} type="button" data-period-from={d} data-onb-interactive aria-pressed={value.from === d}
+                onClick={() => { haptics.tap(); onChange({ now: true, from: d }); }} className={cn(look(value.from === d), i < 2 ? "col-span-3" : "col-span-2")}>{dayName(t, i18n.language, d, i)}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      {shown && (
+        <div data-period-preview className="mt-4 flex flex-col items-center gap-2.5 animate-fade-in">
+          <span className={pillClass} aria-hidden="true"><Drop on={!!value.now} /><span className="truncate">{shown}</span></span>
+          <p className="text-center text-ms-main font-semibold leading-snug">{t(value.now ? "period.tapEnd" : "period.tapStart")}</p>
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const PeriodMark = ({ trackers, entries }: { trackers: Tracker[]; entries: TrackerEntry[] }) => {
   const { t, i18n } = useTranslation();
@@ -26,20 +77,13 @@ export const PeriodMark = ({ trackers, entries }: { trackers: Tracker[]; entries
   // the sheet keeps its question while it closes (the mark changes at the tap)
   const [asked, setAsked] = useState<"start" | "end">("start");
 
-  const back = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return isoLocal(d); };
-  const days = Array.from({ length: BACK }, (_, i) => back(i)).filter((d) => asked === "start" || (!!s.start && d >= s.start));
-  const name = (d: string, i: number) => {
-    if (i === 0) return t("common.today");
-    if (i === 1) return t("period.yesterday");
-    const at = new Date(d + "T00:00:00"), w = formatDate(at, i18n.language, { weekday: "short" }).replace(".", "");
-    return `${w.charAt(0).toUpperCase()}${w.slice(1)} ${at.getDate()}`;
-  };
+  const days = lastDays().filter((d) => asked === "start" || (!!s.start && d >= s.start));
   const act = (run: () => Promise<void>) => { haptics.success(); setOpen(false); void run(); };
   return (
     <div className="flex justify-center pb-2">
-      <button type="button" data-period-pill={on ? "on" : "off"} onClick={() => { haptics.tap(); setAsked(on ? "end" : "start"); setOpen(true); }}
-        className="surface flex h-10 max-w-full items-center gap-2 rounded-full px-4 text-ms-small font-bold active:scale-[0.98]">
-        <Droplet className="h-4 w-4 shrink-0" stroke={PERIOD_ROSE} fill={on ? PERIOD_ROSE : "none"} strokeWidth={2.6} aria-hidden="true" />
+      <button type="button" data-period-pill={on ? "on" : "off"} onClick={() => { haptics.tap(); periodButtonSeen(); setAsked(on ? "end" : "start"); setOpen(true); }}
+        className={cn(pillClass, "active:scale-[0.98]", periodButtonNew() && "glow-hint")}>
+        <Drop on={on} />
         <span className="truncate">{label}</span>
       </button>
       <BottomSheet open={open} onOpenChange={setOpen} className="h-auto max-h-[88vh]" ariaTitle={t(asked === "start" ? "period.whenStart" : "period.whenEnd")}>
@@ -48,7 +92,7 @@ export const PeriodMark = ({ trackers, entries }: { trackers: Tracker[]; entries
           <div className="mt-5 grid grid-cols-6 gap-3">
             {days.map((d, i) => (
               <button key={d} type="button" data-period-day={d} onClick={() => act(() => (asked === "start" ? startPeriod(d) : endPeriod(d)))}
-                className={cn("quiet-btn min-h-[52px] !rounded-[16px] !px-2", i < 2 ? "col-span-3" : "col-span-2")}>{name(d, i)}</button>
+                className={cn("quiet-btn min-h-[52px] !rounded-[16px] !px-2", i < 2 ? "col-span-3" : "col-span-2")}>{dayName(t, i18n.language, d, i)}</button>
             ))}
           </div>
           {asked === "start" ? (

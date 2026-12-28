@@ -161,6 +161,12 @@ const write = async (p: Tracker, trackers: Tracker[], entries: TrackerEntry[], s
 };
 const daysOf = (from: string, to: string) => Array.from({ length: Math.max(0, between(from, to) + 1) }, (_, i) => shift(from, i));
 
+/** The button on Today for whoever didn't pick the period at the start (Settings). */
+let isNew = false;
+/** Just added there: it glows until it is tapped. */
+export const periodButtonNew = () => isNew;
+export const periodButtonSeen = () => { isNew = false; };
+export const showPeriodButton = async () => { isNew = true; await (await import("@/lib/doors")).ensureTemplates([PERIOD_DAY]); };
 /** "Period started", today or a few days ago. */
 export const startPeriod = async (from: string, today = todayIso()) => {
   let trackers = await getTrackers(), p = periodQuestion(trackers), fresh = false;

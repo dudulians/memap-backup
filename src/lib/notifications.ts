@@ -525,12 +525,22 @@ export const tryPlan = (entries: TrackerEntry[] = [], homeIds: Set<string> = new
   // Tries for period days (her note, Dec 28 2026: the water one came every day of the month): a push only on days that are
   // marked, from today to where the mark reaches; it is built again when a period is marked as started or ended
   const periodDays = [...periodDaysAhead(trackers, entries)].sort();
+  const everyDay = new Map<string, Set<string>>();
+  for (const x of [...runningExperiments().slice(0, 8), ...keptExperiments()]) {
+    const k = ideaOf(x.change);
+    if (!k || !x.remind || periodTry(x, trackers)) continue;
+    const days = everyDay.get(k) ?? new Set<string>();
+    for (const d of periodDays) if (x.reviewed || (d >= x.start && Math.round((Date.parse(d) - Date.parse(x.start)) / 86_400_000) < EXPERIMENT_DAYS)) days.add(d);
+    everyDay.set(k, days);
+  }
   const periodPushes = (x: Experiment, slot: number) => {
     const [h, m] = x.remind!.split(":").map(Number);
     for (const d of periodDays) {
       const at = new Date(d + "T00:00:00"); at.setHours(h || 0, m || 0, 0, 0);
       if (at.getTime() <= Date.now() || skip(x, at)) continue;
-      const k = ideaOf(x.change) ?? scopedIdeaOf(x.change), n = (at.getDate() % 3) + 1;
+      const k = ideaOf(x.change) ?? scopedIdeaOf(x.change);
+      if (k && everyDay.get(k)?.has(localISODate(at))) continue; // the same step for every day already reminds that day
+      const n = (at.getDate() % 3) + 1;
       const line = i18n.t(`notifications.try.period${n}`), own = scopedStepOf(x.change);
       const step = k === "warmPad" ? i18n.t("period.warmPadToday") : k ? i18n.t(`experiment.idea.${k}.today`) : own ? own.charAt(0).toUpperCase() + own.slice(1) : null;
       out.push({ id: dateToNotificationId(at) + TRY_ID_OFFSET + slot * 50_000_000, title: i18n.t("notifications.try.homeTitle"),

@@ -25,6 +25,8 @@ import { asQuestion, templateQuestion } from "@/lib/cardText";
 import { answerClause, answerPhrase } from "@/lib/answerPhrases";
 import { namedBy, twinsOf } from "@/lib/nearTwins";
 import { getTrackers, saveTrackers } from "@/lib/storage";
+import { startPeriod } from "@/lib/periodMark";
+import { PeriodNow, type PeriodStart } from "./PeriodMark";
 import type { Tracker } from "@/types/tracker";
 
 /** Several topics (her note, Nov 6 2026: "нет множественного выбора… это неправильно");
@@ -201,7 +203,7 @@ export const ISLAND_TOPICS: Record<Tone, { island: IslandId; ids: DoorId[] }[]> 
     { island: "body", ids: ["drinking", "sweets", "screens", "lateEating", "smoking", "spending"] },
   ],
   good: [
-    { island: "health", ids: ["goodSleep", "water", "daylight", "wakeTime", "nature"] },
+    { island: "health", ids: ["goodSleep", "water", "daylight", "wakeTime", "nature", "period"] },
     { island: "me", ids: ["calm", "joy", "energy", "selfTime", "gratitude", "creative", "reading"] },
     { island: "love", ids: ["closeness", "together", "friends"] },
     { island: "kids", ids: ["kidTime", "brightMoment"] },
@@ -222,7 +224,7 @@ export const TopicV7 = ({ tone, onBack, onPick, onOwn, onClearOwn, initial, own,
   const [full, setFull] = useState(false);
   // a 4th pick shakes the chip itself (QA, Nov 8 2026: only the subtitle changed colour)
   const [shake, setShake] = useState<DoorId | null>(null);
-  const name = (id: DoorId) => t(id === "energy" && tone === "bother" ? "onb7.lowEnergy" : `doors.${id}.name`);
+  const name = (id: DoorId) => t(id === "energy" && tone === "bother" ? "onb7.lowEnergy" : id === "period" ? "period.word" : `doors.${id}.name`);
   const room = MAX_TOPICS - (own ? 1 : 0);
   const toggle = (id: DoorId) => {
     if (sel.includes(id)) { setSel((s) => s.filter((x) => x !== id)); setFull(false); return; }
@@ -408,6 +410,8 @@ const saveSetup = async (pick: V7Pick, { doors, mains, aroundTpls }: Plan, texts
     await saveTrackers(all.map((x) => (edited.has(x.id) ? { ...x, questionText: edited.get(x.id)! } : x)));
   }
   const aroundIds = await ensureTemplates(aroundTpls.filter((id) => on.has(id)));
+  // its days are marked with a button on Today; asked about only when there is nothing else to ask
+  if (doors.some((d) => d.id === "period") && mains.length + aroundIds.length + own.length > 1) await ensureTemplates(["period-day"]);
   const ownIds: string[] = [];
   for (const q of own) ownIds.push(await addOwnTracker(q, OWN_HARD.get(q)));
   const byDoor = mains.flatMap((m, i) => (m.door ? [{ id: m.door.id, trackerId: mainIds[i] }] : []));
@@ -623,8 +627,11 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
   const [k, setK] = useState(0);
   const [texts, setTexts] = useState<string[]>(() => mains.map((m) => m.base));
   const [editing, setEditing] = useState<number | null>(null);
-  const [on, setOn] = useState<Set<string>>(() => new Set());
+  // the period alone gives nothing to ask on the other evenings: one everyday question is there from the start, in sight
+  const periodOnly = mains.length === 1 && mains[0].door?.id === "period";
+  const [on, setOn] = useState<Set<string>>(() => new Set(periodOnly ? ["felt-stressed"] : []));
   const [busy, setBusy] = useState(false);
+  const [mark, setMark] = useState<PeriodStart>({ now: null, from: null });
   // two per topic, from the topic's own list; one offered for an earlier topic is not offered again
   const offers = useMemo(() => {
     const mainTpls = mains.flatMap((m) => (m.tpl ? [m.tpl] : []));
@@ -634,7 +641,7 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
     const used = new Set<string>();
     return mains.map((m) => {
       const pool = m.door ? [...m.door.contextTemplateIds] : pick.kind === "simple" ? SIMPLE.around : OWN_AROUND;
-      const two = pool.filter((id) => !mainTpls.includes(id) && !twins.has(id) && !named.has(id) && !used.has(id) && !!findTemplate(id)).slice(0, 2);
+      const two = pool.filter((id) => id !== "period-day" && !mainTpls.includes(id) && !twins.has(id) && !named.has(id) && !used.has(id) && !!findTemplate(id)).slice(0, 2);
       two.forEach((id) => used.add(id));
       return two;
     });
@@ -659,14 +666,18 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
     );
   };
   const toggle = (id: string) => setOn((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const nextName = last ? "" : mains[i + 1].door ? t(`doors.${mains[i + 1].door!.id}.name`) : t("onb8.yourQuestion");
+  const nextName = last ? "" : mains[i + 1].door ? t(mains[i + 1].door!.id === "period" ? "period.word" : `doors.${mains[i + 1].door!.id}.name`) : t("onb8.yourQuestion");
+  // the period: marked, not asked (her note, Dec 28 2026: «Вот у меня сейчас месячные… а дальше что?»)
+  const isPeriod = m.door?.id === "period";
   const daytime = new Date().getHours() < 17;
   const save = async (day: "today" | "yesterday" | "tonight") => {
     if (busy) return;
     setBusy(true);
-    try { track("onboarding_day", { day }); onStart(await saveSetup(pick, { ...plan, aroundTpls: offers.flat() }, texts, on, []), day); } finally { setBusy(false); }
+    try { track("onboarding_day", { day }); const s = await saveSetup(pick, { ...plan, aroundTpls: offers.flat() }, texts, on, []); if (mark.now && mark.from) await startPeriod(mark.from); onStart(s, day); } finally { setBusy(false); }
   };
   const island = m.tpl ? islandOfTpl(m.tpl) : ("mine" as IslandId);
+  // "Yes, it's on" without its first day yet
+  const unsaid = isPeriod && mark.now === true && !mark.from;
   return (
     <Screen
       head={<>
@@ -676,18 +687,19 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
       foot={<>
         <p className="pb-2 text-center text-ms-small font-semibold leading-snug text-muted-foreground">{t("onb8.addMore")}</p>
         {!last ? (
-          <Main disabled={editing !== null} onClick={() => { setEditing(null); setK(i + 1); }}>{t("onb8.next", { name: nextName })} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
+          <Main disabled={editing !== null || unsaid} onClick={() => { setEditing(null); setK(i + 1); }}>{t("onb8.next", { name: nextName })} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
         ) : daytime ? (
           <>
-            <Main disabled={busy || editing !== null} onClick={() => void save("yesterday")}>{t("onb8.startYesterday")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
-            <button type="button" disabled={busy || editing !== null} onClick={() => { haptics.tap(); void save("tonight"); }} data-onb-interactive
+            <Main disabled={busy || editing !== null || unsaid} onClick={() => void save("yesterday")}>{t("onb8.startYesterday")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
+            <button type="button" disabled={busy || editing !== null || unsaid} onClick={() => { haptics.tap(); void save("tonight"); }} data-onb-interactive
               className="-mt-3 mb-3 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("onb8.startTonight")}</button>
           </>
         ) : (
-          <Main disabled={busy || editing !== null} onClick={() => void save("today")}>{t("onb8.start")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
+          <Main disabled={busy || editing !== null || unsaid} onClick={() => void save("today")}>{t("onb8.start")} <ArrowRight className="h-5 w-5" strokeWidth={2.6} /></Main>
         )}
       </>}>
       <div key={i} data-onb-topic-step={m.key} className="animate-fade-in">
+        {isPeriod && <PeriodNow value={mark} onChange={setMark} />}
         <div className="surface pick-on mt-1 rounded-[20px] px-4 py-3.5">
           <div className="flex items-start justify-between gap-2">
             {editing === i ? (
@@ -699,7 +711,7 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
             ) : <p className="min-w-0 flex-1 text-ms-lead font-bold leading-snug">{texts[i]}</p>}
             {editing !== i && <button type="button" onClick={() => { haptics.tap(); setEditing(i); }} aria-label={t("onb7.qEdit")} data-onb-interactive className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[hsl(var(--coin-teal))]"><Pencil className="h-4 w-4" strokeWidth={2.6} /></button>}
           </div>
-          <p data-onb-island className="mt-1 text-ms-small font-bold text-[hsl(var(--coin-teal))]">{t("onb8.goesTo", { island: islandName(t, island) })}</p>
+          <p data-onb-island className="mt-1 text-ms-small font-bold text-[hsl(var(--coin-teal))]">{isPeriod && !(periodOnly && on.size === 0) ? t("period.onlyThen") : t("onb8.goesTo", { island: islandName(t, island) })}</p>
         </div>
         <div className="mt-3 rounded-[18px] bg-foreground/[0.04] px-4 py-3">
           <p className="text-ms-small font-extrabold uppercase tracking-[0.08em] text-[hsl(var(--coin-teal))]">{t("onb8.inTen")}</p>
@@ -707,7 +719,7 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
         </div>
         {offers[i].length > 0 && (
           <>
-            <p className="mt-5 text-ms-small font-bold uppercase tracking-[0.06em] text-muted-foreground">{t("onb8.alsoNote")}</p>
+            <p className="mt-5 text-ms-small font-bold uppercase tracking-[0.06em] text-muted-foreground">{t(periodOnly ? "period.otherDays" : "onb8.alsoNote")}</p>
             <div className="mt-2 flex flex-col gap-2">
               {offers[i].map((id) => (
                 <div key={id} data-onb-offer={id} className={cn("surface flex items-center gap-3 rounded-[18px] px-4 py-3", on.has(id) && "pick-on")}>

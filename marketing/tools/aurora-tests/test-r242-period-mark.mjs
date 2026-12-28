@@ -155,6 +155,20 @@ const logic = async () => {
       ok("a try for stressful days is as before", n === 14, n);
       await ctx.close();
     })(),
+    (async () => { // water every day, alone and next to water on period days
+      const { ctx, p } = await open({ last: 20 });
+      const add = (change, scoped) => p.evaluate(async ({ change, scoped }) => { const st = await import("/src/lib/storage.ts"), ex = await import("/src/lib/experiments.ts"), pm = await import("/src/lib/periodMark.ts"); const q = pm.periodQuestion(await st.getTrackers()); const x = await ex.startExperiment("body", change, "Did you drink about 2 litres of water?", undefined, scoped ? { scope: { trackerId: q.id, yes: true }, askAs: "Did you drink about 2 litres of water?" } : {}); await ex.setExperimentRemind(x.id, "23:58"); return (await import("/src/lib/testWords.ts")).busyIdeas().has("water"); }, { change, scoped });
+      await add("Drink about 2 litres of water", false);
+      let r = await read(p);
+      ok("water every day: 14 pushes, no period needed", r.pushes.length === 14, r.pushes.length);
+      await add("On days you have your period: drink about 2 litres of water", true);
+      await mark(p, ago(0)); r = await read(p);
+      ok("both at once in a period: one push a day, not two", r.pushes.length === 14 && new Set(r.pushes.map((x) => x.d)).size === 14, r.pushes.map((x) => x.d));
+      await ctx.close();
+      const two = await open({ last: 20, tries: ["water"] });
+      ok("water for period days runs: the same water isn't offered again", await two.p.evaluate(async () => (await import("/src/lib/testWords.ts")).busyIdeas().has("water")));
+      await two.ctx.close();
+    })(),
     (async () => { // nothing about a period
       const { ctx, p } = await open({ qs: ["headache", "felt-stressed", "slept-enough"] });
       ok("no period question: no button", (await pill(p)) === null);
@@ -177,7 +191,48 @@ const logic = async () => {
 };
 if (PART === "all" || PART === "ui") await ui();
 if (PART === "all" || PART === "looks") await looks();
+/** whoever didn't pick the period at the start: Settings → "Mark your period" → the button glows on Today */
+const later = async () => {
+  await Promise.all([["en", "aurora-light"], ["ru", "aurora"]].map(async ([lang, theme]) => {
+    const { ctx, p } = await open({ lang, theme, qs: ["headache", "felt-stressed", "slept-enough"] });
+    await p.evaluate(() => window.dispatchEvent(new CustomEvent("memap-open-you"))); await p.waitForTimeout(900);
+    await p.getByRole("button", { name: /^(Settings|Настройки)$/ }).last().click(); await p.waitForTimeout(1200);
+    await p.locator("[data-period-add]").scrollIntoViewIfNeeded(); await shot(p, `7-settings-${lang}`);
+    await p.click("[data-period-add]"); await p.waitForSelector("[data-period-pill]", { timeout: 6000 }).catch(() => {}); await p.waitForTimeout(900); await shot(p, `8-new-button-${lang}`);
+    ok(`${lang}: from Settings the button is on Today and glows`, await p.evaluate(() => !!document.querySelector("[data-period-pill].glow-hint")));
+    const r = await read(p);
+    ok(`${lang}: the period isn't asked in the evening`, !r.asked.includes("period-day") && r.asked.length === 3, r.asked);
+    await mark(p, ago(0));
+    ok(`${lang}: marked, no more glow`, await p.evaluate(() => { const x = document.querySelector("[data-period-pill]"); return x.dataset.periodPill === "on" && !x.classList.contains("glow-hint"); }));
+    await ctx.close();
+  }));
+};
+/** the first start with "Period" picked: on now since yesterday, or not now */
+const first = async () => {
+  await Promise.all([["en", "yes"], ["ru", "no"]].map(async ([lang, now]) => {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
+    await p.clock.install({ time: (() => { const d = new Date(); d.setHours(19, 5, 0, 0); return d; })() });
+    await p.goto(URL); await p.waitForTimeout(700);
+    await p.evaluate((l) => { localStorage.clear(); for (const [k, v] of Object.entries({ memap_ab_onb: "A", memap_language: l, memap_language_chosen: "1", memap_theme: "aurora-light" })) localStorage.setItem(k, v); }, lang);
+    await p.reload();
+    const tap = async (re) => { await p.locator(".onb").getByRole("button", { name: re }).last().click({ timeout: 20000 }); await p.waitForTimeout(500); };
+    await tap(/^(Get started|Начать)/); await tap(/^(Continue|Дальше)/); await tap(/bothering me|повторяется и мешает/); await tap(/^(Health|Здоровье)/); await tap(/^(Period|Месячные)$/); await tap(/^(Continue|Дальше)/);
+    await p.click(`[data-period-now-is=${now}]`);
+    if (now === "yes") {
+      ok("on now: Start waits for the first day", await p.locator(".onb").getByRole("button", { name: /^Start/ }).last().isDisabled());
+      await p.click(`[data-period-from="${ago(1)}"]`);
+    }
+    await p.waitForTimeout(300);
+    ok(`first start, ${now}: the button is shown as it will be on Today`, (await p.textContent("[data-period-preview]")).startsWith(now === "yes" ? "Period · day 2" : "Месячные начались"));
+    await tap(/^(Start|Начать)/); await p.waitForTimeout(1500);
+    const r = await read(p);
+    ok(`first start, ${now}: ${now === "yes" ? "both days are marked, pain and stress are asked" : "nothing marked, only the everyday question"}`, now === "yes" ? r.vals[ago(1)] && r.vals[ago(0)] && r.asked.length === 2 && !r.asked.includes("period-day") : !Object.keys(r.vals).length && r.asked.join() === "felt-stressed", [r.vals, r.asked]);
+    await ctx.close();
+  }));
+};
 if (PART === "all" || PART === "logic") await logic();
+if (PART === "all" || PART === "later") await later();
+if (PART === "all" || PART === "first") await first();
 ok("no page errors", errs.length === 0, errs);
 console.log(`${passes} passed, ${fails} failed`);
 await b.close(); process.exit(fails ? 1 : 0);

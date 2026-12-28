@@ -37,9 +37,10 @@ export const ideaOf = (text: string): string | null => {
 /** A test's name (her plan) in today's language; her own words stay hers. A weekly goal, also in
  *  its old words ("Внести 3 тренировки в календарь на эту неделю"), is "3 workouts a week". */
 /** Ideas she is already doing: a test running now, or one she kept going (QA, Nov 8 2026: the picker
- *  and "Not for me" offered "Go to bed by 23:00" on day 5 of that very test). */
+ *  and "Not for me" offered "Go to bed by 23:00" on day 5 of that very test). The same idea for some days only counts
+ *  too (Dec 28 2026: water every day and water on period days would ask and remind twice). */
 export const busyIdeas = (): Set<string> =>
-  new Set(getExperiments().filter((x) => !x.reviewed || x.kept).map((x) => ideaOf(x.change)).filter((k): k is string => !!k));
+  new Set(getExperiments().filter((x) => !x.reviewed || x.kept).map((x) => ideaOf(x.change) ?? scopedIdeaOf(x.change)).filter((k): k is string => !!k));
 
 /** "21:30" said the way the phone's time field shows it (QA, Nov 8 2026: the row said 21:30, the sheet
  *  09:30 PM): 12-hour in English, 24-hour in Russian. */
