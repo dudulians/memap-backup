@@ -296,9 +296,8 @@ const SHELVES=[['Comfy Pals','Friends from Comfy Clouds',PAL_PAGES.map(p=>p[0]).
 const PICS=[...CALM,...DRAWN,...EARLIER], SETS=['Animals','Under the sea','Places','Magic','Sweets'];
 
 /* The region map of a drawn page: 1024 x 2048, row differences deflated, first all the low bytes, then all the high ones */
-/* A painting comes from a file of its own when its page is opened; without it the page can still be coloured, only flat */
-/* The pals' pages keep everything in that file, the map and the outline too, so there may be many of them */
-const fetchArt=id=>new Promise(r=>{ if(!ART[id].c||ART[id].p) return r(); const e=document.createElement('script'); e.src='paint-'+id+'.js'; e.onload=e.onerror=()=>{ e.remove(); r(); }; document.head.append(e); });
+/* Everything heavy about a page, its map, its outline and its painting, comes from a file of its own when the page is opened. So the library is there at once, however many pages it has */
+const fetchArt=id=>new Promise(r=>{ if(ART[id].m&&(ART[id].p||!ART[id].c)) return r(); const e=document.createElement('script'); e.src='paint-'+id+'.js'; e.onload=e.onerror=()=>{ e.remove(); r(); }; document.head.append(e); });
 let wantArt=null; // the page asked for last: a slower one that arrives late must not take its map away
 async function loadArt(p){ wantArt=p; if(!p.art||p.map) return; await fetchArt(p.art); if(!ART[p.art].m) return false; const s=atob(ART[p.art].m),b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i);
   const d=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); const n=d.length/2,m=new Uint16Array(n); for(let i=0;i<n;i++) m[i]=(d[i]|d[n+i]<<8)^(i<1024?0:m[i-1024]); let im=null; if(ART[p.art].p){ im=new Image(); im.src=ART[p.art].p; await im.decode().catch(()=>im=null); } if(wantArt!==p) return; for(const q of PICS) q.map=q.light=null; p.map=m; p.light=im; } // light: the painting under a painted page

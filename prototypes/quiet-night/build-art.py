@@ -138,4 +138,7 @@ if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
     src=pathlib.Path(sys.argv[1]); names=sys.argv[2:] or list(CFG); f=here/'art.js'; old=json.loads(f.read_text().split('ART=',1)[1].rstrip().rstrip(';')) if f.exists() else {}
     with ProcessPoolExecutor(4) as ex: old.update(zip(names,ex.map(build,names,[src/(CFG[n].get('file',n)+'.png') for n in names])))
-    f.write_text("'use strict';\n/* Drawn pictures, made by build-art.py. n: regions, w: regions of open water, k: the kin of every region, m: region map (1024 x 2048, deflated row differences), d: ink in tenths of a sheet unit */\nconst ART="+json.dumps({k:old[k] for k in CFG if k in old},separators=(',',':'))+';\n'); print('art.js',f.stat().st_size//1024,'KB')
+    for k in names: # the map and the outline go to the page's own file, before its painting if there is one
+        q=here/f'paint-{k}.js'; paint=[l for l in q.read_text().split('\n') if l.startswith(f'ART.{k}.p=')] if q.exists() else []
+        q.write_text('\n'.join([f'Object.assign(ART.{k},'+json.dumps({t:old[k].pop(t) for t in 'md'},separators=(',',':'))+');',*paint])+'\n')
+    f.write_text("'use strict';\n/* Drawn pictures, made by build-art.py. n: regions, w: regions of open water, k: the kin of every region. The rest waits in paint-<page>.js until the page is opened: m: region map (1024 x 2048, deflated row differences), d: ink in tenths of a sheet unit, p: the painting, see paint.js */\nconst ART="+json.dumps({k:old[k] for k in CFG if k in old},separators=(',',':'))+';\n'); print('art.js',f.stat().st_size//1024,'KB')

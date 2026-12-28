@@ -1,5 +1,5 @@
 'use strict';
-/* Nature loops (see nature/CREDITS.md): loop length in seconds and loudness. The recordings are in nature.js, or in the iPhone app's bundle */
+/* Nature loops (see nature/CREDITS.md): loop length in seconds and loudness. Every recording is in a file of its own, nature-<name>.js, fetched when it is first wanted, or in the iPhone app's bundle */
 const NATURE={rain:{n:40,v:.43},crickets:{n:30,v:.34},forest:{n:60,v:.34},storm:{n:32,v:.54},surf:{n:19,v:.62},purr:{n:14,v:1.5}};
 /* Melodic voices for rubbing: every bit of the finger's way is a note of one soft scale, left is low, right is high.
    Nothing can sound wrong together. Made by code, no recordings. Chosen by ear: of all the rubbing sounds only these and the water stayed. */
@@ -40,7 +40,7 @@ const Sound=(()=>{
     if(typeof SAMPLES!=='undefined') for(const k in MIX) load(k); return true; }
   function load(k){ if(buf[k]) return Promise.resolve(buf[k]); if(wait[k]) return wait[k]; if(!ac) return Promise.resolve(null);
     return wait[k]=data(k).then(d=>{ if(!d) throw 0; const s=atob(d),a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return new Promise((r,x)=>{ ac.decodeAudioData(a.buffer,b=>r(buf[k]=b),x); }); }).catch(()=>{ wait[k]=null; return null; }); }
-  async function data(k){ if(typeof SAMPLES!=='undefined'&&SAMPLES[k]) return SAMPLES[k].d; if(Native.on) return Native.send('sound',{k}); for(let i=0;i<60&&typeof NATURE_D==='undefined';i++) await new Promise(r=>setTimeout(r,500)); return typeof NATURE_D==='undefined'?null:NATURE_D[k]; } // nature.js may still be on its way
+  async function data(k){ if(typeof SAMPLES!=='undefined'&&SAMPLES[k]) return SAMPLES[k].d; if(Native.on) return Native.send('sound',{k}); const N=window.NATURE_D||(window.NATURE_D={}); if(!N[k]) await new Promise(r=>{ const e=document.createElement('script'); e.src='nature-'+k+'.js'; e.onload=e.onerror=()=>{ e.remove(); r(); }; document.head.append(e); }); return N[k]||null; }
   const long={}; const free=k=>{ clearTimeout(long[k]); long[k]=setTimeout(()=>{ if(!amb.some(n=>n.k===k)){ delete buf[k]; wait[k]=null; } },8000); }; // a minute of stereo is 20 MB: only the loop that plays stays decoded
   const PAD=.12; // every file holds a little more than its loop on either side
   function loop(k,to,g=0,rate=1){ const S=NATURE[k]||SAMPLES[k],s=ac.createBufferSource(); s.buffer=buf[k]; s.loop=true; s.loopStart=PAD; s.loopEnd=PAD+S.n; s.playbackRate.value=rate; const v=ac.createGain(); v.gain.value=g; s.connect(v); v.connect(to); s.start(0,PAD+R()*S.n*.98); return {s,g:v}; }

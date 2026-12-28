@@ -3,7 +3,7 @@ Writes the painting to paint-<page>.js and the middle colour of every shape to p
 import sys,json,base64,zlib,os,cv2,numpy as np
 from grade import grade,grade_lab
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..',''); k,src=sys.argv[1:3]
-s=open(D+'art.js').read(); A=json.loads(s[s.index('const ART=')+10:s.rindex('}')+1])[k]; n=A['n']
+s=open(D+'art.js').read(); A=json.loads(s[s.index('const ART=')+10:s.rindex('}')+1])[k]; n=A['n']; F=D+f'paint-{k}.js'; MAP=[l for l in open(F).read().split('\n') if l.startswith(f'Object.assign(ART.{k},')][0]; A.update(json.loads(MAP[MAP.index('{'):MAP.rindex('}')+1]))
 b=np.frombuffer(zlib.decompress(base64.b64decode(A['m']),-15),np.uint8).astype(np.uint16); h=len(b)//2; S=(b[:h]|(b[h:]<<8)).reshape(-1,1024).copy()
 for y in range(1,len(S)): S[y]^=S[y-1]
 # shapes that shimmer: mother-of-pearl (their own hues slowly turn), and silk (a hint of the same). Regions by number, or all with their middle inside a polygon (x,y on the 1024x2048 map)
@@ -65,6 +65,6 @@ if k=='space':  # brown specks left on the comet, the small planet and the ribbo
         p=(p*(1-m)+(np.array([34,26,48])*(1-v)+np.array(fill)*v)*m).astype(np.uint8)
 p=grade(p); q=grade_lab(np.float32([[[v[0],v[1]-128,v[2]-128] for v in c]]))[0]; c=[[round(float(v[0])),round(float(v[1])+128),round(float(v[2])+128),o[3]] for v,o in zip(q,c)]  # one soft range for all the pages
 ok,j=cv2.imencode('.jpg',p,[cv2.IMWRITE_JPEG_QUALITY,84,cv2.IMWRITE_JPEG_PROGRESSIVE,1])
-b64=base64.b64encode(j.tobytes()).decode(); open(D+f'paint-{k}.js','w').write(f"ART.{k}.p='data:image/jpeg;base64,{b64}';\n"); o=dict(c=c,w=sorted(W))
+b64=base64.b64encode(j.tobytes()).decode(); open(F,'w').write(MAP+f"\nART.{k}.p='data:image/jpeg;base64,{b64}';\n"); o=dict(c=c,w=sorted(W))
 head=f'Object.assign(ART.{k},'; f=open(D+'paint.js').read().rstrip('\n').split('\n'); f=[l for l in f if not l.startswith(head)]+[head+json.dumps(o,separators=(',',':'))+');']; open(D+'paint.js','w').write('\n'.join(f)+'\n')
 print(k,n,'regions,',sum(x[3]%100>50 for x in c),'shimmer, painting',len(j)>>10,'KB, paint.js',os.path.getsize(D+'paint.js')>>10,'KB')
