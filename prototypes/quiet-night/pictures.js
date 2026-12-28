@@ -220,6 +220,16 @@ const EARLIER=(()=>{
 
 /* The drawn pages: art.js holds their ink and regions, build-art.py makes it. Numbers after the name: background sound, what lives (see ALIVE) */
 const DRAWN=[
+  ['rio','Rio bay','Places',2,[[2,150,10,230,220,.006,.7],[2,535,134,80,110,.010,.7]]],
+  ['istanbul','Istanbul window','Places',2,[[2,496,330,200,220,.007,.7],[3,496,-28,120,120,.4,.6],[1,110,200,150,420,.006,.6]]],
+  ['santorini','Santorini steps','Places',2,[[2,200,20,330,230,.006,.7],[2,599,487,50,70,.012,.9]]],
+  ['prague','Prague by night','Places',1,[[3,135,149,130,110,.5,.7],[3,499,40,130,130,.4,.5],[2,520,960,220,300,.006,.6]]],
+  ['amsterdam','Amsterdam canal','Places',0,[[2,541,592,130,110,.010,.9],[2,130,50,240,260,.006,.6]]],
+  ['venice','Venice gondola','Places',2,[[2,200,0,330,200,.007,.7],[2,400,830,300,330,.005,.5]]],
+  ['paris','Paris cafe','Places',0,[[2,192,600,170,200,.008,.7],[2,240,30,220,170,.006,.6]]],
+  ['marrakech','Marrakech garden','Places',0,[[2,128,149,90,220,.008,.7],[3,128,185,70,80,.7,.9],[2,480,100,250,230,.006,.6],[3,276,250,120,120,.4,.5]]],
+  ['lisbon','Lisbon tram','Places',0,[[2,128,811,150,190,.008,.8],[3,461,692,50,50,.7,.9],[2,330,20,300,180,.005,.6]]],
+  ['kyoto','Kyoto bridge','Places',0,[[2,500,60,300,250,.007,.7],[3,113,675,110,80,.6,.7],[2,330,980,260,260,.007,.8]]],
   ['lemons','Lemon terrace','Places',2,[[2,333,40,340,230,.006,.7],[2,103,455,75,95,.010,.6]]],
   ['penguins','Penguin hug','Animals',1,[[0,333,684,320,280,.006,.7],[3,300,33,150,170,.4,.6],[3,117,-41,70,70,.9,1.2],[3,569,-32,70,70,.9,1],[3,113,185,70,70,.9,1.4],[3,569,215,70,70,.9,1.1]]],
   ['tulips','Tulips in a can','Places',0,[[2,332,397,300,280,.007,.7],[2,508,67,130,110,.010,1.6]]],
@@ -276,7 +286,7 @@ const DRAWN=[
 /* The three shelves of the library, from big easy shapes to fine ones. Every drawn page stands on one of them */
 const SHELVES=[['Cozy','Big, easy shapes','penguins koalas bunny fox seaturtle toadstool tulips windmill lighthouse van dragon unicorn train raincat cocoa cupcake pancakes teatime candyjar icecream'],
   ['Dreamy','Soft scenes to drift into','swan whale desert cabin dolphins peafowl hummer lantern potion ringed manta seahorse bungalow cafe'],
-  ['Artful','Fine details, for slow evenings','lemons lagoon turtle mermaid shell koi butterfly room balloon castle mushroom jelly pearl sweets space crystals mandala bay']].map(([name,about,l])=>({name,about,pages:l.split(' ')}));
+  ['Artful','Fine details, for slow evenings','lemons paris santorini kyoto venice amsterdam lisbon marrakech istanbul prague rio lagoon turtle mermaid shell koi butterfly room balloon castle mushroom jelly pearl sweets space crystals mandala bay']].map(([name,about,l])=>({name,about,pages:l.split(' ')}));
 const PICS=[...CALM,...DRAWN,...EARLIER], SETS=['Animals','Under the sea','Places','Magic','Sweets'];
 
 /* The region map of a drawn page: 1024 x 2048, row differences deflated, first all the low bytes, then all the high ones */
