@@ -25,7 +25,7 @@ import { asQuestion, templateQuestion } from "@/lib/cardText";
 import { answerClause, answerPhrase } from "@/lib/answerPhrases";
 import { namedBy, twinsOf } from "@/lib/nearTwins";
 import { getTrackers, saveTrackers } from "@/lib/storage";
-import { startPeriod, togglePeriodDay } from "@/lib/periodMark";
+import { notYet, startPeriod, togglePeriodDay } from "@/lib/periodMark";
 import { PeriodNow, periodSaid, type PeriodStart } from "./PeriodMark";
 import type { Tracker } from "@/types/tracker";
 
@@ -673,7 +673,7 @@ export const TopicStepsV8 = ({ pick, onBack, onStart, progress = [3, 5] }: { pic
   const save = async (day: "today" | "yesterday" | "tonight") => {
     if (busy) return;
     setBusy(true);
-    try { track("onboarding_day", { day }); const s = await saveSetup(pick, { ...plan, aroundTpls: offers.flat() }, texts, on, []); if (mark.now && mark.from) await startPeriod(mark.from); else if (mark.last) await togglePeriodDay(mark.last); onStart(s, day); } finally { setBusy(false); }
+    try { track("onboarding_day", { day }); const s = await saveSetup(pick, { ...plan, aroundTpls: offers.flat() }, texts, on, []); if (mark.now && mark.from) await startPeriod(mark.from); else if (mark.last) await togglePeriodDay(mark.last); else if (mark.unsure) notYet(); onStart(s, day); } finally { setBusy(false); }
   };
   const island = m.tpl ? islandOfTpl(m.tpl) : ("mine" as IslandId);
   // "Yes" or "Not now" without its day yet

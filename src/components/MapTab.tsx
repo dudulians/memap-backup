@@ -8,7 +8,7 @@
 import { TipCard, tipSeen, tourCompleted, worldTourDue } from "./Tips";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ListChecks, Pencil, Plus, Share2 } from "lucide-react";
+import { ChevronRight, Droplet, ListChecks, Pencil, Plus, Share2 } from "lucide-react";
 import { art, artOf, stageOf, toNextStage } from "@/lib/globeArt";
 import { Tracker, TrackerEntry } from "@/types/tracker";
 import { getTrackers, getEntries } from "@/lib/storage";
@@ -43,6 +43,8 @@ import { IslandEditor } from "./IslandEditor";
 import { NewIslandSheet } from "./NewIslandSheet";
 import { IslandThings } from "./IslandThings";
 import { DaysOverview } from "./DaysOverview";
+import { tracksPeriod } from "@/lib/periodMark";
+import { openPeriodCalendar, PERIOD_ROSE } from "./PeriodMark";
 import { SteadyCard } from "./SteadyCard";
 import { IslandQuestions } from "./IslandQuestions";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
@@ -515,6 +517,13 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
             <PatternsTab key={`${only}-${onlyIsland ?? "all"}-${onlyIds?.join() ?? ""}`} only={only === "linkchart" ? "trends" : only} pair={!!onlyIds}
               focusIds={onlyIds ?? (onlyIsland ? islands.find((i) => i.id === onlyIsland)?.trackerIds : undefined)}
               onTry={(x) => { backTo.current = null; setOnly(null); window.setTimeout(() => setTrying(x), 250); }} />
+          )}
+          {only === "overview" && tracksPeriod(trackers) && (
+            <button type="button" data-days-period onClick={() => { haptics.tap(); openPeriodCalendar(); }} className="surface mt-3 flex min-h-[60px] w-full shrink-0 items-center gap-3 rounded-[20px] px-4 text-left active:scale-[0.99]">
+              <Droplet className="h-5 w-5 shrink-0" stroke={PERIOD_ROSE} strokeWidth={2.4} />
+              <span className="min-w-0 flex-1 text-ms-main font-bold">{t("period.calendar")}</span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.4} />
+            </button>
           )}
         </div>
         )}

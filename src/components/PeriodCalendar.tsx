@@ -13,7 +13,7 @@ import { getLanguage } from "@/lib/i18n";
 import { haptics } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { templateIdOf } from "@/lib/answerPhrases";
-import { cycleInfo, periodQuestion, periodState, togglePeriodDay } from "@/lib/periodMark";
+import { cycleInfo, notYet, periodPrompt, periodQuestion, periodState, togglePeriodDay, type PeriodChange } from "@/lib/periodMark";
 import { getEntries, getTrackers } from "@/lib/storage";
 import type { Tracker, TrackerEntry } from "@/types/tracker";
 
@@ -28,6 +28,13 @@ const locale = () => (getLanguage() === "ru" ? ruLocale : undefined);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const dayMonth = (d: string) => format(dayOf(d), locale() ? "d MMMM" : "MMMM d", { locale: locale() });
 
+/** "December 14–18", "30 ноября – 4 декабря" */
+const span = (a: string, b: string) => {
+  if (a === b) return dayMonth(a);
+  if (a.slice(0, 7) !== b.slice(0, 7)) return `${dayMonth(a)} – ${dayMonth(b)}`;
+  return locale() ? `${Number(a.slice(8))}–${dayMonth(b)}` : `${dayMonth(a)}–${Number(b.slice(8))}`;
+};
+
 /** One month, Monday to Sunday. `on`: marked days, `soon`: expected ones, `hurt`: a dot under the date. */
 export const PeriodMonth = ({ month, setMonth, on, soon, hurt, onDay, back = MONTHS_BACK, ahead = 0 }: {
   month: Date; setMonth: (m: Date) => void; on: Set<string>; soon?: Set<string>; hurt?: Set<string>;
@@ -38,13 +45,15 @@ export const PeriodMonth = ({ month, setMonth, on, soon, hurt, onDay, back = MON
   const cells: { date: string; n: number; inMonth: boolean }[] = [];
   for (let d = startOfWeek(startOfMonth(month), { weekStartsOn: 1 }); d <= endOfWeek(endOfMonth(month), { weekStartsOn: 1 }); d = addDays(d, 1)) cells.push({ date: iso(d), n: d.getDate(), inMonth: isSameMonth(d, month) });
   const canBack = startOfMonth(month) > startOfMonth(subMonths(now, back)), canOn = startOfMonth(month) < startOfMonth(addMonths(now, ahead));
-  const arrow = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground disabled:opacity-30";
+  // the months beside this one by name: "‹ Nov" says where the arrow goes
+  const arrow = "flex h-11 w-[72px] shrink-0 items-center text-ms-small font-bold disabled:text-muted-foreground disabled:opacity-30";
+  const short = (d: Date) => cap(format(d, "LLL", { locale: locale() }).replace(".", ""));
   return (
     <div data-period-month={format(month, "yyyy-MM")}>
       <div className="flex items-center">
-        <button type="button" data-period-prev data-onb-interactive disabled={!canBack} onClick={() => { haptics.tap(); setMonth(subMonths(month, 1)); }} aria-label={t("overview.prevMonth")} className={cn(arrow, "-ml-2")}><ChevronLeft className="h-5 w-5" /></button>
+        <button type="button" data-period-prev data-onb-interactive disabled={!canBack} onClick={() => { haptics.tap(); setMonth(subMonths(month, 1)); }} aria-label={t("overview.prevMonth")} className={cn(arrow, "-ml-1 justify-start text-[hsl(var(--coin-teal))]")}><ChevronLeft className="h-5 w-5 shrink-0" strokeWidth={2.6} />{canBack && short(subMonths(month, 1))}</button>
         <p className="min-w-0 flex-1 truncate text-center text-ms-main font-bold">{cap(format(month, "LLLL yyyy", { locale: locale() }))}</p>
-        <button type="button" data-period-next data-onb-interactive disabled={!canOn} onClick={() => { haptics.tap(); setMonth(addMonths(month, 1)); }} aria-label={t("overview.nextMonth")} className={cn(arrow, "-mr-2")}><ChevronRight className="h-5 w-5" /></button>
+        <button type="button" data-period-next data-onb-interactive disabled={!canOn} onClick={() => { haptics.tap(); setMonth(addMonths(month, 1)); }} aria-label={t("overview.nextMonth")} className={cn(arrow, "-mr-1 justify-end text-[hsl(var(--coin-teal))]")}>{canOn && short(addMonths(month, 1))}<ChevronRight className="h-5 w-5 shrink-0" strokeWidth={2.6} /></button>
       </div>
       <div className="mt-1 grid grid-cols-7">
         {Array.from({ length: 7 }, (_, i) => <span key={i} className="text-center text-ms-small font-semibold text-muted-foreground">{cap(format(addDays(MONDAY, i), locale() ? "EEEEEE" : "EEE", { locale: locale() }))}</span>)}
@@ -76,8 +85,11 @@ export const PeriodCalendar = ({ open, onClose }: { open: boolean; onClose: () =
   const { t } = useTranslation();
   const [data, setData] = useState<{ trackers: Tracker[]; entries: TrackerEntry[] } | null>(null);
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
+  // the last tap: which days it marked, with a way back
+  const [change, setChange] = useState<PeriodChange | null>(null);
   useEffect(() => {
     if (!open) return;
+    setChange(null);
     setMonth(startOfMonth(new Date()));
     let live = true;
     const load = () => { Promise.all([getTrackers(), getEntries()]).then(([trackers, entries]) => { if (live) setData({ trackers, entries }); }).catch(() => undefined); };
@@ -99,22 +111,30 @@ export const PeriodCalendar = ({ open, onClose }: { open: boolean; onClose: () =
     return { on: yes(q?.id), hurt: yes(pain?.id), soon, info, state };
   }, [data, today]);
   const left = info.next ? Math.round((dayOf(info.next).getTime() - dayOf(today).getTime()) / 864e5) : null;
-  const title = state.today ? t("period.dayN", { n: state.day }) : left === null ? t("period.markLast") : left > 0 ? t("period.inDays", { count: left }) : t("period.anyDay");
+  const title = state.today ? t("period.dayN", { n: state.day }) : left === null ? t("period.whenWere") : left > 0 ? t("period.inDays", { count: left }) : t("period.anyDay");
   const months = Array.from({ length: 12 }, (_, i) => startOfMonth(subMonths(new Date(), 11 - i)));
   const Key = ({ color, label }: { color: string; label: string }) => <span className="flex items-center gap-1.5"><i className="h-3.5 w-3.5 rounded-full" style={{ background: color }} />{label}</span>;
 
   return (
-    <FullPage open={open} onOpenChange={(o) => { if (!o) onClose(); }} backLabel={t("common.back")} ariaTitle={t("period.calendar")}>
+    <FullPage open={open} onOpenChange={(o) => { if (!o) onClose(); }} backLabel={t("common.back")} ariaTitle={t("period.calendar")} layer={30}>
       <div data-period-calendar className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10">
         <p className="text-ms-main font-semibold text-muted-foreground">{t("period.calendar")}</p>
         <h2 data-period-title className="mt-0.5 text-ms-title font-bold leading-tight tracking-tight">{data ? title : " "}</h2>
         {!state.today && info.next && left !== null && left > 0 && <p data-period-next-date className="mt-1 text-ms-main font-semibold text-muted-foreground">{t("period.around", { date: dayMonth(info.next) })}</p>}
 
         <div className="surface mt-4 rounded-[20px] px-3 pb-4 pt-2">
-          <PeriodMonth month={month} setMonth={setMonth} on={on} soon={soon} hurt={hurt} ahead={2} onDay={(d) => { void togglePeriodDay(d); }} />
-          <p className="mt-3 text-center text-ms-main font-semibold">{t("period.tapDay")}</p>
+          {/* what to do, above the days; after a tap, what it did */}
+          <div data-period-line className="flex min-h-[56px] items-center gap-3 px-1" aria-live="polite">
+            {change ? <>
+              <p data-period-done className="min-w-0 flex-1 text-ms-main font-bold leading-snug">{t(change.on ? "period.marked" : "period.takenOff", { days: span(change.from, change.to) })}</p>
+              <button type="button" data-period-undo onClick={() => { haptics.tap(); void change.undo(); setChange(null); }} className="h-11 shrink-0 text-ms-main font-bold text-[hsl(var(--coin-teal))]">{t("period.undo")}</button>
+            </> : <p className="text-ms-lead font-bold leading-snug">{t("period.tapFirst")}</p>}
+          </div>
+          <PeriodMonth month={month} setMonth={setMonth} on={on} soon={soon} hurt={hurt} ahead={2} onDay={(d) => { void togglePeriodDay(d).then((c) => { if (c) { haptics.success(); setChange(c); } }); }} />
+          {data && on.size > 0 ? <p className="mt-3 text-center text-ms-small font-semibold text-muted-foreground">{t("period.offHint")}</p>
+            : data && periodPrompt(data.trackers, data.entries) === "last" && <button type="button" data-period-forgot onClick={() => { haptics.tap(); notYet(); window.dispatchEvent(new Event("memap-entries-changed")); onClose(); }} className="mt-2 h-11 w-full text-ms-main font-bold text-muted-foreground">{t("period.unsure")}</button>}
           <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-ms-small font-semibold text-muted-foreground">
-            <Key color={PERIOD_ROSE} label={t("period.word")} />
+            {on.size > 0 && <Key color={PERIOD_ROSE} label={t("period.word")} />}
             {soon.size > 0 && <Key color={PALE} label={t("period.legendSoon")} />}
             {[...hurt].some((d) => on.has(d)) && <span className="flex items-center gap-1.5"><i className="grid h-3.5 w-3.5 place-items-center rounded-full" style={{ background: PERIOD_ROSE }}><i className="h-1.5 w-1.5 rounded-full bg-white" /></i>{t("period.legendPain")}</span>}
           </div>

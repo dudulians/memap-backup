@@ -123,7 +123,9 @@ const logic = async () => {
       // started 5 days ago, usual 5 days: day 6 today
       const pre = await read(p);
       await cal(p); await tapDay(p, ago(5)); let r = await read(p);
-      ok("answered no by hand since then: the calendar marks one day and keeps those answers", r.vals[ago(5)] === true && r.vals[ago(4)] === false, r.vals);
+      ok("the calendar marks the usual five days, also over an old no", [5, 4, 3, 2, 1].every((n) => r.vals[ago(n)] === true), r.vals);
+      await p.click("[data-period-undo]"); await p.waitForTimeout(900); r = await read(p);
+      ok("Undo: the old answers are back", [5, 4, 3, 2, 1].every((n) => r.vals[ago(n)] === false), r.vals);
       await back(p); await p.evaluate(async (d) => (await import("/src/lib/periodMark.ts")).startPeriod(d), ago(5)); await p.waitForTimeout(900);
       r = await read(p);
       ok("back-dated start fills its days", [5, 4, 3, 2, 1].every((n) => r.vals[ago(n)] === true), r.vals);
@@ -210,13 +212,52 @@ const logic = async () => {
   const only = process.env.ONLY?.split(",").map(Number);
   for (const [i, run] of all.entries()) if (!only || only.includes(i + 1)) await run();
 };
+/** her task (Dec 28 2026): "I had my period two weeks ago, where do I mark it?", only by taps, from every place it is looked for */
+const find = async () => {
+  for (const [lang, from] of [["ru", "today"], ["en", "you"], ["ru", "day"], ["en", "days"]].filter((x) => !process.env.FROM || process.env.FROM === x[1])) {
+    const { ctx, p } = await open({ lang, last: null, qs: from === "you" ? ["headache", "felt-stressed", "slept-enough"] : undefined });
+    if (from === "today") {
+      ok("nothing marked yet: Today leads to it in words", (await asks(p)) === "Отметить прошлые месячные", await asks(p)); await shot(p, "a1-today-ru");
+      await p.tap("[data-period-ask]");
+    }
+    if (from === "you") { await p.getByRole("button", { name: "You", exact: true }).first().tap(); await p.waitForTimeout(1000); ok("not tracked yet: the row is there too", !!(await p.$("[data-you-period]"))); await p.tap("[data-you-period] button"); }
+    if (from === "day") {
+      // up the path: the earlier weeks, that day, its answers
+      const weeks = p.getByRole("button", { name: /Прошлых недель/ }).first(); await weeks.scrollIntoViewIfNeeded(); await weeks.tap(); await p.waitForTimeout(900);
+      const node = p.locator(`[data-day="${ago(14)}"] button`).first(); await node.scrollIntoViewIfNeeded(); await p.waitForTimeout(500); await node.tap(); await p.waitForTimeout(900);
+      const more = p.getByRole("button", { name: "Посмотреть или изменить ответы" }).first(); if (await more.count()) { await more.tap(); await p.waitForTimeout(1000); }
+      const link = await p.$("[data-day-period]"); ok("the past day itself leads to the calendar", !!link); await shot(p, "a5-day-ru"); if (!link) { await ctx.close(); continue; } await link.scrollIntoViewIfNeeded(); await link.tap();
+    }
+    if (from === "days") {
+      await p.evaluate(() => window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "patterns" } }))); await p.waitForTimeout(1500);
+      const c = p.getByRole("button", { name: /My days/ }); await c.first().scrollIntoViewIfNeeded(); await c.first().tap(); await p.waitForTimeout(1500);
+      await p.locator("[data-days-period]").scrollIntoViewIfNeeded(); await shot(p, "a6-mydays-en"); await p.tap("[data-days-period]");
+    }
+    await p.waitForSelector("[data-period-cell]", { timeout: 6000 }); await p.waitForTimeout(800); if (from === "today") await shot(p, "a2-calendar-ru");
+    ok(`${from}: the calendar says what to tap`, /когда начались|the day it started/.test(await p.textContent("[data-period-line]")));
+    const d = ago(14); if (!(await p.$(`[data-period-cell="${d}"]`))) { await p.tap("[data-period-prev]"); await p.waitForTimeout(400); }
+    await p.tap(`[data-period-cell="${d}"]`); await p.waitForTimeout(900); const r = await read(p); if (from === "today") await shot(p, "a3-marked-ru");
+    ok(`${from}: one tap marks five days and says so`, [14, 13, 12, 11, 10].every((n) => r.vals[ago(n)] === true) && !r.vals[ago(9)] && /Отмечено|Marked/.test(await p.textContent("[data-period-line]")), r.vals);
+    await back(p); if (from === "today") { ok("marked: Today is quiet", (await asks(p)) === null); await shot(p, "a4-today-after-ru"); }
+    await ctx.close();
+  }
+  if (process.env.FROM && process.env.FROM !== "small") return;
+  const { ctx, p } = await open({ lang: "ru", last: null, theme: "aurora", width: 320 });
+  await p.tap("[data-period-ask]"); await p.waitForSelector("[data-period-forgot]"); await p.waitForTimeout(700); await shot(p, "a7-calendar-ru-320");
+  ok("320: nothing wider than the screen", await p.evaluate(() => [...document.querySelectorAll("[data-period-calendar] button, [data-period-calendar] p, [data-period-calendar] h2")].every((x) => x.getBoundingClientRect().right <= innerWidth && x.getBoundingClientRect().left >= 0)));
+  await p.locator("[data-period-forgot]").scrollIntoViewIfNeeded(); await p.tap("[data-period-forgot]"); await p.waitForTimeout(900);
+  ok("I don't remember: Today is quiet for a week", (await asks(p)) === null);
+  await p.evaluate((d) => localStorage.setItem("memap_period_notyet", d), ago(7)); await p.reload(); await p.waitForSelector("[data-period-ask]", { timeout: 15000 }).catch(() => {}); ok("a week later it is back", (await asks(p)) !== null);
+  await ctx.close();
+};
+if (PART === "all" || PART === "find") await find();
 if (PART === "all" || PART === "ui") await ui();
 if (PART === "all" || PART === "looks") await looks();
 /** whoever didn't pick the period at the start: Settings → "Period calendar"; the first day marked turns it on */
 const later = async () => {
   const { ctx, p } = await open({ lang: "ru", theme: "aurora", qs: ["headache", "felt-stressed", "slept-enough"] });
   await p.evaluate(() => window.dispatchEvent(new CustomEvent("memap-open-you"))); await p.waitForTimeout(900);
-  ok("not tracked: no row in the avatar's sheet", !(await p.$("[data-you-period]")));
+  ok("not tracked: the row is in the avatar's sheet too", !!(await p.$("[data-you-period]")));
   await p.getByRole("button", { name: /^(Settings|Настройки)$/ }).last().click(); await p.waitForTimeout(1200);
   await p.locator("[data-period-open]").scrollIntoViewIfNeeded(); await p.click("[data-period-open]"); await p.waitForSelector("[data-period-cell]"); await p.waitForTimeout(700); await shot(p, "8-empty-ru");
   ok("only looking adds no question", (await p.evaluate(async () => (await (await import("/src/lib/storage.ts")).getTrackers()).length)) === 3);

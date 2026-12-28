@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 import { askedAfter, followUpNotNeeded, followUpsInPlace } from "@/lib/pathSteps";
 import { noOccasionOn, setNoOccasion } from "@/lib/experiments";
 import { noOccasionLabel } from "@/lib/testWords";
+import { periodSource } from "@/lib/periodMark";
+import { openPeriodCalendar } from "./PeriodMark";
 
 /** an ISO day n days later (or earlier) */
 const shift = (iso: string, n: number) => {
@@ -68,6 +70,7 @@ export const DaySheet = ({ date, ids, trackers, entries, onSet, onClose, walk, o
   // a follow-up right after its question, and only when that day's answer asks it ("On period days: …", Dec 17 2026)
   const shownList = followUpsInPlace(list.map((tr) => tr.id), trackers).map((id) => list.find((tr) => tr.id === id)!)
     .filter((tr) => !followUpNotNeeded(tr, trackers, (pid) => answer(pid)));
+  const periodId = periodSource(trackers)?.id;
   // the same way the path names a day
   const title = date ? (() => {
     const s = new Date(date + "T00:00:00").toLocaleDateString(ru ? "ru-RU" : "en-US", { weekday: "long", day: "numeric", month: "long", year: walk && date.slice(0, 4) !== String(new Date().getFullYear()) ? "numeric" : undefined });
@@ -108,6 +111,12 @@ export const DaySheet = ({ date, ids, trackers, entries, onSet, onClose, walk, o
                     </button>
                   ))}
                 </div>
+                {tr.id === periodId && (
+                  <button type="button" data-day-period onClick={() => { haptics.tap(); onClose(); window.setTimeout(openPeriodCalendar, 250); }}
+                    className="mt-1.5 flex min-h-[44px] w-full items-center gap-2 text-left text-ms-main font-bold text-[hsl(var(--coin-teal))]">
+                    <span className="min-w-0 flex-1">{t("period.allDays")}</span><ChevronRight className="h-5 w-5 shrink-0" strokeWidth={2.4} />
+                  </button>
+                )}
                 {/* a day with nothing to do: the same switch look as Yes / No, one wide choice under them */}
                 {noneText && (
                   <div className="seg mt-2 w-full">

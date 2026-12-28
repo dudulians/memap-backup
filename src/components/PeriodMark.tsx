@@ -1,6 +1,6 @@
-// "Did your period start?" on Today, only when it is likely: around the expected days, or once a week while MeMap knows of
-// none yet (her note, Dec 28 2026: a button lit there all month was strange). Any other day is marked in the period
-// calendar (PeriodCalendar.tsx). When it is longer than usual, the evening asks if it is still going (periodMark.ts).
+// Today and the period (Dec 28 2026: a button lit there all month was strange, and a calendar nobody could find was no
+// better). While none is marked: "Mark your last period", straight to the calendar. Then "Did your period start?", only
+// around the expected days. Any other day is marked in the period calendar (PeriodCalendar.tsx). When it is longer than usual, the evening asks if it is still going (periodMark.ts).
 import { useState } from "react";
 import { Droplet, Pencil } from "lucide-react";
 import type { TFunction } from "i18next";
@@ -103,10 +103,10 @@ export const PeriodMark = ({ trackers, entries }: { trackers: Tracker[]; entries
   return (
     <div className="flex justify-center pb-2">
       {asks && (
-        <button type="button" data-period-ask onClick={() => { haptics.tap(); setOpen(true); }}
+        <button type="button" data-period-ask data-asks={asks} onClick={() => { haptics.tap(); if (asks === "last") openPeriodCalendar(); else setOpen(true); }}
           className="surface flex h-10 max-w-full items-center gap-2 rounded-full px-4 text-ms-small font-bold active:scale-[0.98]">
           <Droplet className="h-4 w-4 shrink-0" stroke={PERIOD_ROSE} fill="none" strokeWidth={2.6} aria-hidden="true" />
-          <span className="truncate">{t("period.didStart")}</span>
+          <span className="truncate">{t(asks === "last" ? "period.markLastBtn" : "period.didStart")}</span>
         </button>
       )}
       <BottomSheet open={open} onOpenChange={setOpen} className="h-auto max-h-[88vh]" ariaTitle={t("period.didStart")}>

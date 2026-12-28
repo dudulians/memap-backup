@@ -4,7 +4,9 @@
 // this question on the World (its days, links, when to act, what helps). The month dots and the limit bar are gone:
 // the days are in My days, the rule is in When to act.
 import { useTranslation } from "react-i18next";
-import { Archive, ArchiveRestore, ChevronRight, Pencil, Trash2, type LucideProps } from "lucide-react";
+import { Droplet, Archive, ArchiveRestore, ChevronRight, Pencil, Trash2, type LucideProps } from "lucide-react";
+import { inPeriodFamily } from "@/lib/periodMark";
+import { openPeriodCalendar } from "./PeriodMark";
 import type { ComponentType } from "react";
 import { Tracker } from "@/types/tracker";
 import { haptics } from "@/lib/haptics";
@@ -45,6 +47,7 @@ export const TrackerDetails = ({ tracker, onEdit, onArchive, onDelete, onAll }: 
       <p className="pr-10 text-ms-small font-extrabold uppercase tracking-[0.1em] text-muted-foreground">{islandName(t, islandOf(tracker))}</p>
       <h2 className="mt-0.5 pr-10 text-ms-title font-bold leading-tight tracking-tight">{cardQuestion(tracker)}</h2>
       <div className="surface mt-5 divide-y divide-foreground/[0.07] overflow-hidden rounded-[20px]">
+        {!tracker.archived && inPeriodFamily(tracker) && row(Droplet, t("period.calendar"), openPeriodCalendar, { data: "period" })}
         {onEdit && row(Pencil, t("trackerDetails.actionEdit"), onEdit, { data: "edit" })}
         {onArchive && row(tracker.archived ? ArchiveRestore : Archive, tracker.archived ? t("trackerDetails.actionUnarchive") : t("trackerDetails.actionArchive"), () => { haptics.warning(); onArchive(); }, { data: "archive" })}
         {onDelete && row(Trash2, t("trackerDetails.actionDelete"), () => { haptics.warning(); onDelete(); }, { danger: true, data: "delete" })}

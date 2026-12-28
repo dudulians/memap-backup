@@ -17,6 +17,7 @@ import { avatarUrl, getAvatar } from "@/lib/avatar";
 import { buildIslands, buildRoutes } from "@/lib/islands";
 import { syncTreasures, worldFacts } from "@/lib/growth";
 import { getEntries, getTrackers } from "@/lib/storage";
+import { getPol } from "@/lib/genderPolish";
 import { tracksPeriod } from "@/lib/periodMark";
 import { getNotes } from "@/lib/notes";
 import { haptics } from "@/lib/haptics";
@@ -105,8 +106,9 @@ export const YouSheet = ({ open, onClose, onQuestions, onSettings, onAddQuestion
           {/* shrink-0: in the scrolling column an overflow-hidden box would squash to nothing */}
           <div className="surface shrink-0 overflow-hidden rounded-[20px]">
             <Row icon={ListChecks} label={data ? `${t("today.myQuestions")} · ${questions}` : t("today.myQuestions")} onClick={onQuestions} />
-            {/* the period calendar, for whoever tracks it (Dec 28 2026); everyone else has it in Settings */}
-            {data && tracksPeriod(data.trackers) && <>
+            {/* the period calendar, tracked yet or not: the first day marked there turns it on (Dec 28 2026: "where do I mark
+                it?"). Only who told MeMap "he" has it in Settings alone */}
+            {data && (getPol() !== "male" || tracksPeriod(data.trackers)) && <>
               <div className="ml-[66px] h-px bg-foreground/[0.07]" />
               <div data-you-period><Row icon={Droplet} label={t("period.calendar")} onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new Event("memap-open-period")), 250); }} /></div>
             </>}

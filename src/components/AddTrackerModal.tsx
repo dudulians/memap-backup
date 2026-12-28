@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { Tracker, ProblemWhen } from "@/types/tracker";
 import { getTrackersNow } from "@/lib/storage";
 import { markedPeriod, tracksPeriod } from "@/lib/periodMark";
+import { openPeriodCalendar } from "./PeriodMark";
 import { track } from "@/lib/analytics";
 import { getTrackers, saveTrackers } from "@/lib/storage";
 import { TEMPLATE_GROUPS } from "@/lib/templateGroups";
@@ -170,6 +171,8 @@ export const AddTrackerModal = ({
   // second tap takes it back (her note: "должна иметь возможность обратно
   // отжать"). Which question each one made, to undo exactly that.
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
+  /** the period question alone was added: it is marked in the calendar, there is nothing to answer in the evening */
+  const onlyPeriodAdded = () => addedIds.size === 1 && addedIds.has("period-day") && !!markedPeriod(getTrackersNow());
   const addedMade = useRef(new Map<string, { id: string; restored: boolean; island: IslandId }>());
   // the question she wrote herself, just saved: the sheet says where it lives and when it is asked (Dec 19 2026)
   const [done, setDone] = useState<Tracker | null>(null);
@@ -895,9 +898,9 @@ export const AddTrackerModal = ({
 
             <div className="sticky bottom-0 -mx-5 space-y-2 px-5 pt-3 pb-1 bg-background/95 backdrop-blur-sm">
               {addedMade.current.size > 0 && addedIds.size > 0 && (
-                <Button type="button" data-answer-now onClick={() => answerNow([...addedMade.current.values()].map((x) => x.id), t("addTracker.newOnes"))}
+                <Button type="button" data-answer-now onClick={() => onlyPeriodAdded() ? (onClose(), void window.setTimeout(openPeriodCalendar, 300)) : answerNow([...addedMade.current.values()].map((x) => x.id), t("addTracker.newOnes"))}
                   className="h-[52px] w-full rounded-full text-ms-main font-semibold animate-fade-in">
-                  {addedIds.size > 1 ? t("addTracker.answerNowMany", { count: addedIds.size }) : t("addTracker.answerNow")}
+                  {onlyPeriodAdded() ? t("period.markLastBtn") : addedIds.size > 1 ? t("addTracker.answerNowMany", { count: addedIds.size }) : t("addTracker.answerNow")}
                 </Button>
               )}
               <Button

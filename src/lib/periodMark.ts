@@ -215,24 +215,26 @@ export const firstExpected = (from: string, today = todayIso()) => { let d = shi
 const NOT_YET_KEY = "memap_period_notyet";
 /** "Not yet": Today is quiet about it today and tomorrow. */
 export const notYet = (today = todayIso()) => { try { localStorage.setItem(NOT_YET_KEY, today); } catch { /* asked again, harmless */ } };
-/** Today asks "Did your period start?": two days before it is expected and up to a week after; with none known yet, once
- *  a week. Never while one goes on. */
-export const periodPrompt = (trackers: Tracker[], entries: TrackerEntry[], today = todayIso()): boolean => {
-  if (!tracksPeriod(trackers)) return false;
+/** What Today says about the period. "last": none is marked yet, the way to the calendar, until one is ("I don't remember"
+ *  there: quiet for a week). "start": "Did your period start?", from two days before it is expected to a week after.
+ *  Nothing on any other day, or while one goes on. */
+export const periodPrompt = (trackers: Tracker[], entries: TrackerEntry[], today = todayIso()): "last" | "start" | null => {
+  if (!tracksPeriod(trackers)) return null;
   const s = periodState(trackers, entries, today);
-  if (s.today || s.open) return false;
+  if (s.today || s.open) return null;
+  const { next } = cycleInfo(trackers, entries, today);
   let quiet: string | null = null;
   try { quiet = localStorage.getItem(NOT_YET_KEY); } catch { /* asked */ }
-  if (quiet && quiet <= today && between(quiet, today) < 2) return false;
-  const { next } = cycleInfo(trackers, entries, today);
-  if (next) return between(today, next) <= 2;
-  const q = trackers.find(inPeriodFamily), age = q ? between(isoOf(new Date(q.createdAt || Date.now())), today) : 0;
-  return age >= 7 && age % 7 === 0;
+  if (quiet && quiet <= today && between(quiet, today) < (next ? 2 : 7)) return null;
+  if (!next) return "last";
+  return between(today, next) <= 2 ? "start" : null;
 };
 
 /** A tap on a day of the calendar. A marked day is taken off; a day next to marked ones joins them; a day on its own is
- *  the first day of a period, and the days after it are filled in up to the usual length. */
-export const togglePeriodDay = async (date: string, today = todayIso()) => {
+ *  the first day of a period, and the days after it are filled in up to the usual length, also over an old "no": the
+ *  calendar shows which days it took, and the way back is right there. */
+export interface PeriodChange { on: boolean; from: string; to: string; undo: () => Promise<void> }
+export const togglePeriodDay = async (date: string, today = todayIso()): Promise<PeriodChange | undefined> => {
   if (date > today) return;
   let trackers = await getTrackers(), p = periodQuestion(trackers);
   if (!p) {
@@ -241,16 +243,17 @@ export const togglePeriodDay = async (date: string, today = todayIso()) => {
   }
   if (!p) return;
   const id = p.id, entries = await getEntries(), vals = answersOf(p, entries, today), set = new Map<string, boolean>();
-  const byHand = new Set(entries.filter((e) => e.trackerId === id && !isAutoEntry(e)).map((e) => e.date));
-  if (vals.get(date)) set.set(date, false);
+  const was = entries.filter((e) => e.trackerId === id), endedWas = endedOn(), on = !vals.get(date);
+  let to = date;
+  if (!on) set.set(date, false);
   else {
     set.set(date, true);
     const near = [-2, -1, 1, 2].some((n) => vals.get(shift(date, n)));
     const { usual } = cycleInfo(trackers, entries, today);
     if (!near) for (let i = 1; i < usual; i++) {
       const d = shift(date, i);
-      if (d > today || vals.get(d) || (byHand.has(d) && vals.get(d) === false)) break;
-      set.set(d, true);
+      if (d > today || vals.get(d)) break;
+      set.set(d, true); to = d;
     }
   }
   const after = new Map([...vals, ...set]), runs = runsOf(after), last = runs[runs.length - 1];
@@ -262,6 +265,7 @@ export const togglePeriodDay = async (date: string, today = todayIso()) => {
   // up to yesterday: maybe it still goes on, the evening asks; a day taken off, or an older one, is over
   setEnded(last && last.to < today && (set.get(date) === false || last.to < shift(today, -1)) ? last.to : null);
   await write(p, trackers, entries, set);
+  return { on, from: date, to, undo: async () => { setEnded(endedWas); await saveEntries([...(await getEntries()).filter((e) => e.trackerId !== id), ...was]); } };
 };
 
 /** "It ended": its last day. */
