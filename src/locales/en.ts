@@ -3845,6 +3845,7 @@ const en = {
     year: "The last 12 months",
     markLastBtn: "Mark your last period",
     whenWere: "When was your last period?",
+    nextAround: "Next around {{date}}",
     tapFirst: "Tap the day it started",
     marked: "Marked: {{days}}",
     takenOff: "Taken off: {{days}}",

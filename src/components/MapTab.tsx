@@ -44,6 +44,7 @@ import { NewIslandSheet } from "./NewIslandSheet";
 import { IslandThings } from "./IslandThings";
 import { DaysOverview } from "./DaysOverview";
 import { tracksPeriod } from "@/lib/periodMark";
+import { PeriodCard } from "./PeriodCalendar";
 import { openPeriodCalendar, PERIOD_ROSE } from "./PeriodMark";
 import { SteadyCard } from "./SteadyCard";
 import { IslandQuestions } from "./IslandQuestions";
@@ -136,7 +137,10 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
     load();
     window.addEventListener("memap-settings-changed", load);
     window.addEventListener("memap-islands-changed", load);
+    // days marked in the period calendar over the World show here at once (Dec 28 2026)
+    window.addEventListener("memap-entries-changed", load);
     return () => {
+      window.removeEventListener("memap-entries-changed", load);
       window.removeEventListener("memap-settings-changed", load);
       window.removeEventListener("memap-islands-changed", load);
     };
@@ -399,6 +403,7 @@ export const MapTab = ({ initialOpen = null, initialIsland = null, onOpened }: {
       {loaded && islands.length > 0 && (
         <div className="relative z-[6] mt-1">
           <DaysOverview trackers={trackers} entries={entries} links={linkCount} onHelps={onHelps} onOpen={(v) => { backTo.current = null; setOnlyIsland(null); setOnly(v); }} />
+          {tracksPeriod(trackers) && <PeriodCard trackers={trackers} entries={entries} onOpen={openPeriodCalendar} />}
           {worldTip && <TipCard id="block:world" onClose={() => setWorldTip(false)} className="mx-4 mt-2 !bg-background shadow-[0_14px_30px_-12px_rgba(16,42,56,0.35)]" title={t("tour.world.title")} line={t("tour.world.line")} />}
         </div>
       )}

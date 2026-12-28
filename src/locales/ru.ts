@@ -4281,6 +4281,7 @@ const ru: Translation = {
     year: "Последние 12 месяцев",
     markLastBtn: "Отметить прошлые месячные",
     whenWere: "Когда были месячные?",
+    nextAround: "Следующие около {{date}}",
     tapFirst: "Нажми на день, когда начались",
     marked: "Отмечено: {{days}}",
     takenOff: "Убрано: {{days}}",

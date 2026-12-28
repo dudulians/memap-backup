@@ -214,7 +214,7 @@ const logic = async () => {
 };
 /** her task (Dec 28 2026): "I had my period two weeks ago, where do I mark it?", only by taps, from every place it is looked for */
 const find = async () => {
-  for (const [lang, from] of [["ru", "today"], ["en", "you"], ["ru", "day"], ["en", "days"]].filter((x) => !process.env.FROM || process.env.FROM === x[1])) {
+  for (const [lang, from] of [["ru", "today"], ["en", "you"], ["ru", "day"], ["en", "days"], ["ru", "world"]].filter((x) => !process.env.FROM || process.env.FROM === x[1])) {
     const { ctx, p } = await open({ lang, last: null, qs: from === "you" ? ["headache", "felt-stressed", "slept-enough"] : undefined });
     if (from === "today") {
       ok("nothing marked yet: Today leads to it in words", (await asks(p)) === "Отметить прошлые месячные", await asks(p)); await shot(p, "a1-today-ru");
@@ -233,12 +233,24 @@ const find = async () => {
       const c = p.getByRole("button", { name: /My days/ }); await c.first().scrollIntoViewIfNeeded(); await c.first().tap(); await p.waitForTimeout(1500);
       await p.locator("[data-days-period]").scrollIntoViewIfNeeded(); await shot(p, "a6-mydays-en"); await p.tap("[data-days-period]");
     }
+    if (from === "world") {
+      await p.getByRole("button", { name: "Мир" }).last().tap(); await p.waitForTimeout(2500); await shot(p, "w1-world-ru");
+      ok("its own card in the World, in words", /Календарь месячных/.test(await p.textContent("[data-world-period]")) && (await p.textContent("[data-world-period-line]")) === "Отметить прошлые месячные");
+      await p.tap("[data-world-period]");
+    }
     await p.waitForSelector("[data-period-cell]", { timeout: 6000 }); await p.waitForTimeout(800); if (from === "today") await shot(p, "a2-calendar-ru");
     ok(`${from}: the calendar says what to tap`, /когда начались|the day it started/.test(await p.textContent("[data-period-line]")));
     const d = ago(14); if (!(await p.$(`[data-period-cell="${d}"]`))) { await p.tap("[data-period-prev]"); await p.waitForTimeout(400); }
     await p.tap(`[data-period-cell="${d}"]`); await p.waitForTimeout(900); const r = await read(p); if (from === "today") await shot(p, "a3-marked-ru");
     ok(`${from}: one tap marks five days and says so`, [14, 13, 12, 11, 10].every((n) => r.vals[ago(n)] === true) && !r.vals[ago(9)] && /Отмечено|Marked/.test(await p.textContent("[data-period-line]")), r.vals);
-    await back(p); if (from === "today") { ok("marked: Today is quiet", (await asks(p)) === null); await shot(p, "a4-today-after-ru"); }
+    await back(p); if (from === "world") { await p.waitForTimeout(900); await shot(p, "w2-world-after-ru"); ok("marked: the card says around when the next one is", /^Следующие около \d+ /.test(await p.textContent("[data-world-period-line]")), await p.textContent("[data-world-period-line]")); }
+    if (from === "today") { ok("marked: Today is quiet", (await asks(p)) === null); await shot(p, "a4-today-after-ru"); }
+    await ctx.close();
+  }
+  if (!process.env.FROM || process.env.FROM === "cards") for (const [lang, theme, width, qs] of [["en", "aurora-light", 390], ["ru", "aurora", 320], ["en", "aurora-light", 390, ["headache", "felt-stressed", "slept-enough"]]]) {
+    const { ctx, p } = await open({ lang, theme, width, last: 5, ...(qs ? { qs } : {}) });
+    await p.evaluate(() => window.dispatchEvent(new CustomEvent("memap-switch-tab", { detail: { tab: "patterns" } }))); await p.waitForTimeout(2800); await shot(p, `w3-${lang}-${width}${qs ? "-none" : ""}`);
+    ok(`${lang} ${width}${qs ? " not tracked: no card" : ": the card fits"}`, await p.evaluate((none) => { const c = document.querySelector("[data-world-period]"); if (none) return !c; return !!c && c.getBoundingClientRect().right <= innerWidth && [...c.querySelectorAll("span")].every((x) => x.scrollWidth <= x.clientWidth + 1); }, !!qs));
     await ctx.close();
   }
   if (process.env.FROM && process.env.FROM !== "small") return;

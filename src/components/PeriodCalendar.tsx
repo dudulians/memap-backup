@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { addDays, addMonths, endOfMonth, endOfWeek, format, isSameMonth, startOfMonth, startOfWeek, subMonths } from "date-fns";
 import { ru as ruLocale } from "date-fns/locale";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Droplet } from "lucide-react";
 import { FullPage } from "@/components/ui/full-page";
 import { getLanguage } from "@/lib/i18n";
 import { haptics } from "@/lib/haptics";
@@ -78,6 +78,26 @@ export const PeriodMonth = ({ month, setMonth, on, soon, hurt, onDay, back = MON
         })}
       </div>
     </div>
+  );
+};
+
+/** Its own place in the World, under the four parts, for whoever tracks the period (her ask, Dec 28 2026): the name, and
+ *  where things stand. */
+export const PeriodCard = ({ trackers, entries, onOpen }: { trackers: Tracker[]; entries: TrackerEntry[]; onOpen: () => void }) => {
+  const { t } = useTranslation();
+  const line = useMemo(() => {
+    const today = iso(new Date()), s = periodState(trackers, entries, today), { next } = cycleInfo(trackers, entries, today);
+    return s.today ? t("period.dayN", { n: s.day }) : !next ? t("period.markLastBtn") : next > today ? t("period.nextAround", { date: dayMonth(next) }) : t("period.anyDay");
+  }, [trackers, entries, t]);
+  return (
+    <button type="button" data-world-period onClick={() => { haptics.tap(); onOpen(); }} className="surface mx-4 mt-1.5 flex min-h-[52px] items-center gap-2.5 rounded-[16px] px-3 py-1.5 text-left transition-transform active:scale-[0.98]" style={{ width: "calc(100% - 32px)" }}>
+      <Droplet className="h-5 w-5 shrink-0" stroke={PERIOD_ROSE} fill={PERIOD_ROSE} aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-ms-small font-bold leading-[1.25]">{t("period.calendar")}</span>
+        <span data-world-period-line className="block text-ms-small font-semibold leading-[1.25] text-muted-foreground">{line}</span>
+      </span>
+      <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.4} />
+    </button>
   );
 };
 

@@ -252,11 +252,11 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
   useEffect(() => {
     if (!below) return;
     const set = () => {
-      const w = wrap.current, tiles = document.querySelector("[data-world-tiles]");
-      if (!w || !tiles) return;
+      const w = wrap.current, tiles = document.querySelector("[data-world-tiles]"), last = document.querySelector("[data-world-period]") ?? tiles;
+      if (!w || !tiles || !last) return;
       const box = tiles.getBoundingClientRect(), top = w.getBoundingClientRect().top;
       w.style.setProperty("--globe-top", `${Math.max(0, box.top - top)}px`);
-      w.style.setProperty("--tiles-end", `${box.bottom - top}px`); // the hint stays under them, two rows of tiles or one
+      w.style.setProperty("--tiles-end", `${last.getBoundingClientRect().bottom - top}px`); // the hint stays under them, two rows of tiles or one
     };
     set(); const id = window.setTimeout(set, 600);
     window.addEventListener("resize", set);
@@ -346,7 +346,11 @@ export const PlanetGlobe = ({ islands, routes, avatar = null, lit, days = {}, tr
       const r = box.getBoundingClientRect(); W = r.width; H = r.height; DPR = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
       if (decorRef.current) { R0 = Math.min(W * 0.43, H * 0.44); CX0 = W / 2; CY0 = H * 0.5; } // bigger on the first screen (her phone test, Nov 7 2026)
-      else if (belowRef.current) { R0 = Math.min(W * 0.72, H * 0.335); CX0 = W / 2; CY0 = H * 0.615; }
+      else if (belowRef.current) {
+        // with the period card there is less room under the tiles: a little smaller and lower, so every island stays in sight
+        const less = !!document.querySelector("[data-world-period]");
+        R0 = Math.min(W * 0.72, H * 0.335) * (less ? 0.9 : 1); CX0 = W / 2; CY0 = H * (less ? 0.635 : 0.615);
+      }
       else { R0 = Math.min(W * 0.74, H * 0.37); CX0 = W / 2; CY0 = H * 0.585; }
       place();
       gl.viewport(0, 0, canvas.width, canvas.height); dirty = true; kick();

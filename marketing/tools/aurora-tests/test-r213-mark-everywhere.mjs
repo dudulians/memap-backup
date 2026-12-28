@@ -67,7 +67,7 @@ for (const [theme, lang, tag] of [["aurora-light", "en", "light EN"], ["aurora",
   await p.screenshot({ path: `${D}/${tag.replace(" ", "-")}-today.png` });
   await p.evaluate(() => document.querySelector("main")?.scrollBy(0, 900)); await wait(p, 900);
   h = await head(p);
-  ok(`${tag} Today scrolled: the mark stays, «${h.dayText}» said, not written`, fine(h) && !h.dayShown && /19/.test(h.dayText), h);
+  ok(`${tag} Today scrolled: the mark stays, «${h.dayText}» said, not written`, fine(h) && !h.dayShown && /\d/.test(h.dayText) && !new RegExp(`\\b${new Date().getDate()}\\b`).test(h.dayText), h);
   await p.click("[data-tour=tab-notes]"); await wait(p, 1500);
   h = await head(p);
   ok(`${tag} Notes: the mark in the middle`, fine(h), h);
