@@ -2,6 +2,7 @@
 Writes the painting to paint-<page>.js and the middle colour of every shape to paint.js; the map and the outline stay as they are."""
 import sys,json,base64,zlib,os,cv2,numpy as np
 from grade import grade,grade_lab
+from real import REAL,groups,ids
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..',''); k,src=sys.argv[1:3]
 s=open(D+'art.js').read(); A=json.loads(s[s.index('const ART=')+10:s.rindex('}')+1])[k]; n=A['n']; F=D+f'paint-{k}.js'; MAP=[l for l in open(F).read().split('\n') if l.startswith(f'Object.assign(ART.{k},')][0]; A.update(json.loads(MAP[MAP.index('{'):MAP.rindex('}')+1]))
 b=np.frombuffer(zlib.decompress(base64.b64decode(A['m']),-15),np.uint8).astype(np.uint16); h=len(b)//2; S=(b[:h]|(b[h:]<<8)).reshape(-1,1024).copy()
@@ -22,7 +23,8 @@ MOREWATER=dict(shell=[2,3,4],balloon=[14,90,177,208,299,338],bay=[72,71,59,48,44
   bungalow=[8,9,19,20,23,24,27,29,30,32,34,38,43,52,57,59,62,71,103,127,131,140,161,163,176]).get(k,[])  # painted as water though the outline page has it as something else
 RAYS=[4,7,20,24,25,27,31,32,54,58,62]  # the manta's bright surface: light, not gloss
 SOFT=('desert','ringed','whale','cabin','dolphins','seahorse','manta','peafowl','hummer','icecream','bungalow','cafe')
-ONLY=k in ('bay','balloon')  # the water is the list above and nothing else
+if k in REAL: MOREWATER=[i for j,t in REAL[k] if j=='sea' for i in ids(t)]
+ONLY=k in ('bay','balloon') or k in REAL  # the water is the list above and nothing else
 full=cv2.imread(src)
 if k in SOFT:  # no plastic highlights: small white glares sink into the shape they lie on
     f=cv2.cvtColor(full.astype(np.float32)/255,cv2.COLOR_BGR2LAB); H2=cv2.resize(S.astype(np.uint16),(full.shape[1],full.shape[0]),interpolation=cv2.INTER_NEAREST); r=full.shape[0]/1774; md=np.array([np.median(f[...,0][H2==i][::7]) if (H2==i).any() else 100 for i in range(n+1)])
@@ -55,8 +57,8 @@ if k=='bouquet':  # along the edge of a flower no sky is left, and on the sky no
         r=np.where(ok[...,None],r,cv2.GaussianBlur(near1,(0,0),1.5)); a=cv2.GaussianBlur(todo.astype(np.float32),(0,0),.8)[...,None]; a=np.maximum(a*(good==0)[...,None],todo[...,None]); return (img*(1-a)+r*a).astype(np.uint8)
     full=spread(full,((sky==0)&(out==0)).astype(np.uint8),out); full=spread(full,((sky>0)&(over==0)).astype(np.uint8),over)
 FLOWERS=dict(bouquet=['9,12,20', '3,26,28,30,41,50,52,56-57,60,62-64,68,73-74,82', '10,24,34,40,67,195,202,212', '13-14,27,31,46,76,80', '21,29,38,45,173,190', '8,11,33,39,43-44,47,49,53,61,65,71,91,163,166,196', '16-17,25,35-37,48,54,204', '4,6-7,58,70,113,172', '81,85-86,203,206,224', '15,22-23,51,55,69,83,89,92-94,101,104-106,108-109,111,116,122,185,188,192-194,197,200-201,205,208-209,237', '66,77-78,90,112', '59,75,84,198', '95,98,103,110,115,134', '210-211,213-223,225-236,238-240', '79', '88', '99', '100', '2,32,42', '1,5,18-19,72,87,96-97,102,114,120,127,130,139,191,199', '107,117-119,121,123-126,128-129,131-133,135-138,140-162,164-165,167-171,174-184,186-187,189,207']).get(k,[])  # one light for a whole flower: the shade between its petals stays as it is painted
-for g in FLOWERS:
-    t=[j for q in g.split(',') for j in range(int(q.split('-')[0]),int(q.split('-')[-1])+1)]; q=np.median(L[cv2.erode(np.isin(S,t).astype(np.uint8),np.ones((3,3)))>0],0)
+for t in [ids(g) for g in FLOWERS]+groups(k):
+    q=np.median(L[cv2.erode(np.isin(S,t).astype(np.uint8),np.ones((3,3)))>0],0)
     for j in t: c[j-1][:3]=[round(float(q[0])),round(float(q[1])+128),round(float(q[2])+128)]
 p=cv2.resize(full,(1398,2796),interpolation=cv2.INTER_AREA)
 if k in ('jelly','koi','shell'):  # inside open water the dark threads of the outline go: water flows into water
@@ -77,7 +79,7 @@ if k=='space':  # brown specks left on the comet, the small planet and the ribbo
     for x,y,a,b,t,fill in ((1235,370,11,8,-55,(196,148,74)),(1267,338,16,8,-58,(196,148,74))):  # two pieces of the ribbon that were painted brown: blue like the rest of it
         m=np.zeros(p.shape[:2],np.uint8); cv2.ellipse(m,((x,y),(2*a+2,2*b+2),t),1,-1); hsv=p.astype(np.float32); m=m*(hsv[...,2]>hsv[...,0]+25)*(hsv[...,0]<70); m=cv2.GaussianBlur(cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3))).astype(np.float32),(0,0),.8)[...,None]; v=np.clip((lum-12)/16,0,1)[...,None]
         p=(p*(1-m)+(np.array([34,26,48])*(1-v)+np.array(fill)*v)*m).astype(np.uint8)
-if k!='bouquet':  # that one is a photograph of jewels, its light stays as it is
+if k!='bouquet' and k not in REAL:  # that one is a photograph of jewels, its light stays as it is
     p=grade(p); q=grade_lab(np.float32([[[v[0],v[1]-128,v[2]-128] for v in c]]))[0]; c=[[round(float(v[0])),round(float(v[1])+128),round(float(v[2])+128),o[3]] for v,o in zip(q,c)]  # one soft range for all the pages
 ok,j=cv2.imencode('.jpg',p,[cv2.IMWRITE_JPEG_QUALITY,84,cv2.IMWRITE_JPEG_PROGRESSIVE,1])
 b64=base64.b64encode(j.tobytes()).decode(); open(F,'w').write(MAP+f"\nART.{k}.p='data:image/jpeg;base64,{b64}';\n"); o=dict(c=c,w=sorted(W))

@@ -232,6 +232,12 @@ const DRAWN=[
   ['kyoto','Kyoto bridge','Places',0,[[2,500,60,300,250,.007,.7],[3,113,675,110,80,.6,.7],[2,330,980,260,260,.007,.8]]],
   ['citylights','City of lights','Places',0,[[4,382,420,90,470,.010,.7],[3,130,98,110,110,.5,.8],[3,538,40,120,120,.5,.8],[2,333,980,240,110,.012,.7]]],
   ['bouquet','Jewel bouquet','Jewels',1,[[4,440,-60,190,140,.012,.8],[4,500,330,260,220,.012,.8],[4,480,620,240,200,.012,.8],[4,150,740,220,180,.012,.8],[4,330,690,190,180,.012,.8]]],
+  ['berrycake','Strawberry cake','Sweets',0,[[4,330,-40,110,110,.010,.8],[4,215,235,100,100,.010,.7],[4,350,300,100,100,.010,.8],[4,500,960,80,90,.012,.7]]],
+  ['moonmirror','Moon mirror','Magic',2,[[3,290,125,90,90,.5,.6],[2,490,60,180,170,.006,.7],[4,130,455,130,130,.014,.8],[2,200,760,230,260,.005,.6]]],
+  ['teacup','Pearl tea','Sweets',0,[[2,470,130,200,190,.007,.7],[4,150,140,90,80,.012,.8]]],
+  ['fruitbowl','Jewel fruit','Jewels',0,[[2,170,140,150,150,.007,.7],[4,160,640,130,230,.006,.6]]],
+  ['peonycake','Peony cake','Sweets',0,[[4,440,40,150,130,.016,.9],[2,200,150,230,230,.005,.6],[4,520,310,150,150,.008,.7]]],
+  ['lady','Peony lady','Jewels',1,[[4,520,-20,130,130,.016,.8],[2,340,150,280,240,.004,.6]]],
   ['necklace','Pearl necklace','Jewels',1,[[4,155,910,120,190,.016,.7],[4,510,910,120,190,.016,.76],[4,333,860,75,90,.02,.8]]],
   ['tiara','Moon tiara','Jewels',0,[[4,427,560,95,140,.03,.8],[4,333,860,80,120,.02,.7]]],
   ['lemons','Lemon terrace','Places',2,[[2,333,40,340,230,.006,.7],[2,103,455,75,95,.010,.6]]],
@@ -290,10 +296,10 @@ const PAL_PAGES=typeof PALS==='undefined'?[]:PALS, PAL_REST=typeof PALS_REST==='
 DRAWN.push(...PAL_PAGES.map(([art,name,set,amb,alive,purr])=>({id:'drawn-'+art,art,name,set,amb,alive,purr,pal:1})));
 /* CALM and EARLIER are no longer in the library; they stay so that works begun on them still open from My art */
 /* The shelves of the library: the finest pages first, the friends from Comfy Clouds last. Every drawn page stands on one of them */
-const SHELVES=[['Top picks','The most beautiful ones, start here','citylights santorini kyoto bouquet crystals mermaid space shell butterfly castle cabin'],
+const SHELVES=[['Top picks','The most beautiful ones, start here','citylights santorini kyoto bouquet moonmirror berrycake crystals mermaid space shell butterfly castle cabin'],
   ['Cities','A little trip without leaving home','venice paris lisbon amsterdam prague istanbul marrakech rio lemons lagoon bay'],
   ['Dreamy','Soft scenes to drift into','swan whale desert dolphins peafowl hummer lantern potion ringed manta seahorse bungalow cafe'],
-  ['Jewels','Gems, pearls and gold','tiara necklace'],
+  ['Jewels','Gems, pearls and gold','teacup fruitbowl peonycake lady tiara necklace'],
   ['Slow evenings','Many small details, no hurry','turtle koi mandala balloon jelly pearl room mushroom sweets'],
   ['Cozy','Big, easy shapes','penguins koalas bunny fox seaturtle toadstool tulips windmill lighthouse van dragon unicorn train raincat cocoa cupcake pancakes teatime candyjar icecream'],
   ['Comfy Pals','Friends from Comfy Clouds',PAL_PAGES.map(p=>p[0]).filter(k=>!PAL_REST.includes(k)).join(' ')]].filter(s=>s[2]).map(([name,about,l])=>({name,about,pages:l.split(' ')}));
