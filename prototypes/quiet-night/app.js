@@ -52,7 +52,9 @@ const MATS=[
  ['Pearl',40,'#f6ebe2 #f7d9da #ece6f6 #dfeee8 #f5e3c0 #c9c4d6 #8e8aa6 #f2b9c6',1],
  ['Light show',41,'#f1efff #2f6bff #8a3ffc #ff3fa4 #19c8e6 #25d07a #ffb52e #ff5a3c',17],
  ['Brick',42,'#cf6f4e #e8a27f #a9473a #f2d9bb #eba9ad #8f6552 #a3b4cf #fff1e4',10],
- ['Stone',43,'#cfc8be #ead7b8 #a9b4c8 #e0bdac #9c9088 #bccab0 #f4efe8 #717a92',10]].map(([n,id,s,f=id])=>({n,id,f,s:s?s.split(' ').map(hex):[]}));
+ ['Stone',43,'#cfc8be #ead7b8 #a9b4c8 #e0bdac #9c9088 #bccab0 #f4efe8 #717a92',10],
+ ['Beads',44,'#f6b3c4 #7fbf6a #e2485c #8fb6e8 #f3e6d6 #b9a0e4 #f2c25c #3fa9b0',1],
+ ['Bling',45,'#f39ab6 #6f8fe8 #dfe4f2 #57b878 #b79be6 #e23c50 #f0b45c #4fc3d6',5]].map(([n,id,s,f=id])=>({n,id,f,s:s?s.split(' ').map(hex):[]}));
 /* The value of a paint cell: the first 15 materials have eight numbers each, then come the colours of one's own, and from HI on everything added later */
 const NS=8, FISH=9, HI=61000, alive=()=>bar==='mats'&&curM===FISH, val=(m,s)=>m<15&&s<NS?1+m*NS+s:HI+m*64+s, matOf=new Uint8Array(65536), feelOf=[], colOf=[], put8=(v,m,c)=>{ matOf[v]=!SKY&&MATS[m].id>13?2:MATS[m].id; feelOf[v]=MATS[m].f; colOf[v]=c.map(v=>Math.round(v*255)); }; MATS.forEach((m,i)=>m.s.forEach((c,s)=>put8(val(i,s),i,c)));
 /* Colours of one's own. A shade is a number (one of the eight) or a colour like #a1b2c3; those get cell values above the built-in ones, handed out per picture */
@@ -71,7 +73,7 @@ const SEA=[['Manta ray',5,.105,.024],['Spotted ray',6,.082,.028],['Goldfish',1,.
 const SHOAL=5, ROW=[0,1,6,10,8,7,9,2,3,4], /* the little shoal looked like flies: nobody meets it any more, not even in older drawings */ big=k=>k===5||k===6||k===7||k===9||k===11, spriteOf=k=>k>6?6:k>4?5:2; let chosen=0;
 const RECENT=-1, EX=-2, MORE=-3, JARS=24, SEEN=16, NC=JARS+SEEN+1, TRY=NC-1; // JARS: how many jars live at once; SEEN: how many shades of the open one, those in view; NC: cells in the atlas of live swatches (41*96 fits into 4096), the last one is for the colour sheet
 /* The row holds every jar; with the heart pressed it holds only the jars a person has marked. The tray shows them all by kinds */
-const jarOf=n=>n==='Fish'?FISH:MATS.findIndex(m=>m.n===n), KINDS=[['Water & sky',['Sea','Rain','Bubble','Sky','Sunset','Galaxy','Aurora','Cloud']],['Shiny',['Liquid gold','Glitter','Light show','Sequins','Gold','Stardust','Glow']],['Gems & glass',['Gem','Diamonds','Pearl','Opal','Glass','Crystal','Marble','Agate','Malachite']],['Cozy',['Wool','Knit','Fur','Felt','Velvet','Silk','Linen','Feather']],['Sweet',['Jelly','Sugar','Glaze']],['Houses',['Brick','Stone','Wood','Parquet']],['Nature',['Sand','Snow','Meadow','Fish']],['Color',['Paint','Ombre']]].map(([n,l])=>[n,l.map(jarOf)]), STOCK=KINDS.flatMap(k=>k[1]);
+const jarOf=n=>n==='Fish'?FISH:MATS.findIndex(m=>m.n===n), KINDS=[['Water & sky',['Sea','Rain','Bubble','Sky','Sunset','Galaxy','Aurora','Cloud']],['Shiny',['Bling','Beads','Liquid gold','Glitter','Light show','Sequins','Gold','Stardust','Glow']],['Gems & glass',['Gem','Diamonds','Pearl','Opal','Glass','Crystal','Marble','Agate','Malachite']],['Cozy',['Wool','Knit','Fur','Felt','Velvet','Silk','Linen','Feather']],['Sweet',['Jelly','Sugar','Glaze']],['Houses',['Brick','Stone','Wood','Parquet']],['Nature',['Sand','Snow','Meadow','Fish']],['Color',['Paint','Ombre']]].map(([n,l])=>[n,l.map(jarOf)]), STOCK=KINDS.flatMap(k=>k[1]);
 let TABS=[],favs=[],only=false,guest=null,slots=[]; const lay=()=>{ TABS=only?[...(guest!==null&&!favs.includes(guest)?[guest]:[]),...favs,MORE]:[RECENT,PAINT,EX,...STOCK.filter(m=>m!==PAINT)]; }; lay();
 const hash=n=>{ const s=Math.sin(n*127.1+11.7)*43758.5453; return s-Math.floor(s); };
 

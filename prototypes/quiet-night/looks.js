@@ -1,7 +1,7 @@
 'use strict';
 /* Finished examples: what a page can become. For every page: outline [style, width, colour], then "regions: material shade".
    Regions are numbered in the order in which calm.js adds them; a shade is one of the eight or a colour of its own */
-const LOOKS=(()=>{ const M={opal:0,glitter:1,dust:2,gold:3,sea:4,sand:5,fur:6,meadow:7,paint:8,wood:10,snow:11,parquet:12,galaxy:13,aurora:14,sky:15,silk:16,cloud:17,glow:18,ombre:19,glaze:20,velvet:21,crystal:22,feather:23,sunset:24,wool:25,felt:26,knit:27,linen:28,sequins:29,sugar:30,malachite:31,agate:32,marble:33,bubble:34,jelly:35,rain:36,diamonds:37,molten:38,glass:39,gem:40,pearl:41,show:42,brick:43,stone:44};
+const LOOKS=(()=>{ const M={opal:0,glitter:1,dust:2,gold:3,sea:4,sand:5,fur:6,meadow:7,paint:8,wood:10,snow:11,parquet:12,galaxy:13,aurora:14,sky:15,silk:16,cloud:17,glow:18,ombre:19,glaze:20,velvet:21,crystal:22,feather:23,sunset:24,wool:25,felt:26,knit:27,linen:28,sequins:29,sugar:30,malachite:31,agate:32,marble:33,bubble:34,jelly:35,rain:36,diamonds:37,molten:38,glass:39,gem:40,pearl:41,show:42,brick:43,stone:44,beads:45,bling:46};
   /* Parts of the pearl page by their numbers on its map. 'fine': a look by these numbers, not by kin */
   const SHELL={
     psurface:'1',pwater:'2',psand:'3',pcoral:'4,9,20',pstar:'5',plip:'6',pweed:'7,18,19,23,24,25,27,28,30,32,36,45,46,48,49,51,60,65,74,76,80',pfan:'8,10',ppearl:'11',pshell:'12,14,15,16,17,21,22,26,34,35,52',prim:'13',pcone:'29,38,47,61,63,68,79,86,89,91',plow:'31,37,40,41,42,43,44,64',pliprim:'33',pscrim:'39',ppebble:'50,56,72,77,87,92,97,101,104,106',psnail:'53,62,70,78,93,100',pbubble:'54,55,59,81,83,84,85,88,90,94,95,96,98,99,102,103,105,107,108,109,110,111,112,113,114',pscallop:'57,58,66,67,69,71,73,75,82'};

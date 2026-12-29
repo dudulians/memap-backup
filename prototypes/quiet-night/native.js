@@ -49,7 +49,7 @@ const Feel=(()=>{ const LV=[0,.5,.78,1], now=()=>performance.now(), can=Native.o
     blades:[[0,.22,.6],[.04,.28,.65],[.08,.20,.6]],brush:[[0,.40,.2],[.02,.22,.0,.09]],wipe:[[0,.20,.3],[.04,.14,.3],[.08,.10,.3]]};
   Object.assign(FIG,TOUCH,{cork:[[0,.16,.1,.05],[.055,.72,.55],[.10,.20,.8]],tick:[[0,.20,.85]],wiggle:[[0,.40,.25],[.06,.22,.2],[.12,.34,.25],[.18,.16,.2]],giggle:[[0,.24,.15],[.07,.32,.2],[.14,.24,.15],[.21,.34,.2],[.28,.16,.15]],
     awake:[[0,.30,.0,.10],[.16,.46,.0,.13],[.52,.38,.0,.10],[.68,.62,.0,.16],[.88,.24,.0,.5],[1.0,.18,.9],[1.12,.24,.95],[1.28,.14,1]]});
-  const OF={wave:'Sea',drips:'Rain',pop:'Bubble',puff:'Sky Cloud',dusk:'Sunset',stars:'Galaxy Stardust',ribbon:'Aurora',ingot:'Gold',pour:'Liquid_gold',crackle:'Glitter Sequins Diamonds',show:'Light_show',heart:'Glow',clink:'Gem Glass Crystal',roll:'Pearl',shimmer:'Opal',
+  const OF={wave:'Sea',drips:'Rain',pop:'Bubble',puff:'Sky Cloud',dusk:'Sunset',stars:'Galaxy Stardust',ribbon:'Aurora',ingot:'Gold',pour:'Liquid_gold',crackle:'Glitter Sequins Diamonds Bling',show:'Light_show',heart:'Glow',clink:'Gem Glass Crystal',roll:'Pearl Beads',shimmer:'Opal',
     thud:'Marble Agate Malachite Brick Stone',soft:'Wool Fur Felt Velvet Silk',loops:'Knit Linen',plume:'Feather',jelly:'Jelly',crunch:'Sugar Sand Snow',knock:'Wood Parquet',blades:'Meadow',brush:'Paint Ombre Glaze',wiggle:'Fish'}, NAME={}; for(const k in OF) OF[k].split(' ').forEach(n=>NAME[n.replace('_',' ')]=k);
   return {can,figs:FIG,touchOf:n=>NAME[n],touch(n){ this.play(NAME[n]||'tap'); },get level(){ return lv; },set level(v){ lv=v; if(!v) this.up(); },
     down(k){ if(!lv||!can) return; on=true; const f=FEEL[k]; if(Native.on&&f) Native.send('feel',{i:0,s:f.c[1]}); this.tap(.35,.4); },
