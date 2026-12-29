@@ -133,7 +133,7 @@ def build(name,src):
     m=lab.astype(np.uint16); d=m.copy(); d[1:]^=m[:-1]; z=zlib.compressobj(9,zlib.DEFLATED,-15); b=z.compress((d&255).astype(np.uint8).tobytes()+(d>>8).astype(np.uint8).tobytes())+z.flush(); path=trace(g); pg=np.bincount(lab.ravel(),minlength=n+1)[1:]
     print(f'{name}: {n} regions, {kin.max()} kin, closed {num} gaps, smallest {pg.min()} px, under 400 px: {(pg<400).sum()}, map {len(b)//1024} KB, ink {len(path)//1024} KB, water {len(water)}',flush=True)
     if (src.parent/f'{name}.lab.npy').exists(): np.save(src.parent/f'{name}.new.npy',m) # to look at while working on this script
-    return dict(n=n,w=water,k=fam,**{t:cfg[t] for t in 'ja' if t in cfg},m=base64.b64encode(b).decode(),d=path)
+    return dict(n=n,w=water,k=fam,**{t:cfg[t] for t in 'jar' if t in cfg},m=base64.b64encode(b).decode(),d=path)
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
     src=pathlib.Path(sys.argv[1]); names=sys.argv[2:] or list(CFG); f=here/'art.js'; old=json.loads(f.read_text().split('ART=',1)[1].rstrip().rstrip(';')) if f.exists() else {}

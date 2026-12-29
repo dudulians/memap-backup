@@ -44,14 +44,20 @@ for i in range(1,n+1):
     if e.sum()<40: e=m>0
     v=L[y0:y1,x0:x1][e]; q=np.median(v,0); sp=np.percentile(np.hypot(v[:,1]-q[1],v[:,2]-q[2]),75); round_=len(ys)/((y1-y0)*(x1-x0)); bubble=i in W and len(ys)<5000 and abs((y1-y0)-(x1-x0))<6 and .68<round_<.86
     keep=.7 if bubble else shine(i,xs.mean(),ys.mean()) or min(.5,.2+sp/90); c.append([round(float(q[0])),round(float(q[1])+128),round(float(q[2])+128),round(keep*100)+(100 if i in W and not bubble else 0)])
-if k=='bouquet':  # the painting is all stones and beads: inside a shape only the light stays, with a breath of the stones, so smooth jars look smooth on it
-    f=full.astype(np.float32); G2=cv2.resize(S.astype(np.uint16),(full.shape[1],full.shape[0]),interpolation=cv2.INTER_NEAREST); ink=cv2.resize(cv2.imread(D+f'painted/lines/{k}.png',0),(full.shape[1],full.shape[0])); clear=(cv2.erode(ink,np.ones((9,9)))>150).astype(np.float32)
-    for i in range(1,n+1):
-        ys,xs=np.nonzero(S==i)
-        if len(ys)<900: continue
-        a=max(0,ys.min()*2-8),ys.max()*2+10,max(0,xs.min()*2-8),xs.max()*2+10; w=(G2[a[0]:a[1],a[2]:a[3]]==i).astype(np.float32); q=f[a[0]:a[1],a[2]:a[3]]; c0=w*clear[a[0]:a[1],a[2]:a[3]]+w*1e-3; sg=8 if i==1 else min(26,6+len(ys)**.5*.10)
-        d=cv2.GaussianBlur(c0,(0,0),sg); s0=cv2.GaussianBlur(q*c0[...,None],(0,0),sg)/np.maximum(d,1e-5)[...,None]; q[:]=np.where(w[...,None]>0,s0+.35*np.clip(q-s0,-60,60),q)
-    full=np.clip(f,0,255).astype(np.uint8)
+if k=='bouquet':  # along the edge of a flower no sky is left, and on the sky no flower: each side is painted on from its own inside
+    big=lambda m:cv2.resize(m.astype(np.uint8),(full.shape[1],full.shape[0]),interpolation=cv2.INTER_NEAREST); SKY=[1,5,18,19,71,86,95,96,101,113,119,126,130,138,188,196]; sky=big(np.isin(S,SKY)); el=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1))
+    F2=cv2.cvtColor(full.astype(np.float32)/255,cv2.COLOR_BGR2LAB); deep=cv2.erode(sky,el(14)); w=cv2.GaussianBlur(deep.astype(np.float32),(0,0),40); air=cv2.GaussianBlur(F2*deep[...,None],(0,0),40)/np.maximum(w,1e-4)[...,None]; near=np.hypot(F2[...,1]-air[...,1],F2[...,2]-air[...,2])
+    blue=big(np.isin(S,[13,14,45,27,31,75,79,16,17,25,35,36,201,37,47,53,98,99])); edge=cv2.dilate(sky,el(9))&(1-sky); out=((near<17)&(edge>0)&(blue==0)).astype(np.uint8); out=cv2.dilate(out,el(2))&edge&(1-blue)
+    rim=cv2.dilate(1-sky,el(8))&sky; over=cv2.dilate(((near>7)&(rim>0)).astype(np.uint8),el(2))&rim
+    def spread(img,good,todo):  # what is spoiled mirrors the picture on the good side of the edge, so stones and grain go on to the very border
+        _,lb=cv2.distanceTransformWithLabels((1-good).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); ys,xs=np.nonzero(good); t=np.zeros((lb.max()+1,2),np.float32); t[lb[ys,xs]]=np.stack([xs,ys],1); h,w=good.shape; Y,X=np.mgrid[0:h,0:w].astype(np.float32); b=t[lb]
+        v=cv2.GaussianBlur(np.dstack([b[...,0]-X,b[...,1]-Y]),(0,0),2.5); mx,my=X+2.3*v[...,0],Y+2.3*v[...,1]; r=cv2.remap(img,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); ok=cv2.remap(good.astype(np.uint8),mx,my,cv2.INTER_NEAREST)>0; near1=img[np.clip(b[...,1],0,h-1).astype(int),np.clip(b[...,0],0,w-1).astype(int)]
+        r=np.where(ok[...,None],r,cv2.GaussianBlur(near1,(0,0),1.5)); a=cv2.GaussianBlur(todo.astype(np.float32),(0,0),.8)[...,None]; a=np.maximum(a*(good==0)[...,None],todo[...,None]); return (img*(1-a)+r*a).astype(np.uint8)
+    full=spread(full,((sky==0)&(out==0)).astype(np.uint8),out); full=spread(full,((sky>0)&(over==0)).astype(np.uint8),over)
+FLOWERS=dict(bouquet=['9,20,12', '3,55,28,41,26,30,51,49,56,59,61-63,67,72-73,81', '10,24,34,40,66,192,199,209', '13-14,45,27,31,75,79', '21,44,29,38,171,187', '8,33,46,48,11,193,165,39,42-43,52,60,64,70,90,162', '16-17,25,35-36,201,37,47,53', '4,6-7,170,57,69,112', '80,84,85,200,203,221', '15,22-23,50,54,68,82,88,91-93,100,103-105,107-108,110,115,121,182,185,189-191,194,197-198,202,205-206,234', '65,76-77,89,111', '58,74,83,195', '94,97,102,109,114,133', '207-208,210-220,222-233,235-237', '78', '87', '98', '99', '2,32', '1,5,18-19,71,86,95-96,101,113,119,126,130,138,188,196', '106,116-118,120,122-125,127-129,131-132,134-137,139-161,163-164,166-169,172-181,183-184,186,204']).get(k,[])  # one light for a whole flower: the shade between its petals stays as it is painted
+for g in FLOWERS:
+    t=[j for q in g.split(',') for j in range(int(q.split('-')[0]),int(q.split('-')[-1])+1)]; q=np.median(L[cv2.erode(np.isin(S,t).astype(np.uint8),np.ones((3,3)))>0],0)
+    for j in t: c[j-1][:3]=[round(float(q[0])),round(float(q[1])+128),round(float(q[2])+128)]
 p=cv2.resize(full,(1398,2796),interpolation=cv2.INTER_AREA)
 if k in ('jelly','koi','shell'):  # inside open water the dark threads of the outline go: water flows into water
     lum=cv2.cvtColor(p.astype(np.float32)/255,cv2.COLOR_BGR2LAB)[...,0]; el=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1)); ink=cv2.resize(255-cv2.imread(D+f'painted/lines/{k}.png',0),(1398,2796))>90
@@ -71,7 +77,8 @@ if k=='space':  # brown specks left on the comet, the small planet and the ribbo
     for x,y,a,b,t,fill in ((1235,370,11,8,-55,(196,148,74)),(1267,338,16,8,-58,(196,148,74))):  # two pieces of the ribbon that were painted brown: blue like the rest of it
         m=np.zeros(p.shape[:2],np.uint8); cv2.ellipse(m,((x,y),(2*a+2,2*b+2),t),1,-1); hsv=p.astype(np.float32); m=m*(hsv[...,2]>hsv[...,0]+25)*(hsv[...,0]<70); m=cv2.GaussianBlur(cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3))).astype(np.float32),(0,0),.8)[...,None]; v=np.clip((lum-12)/16,0,1)[...,None]
         p=(p*(1-m)+(np.array([34,26,48])*(1-v)+np.array(fill)*v)*m).astype(np.uint8)
-p=grade(p); q=grade_lab(np.float32([[[v[0],v[1]-128,v[2]-128] for v in c]]))[0]; c=[[round(float(v[0])),round(float(v[1])+128),round(float(v[2])+128),o[3]] for v,o in zip(q,c)]  # one soft range for all the pages
+if k!='bouquet':  # that one is a photograph of jewels, its light stays as it is
+    p=grade(p); q=grade_lab(np.float32([[[v[0],v[1]-128,v[2]-128] for v in c]]))[0]; c=[[round(float(v[0])),round(float(v[1])+128),round(float(v[2])+128),o[3]] for v,o in zip(q,c)]  # one soft range for all the pages
 ok,j=cv2.imencode('.jpg',p,[cv2.IMWRITE_JPEG_QUALITY,84,cv2.IMWRITE_JPEG_PROGRESSIVE,1])
 b64=base64.b64encode(j.tobytes()).decode(); open(F,'w').write(MAP+f"\nART.{k}.p='data:image/jpeg;base64,{b64}';\n"); o=dict(c=c,w=sorted(W))
 head=f'Object.assign(ART.{k},'; f=open(D+'paint.js').read().rstrip('\n').split('\n'); f=[l for l in f if not l.startswith(head)]+[head+json.dumps(o,separators=(',',':'))+');']; open(D+'paint.js','w').write('\n'.join(f)+'\n')

@@ -33,6 +33,7 @@ const FEEL={
   c:{n:'box',    c:[.16,.60],d:.008,g:[.34,.95]},  // sugar: a crisp crust
   2:{n:'harp',  c:[.28,.10],d:.050,g:[.08,.20]},  // paint: silk
   e:{n:'none',  c:[.16,.35],d:.012,g:[.14,.50]},
+  17:{n:'stars',  c:[.14,.20],d:.018,g:[.30,.80]},  // light show: lamps going on one by one
   purr:{n:'purr',c:[.30,.00],d:9,   g:[.40,.05]} };
 
 const Feel=(()=>{ const LV=[0,.5,.78,1], now=()=>performance.now(), can=Native.on||(typeof navigator.vibrate==='function'&&matchMedia('(pointer:coarse)').matches); let lv=2,on=false,tm=0,tt=0,purr=0;
