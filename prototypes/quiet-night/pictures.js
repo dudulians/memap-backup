@@ -231,6 +231,7 @@ const DRAWN=[
   ['lisbon','Lisbon tram','Places',0,[[2,128,811,150,190,.008,.8],[3,461,692,50,50,.7,.9],[2,330,20,300,180,.005,.6]]],
   ['kyoto','Kyoto bridge','Places',0,[[2,500,60,300,250,.007,.7],[3,113,675,110,80,.6,.7],[2,330,980,260,260,.007,.8]]],
   ['citylights','City of lights','Places',0,[[4,382,420,90,470,.010,.7],[3,130,98,110,110,.5,.8],[3,538,40,120,120,.5,.8],[2,333,980,240,110,.012,.7]]],
+  ['bouquet','Jewel bouquet','Jewels',1,[[4,440,-60,190,140,.012,.8],[4,500,330,260,220,.012,.8],[4,480,620,240,200,.012,.8],[4,150,740,220,180,.012,.8],[4,330,690,190,180,.012,.8]]],
   ['necklace','Pearl necklace','Jewels',1,[[4,155,910,120,190,.016,.7],[4,510,910,120,190,.016,.76],[4,333,860,75,90,.02,.8]]],
   ['tiara','Moon tiara','Jewels',0,[[4,427,560,95,140,.03,.8],[4,333,860,80,120,.02,.7]]],
   ['lemons','Lemon terrace','Places',2,[[2,333,40,340,230,.006,.7],[2,103,455,75,95,.010,.6]]],
@@ -289,7 +290,7 @@ const PAL_PAGES=typeof PALS==='undefined'?[]:PALS, PAL_REST=typeof PALS_REST==='
 DRAWN.push(...PAL_PAGES.map(([art,name,set,amb,alive,purr])=>({id:'drawn-'+art,art,name,set,amb,alive,purr,pal:1})));
 /* CALM and EARLIER are no longer in the library; they stay so that works begun on them still open from My art */
 /* The shelves of the library: the finest pages first, the friends from Comfy Clouds last. Every drawn page stands on one of them */
-const SHELVES=[['Top picks','The most beautiful ones, start here','citylights santorini kyoto crystals mermaid space shell butterfly castle cabin'],
+const SHELVES=[['Top picks','The most beautiful ones, start here','citylights santorini kyoto bouquet crystals mermaid space shell butterfly castle cabin'],
   ['Cities','A little trip without leaving home','venice paris lisbon amsterdam prague istanbul marrakech rio lemons lagoon bay'],
   ['Dreamy','Soft scenes to drift into','swan whale desert dolphins peafowl hummer lantern potion ringed manta seahorse bungalow cafe'],
   ['Jewels','Gems, pearls and gold','tiara necklace'],

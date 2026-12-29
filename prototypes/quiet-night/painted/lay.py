@@ -44,6 +44,14 @@ for i in range(1,n+1):
     if e.sum()<40: e=m>0
     v=L[y0:y1,x0:x1][e]; q=np.median(v,0); sp=np.percentile(np.hypot(v[:,1]-q[1],v[:,2]-q[2]),75); round_=len(ys)/((y1-y0)*(x1-x0)); bubble=i in W and len(ys)<5000 and abs((y1-y0)-(x1-x0))<6 and .68<round_<.86
     keep=.7 if bubble else shine(i,xs.mean(),ys.mean()) or min(.5,.2+sp/90); c.append([round(float(q[0])),round(float(q[1])+128),round(float(q[2])+128),round(keep*100)+(100 if i in W and not bubble else 0)])
+if k=='bouquet':  # the painting is all stones and beads: inside a shape only the light stays, with a breath of the stones, so smooth jars look smooth on it
+    f=full.astype(np.float32); G2=cv2.resize(S.astype(np.uint16),(full.shape[1],full.shape[0]),interpolation=cv2.INTER_NEAREST); ink=cv2.resize(cv2.imread(D+f'painted/lines/{k}.png',0),(full.shape[1],full.shape[0])); clear=(cv2.erode(ink,np.ones((9,9)))>150).astype(np.float32)
+    for i in range(1,n+1):
+        ys,xs=np.nonzero(S==i)
+        if len(ys)<900: continue
+        a=max(0,ys.min()*2-8),ys.max()*2+10,max(0,xs.min()*2-8),xs.max()*2+10; w=(G2[a[0]:a[1],a[2]:a[3]]==i).astype(np.float32); q=f[a[0]:a[1],a[2]:a[3]]; c0=w*clear[a[0]:a[1],a[2]:a[3]]+w*1e-3; sg=8 if i==1 else min(26,6+len(ys)**.5*.10)
+        d=cv2.GaussianBlur(c0,(0,0),sg); s0=cv2.GaussianBlur(q*c0[...,None],(0,0),sg)/np.maximum(d,1e-5)[...,None]; q[:]=np.where(w[...,None]>0,s0+.35*np.clip(q-s0,-60,60),q)
+    full=np.clip(f,0,255).astype(np.uint8)
 p=cv2.resize(full,(1398,2796),interpolation=cv2.INTER_AREA)
 if k in ('jelly','koi','shell'):  # inside open water the dark threads of the outline go: water flows into water
     lum=cv2.cvtColor(p.astype(np.float32)/255,cv2.COLOR_BGR2LAB)[...,0]; el=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1)); ink=cv2.resize(255-cv2.imread(D+f'painted/lines/{k}.png',0),(1398,2796))>90

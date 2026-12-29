@@ -5,3 +5,4 @@ The twelve pages from desert to cafe came the other way round: first the paintin
 The twelve pages from dragon to raincat were made the same way (first the painting, then its outline). Their examples are coloured with our own jars only: looks.js names a jar and a shade for every shape, and nothing is taken from the painting but its soft light.
 The ten pages from penguins to bunny, lemons and the ten cities (rio to kyoto) came the same way. Where an outline stopped short or went another way than its painting (swan, koalas, bunny, tulips, turtle), the missing lines were taken from the painting; `lines/` holds the outlines as they are used.
 Every page goes through grade.py at the end: one soft range of colours for the whole library.
+The bouquet: first the painting, then its outline. In art.json `j` lists strings of pearls and stamens that one touch colours together, `a` the slivers and gaps that follow their big shape (region numbers).

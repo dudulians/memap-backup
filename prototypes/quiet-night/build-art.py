@@ -133,7 +133,7 @@ def build(name,src):
     m=lab.astype(np.uint16); d=m.copy(); d[1:]^=m[:-1]; z=zlib.compressobj(9,zlib.DEFLATED,-15); b=z.compress((d&255).astype(np.uint8).tobytes()+(d>>8).astype(np.uint8).tobytes())+z.flush(); path=trace(g); pg=np.bincount(lab.ravel(),minlength=n+1)[1:]
     print(f'{name}: {n} regions, {kin.max()} kin, closed {num} gaps, smallest {pg.min()} px, under 400 px: {(pg<400).sum()}, map {len(b)//1024} KB, ink {len(path)//1024} KB, water {len(water)}',flush=True)
     if (src.parent/f'{name}.lab.npy').exists(): np.save(src.parent/f'{name}.new.npy',m) # to look at while working on this script
-    return dict(n=n,w=water,k=fam,m=base64.b64encode(b).decode(),d=path)
+    return dict(n=n,w=water,k=fam,**{t:cfg[t] for t in 'ja' if t in cfg},m=base64.b64encode(b).decode(),d=path)
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
     src=pathlib.Path(sys.argv[1]); names=sys.argv[2:] or list(CFG); f=here/'art.js'; old=json.loads(f.read_text().split('ART=',1)[1].rstrip().rstrip(';')) if f.exists() else {}
@@ -141,4 +141,4 @@ if __name__=='__main__':
     for k in names: # the map and the outline go to the page's own file, before its painting if there is one
         q=here/f'paint-{k}.js'; paint=[l for l in q.read_text().split('\n') if l.startswith(f'ART.{k}.p=')] if q.exists() else []
         q.write_text('\n'.join([f'Object.assign(ART.{k},'+json.dumps({t:old[k].pop(t) for t in 'md'},separators=(',',':'))+');',*paint])+'\n')
-    f.write_text("'use strict';\n/* Drawn pictures, made by build-art.py. n: regions, w: regions of open water, k: the kin of every region. The rest waits in paint-<page>.js until the page is opened: m: region map (1024 x 2048, deflated row differences), d: ink in tenths of a sheet unit, p: the painting, see paint.js */\nconst ART="+json.dumps({k:old[k] for k in CFG if k in old},separators=(',',':'))+';\n'); print('art.js',f.stat().st_size//1024,'KB')
+    f.write_text("'use strict';\n/* Drawn pictures, made by build-art.py. n: regions, w: regions of open water, k: the kin of every region, j and a: what is coloured together, see art.json. The rest waits in paint-<page>.js until the page is opened: m: region map (1024 x 2048, deflated row differences), d: ink in tenths of a sheet unit, p: the painting, see paint.js */\nconst ART="+json.dumps({k:old[k] for k in CFG if k in old},separators=(',',':'))+';\n'); print('art.js',f.stat().st_size//1024,'KB')
